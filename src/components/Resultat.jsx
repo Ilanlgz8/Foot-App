@@ -572,8 +572,6 @@ function Resultats() {
       <div className="resultats__backdrop resultats__backdrop--one" />
       <div className="resultats__backdrop resultats__backdrop--two" />
 
-      <MatchsSwitch />
-
       <div className="resultats__layout">
 
         {/* ── Mobile : header compétition vedette (Option B) ── */}
@@ -688,6 +686,9 @@ function Resultats() {
               </div>
             )}
           </div>
+
+          {/* Programme | Résultats (04/12) : juste au-dessus de la recherche, demande utilisateur */}
+          <MatchsSwitch />
 
           {mainView === 'tous' && <TousResultsView />}
 

@@ -1141,8 +1141,6 @@ function Matchs() {
       <div className="matchs__backdrop matchs__backdrop--one" />
       <div className="matchs__backdrop matchs__backdrop--two" />
 
-      <MatchsSwitch />
-
       <div className={`matchs__layout${bracketFullWidth ? ' matchs__layout--bracketFull' : ''}`}>
 
         {/* ── Mobile : header compétition vedette (Option B) ── */}
@@ -1398,6 +1396,10 @@ function Matchs() {
               )}
             </>
           )}
+
+          {/* Programme | Résultats (04/12) : juste au-dessus de la recherche, demande utilisateur */}
+          {/* Masqué en vue Tableau (il serait sous le tableau) ; visible même pendant le chargement. */}
+          {(!hasToggle || inListView) && <MatchsSwitch />}
 
           {/* ═══ Vue Par journée (championnat OU coupe nationale, voir
                  inListView/activeMatches — jamais les 2 mélangés) ═══ */}
