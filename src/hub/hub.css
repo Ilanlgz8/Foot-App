@@ -160,3 +160,13 @@
 .hubPosters .poster__prono-pill { height: 48px; max-width: 96px; }
 .hubPosters .poster__prono-pillVal { font-size: 0.98rem; }
 :root[data-odds="jaune"] #root .hubPosters .poster__prono-pillVal[data-comma]::after { font-size: 16px; }
+
+/* Sélecteur Programme | Résultats (04/12, MatchsSwitch.jsx) — mobile uniquement. */
+.matchsSwitch { margin: 10px 12px 4px; }
+.matchsSwitch a {
+  flex: 1; padding: 8px 10px; border-radius: 999px; text-align: center; text-decoration: none;
+  color: rgba(255,255,255,0.66);
+  font-family: var(--sf-font-ui); font-size: 0.72rem; font-weight: 600; letter-spacing: 0.04em;
+}
+.matchsSwitch a.is-on { background: rgba(var(--red-rgb), 0.2); color: #fff; }
+@media (min-width: 640px) { .matchsSwitch { display: none; } }

@@ -10,7 +10,7 @@
  * en desktop quand rien n'est en cours) : badge + pulsation/rouge
  * uniquement quand des matchs sont en cours.
  */
-import { NavLink } from 'react-router-dom'
+import { NavLink, useLocation } from 'react-router-dom'
 import { useLiveData } from '../context/LiveProvider'
 import { useEffect, useState } from 'react'
 import { isCardLive } from '../utils/matchUtils'
@@ -180,7 +180,32 @@ const ICONS = {
       </svg>
     </>
   ),
+  // Pronos (04/12) : vrai tracé Tabler `trophy` (outline + filled, @tabler/icons 3.19.0), trait 1.8 comme les autres.
+  '/pronos': (
+    <>
+      <svg className="sfTab__icLine" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+        <path d="M8 21h8M12 17v4M7 4h10" />
+        <path d="M17 4v8a5 5 0 0 1-10 0V4" />
+        <path d="M3 9a2 2 0 1 0 4 0a2 2 0 1 0-4 0M17 9a2 2 0 1 0 4 0a2 2 0 1 0-4 0" />
+      </svg>
+      <svg className="sfTab__icFill" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+        <path d="M17 3a1 1 0 0 1 .993 .883l.007 .117v2.17a3 3 0 1 1 0 5.659v.171a6.002 6.002 0 0 1 -5 5.917v2.083h3a1 1 0 0 1 .117 1.993l-.117 .007h-8a1 1 0 0 1 -.117 -1.993l.117 -.007h3v-2.083a6.002 6.002 0 0 1 -4.996 -5.692l-.004 -.225v-.171a3 3 0 0 1 -3.996 -2.653l-.003 -.176l.005 -.176a3 3 0 0 1 3.995 -2.654l-.001 -2.17a1 1 0 0 1 1 -1h10zm-12 5a1 1 0 1 0 0 2a1 1 0 0 0 0 -2zm14 0a1 1 0 1 0 0 2a1 1 0 0 0 0 -2z" />
+      </svg>
+    </>
+  ),
 }
+
+// Barre du bas (04/12, choix utilisateur) : Accueil · Matchs · [Direct] · Classement · Pronos.
+// « Matchs » = Programme + Résultats (sélecteur en haut des 2 pages, MatchsSwitch.jsx) : l'onglet
+// reste allumé sur /matchs ET /resultats. Le menu du haut (ordinateur) garde NAV, inchangé.
+const TABS_LEFT = [
+  { name: 'Accueil', href: '/' },
+  { name: 'Matchs',  href: '/matchs', also: ['/resultats'] },
+]
+const TABS_RIGHT = [
+  { name: 'Classement', href: '/classement' },
+  { name: 'Pronos',     href: '/pronos' },
+]
 
 /* Ballon de foot — emoji système, net à toutes les tailles.
    Le style/anim (fond sombre, néon, rotation) est porté par .sfTabLive__orb. */
@@ -324,27 +349,30 @@ function Navbar() {
 export function BottomTabBar({ hidden = false }) {
   const { liveMatches } = useLiveData()
   const liveCount = useLiveCount(liveMatches)
+  const { pathname } = useLocation()
+
+  const tab = item => (
+    <NavLink
+      key={item.href}
+      to={item.href}
+      end={item.href === '/'}
+      className={({ isActive }) =>
+        (isActive || item.also?.some(p => pathname.startsWith(p))) ? 'sfTab sfTab--active' : 'sfTab'
+      }
+    >
+      {ICONS[item.href]}
+      <span className="sfTab__label">{item.name}</span>
+    </NavLink>
+  )
 
   return (
     <nav
       className={`sfTabbar${hidden ? ' sfTabbar--hidden' : ''}`}
       aria-label="Navigation"
     >
-      {NAV.slice(0, 2).map(item => (
-        <NavLink
-          key={item.href}
-          to={item.href}
-          end={item.href === '/'}
-          className={({ isActive }) =>
-            isActive ? 'sfTab sfTab--active' : 'sfTab'
-          }
-        >
-          {ICONS[item.href]}
-          <span className="sfTab__label">{item.name}</span>
-        </NavLink>
-      ))}
+      {TABS_LEFT.map(tab)}
 
-      {/* Orb Live central — toujours présent, pulse seulement si live */}
+      {/* Orb Direct central — toujours présent, pulse seulement si live */}
       <NavLink
         to="/live"
         className={({ isActive }) =>
@@ -359,22 +387,10 @@ export function BottomTabBar({ hidden = false }) {
           <BallIcon />
           {liveCount > 0 && <span className="sfTabLive__count">{liveCount}</span>}
         </span>
-        <span className="sfTab__label">Match</span>
+        <span className="sfTab__label">Direct</span>
       </NavLink>
 
-      {NAV.slice(2).map(item => (
-        <NavLink
-          key={item.href}
-          to={item.href}
-          end={item.href === '/'}
-          className={({ isActive }) =>
-            isActive ? 'sfTab sfTab--active' : 'sfTab'
-          }
-        >
-          {ICONS[item.href]}
-          <span className="sfTab__label">{item.name}</span>
-        </NavLink>
-      ))}
+      {TABS_RIGHT.map(tab)}
     </nav>
   )
 }

@@ -1,4 +1,5 @@
 import { useState, useMemo, useCallback, useEffect, useRef, useLayoutEffect } from 'react'
+import MatchsSwitch from './MatchsSwitch'
 import { createPortal } from 'react-dom'
 import './../resultats.css'
 import './../compHeader.css'
@@ -570,6 +571,8 @@ function Resultats() {
     <section className="resultats">
       <div className="resultats__backdrop resultats__backdrop--one" />
       <div className="resultats__backdrop resultats__backdrop--two" />
+
+      <MatchsSwitch />
 
       <div className="resultats__layout">
 

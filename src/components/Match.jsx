@@ -1,4 +1,5 @@
 import { useState, useMemo, useEffect, useRef, useLayoutEffect } from 'react'
+import MatchsSwitch from './MatchsSwitch'
 import { createPortal } from 'react-dom'
 import { useNavigate } from 'react-router-dom'
 import { useQueryClient } from '@tanstack/react-query'
@@ -1139,6 +1140,8 @@ function Matchs() {
     <section className="matchs">
       <div className="matchs__backdrop matchs__backdrop--one" />
       <div className="matchs__backdrop matchs__backdrop--two" />
+
+      <MatchsSwitch />
 
       <div className={`matchs__layout${bracketFullWidth ? ' matchs__layout--bracketFull' : ''}`}>
 
