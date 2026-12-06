@@ -176,3 +176,50 @@ export function catchUpStandings(rows, compMatches, resolveId) {
     return { ...rest, position: i + 1 }
   })
 }
+
+/**
+ * withServerResults — ajoute aux matchs football-data.org d'un championnat les résultats TERMINÉS que
+ * le serveur connaît déjà (flux du Worker, matchs du jour : ESPN) mais que football-data.org n'a pas
+ * encore notés terminés.
+ *
+ * CONSTAT (06/12, utilisateur) : « le classement se met à jour, mais la forme récente un peu plus
+ * tard ». La forme (et le rattrapage catchUpStandings) ne lisaient que les matchs football-data.org,
+ * mis à jour avec retard. Avec cette fusion, forme et classement bougent dès la fin de match confirmée.
+ * Équipes ramenées aux ids football-data.org par le NOM (resolveFdTeamId strict : les ids ESPN et
+ * football-data.org peuvent coïncider) ; un match déjà présent (même paire d'équipes à moins de 6 h)
+ * n'est jamais ajouté deux fois. Rien d'inventé : seulement des matchs terminés avec un score.
+ */
+export function withServerResults(compMatches, serverMatches, compCode, resolveId) {
+  if (!compMatches?.length || !serverMatches?.length || !compCode) return compMatches
+  const latest = compMatches.reduce((acc, m) => (m.season?.startDate && m.season.startDate > acc ? m.season.startDate : acc), '')
+  const latestSeason = compMatches.find(m => m.season?.startDate === latest)?.season ?? null
+  const extra = []
+  for (const s of serverMatches) {
+    if (s?.status !== 'FINISHED' || s.isCup || s.competition?.code !== compCode) continue
+    const hs = s.score?.fullTime?.home, as = s.score?.fullTime?.away
+    if (!Number.isInteger(hs) || !Number.isInteger(as)) continue
+    const st = Date.parse(s.utcDate)
+    if (!Number.isFinite(st)) continue
+    const h = resolveId(s.homeTeam, compMatches)
+    const a = resolveId(s.awayTeam, compMatches)
+    if (h == null || a == null || h === a) continue
+    const known = compMatches.find(m =>
+      m.homeTeam?.id === h && m.awayTeam?.id === a && Math.abs(Date.parse(m.utcDate) - st) <= 6 * 3600_000)
+    if (known?.status === 'FINISHED') continue
+    extra.push({ known, add: {
+      ...(known ?? {}),
+      id: known?.id ?? `srv-${s.id}`,
+      utcDate: known?.utcDate ?? s.utcDate,
+      status: 'FINISHED',
+      isCup: false,
+      season: known?.season ?? latestSeason,
+      homeTeam: known?.homeTeam ?? { ...s.homeTeam, id: h },
+      awayTeam: known?.awayTeam ?? { ...s.awayTeam, id: a },
+      score: { ...(known?.score ?? {}), fullTime: { home: hs, away: as } },
+      _fromServer: true,
+    } })
+  }
+  if (!extra.length) return compMatches
+  const replaced = new Set(extra.map(e => e.known).filter(Boolean))
+  return [...compMatches.filter(m => !replaced.has(m)), ...extra.map(e => e.add)]
+}

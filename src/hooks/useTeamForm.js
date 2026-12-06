@@ -1,4 +1,5 @@
 import { useMemo } from 'react'
+import { enrichLigue2Safe } from '../utils/ligue2Rounds'
 import { useQuery, useQueries } from '@tanstack/react-query'
 import { fdFetch, fdUrl } from '../utils/fdFetch'
 import { readCacheStale, getCacheSavedAt, writeCache } from './localCache'
@@ -310,7 +311,11 @@ async function fetchTeamForm(selectedComp) {
     const currentEdition = latestSeasonYear != null
       ? all.filter(m => m.seasonYear === latestSeasonYear)
       : all
-    const matches = currentEdition.filter(m => m.status === 'FINISHED')
+    // Ligue 2 (06/12, constat utilisateur : forme à moins de 5 matchs sur les cards / pages de match) :
+    // la fenêtre ESPN ne couvre que ~30 jours — on complète avec toute la saison FFF (ligue2Rounds.js,
+    // équipes ramenées aux ids ESPN), comme Programme/Résultats/Classement le font déjà.
+    const withSeason = selectedComp === 'FL2' ? await enrichLigue2Safe(currentEdition) : currentEdition
+    const matches = withSeason.filter(m => m.status === 'FINISHED')
     return { formMap: buildFormMap(matches), matches, isLastSeason: false }
   }
 

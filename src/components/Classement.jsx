@@ -1,5 +1,6 @@
 import { useState, useEffect, useRef, useLayoutEffect, useMemo, useCallback } from 'react'
-import { reconcileStandings, catchUpStandings } from '../utils/standingsLive'
+import { reconcileStandings, catchUpStandings, withServerResults } from '../utils/standingsLive'
+import { useTodayMatches } from '../hooks/useTodayMatches'
 import { createPortal } from 'react-dom'
 import { useLocation } from 'react-router-dom'
 import './../classement.css'
@@ -24,7 +25,7 @@ import { resolveFdTeamId } from '../utils/matchUtils'
 import { formatGroupName } from '../utils/groupName'
 import { StandingsTable } from './StandingsTable'
 import { getStandingsRules, mergeRulesForLegend } from '../data/standingsRules'
-import { computeStandingsMovement } from '../utils/standingsMovement'
+import { computeStandingsMovement, keepMovementUntilNextRound } from '../utils/standingsMovement'
 import { usePersistedState } from '../hooks/usePersistedState'
 // Étoile de favori RETIRÉE de cette page (retour utilisateur : pas concluant
 // ici) — ne reste que dans FavoritesPage.jsx (page /favoris, ouverte depuis
@@ -210,7 +211,13 @@ function Classement() {
   const { formMap: fdFormMap, compMatches: fdFormCompMatches } = useTeamForm(selectedComp, 6_000, !ownForm)
   const ownFormMap = useMemo(() => (ownForm ? buildLigue3FormMap(wcFin) : null), [ownForm, wcFin])
   const formMap = ownForm ? ownFormMap : fdFormMap
-  const formCompMatches = ownForm ? [] : fdFormCompMatches
+  // 06/12 : résultats terminés connus du serveur ajoutés aux matchs football-data.org (voir
+  // withServerResults) — forme, rattrapage du classement et flèches bougent dès la fin du match.
+  const { matches: serverToday } = useTodayMatches()
+  const formCompMatches = useMemo(
+    () => (ownForm ? [] : withServerResults(fdFormCompMatches, serverToday, selectedComp, (team, ms) => resolveFdTeamId(team, ms, { loose: true, strict: true }))),
+    [ownForm, fdFormCompMatches, serverToday, selectedComp]
+  )
   // ⚠️ NL/CAN/COPA/UEL/UECL rejoignent le sélecteur (26/09) : useScorers sait
   // désormais aller chercher ces 5 via ESPN plutôt que FD.org, qui ne les
   // couvre pas (voir ESPN_SOURCED_SCORERS_COMPS, competitions.js, et le
@@ -349,7 +356,8 @@ function Classement() {
     }
   }
   const resolveMovementId = team => ownForm ? team?.id : resolveFdTeamId(team, movementMatches, { loose: true, strict: true })
-  const movement = isMultiGroup ? null : computeStandingsMovement(standingsLive, movementMatches, resolveMovementId)
+  const movement = isMultiGroup ? null : keepMovementUntilNextRound(
+    selectedComp, computeStandingsMovement(standingsLive, movementMatches, resolveMovementId), standingsLive.map(r => r.team?.id))
   const groupMovement = isMultiGroup
     ? Object.fromEntries(groups.map(g => [g.name, computeStandingsMovement(g.table, movementMatches, resolveMovementId)]))
     : null

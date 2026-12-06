@@ -1,4 +1,4 @@
-import { useState }      from 'react'
+import { useState, useMemo } from 'react'
 import { oddsLabel } from '../utils/oddsLabel'
 import { formatGroupName } from '../utils/groupName'
 import { fdFetch, fdUrl } from '../utils/fdFetch'
@@ -11,7 +11,8 @@ import { StandingsTable }     from './StandingsTable'
 import { getStandingsRules } from '../data/standingsRules'
 import { useStandings }       from '../hooks/useStandings'
 import { useMatches }         from '../hooks/useMatchs'
-import { reconcileStandings, catchUpStandings } from '../utils/standingsLive'
+import { reconcileStandings, catchUpStandings, withServerResults } from '../utils/standingsLive'
+import { useTodayMatches } from '../hooks/useTodayMatches'
 import { translateTeam }       from '../data/teamNames'
 import { getLiveState, getMatchState } from '../utils/matchStateTracker'
 import { finalScore, outcomeForTeam, isNationalTeamComp, resolveFdMatchId, resolveFdTeamId } from '../utils/matchUtils'
@@ -1376,7 +1377,13 @@ export function ClassementTab({ match, compId }) {
   // fdSpacingTracker.js) — attente adaptative (0ms si useStandings n'a rien
   // tapé de réel), pas un délai fixe à chaque visite.
   const { standings, groups, loading } = useStandings(compId)
-  const { formMap, compMatches: formCompMatches } = useTeamForm(compId, 6_000)
+  const { formMap, compMatches: fdCompMatches } = useTeamForm(compId, 6_000)
+  // 06/12 : mêmes résultats serveur que la page Classement (withServerResults, standingsLive.js).
+  const { matches: serverToday } = useTodayMatches()
+  const formCompMatches = useMemo(
+    () => withServerResults(fdCompMatches, serverToday, compId, (team, ms) => resolveFdTeamId(team, ms, { loose: true, strict: true })),
+    [fdCompMatches, serverToday, compId]
+  )
 
   // ⚠️ AJOUT (04/09, demande utilisateur : appliquer ici la même correction que
   // sur la page Classement). football-data.org intègre le match en cours au

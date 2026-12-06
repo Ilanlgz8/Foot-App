@@ -17,8 +17,9 @@ const RESULT_LABEL = { W: 'V', D: 'N', L: 'D' }
 // Flèche verte (monté), rouge (descendu) ou barre grise (stable / pas de donnée) par rapport au
 // classement d'AVANT la dernière journée (prop `movement`, voir utils/standingsMovement.js).
 function RankChange({ delta }) {
-  if (delta > 0) return <span className="classement__rankChange classement__rankChange--up" title={`+${delta}`}>▲</span>
-  if (delta < 0) return <span className="classement__rankChange classement__rankChange--down" title={delta}>▼</span>
+  // 06/12 (demande utilisateur) : nombre de places gagnées/perdues à côté de la flèche.
+  if (delta > 0) return <span className="classement__rankChange classement__rankChange--up" title={`+${delta}`}>▲<span className="classement__rankChangeN">{delta}</span></span>
+  if (delta < 0) return <span className="classement__rankChange classement__rankChange--down" title={delta}>▼<span className="classement__rankChangeN">{-delta}</span></span>
   return <span className="classement__rankChange classement__rankChange--flat" aria-hidden="true" />
 }
 

@@ -104,3 +104,27 @@ describe('reconcileStandings', () => {
     expect(reconcileStandings(null, [enCours(1, 0)])).toBeNull()
   })
 })
+
+import { withServerResults } from './standingsLive'
+describe('withServerResults — forme/classement à jour dès la fin confirmée par le serveur', () => {
+  const season = { startDate: '2026-08-22' }
+  const fd = [
+    { id: 1, utcDate: '2026-12-06T16:15:00Z', status: 'TIMED', season, homeTeam: { id: 529, name: 'Stade Rennais FC 1901' }, awayTeam: { id: 512, name: 'Stade Brestois 29' }, score: { fullTime: { home: null, away: null } } },
+    { id: 2, utcDate: '2026-11-29T14:00:00Z', status: 'FINISHED', season, homeTeam: { id: 512, name: 'Stade Brestois 29' }, awayTeam: { id: 529, name: 'Stade Rennais FC 1901' }, score: { fullTime: { home: 1, away: 0 } } },
+  ]
+  const byName = (team) => /rennais/i.test(team.name) ? 529 : /brest/i.test(team.name) ? 512 : null
+  const srv = [{ id: 999, utcDate: '2026-12-06T16:15:00Z', status: 'FINISHED', competition: { code: 'FL1' }, homeTeam: { id: 529, name: 'Stade Rennais' }, awayTeam: { id: 512, name: 'Brest' }, score: { fullTime: { home: 4, away: 3 } } }]
+
+  it('remplace le match FD encore « à venir » par le résultat du serveur, ids FD gardés', () => {
+    const out = withServerResults(fd, srv, 'FL1', byName)
+    const m = out.find(x => x.id === 1)
+    expect(m.status).toBe('FINISHED')
+    expect(m.score.fullTime).toEqual({ home: 4, away: 3 })
+    expect(m.homeTeam.id).toBe(529)
+    expect(out).toHaveLength(2)
+  })
+  it("autre compétition, ou équipe introuvable → rien n'est ajouté", () => {
+    expect(withServerResults(fd, srv, 'PL', byName)).toBe(fd)
+    expect(withServerResults(fd, srv, 'FL1', () => null)).toBe(fd)
+  })
+})

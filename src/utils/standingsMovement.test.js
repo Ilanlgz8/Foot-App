@@ -62,3 +62,22 @@ describe('computeStandingsMovement', () => {
     expect(computeStandingsMovement(rows, noMd, resolve).get(4)).toBe(2)
   })
 })
+
+import { keepMovementUntilNextRound } from './standingsMovement'
+describe('keepMovementUntilNextRound — flèches gardées jusqu\'à la journée suivante', () => {
+  const store = {}
+  globalThis.localStorage ??= { getItem: k => store[k] ?? null, setItem: (k, v) => { store[k] = String(v) } }
+  const full = () => { const mm = new Map([[1, 2], [2, -2]]); mm.roundKey = '10,11'; return mm }
+  const empty = (roundKey) => { const mm = new Map(); if (roundKey) mm.roundKey = roundKey; return mm }
+
+  it('recalcul vide mais même journée → flèches précédentes réaffichées', () => {
+    keepMovementUntilNextRound('TST', full(), [1, 2])
+    const out = keepMovementUntilNextRound('TST', empty('10,11'), [1, 2])
+    expect(out.get(1)).toBe(2)
+    expect(out.get(2)).toBe(-2)
+  })
+  it('nouvelle journée → plus les anciennes flèches', () => {
+    keepMovementUntilNextRound('TST', full(), [1, 2])
+    expect(keepMovementUntilNextRound('TST', empty('12,13'), [1, 2]).size).toBe(0)
+  })
+})

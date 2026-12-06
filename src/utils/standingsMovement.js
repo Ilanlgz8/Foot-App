@@ -54,6 +54,9 @@ export function computeStandingsMovement(rows, matches, resolveId) {
     && finalScore(m.score).home != null)
   if (!started.length) return out
   const round = latestRound(started)
+  // Identité de la dernière journée (06/12) : sert à garder les flèches jusqu'à la suivante (voir
+  // keepMovementUntilNextRound) même si le recalcul échoue un moment.
+  out.roundKey = [...round].map(String).sort().join(',')
 
   const now = new Map(), nowFinished = new Map(), prev = new Map()
   const get = (map, id) => { if (!map.has(id)) map.set(id, teamStats()); return map.get(id) }
@@ -88,4 +91,29 @@ export function computeStandingsMovement(rows, matches, resolveId) {
   prevRows.sort((x, y) => y.points - x.points || y.gd - x.gd || y.gf - x.gf || x.pos - y.pos)
   prevRows.forEach((r, i) => out.set(r.key, (i + 1) - r.pos))
   return out
+}
+
+// 06/12 (demande utilisateur : « que les flèches restent jusqu'à la prochaine journée », elles
+// disparaissaient parfois le lendemain). Le recalcul exige que classement et matchs soient d'accord
+// pour TOUTES les équipes ; un décalage passager des sources (classement ou liste de matchs en retard)
+// effaçait toutes les flèches. Le dernier résultat complet est gardé sur le téléphone avec l'identité de
+// sa journée, et réaffiché tant que c'est toujours la même dernière journée.
+export function keepMovementUntilNextRound(compKey, movement, rowIds) {
+  if (!compKey || !movement) return movement
+  const storeKey = `sf_move_${compKey}`
+  try {
+    if (movement.size > 0 && movement.roundKey) {
+      localStorage.setItem(storeKey, JSON.stringify({ roundKey: movement.roundKey, entries: [...movement.entries()] }))
+      return movement
+    }
+    if (!movement.roundKey) return movement
+    const saved = JSON.parse(localStorage.getItem(storeKey) ?? 'null')
+    if (!saved || saved.roundKey !== movement.roundKey) return movement
+    const ids = new Set(rowIds)
+    const restored = new Map(saved.entries.filter(([id]) => ids.has(id)))
+    restored.roundKey = saved.roundKey
+    return restored
+  } catch {
+    return movement
+  }
 }

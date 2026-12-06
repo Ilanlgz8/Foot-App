@@ -21,6 +21,9 @@ import { useWcKnockout, useCupKnockout, getKnockoutTeamOverrides, applyKnockoutT
 import { GroupModal } from './GroupModal'
 import { usePersistedState, NAV_POSITION_TTL } from '../hooks/usePersistedState'
 import { isNationalTeamComp } from '../utils/matchUtils'
+import { useTodayMatches } from '../hooks/useTodayMatches'
+import { useLiveData } from '../context/LiveProvider'
+import { fuzzyTeam } from '../utils/espnSummaryParse'
 
 /* ═══════════════════════════════════════════════════════════════
    BRACKET SVG VIEW — layout mathématique pur, zéro DOM query
@@ -236,6 +239,26 @@ const _name = (t) => t?.name ? translateTeam(t.shortName || t.name) : 'À venir'
 // cardH: hauteur mini imposée (px). `null` = mode sonde → contenu naturel.
 // big: true pour la card de la finale/petite finale — mise en avant,
 // drapeaux plus grands (voir bracket__card--big dans match.css).
+// 06/12 : état officiel publié par le serveur (flux du Worker, matchs du jour, + matchs en direct) —
+// un match qu'il donne commencé ou fini quitte le Programme dès son vrai coup d'envoi, même si la
+// source du Programme (football-data.org) a du retard. Rapprochement par noms + même compétition +
+// coup d'envoi à moins de 6 h (les ids ESPN et FD.org peuvent coïncider : jamais par id).
+const STARTED = new Set(['IN_PLAY', 'PAUSED', 'FINISHED'])
+function startedOnServer(m, started) {
+  const kt = m?.utcDate ? new Date(m.utcDate).getTime() : NaN
+  if (!Number.isFinite(kt)) return false
+  const h = m.homeTeam?.name ?? m.homeTeam?.shortName
+  const a = m.awayTeam?.name ?? m.awayTeam?.shortName
+  if (!h || !a) return false
+  return started.some(e => {
+    const et = e.utcDate ? new Date(e.utcDate).getTime() : NaN
+    if (!Number.isFinite(et) || Math.abs(et - kt) > 6 * 3600_000) return false
+    if (m.competition?.code && e.competition?.code && m.competition.code !== e.competition.code) return false
+    return fuzzyTeam(h, e.homeTeam?.name ?? e.homeTeam?.shortName ?? '') &&
+      fuzzyTeam(a, e.awayTeam?.name ?? e.awayTeam?.shortName ?? '')
+  })
+}
+
 const KICKOFF_LONG_PAST_MS = 3 * 60 * 60 * 1000
 function kickoffLongPast(m) {
   const kt = m?.utcDate ? new Date(m.utcDate).getTime() : NaN
@@ -1080,17 +1103,23 @@ function Matchs() {
      joués (TIMED/SCHEDULED). Un match en direct (IN_PLAY/PAUSED) n'a plus sa
      place ici — il est déjà visible dans le widget "EN DIRECT" de l'Accueil
      et sur la page /live, pas besoin de le montrer aussi dans "Programme". */
+  const { matches: serverToday } = useTodayMatches()
+  const { liveMatches: serverLive } = useLiveData()
+  const serverStarted = useMemo(
+    () => [...(serverToday ?? []), ...(serverLive ?? [])].filter(m => STARTED.has(m.status)),
+    [serverToday, serverLive]
+  )
   const filteredGrouped = useMemo(() => {
     return activeGrouped
       .map(g => ({
         ...g,
         matches: applyKnockoutTeamOverrides(
-          g.matches.filter(m => (m.status === 'TIMED' || m.status === 'SCHEDULED') && !kickoffLongPast(m)),
+          g.matches.filter(m => (m.status === 'TIMED' || m.status === 'SCHEDULED') && !kickoffLongPast(m) && !startedOnServer(m, serverStarted)),
           knockoutOverrides
         ),
       }))
       .filter(g => g.matches.length > 0)
-  }, [activeGrouped, knockoutOverrides])
+  }, [activeGrouped, knockoutOverrides, serverStarted])
 
   /* Navigation journées */
   const total = filteredGrouped.length

@@ -522,6 +522,14 @@
   font-size: 0.55rem;
   line-height: 1;
 }
+/* 06/12 : flèche + nombre de places, l'un sous l'autre pour ne pas élargir la colonne Pos. */
+.classement__rankChange:has(.classement__rankChangeN) { flex-direction: column; gap: 1px; }
+.classement__rankChangeN {
+  font-family: var(--sf-font-ui, inherit);
+  font-size: 0.58rem;
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+}
 .classement__rankChange--up { color: #4ade80; }
 .classement__rankChange--down { color: var(--red); }
 .classement__rankChange--flat {
