@@ -236,6 +236,12 @@ const _name = (t) => t?.name ? translateTeam(t.shortName || t.name) : 'À venir'
 // cardH: hauteur mini imposée (px). `null` = mode sonde → contenu naturel.
 // big: true pour la card de la finale/petite finale — mise en avant,
 // drapeaux plus grands (voir bracket__card--big dans match.css).
+const KICKOFF_LONG_PAST_MS = 3 * 60 * 60 * 1000
+function kickoffLongPast(m) {
+  const kt = m?.utcDate ? new Date(m.utcDate).getTime() : NaN
+  return Number.isFinite(kt) && kt < Date.now() - KICKOFF_LONG_PAST_MS
+}
+
 function BkCard({ m, style, onSelect, cardH, big = false, desktop = false, isCountry = true }) {
   const fin  = m.status === 'FINISHED'
   const live = m.status === 'IN_PLAY' || m.status === 'PAUSED'
@@ -1068,6 +1074,8 @@ function Matchs() {
     setWcView(v)
   }
 
+  /* 06/12 : un match dont le coup d'envoi prévu date de plus de 3 h ne peut plus être « à venir »,
+     même si nos données ne le disent pas encore terminé (FD.org ou copie de secours en retard). */
   /* Vue "Par journée" (toutes compétitions) : seulement les matchs pas encore
      joués (TIMED/SCHEDULED). Un match en direct (IN_PLAY/PAUSED) n'a plus sa
      place ici — il est déjà visible dans le widget "EN DIRECT" de l'Accueil
@@ -1077,7 +1085,7 @@ function Matchs() {
       .map(g => ({
         ...g,
         matches: applyKnockoutTeamOverrides(
-          g.matches.filter(m => m.status === 'TIMED' || m.status === 'SCHEDULED'),
+          g.matches.filter(m => (m.status === 'TIMED' || m.status === 'SCHEDULED') && !kickoffLongPast(m)),
           knockoutOverrides
         ),
       }))

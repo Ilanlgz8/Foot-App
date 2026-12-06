@@ -785,3 +785,44 @@ describe('canAnchorHalf2 — ne jamais ancrer la 2ème MT pendant la pause', () 
     expect(canAnchorHalf2(undefined, T)).toBe(false)
   })
 })
+
+// 06/12 — Man United – Coventry : coup d'envoi prévu 16:00, réel 17:35 (1 h 35 de retard).
+// Affiché « 1' » bloqué avant le vrai début, puis « 90+67' » en 2e mi-temps au lieu de 53'.
+describe('calcMinute — match retardé (le chrono ESPN fait foi)', () => {
+  const delayed = () => baseMatch({ utcDate: new Date(Date.now() - 95 * 60_000).toISOString() })
+
+  it("chrono ESPN à 0 alors que l'heure prévue est passée depuis longtemps → « Retardé », pas « 1' »", () => {
+    setEspnData(MID, { espnClock: "0'", espnStatus: 'STATUS_IN_PROGRESS', espnPeriod: 1 })
+    expect(calcMinute(delayed())).toBe('Retardé')
+  })
+
+  it("statut ESPN STATUS_DELAYED → « Retardé »", () => {
+    setEspnData(MID, { espnClock: "0'", espnStatus: 'STATUS_DELAYED', espnPeriod: 1 })
+    expect(calcMinute(delayed())).toBe('Retardé')
+  })
+
+  it("chrono ESPN à 0 juste à l'heure prévue → « Débute »", () => {
+    setEspnData(MID, { espnClock: "0'", espnStatus: 'STATUS_IN_PROGRESS', espnPeriod: 1 })
+    expect(calcMinute(baseMatch({ utcDate: new Date(Date.now() - 60_000).toISOString() }))).toBe('Débute')
+  })
+
+  it("2e MT : repère half2Start faux (posé d'après l'heure prévue) → la minute suit le chrono ESPN (53'), pas « 90+67' »", () => {
+    setHalf2Start(MID, Date.now() - 111 * 60_000) // donnerait 90+67'
+    setEspnData(MID, { espnClock: "53'", espnStatus: 'STATUS_IN_PROGRESS', espnPeriod: 2 })
+    expect(calcMinute(delayed())).toBe("53'")
+    vi.advanceTimersByTime(60_000) // le chrono continue d'avancer entre deux relevés
+    expect(calcMinute(delayed())).toBe("54'")
+  })
+
+  it("1re MT : repère kickoffAt faux de 95 min → la minute suit le chrono ESPN", () => {
+    setKickoffAt(MID, Date.now() - (95 + 12) * 60_000)
+    setEspnData(MID, { espnClock: "12'", espnStatus: 'STATUS_IN_PROGRESS', espnPeriod: 1 })
+    expect(calcMinute(delayed())).toBe("12'")
+  })
+
+  it("repère juste (écart ≤ 3 min avec ESPN) → on garde le repère local, plus fluide", () => {
+    setHalf2Start(MID, Date.now() - 7 * 60_000) // 53'
+    setEspnData(MID, { espnClock: "51'", espnStatus: 'STATUS_IN_PROGRESS', espnPeriod: 2 })
+    expect(calcMinute(baseMatch())).toBe("53'")
+  })
+})

@@ -488,9 +488,11 @@ async function tryFetchWithMeta(url) {
   const res = await fetchPromise
   if (res.status === 429 || res.status === 403) throw new Error(String(res.status))
   const fresh = !res.headers.get('X-Cache')
-  if (!res.ok) return { matches: null, fresh }
+  // X-Cache: STALE = le serveur n'a pas pu joindre FD.org et renvoie sa vieille copie (parfois de plusieurs heures).
+  const stale = res.headers.get('X-Cache') === 'STALE'
+  if (!res.ok) return { matches: null, fresh, stale }
   const json = await res.json()
-  return { matches: json.matches ?? [], fresh }
+  return { matches: json.matches ?? [], fresh, stale }
 }
 
 // ⚠️ FUSION Programme+Résultats + PARTAGE CLIENT (demande utilisateur, 24/07,
@@ -532,6 +534,16 @@ async function tryFetchWithMeta(url) {
 // via le cache serveur.
 const inFlightRawFetches = new Map()
 
+// 06/12 (constat utilisateur : Programme montrant dimanche matin les matchs du samedi, « des fois ça
+// marche, des fois non », corrigé tout seul 1-2 h après). Cause : quand FD.org ne répondait pas (ou
+// que le serveur renvoyait sa vieille copie, X-Cache: STALE), l'ancienne liste était rendue comme
+// une réponse NEUVE — React Query la croyait fraîche pendant 1 h et la copie disque était réécrite
+// avec l'heure du moment (donc « fraîche » aussi après une relance). Désormais une compétition servie
+// par une copie de secours est notée ici : pas de réécriture disque, nouvel essai au bout de 90 s.
+const notUpToDate = new Set()
+const NOT_UP_TO_DATE_RETRY_MS = 90 * 1000
+export function isClubDataUpToDate(comp) { return !notUpToDate.has(comp) }
+
 export function fetchClubMatchesRaw(selectedComp) {
   if (inFlightRawFetches.has(selectedComp)) {
     return inFlightRawFetches.get(selectedComp)
@@ -551,6 +563,7 @@ async function fetchClubMatchesRawInner(selectedComp) {
   // afficher "Veuillez patienter quelques instants" au lieu d'un écran vide.
   let lastErr = null
   let primaryFresh = false
+  let upToDate = false
 
   // ⚠️ REFONTE COMPLÈTE (24/07, idée utilisateur : "avant je n'avais AUCUN
   // problème pour afficher les données, donc c'est nous, pas FD.org" — root
@@ -608,6 +621,7 @@ async function fetchClubMatchesRawInner(selectedComp) {
     const r = await tryFetchWithMeta(`/api/v4/competitions/${selectedComp}/matches`)
     current = r.matches
     primaryFresh = r.fresh
+    upToDate = r.matches != null && !r.stale
   } catch (e) { lastErr = e /* → repli ci-dessous, ne pas abandonner tout de suite */ }
 
   // `current` peut légitimement être un tableau vide (vraie info : aucun
@@ -836,7 +850,10 @@ async function fetchClubMatchesRawInner(selectedComp) {
   // redondant, supprimé.
   if (all.length === 0 && lastErr) throw lastErr
 
-  if (all.length > 0) writeCache(rawKey, all, 24 * 3600 * 1000) // même clé/durée que useMatches (diskTtl club)
+  if (upToDate) notUpToDate.delete(selectedComp)
+  else notUpToDate.add(selectedComp)
+  // Copie de secours : on garde la date de la copie disque existante (sinon elle passerait pour fraîche).
+  if (all.length > 0 && (upToDate || readCacheStale(rawKey) == null)) writeCache(rawKey, all, 24 * 3600 * 1000) // même clé/durée que useMatches (diskTtl club)
   return all
 }
 
@@ -978,6 +995,7 @@ async function fetchMatchesForComp(selectedComp, status, opts = {}) {
 const CLUB_SHARED_HOT_STALE_MS = 2 * 60 * 1000
 function clubSharedStaleTime(fallbackTtl) {
   return (query) => {
+    if (notUpToDate.has(query.queryKey?.[1])) return NOT_UP_TO_DATE_RETRY_MS
     const data = query.state.data
     if (!Array.isArray(data) || data.length === 0) return fallbackTtl
     const now = Date.now()
@@ -986,7 +1004,9 @@ function clubSharedStaleTime(fallbackTtl) {
       if (!m.utcDate) return false
       const kt = new Date(m.utcDate).getTime()
       if (!Number.isFinite(kt)) return false
-      return kt <= now + 15 * 60 * 1000 && kt >= now - 3 * 60 * 60 * 1000
+      // 06/12 : 36 h au lieu de 3 h — un match commencé mais pas encore « terminé » dans nos données
+      // (retard de FD.org) fait revérifier toutes les 2 min jusqu'à ce qu'il le soit, plus 1 h.
+      return kt <= now + 15 * 60 * 1000 && kt >= now - 36 * 60 * 60 * 1000
     })
     return hasHotMatch ? CLUB_SHARED_HOT_STALE_MS : fallbackTtl
   }
@@ -1124,7 +1144,7 @@ export function useMatches(selectedComp, status = 'SCHEDULED', order = 'asc', op
           if (stale) return stale
           throw new Error('Erreur API')
         }
-        if (matches.length > 0) writeCache(key, matches, diskTtl)
+        if (matches.length > 0 && (!isClubShared || isClubDataUpToDate(selectedComp))) writeCache(key, matches, diskTtl)
         return matches.length > 0 ? matches : (readStaleWithMigration() ?? [])
       } catch (err) {
         const stale = readStaleWithMigration()

@@ -84,6 +84,22 @@ function isEndOfPeriodBase(base) {
  * Retourne 'OVERRUN' (signal spécial, voir STOPPAGE_CAP) si le temps
  * additionnel extrapolé dépasse le plafond en fin de période.
  */
+// « 67' » → 67, « 90+5' » → 95 (null si illisible).
+export function minuteLabelValue(label) {
+  const m = /^(\d+)(?:\+(\d+))?'$/.exec(String(label ?? ''))
+  return m ? Number(m[1]) + Number(m[2] ?? 0) : null
+}
+
+// Minute « maintenant » d'après le dernier chrono ESPN reçu (+ le temps écoulé depuis), si ce relevé a
+// moins de 3 min — au-delà on ne s'en sert pas pour juger les repères locaux.
+function espnClockMinuteNow(state, now = Date.now()) {
+  const parsed = parseEspnClock(state.espnClock)
+  if (!parsed || !state.espnCapturedAt) return null
+  const age = now - state.espnCapturedAt
+  if (age < 0 || age > 3 * 60_000) return null
+  return parsed.base + (parsed.extra ?? 0) + age / 60_000
+}
+
 function interpolateEspnMinute(state) {
   const parsed = parseEspnClock(state.espnClock)
   if (!parsed || !state.espnCapturedAt) return null
@@ -375,6 +391,8 @@ export function calcMinute(match) {
   // normalement (retour au calcul le plus précis).
   const espnTrusted = (state.espnMissStreak ?? 0) < MAX_ESPN_MISS_STREAK
   if (state.espnStatus && espnTrusted) {
+    // Coup d'envoi retardé annoncé par ESPN (06/12) : jamais une minute inventée.
+    if (state.espnStatus === 'STATUS_DELAYED') return 'Retardé'
     if (state.espnStatus === 'STATUS_HALFTIME') {
       // Deux pauses distinctes partagent ce statut : la vraie mi-temps (45') ET la
       // pause avant/pendant les prolongations (juste après 90+arrêts, et entre les
@@ -451,15 +469,29 @@ export function calcMinute(match) {
       // dédiée) et bootstrap (anchor pas encore posé sur CE poll précis)
       // continuent de suivre l'horloge ESPN ci-dessous, seul cas où c'est
       // encore vraiment nécessaire.
+      // 06/12 (constat utilisateur, Man United – Coventry lancé avec 1 h 35 de retard : « 1' » bloqué
+      // avant le vrai coup d'envoi, puis « 90+67' » en 2e mi-temps au lieu de 53'). La minute suit
+      // désormais le CHRONO OFFICIEL d'ESPN : les repères locaux (kickoffAt/half2Start, plus fluides)
+      // ne servent que s'ils sont d'accord avec lui à 3 min près — sinon ils viennent d'une estimation
+      // faite sur l'heure PRÉVUE (match retardé, app ouverte en cours de route) et on les ignore.
+      const espnNow = espnClockMinuteNow(state, now)
+      const clockParsed = parseEspnClock(state.espnClock)
+      if ((state.espnPeriod ?? 1) === 1 && clockParsed && clockParsed.base === 0 && !clockParsed.extra && espnNow != null) {
+        // Chrono pas encore lancé : coup d'envoi imminent, ou retardé si l'heure prévue est passée depuis 5 min.
+        const utcMs = new Date(match.utcDate).getTime()
+        return Number.isFinite(utcMs) && now - utcMs > 5 * 60_000 ? 'Retardé' : 'Débute'
+      }
+      let anchored = null
       if ((state.espnPeriod ?? 1) === 1 && state.kickoffAt) {
         const min1 = Math.floor((now - state.kickoffAt) / 60_000)
-        if (min1 <= 45) return `${Math.max(1, min1)}'`
-        return `45+${min1 - 45}'`
-      }
-      if (state.espnPeriod === 2 && state.half2Start) {
+        anchored = min1 <= 45 ? `${Math.max(1, min1)}'` : `45+${min1 - 45}'`
+      } else if (state.espnPeriod === 2 && state.half2Start) {
         const min2 = Math.floor((now - state.half2Start) / 60_000) + 1
-        if (min2 <= 45) return `${45 + min2}'`
-        return `90+${min2 - 45}'`
+        anchored = min2 <= 45 ? `${45 + min2}'` : `90+${min2 - 45}'`
+      }
+      if (anchored) {
+        const a = minuteLabelValue(anchored)
+        if (espnNow == null || a == null || Math.abs(a - espnNow) <= 3) return anchored
       }
 
       // Le clock ESPN continue naturellement de compter en prolongations

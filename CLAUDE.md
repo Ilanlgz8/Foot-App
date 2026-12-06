@@ -210,6 +210,8 @@ Historique complet de chaque problème/correction : `docs/HISTORIQUE.md` (dépla
 
 - **Barre du bas (04/12)** : Accueil · Matchs · [orb Direct] · Classement · Pronos (`TABS_LEFT`/`TABS_RIGHT`, navbar.jsx). « Matchs » reste allumé sur /matchs ET /resultats ; sélecteur Programme | Résultats en haut des 2 pages (`MatchsSwitch.jsx`, mobile uniquement, style `.hubSeg`). Pronos : icône Tabler `trophy`. Menu du haut (ordinateur) inchangé (`NAV`).
 
+- **Minute du direct + Programme (06/12)** : la minute suit le CHRONO ESPN — repères locaux (kickoffAt/half2Start) gardés seulement s'ils sont à ≤ 3 min de ce chrono (relevé de moins de 3 min), sinon ignorés dans `calcMinute` et recalés dans useLiveMinute (`setKickoffAt(..., { force: true })`). Chrono à 0 → « Débute », ou « Retardé » si l'heure prévue est passée de 5 min ; `STATUS_DELAYED` → « Retardé ». Cas réel : Man United – Coventry, 1 h 35 de retard, « 90+67' » au lieu de 53' (tests dans matchUtils.test.js). Programme : jamais un match dont le coup d'envoi date de > 3 h (`kickoffLongPast`, Match.jsx) ; une copie de secours (FD.org injoignable ou serveur `X-Cache: STALE`) n'est plus prise pour une donnée fraîche (`notUpToDate`, useMatchs.js : pas de réécriture disque, nouvel essai 90 s) ; match commencé non terminé dans les 36 h → revérification toutes les 2 min.
+
 ## Conventions
 - Noms français partout dans l'UI
 - `translateTeam(name)` pour tout nom d'équipe affiché

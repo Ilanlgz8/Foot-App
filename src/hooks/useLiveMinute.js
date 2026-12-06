@@ -1049,6 +1049,25 @@ async function _doPollESPN(matches, queryClient, forceFresh = false) {
         if (mins != null) setHalf2Start(mid, now - Math.max(0, mins - 46) * 60_000)
       }
 
+      // ── Repères recalés sur le chrono ESPN (06/12) ──
+      // Match retardé (Man United – Coventry, 1 h 35 de retard) ou app ouverte en cours de match :
+      // un repère posé à partir de l'heure PRÉVUE peut être faux de plusieurs dizaines de minutes
+      // (« 90+67' » au lieu de 53'). Le chrono ESPN qu'on vient de recevoir fait foi : écart > 3 min
+      // → on recale le repère dessus.
+      if (safeStatus === 'STATUS_IN_PROGRESS') {
+        const mins = parseClockMins(espnClock)
+        const DRIFT_MS = 3 * 60_000
+        if (mins != null && mins > 0) {
+          if ((safePeriod ?? 1) === 1 && prevState.kickoffAt) {
+            const expected = now - mins * 60_000
+            if (Math.abs(prevState.kickoffAt - expected) > DRIFT_MS) setKickoffAt(mid, expected, { force: true })
+          } else if (safePeriod === 2 && prevState.half2Start && mins >= 46) {
+            const expected = now - (mins - 46) * 60_000
+            if (Math.abs(prevState.half2Start - expected) > DRIFT_MS) setHalf2Start(mid, expected)
+          }
+        }
+      }
+
       // ── Garde : STATUS_FINAL_AET/PEN sans avoir jamais vu la prolongation ──
       // Retour utilisateur : pendant la pause juste avant le début de la
       // prolongation (90min+arrêts), le match a été affiché "Terminé" pendant

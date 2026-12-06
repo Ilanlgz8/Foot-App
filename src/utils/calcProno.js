@@ -843,6 +843,7 @@ function parseMinuteValue(minute) {
   if (minute == null)        return 0
   if (typeof minute === 'number') return minute
   if (minute === 'Débute')   return 0
+  if (minute === 'Retardé')  return 0    // coup d'envoi retardé (06/12) : pas commencé
   if (minute === 'MT')       return 45
   if (minute === 'Pause')    return 90   // pause avant prolongations
   if (minute === 'Prolongation') return 105

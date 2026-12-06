@@ -178,10 +178,10 @@ export function setHalf2Start(matchId, half2Start) {
 /**
  * Mémorise le timestamp exact du coup d'envoi réel.
  */
-export function setKickoffAt(matchId, kickoffAt) {
+export function setKickoffAt(matchId, kickoffAt, { force = false } = {}) {
   if (!matchId) return
   const stored = readState(matchId)
-  if (stored.kickoffAt) return
+  if (stored.kickoffAt && !force) return
   stored.kickoffAt = kickoffAt
   localStorage.setItem(key(matchId), JSON.stringify(stored))
 }
