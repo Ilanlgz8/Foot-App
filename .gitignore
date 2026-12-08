@@ -33,3 +33,6 @@ dist-ssr
 .netlify
 
 cf-worker/dist-worker
+
+# Réglages locaux de Claude Code (propres à chaque machine)
+.claude/settings.local.json
