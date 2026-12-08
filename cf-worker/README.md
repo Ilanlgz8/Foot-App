@@ -7,6 +7,15 @@ détection (but/carton/KO/mi-temps/fin), gratuitement, et n'appelle Vercel que
 pour la partie réellement coûteuse en CPU (envoi push chiffré par abonné),
 uniquement quand il y a vraiment quelque chose à notifier.
 
+## Déploiement automatique (depuis le 08/12)
+
+Le Worker est déployé **automatiquement par GitHub Actions** à chaque merge sur `main`, une fois
+les checks verts (job « Déployer le Worker », `.github/workflows/ci.yml`). Plus besoin de lancer
+`npm run deploy` à la main. Réglages côté GitHub (Settings → Secrets and variables → Actions) :
+secrets `CLOUDFLARE_API_TOKEN` (token « Edit Cloudflare Workers ») et `CLOUDFLARE_ACCOUNT_ID`,
+variable `ENABLE_WORKER_DEPLOY` = `true`. La procédure manuelle ci-dessous reste valable en secours
+(par exemple si GitHub Actions est en panne) ; retour arrière : `npx wrangler rollback`.
+
 ## Déploiement (une seule fois)
 
 1. **Compte Cloudflare** (gratuit) : https://dash.cloudflare.com/sign-up si pas
