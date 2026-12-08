@@ -1,0 +1,90 @@
+# Usine logicielle StatFootix (08/12) — même principe que le TD :
+#   PR ou push sur main → vérifications (front + Worker)
+#   push sur main uniquement, si tout est vert → déploiement du Worker Cloudflare
+# Le front, lui, est déployé par Vercel (preview sur chaque PR, prod sur main).
+name: CI
+
+on:
+  pull_request:
+    branches: [main]
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+jobs:
+  front:
+    name: Front (lint, format, tests, build)
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - name: Installer les dépendances
+        run: npm ci
+      - name: Lint
+        run: npm run lint
+      - name: Format
+        run: npm run format:check
+      - name: Tests
+        run: npm test
+      - name: Build
+        run: npm run build
+
+  worker:
+    name: Worker (build sans déployer)
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    defaults:
+      run:
+        working-directory: cf-worker
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: cf-worker/package-lock.json
+      - name: Installer les dépendances
+        run: npm ci
+      - name: Construire le Worker (dry-run)
+        run: npx wrangler deploy --dry-run --outdir dist-worker
+
+  deploy-worker:
+    name: Déployer le Worker
+    needs: [front, worker]
+    # Jamais sur une PR : uniquement après un merge sur main, et seulement une fois la variable
+    # ENABLE_WORKER_DEPLOY=true créée (Settings → Secrets and variables → Actions → Variables).
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main' && vars.ENABLE_WORKER_DEPLOY == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    concurrency:
+      group: deploy-worker
+      cancel-in-progress: false
+    environment: production
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: cf-worker/package-lock.json
+      - name: Installer les dépendances
+        working-directory: cf-worker
+        run: npm ci
+      - name: Déployer sur Cloudflare
+        uses: cloudflare/wrangler-action@v3
+        with:
+          apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          accountId: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          workingDirectory: cf-worker
+          command: deploy

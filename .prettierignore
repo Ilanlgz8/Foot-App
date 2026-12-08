@@ -1,0 +1,9 @@
+dist
+node_modules
+cf-worker/node_modules
+package-lock.json
+cf-worker/package-lock.json
+deno.lock
+public
+docs
+*.md
