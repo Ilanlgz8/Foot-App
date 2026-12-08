@@ -29,8 +29,9 @@ de la branche courante par rapport à `main`.
 5. **Honnêteté.** Toute affirmation (« vérifié », « testé », « ESPN donne X ») est-elle réellement
    vérifiée ? Signale ce qui est supposé et présenté comme sûr.
 6. **Vérifications automatiques** quand il y a du code : `npm run lint`, `npm run format:check`,
-   `npm test`, `npm run build` (et `node --check` sur les fichiers de `api/` et `cf-worker/src/`). Ne
-   modifie aucun fichier : tu relis, tu ne corriges pas.
+   `npm test`, `npm run build` (et `node --check` sur les fichiers de `api/` et `cf-worker/src/`). Bash en
+   **lecture seule** : aucune commande qui modifie un fichier, change de branche, commit ou push. Tu
+   relis, tu ne corriges pas.
 
 ## Ta réponse
 

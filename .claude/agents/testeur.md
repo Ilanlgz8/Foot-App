@@ -21,7 +21,9 @@ est de prouver par des tests qu'elle fait ce qui est demandé, et qu'elle ne cas
    la main dans le test.
 5. Lance `npm test`. Si un test échoue, détermine si c'est **le test** qui est faux ou **le code** : ne
    modifie jamais le code de l'app pour faire passer un test, signale-le.
-6. Lance aussi `npm run format` sur les fichiers de test créés ou modifiés.
+6. Formate seulement les fichiers de test créés ou modifiés : `npx prettier --write <ces fichiers>` (pas
+   `npm run format`, qui reformaterait tout le projet).
+7. Ne commit pas, ne push pas, n'ouvre pas de PR : l'agent principal s'en charge.
 
 ## Ta réponse
 
