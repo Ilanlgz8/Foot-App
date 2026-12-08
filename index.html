@@ -58,51 +58,35 @@
     <!-- Thème (17/11) : posé avant le premier affichage pour éviter tout flash. « sobre » par défaut,
          « neon » = style d'origine (choix dans Profil > Thème, gardé dans localStorage `sf_theme`). -->
     <script>
-      ;(function () {
+      (function () {
         var t = 'sobre'
-        try {
-          t = localStorage.getItem('sf_theme') || 'sobre'
-        } catch (e) {}
+        try { t = localStorage.getItem('sf_theme') || 'sobre' } catch (e) {}
         document.documentElement.setAttribute('data-theme', t === 'neon' ? 'neon' : 'sobre')
         if (t === 'jaune') document.documentElement.setAttribute('data-odds', 'jaune')
       })()
     </script>
     <script>
-      window.addEventListener(
-        'error',
-        function (e) {
-          var t = e.target
-          if (!t || t.tagName !== 'SCRIPT') return
-          if (sessionStorage.getItem('sfModuleRetry')) return
-          sessionStorage.setItem('sfModuleRetry', '1')
-          Promise.resolve()
-            .then(function () {
-              if (!('serviceWorker' in navigator)) return
-              return navigator.serviceWorker.getRegistrations().then(function (regs) {
-                return Promise.all(
-                  regs.map(function (r) {
-                    return r.unregister()
-                  }),
-                )
-              })
+      window.addEventListener('error', function (e) {
+        var t = e.target
+        if (!t || t.tagName !== 'SCRIPT') return
+        if (sessionStorage.getItem('sfModuleRetry')) return
+        sessionStorage.setItem('sfModuleRetry', '1')
+        Promise.resolve()
+          .then(function () {
+            if (!('serviceWorker' in navigator)) return
+            return navigator.serviceWorker.getRegistrations().then(function (regs) {
+              return Promise.all(regs.map(function (r) { return r.unregister() }))
             })
-            .then(function () {
-              if (!('caches' in window)) return
-              return caches.keys().then(function (keys) {
-                return Promise.all(
-                  keys.map(function (k) {
-                    return caches.delete(k)
-                  }),
-                )
-              })
+          })
+          .then(function () {
+            if (!('caches' in window)) return
+            return caches.keys().then(function (keys) {
+              return Promise.all(keys.map(function (k) { return caches.delete(k) }))
             })
-            .catch(function () {})
-            .then(function () {
-              location.reload()
-            })
-        },
-        true,
-      )
+          })
+          .catch(function () {})
+          .then(function () { location.reload() })
+      }, true)
     </script>
     <script type="module" src="/src/main.jsx"></script>
   </body>

@@ -7,3 +7,5 @@ deno.lock
 public
 docs
 *.md
+# Scripts inline dont l'empreinte sha256 est figée dans la CSP de vercel.json : ne JAMAIS reformater
+index.html
