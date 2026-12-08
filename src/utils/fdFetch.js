@@ -76,7 +76,7 @@ async function withSharpCrests(res) {
   // quand il n'y a rien à corriger : écussons basse résolution, puis statuts
   // de match invalides.
   return new Response(repairFdBody(overrideCrestUrls(text)), {
-    status:     res.status,
+    status: res.status,
     statusText: res.statusText,
     headers,
   })
@@ -97,7 +97,11 @@ export async function fdFetch(url, options = {}) {
   // fraîcheur reste gérée par Redis (serveur, partagé) + localStorage
   // (client, résilience hors-ligne) — les 2 couches déjà testées.
   try {
-    const res = await fetch(url, { cache: 'no-store', ...options, signal: options.signal ?? AbortSignal.timeout(15000) })
+    const res = await fetch(url, {
+      cache: 'no-store',
+      ...options,
+      signal: options.signal ?? AbortSignal.timeout(15000),
+    })
     // Réponses en erreur (429/403 du garde-fou, 5xx) : renvoyées telles quelles,
     // sans toucher au corps — elles ne contiennent aucun écusson, et les
     // appelants gèrent déjà ces cas à l'identique depuis toujours.
@@ -121,7 +125,7 @@ export async function fdFetch(url, options = {}) {
 export function fdUrl(rawPath) {
   const sep = rawPath.indexOf('?')
   if (sep >= 0) {
-    const p = rawPath.slice(4, sep)  // supprime '/api' → '/v4/...'
+    const p = rawPath.slice(4, sep) // supprime '/api' → '/v4/...'
     const q = rawPath.slice(sep + 1) // query string brut, virgules préservées
     return `/api/football?apiPath=${encodeURIComponent(p)}&${q}`
   }

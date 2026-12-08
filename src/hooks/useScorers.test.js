@@ -16,7 +16,9 @@ const NOW = new Date('2026-11-04T23:30:00Z').getTime()
 const at = (iso, extra = {}) => ({ utcDate: iso, status: 'FINISHED', ...extra })
 
 describe('scorersUpdateDue', () => {
-  beforeEach(() => { savedAt = null })
+  beforeEach(() => {
+    savedAt = null
+  })
 
   it('faux sans aucun match terminé récent', () => {
     expect(scorersUpdateDue([], 'CL', [], NOW)).toBe(false)
@@ -28,7 +30,7 @@ describe('scorersUpdateDue', () => {
     expect(scorersUpdateDue([at('2026-11-04T20:00:00Z')], 'CL', [], NOW)).toBe(true)
   })
 
-  it("faux une fois la copie récupérée APRÈS la fin (lastUpdated FD.org)", () => {
+  it('faux une fois la copie récupérée APRÈS la fin (lastUpdated FD.org)', () => {
     savedAt = new Date('2026-11-04T22:10:00Z').getTime()
     const m = at('2026-11-04T20:00:00Z', { lastUpdated: '2026-11-04T22:00:00Z' })
     expect(scorersUpdateDue([m], 'CL', [], NOW)).toBe(false)
@@ -43,7 +45,14 @@ describe('scorersUpdateDue', () => {
 
   it('un match reporté ne bloque pas la mise à jour', () => {
     savedAt = new Date('2026-11-04T19:00:00Z').getTime()
-    expect(scorersUpdateDue([at('2026-11-04T20:00:00Z')], 'CL', [{ utcDate: '2026-11-04T20:00:00Z', status: 'POSTPONED' }], NOW)).toBe(true)
+    expect(
+      scorersUpdateDue(
+        [at('2026-11-04T20:00:00Z')],
+        'CL',
+        [{ utcDate: '2026-11-04T20:00:00Z', status: 'POSTPONED' }],
+        NOW,
+      ),
+    ).toBe(true)
   })
 
   it('sans copie locale : vrai seulement si le jour s’est fini il y a moins de 8h', () => {

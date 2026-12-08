@@ -11,20 +11,35 @@ function icsDate(d) {
   return `${d.getUTCFullYear()}${pad(d.getUTCMonth() + 1)}${pad(d.getUTCDate())}T${pad(d.getUTCHours())}${pad(d.getUTCMinutes())}00Z`
 }
 // Échappement iCalendar (RFC 5545) : \ ; , et retours à la ligne.
-const esc = s => String(s ?? '').replace(/\\/g, '\\\\').replace(/;/g, '\\;').replace(/,/g, '\\,').replace(/\r?\n/g, '\\n')
+const esc = s =>
+  String(s ?? '')
+    .replace(/\\/g, '\\\\')
+    .replace(/;/g, '\\;')
+    .replace(/,/g, '\\,')
+    .replace(/\r?\n/g, '\\n')
 
 export function matchEventInfo({ id, homeName, awayName, utcDate, compLabel, channel, venue }) {
   const start = new Date(utcDate)
   if (Number.isNaN(start.getTime())) return null
   const end = new Date(start.getTime() + MATCH_MS)
   const title = `${homeName} – ${awayName}` // sans emoji (23/11, demande utilisateur)
-  const details = [compLabel, channel ? `Diffusion : ${channel}` : null, 'Scores et notifs en direct : statfootix.vercel.app'].filter(Boolean).join('\n')
+  const details = [
+    compLabel,
+    channel ? `Diffusion : ${channel}` : null,
+    'Scores et notifs en direct : statfootix.vercel.app',
+  ]
+    .filter(Boolean)
+    .join('\n')
   return { uid: `match-${id}@statfootix.vercel.app`, title, start, end, details, location: venue || '' }
 }
 
 export function buildIcs(ev) {
   const lines = [
-    'BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//StatFootix//FR', 'CALSCALE:GREGORIAN', 'METHOD:PUBLISH',
+    'BEGIN:VCALENDAR',
+    'VERSION:2.0',
+    'PRODID:-//StatFootix//FR',
+    'CALSCALE:GREGORIAN',
+    'METHOD:PUBLISH',
     'BEGIN:VEVENT',
     `UID:${ev.uid}`,
     `DTSTAMP:${icsDate(new Date())}`,
@@ -33,8 +48,13 @@ export function buildIcs(ev) {
     `SUMMARY:${esc(ev.title)}`,
     `DESCRIPTION:${esc(ev.details)}`,
     ...(ev.location ? [`LOCATION:${esc(ev.location)}`] : []),
-    'BEGIN:VALARM', 'ACTION:DISPLAY', `DESCRIPTION:${esc(ev.title)}`, 'TRIGGER:-PT1H', 'END:VALARM',
-    'END:VEVENT', 'END:VCALENDAR',
+    'BEGIN:VALARM',
+    'ACTION:DISPLAY',
+    `DESCRIPTION:${esc(ev.title)}`,
+    'TRIGGER:-PT1H',
+    'END:VALARM',
+    'END:VEVENT',
+    'END:VCALENDAR',
   ]
   return lines.join('\r\n') + '\r\n'
 }
@@ -57,7 +77,9 @@ export function openIcs(ev) {
   const a = document.createElement('a')
   a.href = url
   a.download = `${ev.title.replace(/[^\p{L}\p{N} -]/gu, '').trim() || 'match'}.ics`
-  document.body.appendChild(a); a.click(); a.remove()
+  document.body.appendChild(a)
+  a.click()
+  a.remove()
   setTimeout(() => URL.revokeObjectURL(url), 30_000)
 }
 
@@ -74,7 +96,12 @@ export function addToCalendar(ev) {
 // « Mon équipe » n'affiche plus le bouton pour ces matchs.
 const ADDED_KEY = 'sf_calendarAdded'
 export function getAddedMatches() {
-  try { const v = JSON.parse(localStorage.getItem(ADDED_KEY) || '{}'); return v && typeof v === 'object' ? v : {} } catch { return {} }
+  try {
+    const v = JSON.parse(localStorage.getItem(ADDED_KEY) || '{}')
+    return v && typeof v === 'object' ? v : {}
+  } catch {
+    return {}
+  }
 }
 export function markAdded(id) {
   try {
@@ -83,6 +110,8 @@ export function markAdded(id) {
     // ménage : on oublie les ajouts de plus de 60 jours
     for (const k of Object.keys(v)) if (Date.now() - v[k] > 60 * 86400000) delete v[k]
     localStorage.setItem(ADDED_KEY, JSON.stringify(v))
-  } catch { /* stockage indisponible */ }
+  } catch {
+    /* stockage indisponible */
+  }
 }
 export const isAdded = id => !!getAddedMatches()[String(id)]

@@ -23,11 +23,29 @@ import { useQueryClient } from '@tanstack/react-query'
 import * as Ably from 'ably'
 import EspnTimerWorker from '../workers/espnTimerWorker.js?worker'
 import {
-  getMatchState, trackMatchState, clearMatchState, clearFtFlags,
-  setKickoffAt, setHalf2Start,
-  clearAllMatchStates, setEspnData, setEspnWorking, recordEspnMiss,
-  getLiveState, setLiveState, markRecentlyFinished, emitMatchStateChange } from '../utils/matchStateTracker'
-import { markLive, markEnded, markPendingKickoff, isTrackedLive, getLiveMatches, purgeStaleTracker } from './liveTracker'
+  getMatchState,
+  trackMatchState,
+  clearMatchState,
+  clearFtFlags,
+  setKickoffAt,
+  setHalf2Start,
+  clearAllMatchStates,
+  setEspnData,
+  setEspnWorking,
+  recordEspnMiss,
+  getLiveState,
+  setLiveState,
+  markRecentlyFinished,
+  emitMatchStateChange,
+} from '../utils/matchStateTracker'
+import {
+  markLive,
+  markEnded,
+  markPendingKickoff,
+  isTrackedLive,
+  getLiveMatches,
+  purgeStaleTracker,
+} from './liveTracker'
 import { ESPN_SLUG_BY_COMP_ID, espnNativeSlug } from '../data/espnSlugs.js'
 import { isNationalTeamComp, isRealFdMatchId, canAnchorHalf2, PENDING_KICKOFF_WINDOW_MS } from '../utils/matchUtils'
 import { normalize, fuzzyTeam } from '../utils/espnSummaryParse'
@@ -79,8 +97,12 @@ const REVERSAL_GRACE_MS = 20 * 60_000
 // fenêtre de grâce à elle seule "débloquait" n'importe quel match VRAIMENT
 // terminé rouvert dans les 20min suivant sa fin, pas seulement un faux FT).
 const LIVE_ISH_STATUSES = new Set([
-  'STATUS_IN_PROGRESS', 'STATUS_HALFTIME', 'STATUS_END_PERIOD',
-  'STATUS_EXTRA_TIME', 'STATUS_OVERTIME', 'STATUS_SHOOTOUT',
+  'STATUS_IN_PROGRESS',
+  'STATUS_HALFTIME',
+  'STATUS_END_PERIOD',
+  'STATUS_EXTRA_TIME',
+  'STATUS_OVERTIME',
+  'STATUS_SHOOTOUT',
 ])
 
 // Cache module-level des scores ESPN (scores + buteurs + stats).
@@ -91,7 +113,7 @@ const espnScoresCache = {}
 // ou le Worker déclenche un autre tick, on l'ignore plutôt que de créer une race
 // condition (stale Redis cache vs fresh ESPN data → régression de score).
 let _pollInProgress = false
-let _pollQueued     = false   // au plus un poll en attente
+let _pollQueued = false // au plus un poll en attente
 // Horodatage du dernier verrou posé — sert à détecter un verrou "fantôme" :
 // sur iOS, un fetch en cours au moment où l'app passe en arrière-plan peut
 // rester gelé (réseau suspendu) tant que l'app n'est pas revenue au premier
@@ -132,10 +154,10 @@ let _pollStartedAt = 0
 // Un seul client Realtime partagé par onglet (pas un par appel du hook) : la
 // connexion websocket Ably est coûteuse à ouvrir/fermer en boucle, et
 // useLiveMinute peut être ré-invoqué à chaque changement de route.
-let _ablyClient        = null
-let _ablyFailed         = false   // Ably non configuré/en erreur → abandon silencieux, aucun impact sur le poll normal
-const _ablySubscribed   = new Map() // matchId → channel
-let _lastAblyWake       = 0
+let _ablyClient = null
+let _ablyFailed = false // Ably non configuré/en erreur → abandon silencieux, aucun impact sur le poll normal
+const _ablySubscribed = new Map() // matchId → channel
+let _lastAblyWake = 0
 const ABLY_WAKE_DEBOUNCE_MS = 2_000 // évite une rafale de re-polls si plusieurs canaux réagissent au même instant
 
 function getAblyClient() {
@@ -149,12 +171,22 @@ function getAblyClient() {
       authCallback: async (data, cb) => {
         try {
           const res = await fetch('/api/vapid-key?ably=1')
-          if (!res.ok) { _ablyFailed = true; cb('Ably non configuré', null); return }
+          if (!res.ok) {
+            _ablyFailed = true
+            cb('Ably non configuré', null)
+            return
+          }
           cb(null, await res.json())
-        } catch (e) { _ablyFailed = true; cb(e, null) }
+        } catch (e) {
+          _ablyFailed = true
+          cb(e, null)
+        }
       },
     })
-  } catch { _ablyFailed = true; return null }
+  } catch {
+    _ablyFailed = true
+    return null
+  }
   return _ablyClient
 }
 
@@ -239,7 +271,7 @@ export { normalize, fuzzyTeam }
  */
 function parseClockMins(clock) {
   if (!clock) return null
-  const parsePart = (str) => {
+  const parsePart = str => {
     const [m, s] = str.split(':')
     const mins = parseInt(m, 10)
     const secs = parseInt(s, 10)
@@ -248,9 +280,9 @@ function parseClockMins(clock) {
   }
   const plusIdx = clock.indexOf('+')
   if (plusIdx === -1) return parsePart(clock)
-  const base  = parsePart(clock.slice(0, plusIdx))
+  const base = parsePart(clock.slice(0, plusIdx))
   const extra = parsePart(clock.slice(plusIdx + 1))
-  return (base == null || extra == null) ? null : base + extra
+  return base == null || extra == null ? null : base + extra
 }
 
 // ─────────────────────────────────────────────
@@ -258,7 +290,7 @@ function parseClockMins(clock) {
 // ─────────────────────────────────────────────
 
 function confirmFt(match, now, queryClient, espnEventId) {
-  const id    = match.id
+  const id = match.id
   setLiveState(id, 'ended', { endedAt: now, espnEventId })
   // Pont Résultats (voir matchStateTracker.js, markRecentlyFinished) — survit
   // à l'éviction du liveTracker 5min plus bas, pour le cas où FD.org met plus
@@ -268,7 +300,9 @@ function confirmFt(match, now, queryClient, espnEventId) {
 
   // Persister le score ESPN pour MatchModal post-match
   if (espnScoresCache[id]) {
-    try { localStorage.setItem(`foot_espn_${id}`, JSON.stringify(espnScoresCache[id])) } catch {}
+    try {
+      localStorage.setItem(`foot_espn_${id}`, JSON.stringify(espnScoresCache[id]))
+    } catch {}
   }
 
   // ⚠️ AJOUT (18/08, demande utilisateur : "Historique" doit refléter la
@@ -300,11 +334,14 @@ function confirmFt(match, now, queryClient, espnEventId) {
 
   // ft: true → stoppe calcMinute, MatchCard passe en "Terminé"
   try {
-    localStorage.setItem(`foot_ms_${id}`, JSON.stringify({
-      ...getMatchState(id),
-      ft:        true,
-      termineAt: now,
-    }))
+    localStorage.setItem(
+      `foot_ms_${id}`,
+      JSON.stringify({
+        ...getMatchState(id),
+        ft: true,
+        termineAt: now,
+      }),
+    )
   } catch {}
   emitMatchStateChange()
 
@@ -465,7 +502,9 @@ function _checkPendingKickoffs(matches, queryClient) {
     // Pré-seeder le cache à 0 si rien encore
     if (!espnScoresCache[match.id]) {
       espnScoresCache[match.id] = {
-        home: 0, away: 0, scorers: [],
+        home: 0,
+        away: 0,
+        scorers: [],
         stats: {
           home: { poss: 0, shots: 0, shotsOnTarget: 0, corners: 0 },
           away: { poss: 0, shots: 0, shotsOnTarget: 0, corners: 0 },
@@ -477,7 +516,9 @@ function _checkPendingKickoffs(matches, queryClient) {
 
   if (changed) {
     queryClient.setQueryData(['espnScores'], { ...espnScoresCache })
-    try { localStorage.setItem('espn_scores_cache', JSON.stringify(espnScoresCache)) } catch {}
+    try {
+      localStorage.setItem('espn_scores_cache', JSON.stringify(espnScoresCache))
+    } catch {}
   }
 }
 
@@ -492,10 +533,10 @@ function _checkPendingKickoffs(matches, queryClient) {
 // pas, et reprennent d'elles-mêmes si le serveur ne publie plus rien (panne).
 // Filet de sécurité : si ESPN annonce la fin depuis SERVER_FT_FALLBACK_MS sans confirmation serveur,
 // le téléphone termine le match lui-même (aucun match ne peut rester bloqué en direct à cause du serveur).
-const SERVER_MANAGED_MS      = 10 * 60_000
-const SERVER_FT_FALLBACK_MS  = 10 * 60_000
+const SERVER_MANAGED_MS = 10 * 60_000
+const SERVER_FT_FALLBACK_MS = 10 * 60_000
 const serverManagedAt = {}
-const espnFinalSince  = {}
+const espnFinalSince = {}
 function isServerManaged(mid) {
   return Date.now() - (serverManagedAt[mid] ?? 0) < SERVER_MANAGED_MS
 }
@@ -510,9 +551,16 @@ function isServerManaged(mid) {
 function noteLegacyFt(kind, match) {
   try {
     const list = JSON.parse(localStorage.getItem('sf_legacy_ft') ?? '[]')
-    list.push({ at: Date.now(), kind, id: String(match?.id ?? ''), name: `${match?.homeTeam?.name ?? '?'} – ${match?.awayTeam?.name ?? '?'}` })
+    list.push({
+      at: Date.now(),
+      kind,
+      id: String(match?.id ?? ''),
+      name: `${match?.homeTeam?.name ?? '?'} – ${match?.awayTeam?.name ?? '?'}`,
+    })
     localStorage.setItem('sf_legacy_ft', JSON.stringify(list.slice(-20)))
-  } catch { /* stockage indisponible */ }
+  } catch {
+    /* stockage indisponible */
+  }
 }
 
 function _runFtSafeguards(matches, now, queryClient) {
@@ -560,11 +608,13 @@ function _runFtSafeguards(matches, now, queryClient) {
     if (pendingFt[mid]) continue
     const ageMin = (now - new Date(lm.utcDate)) / 60_000
     const espnStatus2 = getMatchState(mid).espnStatus
-    const stillGoingPerEspn = (
-      espnStatus2 === 'STATUS_IN_PROGRESS' || espnStatus2 === 'STATUS_HALFTIME' ||
-      espnStatus2 === 'STATUS_END_PERIOD'  || espnStatus2 === 'STATUS_EXTRA_TIME' ||
-      espnStatus2 === 'STATUS_OVERTIME'    || espnStatus2 === 'STATUS_SHOOTOUT'
-    )
+    const stillGoingPerEspn =
+      espnStatus2 === 'STATUS_IN_PROGRESS' ||
+      espnStatus2 === 'STATUS_HALFTIME' ||
+      espnStatus2 === 'STATUS_END_PERIOD' ||
+      espnStatus2 === 'STATUS_EXTRA_TIME' ||
+      espnStatus2 === 'STATUS_OVERTIME' ||
+      espnStatus2 === 'STATUS_SHOOTOUT'
     const limit = stillGoingPerEspn ? 200 : 150
     if (ageMin < limit) continue
     console.log(`[useLiveMinute] match ${mid} > ${limit}min → FT forcé`)
@@ -585,7 +635,9 @@ function _runFtSafeguards(matches, now, queryClient) {
     // Garde âge : ignorer si le match a moins de 85min (faux FT de transition FIFA/FD.org)
     const ageMin3 = (now - new Date(lm.utcDate)) / 60_000
     if (ageMin3 < 85) {
-      console.log(`[useLiveMinute] Safeguard 3 ignoré — FD.org FINISHED mais ${Math.round(ageMin3)}min < 85 (faux FT ?)`)
+      console.log(
+        `[useLiveMinute] Safeguard 3 ignoré — FD.org FINISHED mais ${Math.round(ageMin3)}min < 85 (faux FT ?)`,
+      )
       continue
     }
     // Garde ESPN : si ESPN confirme toujours que le match est en cours, on lui fait confiance.
@@ -596,10 +648,10 @@ function _runFtSafeguards(matches, now, queryClient) {
     const ms3 = getMatchState(mid)
     if (
       ms3.espnStatus === 'STATUS_IN_PROGRESS' ||
-      ms3.espnStatus === 'STATUS_HALFTIME'    ||
-      ms3.espnStatus === 'STATUS_END_PERIOD'  ||
-      ms3.espnStatus === 'STATUS_EXTRA_TIME'  ||
-      ms3.espnStatus === 'STATUS_OVERTIME'    ||
+      ms3.espnStatus === 'STATUS_HALFTIME' ||
+      ms3.espnStatus === 'STATUS_END_PERIOD' ||
+      ms3.espnStatus === 'STATUS_EXTRA_TIME' ||
+      ms3.espnStatus === 'STATUS_OVERTIME' ||
       ms3.espnStatus === 'STATUS_SHOOTOUT'
     ) {
       console.log(`[useLiveMinute] Safeguard 3 ignoré — FD.org FINISHED mais ESPN=${ms3.espnStatus} (priorité ESPN)`)
@@ -680,8 +732,8 @@ async function _doPollESPN(matches, queryClient, forceFresh = false) {
   // Cela permet d'afficher les compos dès que FIFA les publie (~1h avant).
   // ⚠️ Sûr : fifaToEspnStatus() retourne STATUS_SCHEDULED pour Period=0 → pas de faux KO.
   const toTrack = allMatches.filter(m => {
-    const elapsed   = (now - new Date(m.utcDate)) / 60_000
-    const preBuffer = m.competition?.id === 2000 ? -60 : 0   // WC : poll 60min avant
+    const elapsed = (now - new Date(m.utcDate)) / 60_000
+    const preBuffer = m.competition?.id === 2000 ? -60 : 0 // WC : poll 60min avant
     return (elapsed >= preBuffer && elapsed <= 150) || isTrackedLive(m.id)
   })
 
@@ -739,23 +791,31 @@ async function _doPollESPN(matches, queryClient, forceFresh = false) {
     // forceFresh demande au serveur de contourner ce cache pour CET appel
     // précis, sans changer le TTL normal utilisé par tous les autres polls.
     const res = await fetch('/api/fifa-live', {
-      method:  'POST',
+      method: 'POST',
       headers: { 'Content-Type': 'application/json' },
-      body:    JSON.stringify({ matches: toTrack, forceFresh: effectiveForceFresh }),
-      signal:  AbortSignal.timeout(10_000),
+      body: JSON.stringify({ matches: toTrack, forceFresh: effectiveForceFresh }),
+      signal: AbortSignal.timeout(10_000),
     })
 
     if (!res.ok) {
       espnFailStreak++
-      if (espnFailStreak >= 3) { setEspnWorking(false); _wasEspnStruggling = true }
+      if (espnFailStreak >= 3) {
+        setEspnWorking(false)
+        _wasEspnStruggling = true
+      }
       _runFtSafeguards(allMatches, now, queryClient)
       return
     }
 
     espnFailStreak = 0
     setEspnWorking(true)
-    if (_wasEspnStruggling) { _wasEspnStruggling = false; forceFullResync(queryClient) }
-    try { localStorage.setItem('foot_espn_last_poll', String(Date.now())) } catch {}
+    if (_wasEspnStruggling) {
+      _wasEspnStruggling = false
+      forceFullResync(queryClient)
+    }
+    try {
+      localStorage.setItem('foot_espn_last_poll', String(Date.now()))
+    } catch {}
 
     // liveData = { [fdMatchId]: { espnEventId, espnSlug, espnStatus, espnClock, espnPeriod, home, away, scorers, stats, fromCache? } }
     const liveData = await res.json()
@@ -782,13 +842,25 @@ async function _doPollESPN(matches, queryClient, forceFresh = false) {
       if (!match) continue
       const mid = match.id
 
-      const { espnStatus, espnClock, espnPeriod, home, away, scorers, cards, stats, fromCache, homeShootout, awayShootout } = data
+      const {
+        espnStatus,
+        espnClock,
+        espnPeriod,
+        home,
+        away,
+        scorers,
+        cards,
+        stats,
+        fromCache,
+        homeShootout,
+        awayShootout,
+      } = data
 
       // Mémoriser que ce match est visible dans le scoreboard ESPN (sauf si fromCache)
       if (!fromCache) lastSeenInEspn[mid] = now
 
       const prevState = getMatchState(mid)
-      const matchAge  = (now - new Date(match.utcDate)) / 60_000
+      const matchAge = (now - new Date(match.utcDate)) / 60_000
 
       // ── Verrou anti-résurrection post-FT ──────────────────────────────────────
       // BUG CORRIGÉ (constat utilisateur : le widget live disparaît correctement
@@ -878,7 +950,7 @@ async function _doPollESPN(matches, queryClient, forceFresh = false) {
         liveStateInfo.espnEventId != null &&
         data.espnEventId != null &&
         String(liveStateInfo.espnEventId) === String(data.espnEventId) &&
-        (now - (liveStateInfo.endedAt ?? 0)) < REVERSAL_GRACE_MS &&
+        now - (liveStateInfo.endedAt ?? 0) < REVERSAL_GRACE_MS &&
         // ⚠️ AJOUT (05/11, constat utilisateur : app en arrière-plan pendant les fins de match, au
         // retour « 97' » puis retour à « 84' » alors que les matchs étaient finis, restés dans
         // « En direct » jusqu'à fermer/rouvrir l'app). Cause : un poll parti AVANT la mise en veille
@@ -891,7 +963,9 @@ async function _doPollESPN(matches, queryClient, forceFresh = false) {
         LIVE_ISH_STATUSES.has(safeStatus)
       const isFalseEndedReversal = !sv.final && (serverLiftsLock || localFalseEndedReversal)
       if (isFalseEndedReversal) {
-        console.log(`[useLiveMinute] ${serverLiftsLock ? 'Serveur : match en cours' : 'Faux FT corrigé (même espnEventId)'} — match ${mid} — déblocage du verrou anti-résurrection`)
+        console.log(
+          `[useLiveMinute] ${serverLiftsLock ? 'Serveur : match en cours' : 'Faux FT corrigé (même espnEventId)'} — match ${mid} — déblocage du verrou anti-résurrection`,
+        )
         setLiveState(mid, 'live')
         clearFtFlags(mid)
       }
@@ -914,9 +988,7 @@ async function _doPollESPN(matches, queryClient, forceFresh = false) {
       // N'empêche PAS la correction d'un vrai faux FT (bug de la 21e minute
       // déjà corrigé) : dans ce cas le poll correcteur démarre APRÈS termineAt
       // (le faux FT étant déjà passé), donc ce garde le laisse passer normalement.
-      const isStaleFtReversal = prevState.ft === true
-        && prevState.termineAt != null
-        && now < prevState.termineAt
+      const isStaleFtReversal = prevState.ft === true && prevState.termineAt != null && now < prevState.termineAt
 
       // Toujours écrire les données ESPN (pour calcMinute + interpolation)
       setEspnData(mid, { espnClock, espnStatus: safeStatus, espnPeriod: safePeriod })
@@ -935,7 +1007,7 @@ async function _doPollESPN(matches, queryClient, forceFresh = false) {
           ...(cards ? { cards } : {}),
           ...(stats ? { stats } : {}),
           espnEventId: data.espnEventId ?? prev.espnEventId,
-          espnSlug:    data.espnSlug ?? prev.espnSlug,
+          espnSlug: data.espnSlug ?? prev.espnSlug,
         }
         confirmFt(match, now, queryClient, data.espnEventId)
         continue
@@ -957,23 +1029,25 @@ async function _doPollESPN(matches, queryClient, forceFresh = false) {
         // commentaire "Score/buteurs : on fait confiance directement au
         // serveur" en tête de fichier) — api/fifa-live.js gère déjà les
         // annulations VAR et la stabilité des listes de son côté.
-        const safeHomeShootout = (prevCache?.homeShootout != null && homeShootout != null)
-          ? Math.max(homeShootout, prevCache.homeShootout)
-          : (homeShootout ?? prevCache?.homeShootout ?? null)
-        const safeAwayShootout = (prevCache?.awayShootout != null && awayShootout != null)
-          ? Math.max(awayShootout, prevCache.awayShootout)
-          : (awayShootout ?? prevCache?.awayShootout ?? null)
+        const safeHomeShootout =
+          prevCache?.homeShootout != null && homeShootout != null
+            ? Math.max(homeShootout, prevCache.homeShootout)
+            : (homeShootout ?? prevCache?.homeShootout ?? null)
+        const safeAwayShootout =
+          prevCache?.awayShootout != null && awayShootout != null
+            ? Math.max(awayShootout, prevCache.awayShootout)
+            : (awayShootout ?? prevCache?.awayShootout ?? null)
 
         espnScoresCache[mid] = {
-          home:         home,
-          away:         away,
-          scorers:      scorers,
-          cards:        cards,
-          stats:        stats   ?? prevCache?.stats   ?? null,
+          home: home,
+          away: away,
+          scorers: scorers,
+          cards: cards,
+          stats: stats ?? prevCache?.stats ?? null,
           homeShootout: safeHomeShootout,
           awayShootout: safeAwayShootout,
-          espnEventId:  data.espnEventId,
-          espnSlug:     data.espnSlug,
+          espnEventId: data.espnEventId,
+          espnSlug: data.espnSlug,
         }
 
         // ⚠️ AJOUT (demande utilisateur : "faire un système quand y'a un but,
@@ -999,11 +1073,7 @@ async function _doPollESPN(matches, queryClient, forceFresh = false) {
       }
 
       // ── KO détecté (1ère MT, kickoffAt pas encore connu) ──
-      if (
-        safeStatus === 'STATUS_IN_PROGRESS' &&
-        (safePeriod ?? 1) === 1 &&
-        !prevState.kickoffAt
-      ) {
+      if (safeStatus === 'STATUS_IN_PROGRESS' && (safePeriod ?? 1) === 1 && !prevState.kickoffAt) {
         const mins = parseClockMins(espnClock)
         if (mins != null && mins > 0) setKickoffAt(mid, now - mins * 60_000)
       }
@@ -1029,9 +1099,9 @@ async function _doPollESPN(matches, queryClient, forceFresh = false) {
       // Si l'horloge ESPN est vide/inexploitable (rare), repli sur 47min
       // (durée moyenne 45min + arrêts de jeu) plutôt que de ne rien poser.
       if (espnStatus === 'STATUS_HALFTIME' && !prevState.pausedAt) {
-        const koReference   = prevState.kickoffAt ?? new Date(match.utcDate).getTime()
-        const realHalfMins  = parseClockMins(espnClock)
-        const halfMins      = (realHalfMins != null && realHalfMins > 0) ? realHalfMins : 47
+        const koReference = prevState.kickoffAt ?? new Date(match.utcDate).getTime()
+        const realHalfMins = parseClockMins(espnClock)
+        const halfMins = realHalfMins != null && realHalfMins > 0 ? realHalfMins : 47
         const estimatedPausedAt = Math.min(now, koReference + halfMins * 60_000)
         trackMatchState({ ...match, status: 'PAUSED' }, estimatedPausedAt)
       }
@@ -1108,7 +1178,8 @@ async function _doPollESPN(matches, queryClient, forceFresh = false) {
         !alreadyEnded &&
         isTrackedLive(mid) &&
         (espnStatus === 'STATUS_FINAL_AET' || espnStatus === 'STATUS_FINAL_PEN') &&
-        prevState.espnPeriod !== 3 && prevState.espnPeriod !== 4
+        prevState.espnPeriod !== 3 &&
+        prevState.espnPeriod !== 4
       ) {
         delete pendingFt[mid]
         markLive(match)
@@ -1128,7 +1199,7 @@ async function _doPollESPN(matches, queryClient, forceFresh = false) {
       // chemin, on dépendait uniquement des garde-fous de secours.
       // ════════════════════════════════════════════════════════════════════
       if (
-        espnStatus === 'STATUS_FINAL'     ||
+        espnStatus === 'STATUS_FINAL' ||
         espnStatus === 'STATUS_FULL_TIME' ||
         espnStatus === 'STATUS_FINAL_AET' ||
         espnStatus === 'STATUS_FINAL_PEN' ||
@@ -1149,28 +1220,33 @@ async function _doPollESPN(matches, queryClient, forceFresh = false) {
         // un compteur de tab qui redescend n'est pas un scénario réaliste,
         // contrairement au score classique (annulation VAR déjà gérée côté
         // serveur), donc gardé tel quel ici.
-        const ftSafeHomeShootout = (prevCache?.homeShootout != null && homeShootout != null)
-          ? Math.max(homeShootout, prevCache.homeShootout)
-          : (homeShootout ?? prevCache?.homeShootout ?? null)
-        const ftSafeAwayShootout = (prevCache?.awayShootout != null && awayShootout != null)
-          ? Math.max(awayShootout, prevCache.awayShootout)
-          : (awayShootout ?? prevCache?.awayShootout ?? null)
+        const ftSafeHomeShootout =
+          prevCache?.homeShootout != null && homeShootout != null
+            ? Math.max(homeShootout, prevCache.homeShootout)
+            : (homeShootout ?? prevCache?.homeShootout ?? null)
+        const ftSafeAwayShootout =
+          prevCache?.awayShootout != null && awayShootout != null
+            ? Math.max(awayShootout, prevCache.awayShootout)
+            : (awayShootout ?? prevCache?.awayShootout ?? null)
         espnScoresCache[mid] = {
           ...(prevCache ?? {}),
-          home:         home,
-          away:         away,
-          scorers:      scorers,
-          cards:        cards,
-          stats:        stats   ?? prevStats,
+          home: home,
+          away: away,
+          scorers: scorers,
+          cards: cards,
+          stats: stats ?? prevStats,
           homeShootout: ftSafeHomeShootout,
           awayShootout: ftSafeAwayShootout,
-          espnEventId:  data.espnEventId,
-          espnSlug:     data.espnSlug,
+          espnEventId: data.espnEventId,
+          espnSlug: data.espnSlug,
         }
 
         if (espnStatus === 'STATUS_POSTPONED' || espnStatus === 'STATUS_CANCELED') {
           setLiveState(mid, 'ended', { endedAt: now })
-          setTimeout(() => { markEnded(mid); clearMatchState(mid) }, 5 * 60_000)
+          setTimeout(() => {
+            markEnded(mid)
+            clearMatchState(mid)
+          }, 5 * 60_000)
           continue
         }
 
@@ -1187,7 +1263,9 @@ async function _doPollESPN(matches, queryClient, forceFresh = false) {
           }
           espnFinalSince[mid] ??= now
           if (now - espnFinalSince[mid] < SERVER_FT_FALLBACK_MS) continue // on attend la confirmation serveur
-          console.log(`[useLiveMinute] Fin ESPN depuis ${Math.round((now - espnFinalSince[mid]) / 60000)} min sans confirmation serveur → FT local — match ${mid}`)
+          console.log(
+            `[useLiveMinute] Fin ESPN depuis ${Math.round((now - espnFinalSince[mid]) / 60000)} min sans confirmation serveur → FT local — match ${mid}`,
+          )
           delete espnFinalSince[mid]
           noteLegacyFt('fin ESPN sans confirmation serveur (10 min)', match)
           confirmFt(match, now, queryClient, data.espnEventId)
@@ -1216,10 +1294,7 @@ async function _doPollESPN(matches, queryClient, forceFresh = false) {
         // Le score déjà fusionné à comparer est `home`/`away`
         // (déstructurés de `data` en haut de la boucle, voir plus haut).
         const scoresStillTied = home != null && away != null && home === away
-        if (
-          (espnStatus === 'STATUS_FINAL' || espnStatus === 'STATUS_FULL_TIME') &&
-          isKnockout && scoresStillTied
-        ) {
+        if ((espnStatus === 'STATUS_FINAL' || espnStatus === 'STATUS_FULL_TIME') && isKnockout && scoresStillTied) {
           delete pendingFt[mid]
           markLive(match)
           if (!isStaleFtReversal) clearFtFlags(mid)
@@ -1246,9 +1321,10 @@ async function _doPollESPN(matches, queryClient, forceFresh = false) {
           // Override espnStatus → STATUS_IN_PROGRESS pour que calcMinute ne retourne
           // pas null (STATUS_FINAL → null). Si espnClock est vide, on dérive depuis utcDate.
           const ftMins = espnClock ? parseClockMins(espnClock) : null
-          const safeClock = ftMins != null && ftMins > 0
-            ? espnClock
-            : `${Math.max(1, Math.floor((now - new Date(match.utcDate)) / 60_000))}:00`
+          const safeClock =
+            ftMins != null && ftMins > 0
+              ? espnClock
+              : `${Math.max(1, Math.floor((now - new Date(match.utcDate)) / 60_000))}:00`
           // Corriger aussi espnPeriod : espnPeriod peut valoir 3 si FIFA envoie Period=4
           // (faux STATUS_EXTRA_TIME) en même temps que Status=3 (faux FT) → "Prolongations".
           // Estimation depuis matchAge : < 50min = 1ère MT, ≥ 50min = 2ème MT.
@@ -1260,7 +1336,7 @@ async function _doPollESPN(matches, queryClient, forceFresh = false) {
           continue
         }
 
-        const prevScore    = prevCache ? `${prevCache.home}-${prevCache.away}` : null
+        const prevScore = prevCache ? `${prevCache.home}-${prevCache.away}` : null
         const currentScore = `${home}-${away}`
 
         if (prevScore !== null && prevScore !== currentScore) {
@@ -1316,7 +1392,7 @@ async function _doPollESPN(matches, queryClient, forceFresh = false) {
           espnScoresCache[mid] = {
             ...espnScoresCache[mid],
             espnEventId: data.espnEventId,
-            espnSlug:    data.espnSlug,
+            espnSlug: data.espnSlug,
           }
         }
         // FD.org confirme IN_PLAY mais FIFA/ESPN retourne encore SCHEDULED
@@ -1348,18 +1424,20 @@ async function _doPollESPN(matches, queryClient, forceFresh = false) {
     for (const match of toTrack) {
       const mid = match.id
       if (match.status !== 'IN_PLAY' && match.status !== 'PAUSED') continue
-      if (isTrackedLive(mid)) continue          // déjà suivi → ok
+      if (isTrackedLive(mid)) continue // déjà suivi → ok
       if (getLiveState(mid).state === 'ended') continue
       // Initialiser avec le score FD.org si disponible (visible dans le panel)
       if (!espnScoresCache[mid]) {
         espnScoresCache[mid] = {
-          home:    match.score?.fullTime?.home ?? null,
-          away:    match.score?.fullTime?.away ?? null,
+          home: match.score?.fullTime?.home ?? null,
+          away: match.score?.fullTime?.away ?? null,
           scorers: [],
-          stats:   null,
+          stats: null,
         }
       }
-      console.log(`[useLiveMinute] FD.org fallback → markLive match ${mid} (${match.homeTeam?.name} vs ${match.awayTeam?.name})`)
+      console.log(
+        `[useLiveMinute] FD.org fallback → markLive match ${mid} (${match.homeTeam?.name} vs ${match.awayTeam?.name})`,
+      )
       markLive(match)
     }
 
@@ -1398,7 +1476,10 @@ async function _doPollESPN(matches, queryClient, forceFresh = false) {
   } catch (err) {
     console.warn('[useLiveMinute] /api/fifa-live erreur :', err.message)
     espnFailStreak++
-    if (espnFailStreak >= 3) { setEspnWorking(false); _wasEspnStruggling = true }
+    if (espnFailStreak >= 3) {
+      setEspnWorking(false)
+      _wasEspnStruggling = true
+    }
   }
 
   // Safeguards après traitement ESPN
@@ -1406,7 +1487,9 @@ async function _doPollESPN(matches, queryClient, forceFresh = false) {
 
   // Pousser les scores dans React Query
   queryClient.setQueryData(['espnScores'], { ...espnScoresCache })
-  try { localStorage.setItem('espn_scores_cache', JSON.stringify(espnScoresCache)) } catch {}
+  try {
+    localStorage.setItem('espn_scores_cache', JSON.stringify(espnScoresCache))
+  } catch {}
 }
 
 // ── Wrapper avec poll lock ─────────────────────────────────────────────────────
@@ -1431,7 +1514,11 @@ async function pollESPN(matches, queryClient, forceFresh = false) {
     // une écriture de plus, sans incohérence (même donnée ESPN à quelques
     // secondes d'écart).
     if (forceFresh) {
-      console.warn('[useLiveMinute] forceFresh → poll forcé sans attendre le verrou en cours (', Date.now() - _pollStartedAt, 'ms)')
+      console.warn(
+        '[useLiveMinute] forceFresh → poll forcé sans attendre le verrou en cours (',
+        Date.now() - _pollStartedAt,
+        'ms)',
+      )
       _pollInProgress = false
     } else {
       _pollQueued = true
@@ -1439,8 +1526,8 @@ async function pollESPN(matches, queryClient, forceFresh = false) {
     }
   }
   _pollInProgress = true
-  _pollStartedAt  = Date.now()
-  _pollQueued     = false
+  _pollStartedAt = Date.now()
+  _pollQueued = false
   try {
     await _doPollESPN(matches, queryClient, forceFresh)
   } finally {
@@ -1472,9 +1559,7 @@ async function pollESPN(matches, queryClient, forceFresh = false) {
 // On force ici un refetch immédiat, même logique que pour le score.
 function invalidateLiveStatsQueries(queryClient) {
   queryClient.invalidateQueries({
-    predicate: q =>
-      Array.isArray(q.queryKey) &&
-      ['fifaStats', 'espnSummary', 'aflStats'].includes(q.queryKey[0]),
+    predicate: q => Array.isArray(q.queryKey) && ['fifaStats', 'espnSummary', 'aflStats'].includes(q.queryKey[0]),
   })
 }
 
@@ -1501,8 +1586,8 @@ function forceFullResync(queryClient) {
 // ─────────────────────────────────────────────
 
 export function useLiveMinute(matches) {
-  const queryClient  = useQueryClient()
-  const matchesRef   = useRef(matches)
+  const queryClient = useQueryClient()
+  const matchesRef = useRef(matches)
   matchesRef.current = matches
 
   // ── Seed immédiat depuis localStorage au montage ──
@@ -1511,7 +1596,7 @@ export function useLiveMinute(matches) {
     if (Object.keys(espnScoresCache).length > 0) {
       queryClient.setQueryData(['espnScores'], { ...espnScoresCache })
     }
-  // eslint-disable-next-line react-hooks/exhaustive-deps
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [])
 
   // ── ESPN : Web Worker timer (non throttlé même en arrière-plan) ──
@@ -1546,7 +1631,10 @@ export function useLiveMinute(matches) {
 
     try {
       worker = new EspnTimerWorker()
-      worker.onmessage = () => { lastTickAt.t = Date.now(); tick() }
+      worker.onmessage = () => {
+        lastTickAt.t = Date.now()
+        tick()
+      }
     } catch {
       fallbackId = setInterval(tick, 15_000)
     }
@@ -1566,8 +1654,9 @@ export function useLiveMinute(matches) {
     // base est à 45 s. Dès qu'un match est en cours et l'app à l'écran, on interroge toutes les 15 s.
     const liveTickId = setInterval(() => {
       if (document.visibilityState === 'hidden') return
-      const anyLive = (matchesRef.current ?? []).some(m =>
-        m.status === 'IN_PLAY' || m.status === 'PAUSED' || isTrackedLive(m.id))
+      const anyLive = (matchesRef.current ?? []).some(
+        m => m.status === 'IN_PLAY' || m.status === 'PAUSED' || isTrackedLive(m.id),
+      )
       if (anyLive) tick()
     }, 15_000)
 
@@ -1588,14 +1677,17 @@ export function useLiveMinute(matches) {
     const sw = typeof navigator !== 'undefined' ? navigator.serviceWorker : null
     if (!sw) return
     const timers = []
-    const onMsg = (ev) => {
+    const onMsg = ev => {
       if (ev?.data?.type !== 'sf-push') return
       if (document.visibilityState === 'hidden') return
       pollESPN(matchesRef.current, queryClient, true)
       timers.push(setTimeout(() => pollESPN(matchesRef.current, queryClient, true), 6_000))
     }
     sw.addEventListener('message', onMsg)
-    return () => { sw.removeEventListener('message', onMsg); timers.forEach(clearTimeout) }
+    return () => {
+      sw.removeEventListener('message', onMsg)
+      timers.forEach(clearTimeout)
+    }
   }, [queryClient])
 
   // ── Ably : réveil instantané dès qu'un AUTRE utilisateur détecte un changement ──
@@ -1604,9 +1696,7 @@ export function useLiveMinute(matches) {
   // suivis (live ou sur le point de l'être) — pas à tous les matchs du jour,
   // pour ne pas gaspiller de canaux/messages Ably pour rien.
   useEffect(() => {
-    const relevant = matches.filter(m =>
-      m.status === 'IN_PLAY' || m.status === 'PAUSED' || isTrackedLive(m.id)
-    )
+    const relevant = matches.filter(m => m.status === 'IN_PLAY' || m.status === 'PAUSED' || isTrackedLive(m.id))
     const relevantIds = new Set(relevant.map(m => m.id))
 
     // Désabonner les matchs qui ne sont plus pertinents (terminés, etc.)
@@ -1638,7 +1728,9 @@ export function useLiveMinute(matches) {
         // gérée (le poll classique suffit seul).
         channel.subscribe('update', wake)?.catch?.(() => {})
         _ablySubscribed.set(id, channel)
-      } catch { /* Ably indisponible → le poll classique suffit seul */ }
+      } catch {
+        /* Ably indisponible → le poll classique suffit seul */
+      }
     }
   }, [matches, queryClient])
 
@@ -1656,7 +1748,9 @@ export function useLiveMinute(matches) {
   useEffect(() => {
     return () => {
       for (const [, channel] of _ablySubscribed) {
-        try { channel.unsubscribe() } catch {}
+        try {
+          channel.unsubscribe()
+        } catch {}
       }
       _ablySubscribed.clear()
     }
@@ -1833,7 +1927,7 @@ export function useLiveMinute(matches) {
           Array.isArray(q.queryKey) &&
           q.queryKey[0] === 'matches' &&
           q.queryKey[2] === 'FINISHED' &&
-          (now - (q.state.dataUpdatedAt ?? 0)) > 120_000,
+          now - (q.state.dataUpdatedAt ?? 0) > 120_000,
       })
     }
     document.addEventListener('visibilitychange', onVisible)
@@ -1862,7 +1956,7 @@ export function useLiveMinute(matches) {
   // qu'un event iOS se soit déclenché ou non.
   useEffect(() => {
     let lastAlive = Date.now()
-    const GAP_THRESHOLD_MS = 4_000  // > intervalle programmé (2s) : suspension probable
+    const GAP_THRESHOLD_MS = 4_000 // > intervalle programmé (2s) : suspension probable
     const id = setInterval(() => {
       const now = Date.now()
       const gap = now - lastAlive
@@ -1896,7 +1990,9 @@ export function useLiveMinute(matches) {
   const recalibrate = useRef(async () => {
     clearAllMatchStates()
     // 1. Forcer un refetch FD.org → matchesRef se met à jour avec statuts IN_PLAY réels
-    try { await queryClient.refetchQueries({ queryKey: ['todayMatches'] }) } catch {}
+    try {
+      await queryClient.refetchQueries({ queryKey: ['todayMatches'] })
+    } catch {}
     // 2. Attendre un tick que matchesRef.current soit mis à jour par le re-render React
     await new Promise(r => setTimeout(r, 200))
     // 3. Repoll ESPN avec les données fraîches

@@ -27,10 +27,10 @@ export function halftimeLabel(match, now = Date.now()) {
   if (!state.pausedAt) {
     // Mi-temps pas vue en direct (app ouverte pendant la pause) : ESPN gèle son horloge
     // sur la minute réellement jouée → pause ≈ coup d'envoi + cette durée.
-    const koReference  = state.kickoffAt ?? new Date(match.utcDate).getTime()
-    const parsedClock  = parseEspnClock(state.espnClock)
+    const koReference = state.kickoffAt ?? new Date(match.utcDate).getTime()
+    const parsedClock = parseEspnClock(state.espnClock)
     const realHalfMins = parsedClock ? parsedClock.base + (parsedClock.extra ?? 0) : null
-    const halfMins     = (realHalfMins != null && realHalfMins > 0) ? realHalfMins : 47
+    const halfMins = realHalfMins != null && realHalfMins > 0 ? realHalfMins : 47
     const estimatedPausedAt = Math.min(now, koReference + halfMins * 60_000)
     trackMatchState({ ...match, status: 'PAUSED' }, estimatedPausedAt)
     state = getMatchState(match.id)

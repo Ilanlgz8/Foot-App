@@ -7,7 +7,7 @@ import { registerFdCallAttempt } from '../utils/fdSpacingTracker'
 import { fetchLigue3Standings } from '../utils/ligue3'
 
 // Aligné sur le TTL du cache serveur (api/football.js).
-const STALE_MS = 1000 * 60 * 2  // 2min (était 10min) — se met à jour pendant les matchs live
+const STALE_MS = 1000 * 60 * 2 // 2min (était 10min) — se met à jour pendant les matchs live
 
 // ⚠️ RETIRÉ (idée utilisateur : "chaque but met à jour le classement, et dès
 // qu'y'a plus de match en live on garde le classement en cache jusqu'au
@@ -36,7 +36,7 @@ const STALE_MS = 1000 * 60 * 2  // 2min (était 10min) — se met à jour pendan
 // jours où ça joue (comportement actuel inchangé). Défaut à `true` (2min) si
 // l'appelant ne précise rien — comportement identique à avant pour les autres
 // call sites (FavoritesPage, MatchModal) qui n'ont pas cette info sous la main.
-const NO_MATCH_STALE_MS = 1000 * 60 * 60 * 24  // 24h
+const NO_MATCH_STALE_MS = 1000 * 60 * 60 * 24 // 24h
 
 // ⚠️ PAS de minuteur "minuit" dédié ici (tenté puis retiré, 23/07, même
 // jour) : ne sert QUE si la page reste ouverte en continu sans jamais se
@@ -79,7 +79,9 @@ export async function fetchStandingsData(selectedComp) {
         const espnResult = await espnRes.json()
         if ((espnResult.table?.length ?? 0) > 0 || (espnResult.groups?.length ?? 0) > 0) return espnResult
       }
-    } catch { /* → repli suivant */ }
+    } catch {
+      /* → repli suivant */
+    }
     return null
   }
 
@@ -108,7 +110,10 @@ export async function fetchStandingsData(selectedComp) {
   // Ligue 2 et qualifications CAN : absentes de l'offre gratuite football-data.org → directement ESPN.
   if (selectedComp === 'FL2' || selectedComp === 'CANQ' || selectedComp === 'ECQ') {
     const espnResult = await tryEspn()
-    if (espnResult) { writeCache(key, espnResult, STALE_MS); return espnResult }
+    if (espnResult) {
+      writeCache(key, espnResult, STALE_MS)
+      return espnResult
+    }
     const stale = readCacheStale(key)
     if (stale) return stale
     throw new Error('Erreur API')
@@ -116,8 +121,7 @@ export async function fetchStandingsData(selectedComp) {
 
   try {
     const fdResult = await tryFdOrg()
-    const allZeroPlayed = fdResult.table.length > 0
-      && fdResult.table.every(t => (t.playedGames ?? 0) === 0)
+    const allZeroPlayed = fdResult.table.length > 0 && fdResult.table.every(t => (t.playedGames ?? 0) === 0)
     if (allZeroPlayed) {
       const espnResult = await tryEspn()
       const espnHasProgress = espnResult?.table?.some(t => (t.playedGames ?? 0) > 0)
@@ -130,7 +134,10 @@ export async function fetchStandingsData(selectedComp) {
     return fdResult
   } catch (err) {
     const espnResult = await tryEspn()
-    if (espnResult) { writeCache(key, espnResult, STALE_MS); return espnResult }
+    if (espnResult) {
+      writeCache(key, espnResult, STALE_MS)
+      return espnResult
+    }
 
     const stale = readCacheStale(key)
     if (stale) return stale
@@ -199,10 +206,10 @@ export function useStandings(selectedComp, hasMatchToday = true, { live = false 
     // cette fonction, extraction du 28/10) — appelée ici à l'identique,
     // aucun changement de comportement.
     queryFn: () => fetchStandingsData(selectedComp),
-    initialData:          readCacheStale(key) ?? undefined,
+    initialData: readCacheStale(key) ?? undefined,
     initialDataUpdatedAt: getCacheSavedAt(key),
-    staleTime:            hasMatchToday ? STALE_MS : NO_MATCH_STALE_MS,
-    refetchInterval:      live ? 5 * 60_000 : false,
+    staleTime: hasMatchToday ? STALE_MS : NO_MATCH_STALE_MS,
+    refetchInterval: live ? 5 * 60_000 : false,
     // Pas de refetchInterval : voir commentaire en tête de fichier — la mise
     // à jour pendant un match live vient maintenant de l'invalidation
     // événementielle (but/FT, useLiveMinute.js), pas d'un sondage périodique.
@@ -228,14 +235,14 @@ export function useStandings(selectedComp, hasMatchToday = true, { live = false 
   })
 
   return {
-    standings: data?.table  ?? [],
-    groups:    data?.groups ?? [],
-    loading:   isLoading,
+    standings: data?.table ?? [],
+    groups: data?.groups ?? [],
+    loading: isLoading,
     // Voir classifyFetchError (utils/fetchErrors.js) : un 429/403 FD.org est
     // transitoire et déjà géré côté serveur (cache stale + circuit breaker,
     // voir api/football.js) — affiche un message "réessaie plus tard" plutôt
     // que le code HTTP brut ou un silence qui laisserait penser à tort qu'il
     // n'y a aucune donnée.
-    error:     classifyFetchError(error?.message),
+    error: classifyFetchError(error?.message),
   }
 }

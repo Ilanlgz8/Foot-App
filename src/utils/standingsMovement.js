@@ -12,9 +12,13 @@ import { finalScore } from './matchUtils'
 const STARTED = new Set(['FINISHED', 'IN_PLAY', 'PAUSED'])
 const ROUND_GAP_MS = 36 * 3600 * 1000
 
-function teamStats() { return { played: 0, points: 0, gf: 0, ga: 0 } }
+function teamStats() {
+  return { played: 0, points: 0, gf: 0, ga: 0 }
+}
 function addResult(s, gf, ga) {
-  s.played++; s.gf += gf; s.ga += ga
+  s.played++
+  s.gf += gf
+  s.ga += ga
   s.points += gf > ga ? 3 : gf === ga ? 1 : 0
 }
 
@@ -43,29 +47,53 @@ export function computeStandingsMovement(rows, matches, resolveId) {
   const out = new Map()
   if (!rows?.length || !matches?.length) return out
   const idOf = new Map()
-  for (const r of rows) { const id = resolveId(r.team); if (id != null) idOf.set(r.team.id, id) }
+  for (const r of rows) {
+    const id = resolveId(r.team)
+    if (id != null) idOf.set(r.team.id, id)
+  }
   const inTable = new Set(idOf.values())
   // Championnat seulement : les matchs de coupe nationale (isCup, mêlés aux matchs du championnat
   // par useTeamForm) et ceux d'une autre saison ne comptent pas (19/11, Bundesliga sans flèches).
-  const latestSeason = matches.reduce((acc, m) => (m.season?.startDate && m.season.startDate > acc ? m.season.startDate : acc), '')
-  const started = matches.filter(m => STARTED.has(m.status) && !m.isCup
-    && (!latestSeason || !m.season?.startDate || m.season.startDate === latestSeason)
-    && inTable.has(m.homeTeam?.id) && inTable.has(m.awayTeam?.id)
-    && finalScore(m.score).home != null)
+  const latestSeason = matches.reduce(
+    (acc, m) => (m.season?.startDate && m.season.startDate > acc ? m.season.startDate : acc),
+    '',
+  )
+  const started = matches.filter(
+    m =>
+      STARTED.has(m.status) &&
+      !m.isCup &&
+      (!latestSeason || !m.season?.startDate || m.season.startDate === latestSeason) &&
+      inTable.has(m.homeTeam?.id) &&
+      inTable.has(m.awayTeam?.id) &&
+      finalScore(m.score).home != null,
+  )
   if (!started.length) return out
   const round = latestRound(started)
   // Identité de la dernière journée (06/12) : sert à garder les flèches jusqu'à la suivante (voir
   // keepMovementUntilNextRound) même si le recalcul échoue un moment.
   out.roundKey = [...round].map(String).sort().join(',')
 
-  const now = new Map(), nowFinished = new Map(), prev = new Map()
-  const get = (map, id) => { if (!map.has(id)) map.set(id, teamStats()); return map.get(id) }
+  const now = new Map(),
+    nowFinished = new Map(),
+    prev = new Map()
+  const get = (map, id) => {
+    if (!map.has(id)) map.set(id, teamStats())
+    return map.get(id)
+  }
   for (const m of started) {
     const { home, away } = finalScore(m.score)
-    const h = m.homeTeam.id, a = m.awayTeam.id
-    addResult(get(now, h), home, away); addResult(get(now, a), away, home)
-    if (m.status === 'FINISHED') { addResult(get(nowFinished, h), home, away); addResult(get(nowFinished, a), away, home) }
-    if (!round.has(m.id)) { addResult(get(prev, h), home, away); addResult(get(prev, a), away, home) }
+    const h = m.homeTeam.id,
+      a = m.awayTeam.id
+    addResult(get(now, h), home, away)
+    addResult(get(now, a), away, home)
+    if (m.status === 'FINISHED') {
+      addResult(get(nowFinished, h), home, away)
+      addResult(get(nowFinished, a), away, home)
+    }
+    if (!round.has(m.id)) {
+      addResult(get(prev, h), home, away)
+      addResult(get(prev, a), away, home)
+    }
   }
 
   // Ligne officielle ↔ recomptage : avec le direct (cas football-data.org) ou sans (cas ESPN).
@@ -76,8 +104,8 @@ export function computeStandingsMovement(rows, matches, resolveId) {
     const id = idOf.get(r.team.id)
     const withLive = now.get(id) ?? teamStats()
     const finishedOnly = nowFinished.get(id) ?? teamStats()
-    const ref = r.playedGames === withLive.played ? withLive
-      : r.playedGames === finishedOnly.played ? finishedOnly : null
+    const ref =
+      r.playedGames === withLive.played ? withLive : r.playedGames === finishedOnly.played ? finishedOnly : null
     const p = prev.get(id) ?? teamStats()
     if (id != null && ref) consistent.add(r.team.id)
     const adj = ref && typeof r.points === 'number' ? r.points - ref.points : 0
@@ -89,7 +117,7 @@ export function computeStandingsMovement(rows, matches, resolveId) {
   if (consistent.size !== rows.length) return out
 
   prevRows.sort((x, y) => y.points - x.points || y.gd - x.gd || y.gf - x.gf || x.pos - y.pos)
-  prevRows.forEach((r, i) => out.set(r.key, (i + 1) - r.pos))
+  prevRows.forEach((r, i) => out.set(r.key, i + 1 - r.pos))
   return out
 }
 

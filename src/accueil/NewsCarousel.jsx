@@ -33,8 +33,12 @@ export function NewsCarousel({ news, loading, error, perPage = 1 }) {
   // ci-dessus) : swiper à gauche sur le dernier article revient au premier,
   // et inversement — plus naturel qu'un blocage sec en bout de liste.
   const swipe = useSwipe(
-    () => { if (pages > 1) setPage(p => (p + 1) % pages) },
-    () => { if (pages > 1) setPage(p => (p - 1 + pages) % pages) },
+    () => {
+      if (pages > 1) setPage(p => (p + 1) % pages)
+    },
+    () => {
+      if (pages > 1) setPage(p => (p - 1 + pages) % pages)
+    },
   )
 
   return (
@@ -48,13 +52,17 @@ export function NewsCarousel({ news, loading, error, perPage = 1 }) {
               onClick={() => setPage(p => Math.max(0, p - 1))}
               disabled={page_ === 0}
               aria-label="Article précédent"
-            >‹</button>
+            >
+              ‹
+            </button>
             <button
               className="accueil__carouselArrow accueil__carouselArrow--sm"
               onClick={() => setPage(p => Math.min(pages - 1, p + 1))}
               disabled={page_ === pages - 1}
               aria-label="Article suivant"
-            >›</button>
+            >
+              ›
+            </button>
           </div>
         )}
       </div>
@@ -87,14 +95,16 @@ export function NewsCarousel({ news, loading, error, perPage = 1 }) {
         >
           {slice.length === 0 && <p className="accueil__empty">Aucun article disponible.</p>}
           {slice.map((article, idx) => (
-            <a key={article.url} href={article.url}
-              target="_blank" rel="noreferrer" className="accueil__card">
+            <a key={article.url} href={article.url} target="_blank" rel="noreferrer" className="accueil__card">
               {article.image && (
                 <div className="accueil__cardImgWrap">
-                  <img src={article.image} alt={article.title}
+                  <img
+                    src={article.image}
+                    alt={article.title}
                     fetchPriority={idx === 0 ? 'high' : undefined}
                     className="accueil__cardImg"
-                    onError={e => e.currentTarget.style.display = 'none'} />
+                    onError={e => (e.currentTarget.style.display = 'none')}
+                  />
                 </div>
               )}
               <div className="accueil__cardBody">
@@ -104,7 +114,9 @@ export function NewsCarousel({ news, loading, error, perPage = 1 }) {
                 <div className="accueil__cardFooter">
                   <span className="accueil__cardDate">
                     {new Date(article.publishedAt).toLocaleDateString('fr-FR', {
-                      day: '2-digit', month: 'short', year: 'numeric'
+                      day: '2-digit',
+                      month: 'short',
+                      year: 'numeric',
                     })}
                   </span>
                   <span className="accueil__cardLink">Lire l'article →</span>

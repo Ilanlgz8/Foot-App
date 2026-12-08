@@ -11,12 +11,18 @@ export function getTheme() {
   try {
     const v = localStorage.getItem(KEY)
     return THEMES.includes(v) ? v : 'sobre'
-  } catch { return 'sobre' }
+  } catch {
+    return 'sobre'
+  }
 }
 
 export function setTheme(t) {
   const v = THEMES.includes(t) ? t : 'sobre'
-  try { localStorage.setItem(KEY, v) } catch { /* navigation privée : le choix vaut pour la session */ }
+  try {
+    localStorage.setItem(KEY, v)
+  } catch {
+    /* navigation privée : le choix vaut pour la session */
+  }
   const root = document.documentElement
   root.setAttribute('data-theme', v === 'neon' ? 'neon' : 'sobre')
   if (v === 'jaune') root.setAttribute('data-odds', 'jaune')
@@ -30,7 +36,11 @@ export function setTheme(t) {
 const ODDS_KEY = 'sf_cardOdds'
 
 export function getCardOdds() {
-  try { return localStorage.getItem(ODDS_KEY) !== 'off' } catch { return true }
+  try {
+    return localStorage.getItem(ODDS_KEY) !== 'off'
+  } catch {
+    return true
+  }
 }
 
 export function applyCardOdds(show = getCardOdds()) {
@@ -42,6 +52,8 @@ export function setCardOdds(show) {
   try {
     if (show) localStorage.removeItem(ODDS_KEY)
     else localStorage.setItem(ODDS_KEY, 'off')
-  } catch { /* navigation privée : vaut pour la session */ }
+  } catch {
+    /* navigation privée : vaut pour la session */
+  }
   applyCardOdds(show)
 }

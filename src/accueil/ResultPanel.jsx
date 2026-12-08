@@ -28,19 +28,20 @@ function groupByDay(matches) {
 function groupByComp(matches) {
   const groups = {}
   matches.forEach(m => {
-    const key  = m.competition?.id ?? 'other'
+    const key = m.competition?.id ?? 'other'
     const name = m.competition?.name ?? 'Autre'
     // emblem (17/11) : logo du championnat devant son nom (même source que les cartes de match)
-    if (!groups[key]) groups[key] = { name, emblem: compForMatch(m)?.emblem ?? m.competition?.emblem ?? null, matches: [] }
+    if (!groups[key])
+      groups[key] = { name, emblem: compForMatch(m)?.emblem ?? m.competition?.emblem ?? null, matches: [] }
     groups[key].matches.push(m)
   })
   return Object.values(groups).sort((a, b) => a.name.localeCompare(b.name))
 }
 
 function formatDayLabel(dateStr) {
-  const today     = new Date().toISOString().slice(0, 10)
+  const today = new Date().toISOString().slice(0, 10)
   const yesterday = new Date(Date.now() - 864e5).toISOString().slice(0, 10)
-  if (dateStr === today)     return "Aujourd'hui"
+  if (dateStr === today) return "Aujourd'hui"
   if (dateStr === yesterday) return 'Hier'
   return new Date(dateStr).toLocaleDateString('fr-FR', { weekday: 'long', day: 'numeric', month: 'long' })
 }
@@ -55,7 +56,7 @@ function formatDayLabel(dateStr) {
 // `onSeeAll` → page « Tous les résultats », qui réutilise ce même composant sans limite, en grand).
 // Le jour affiché est partagé entre les deux (même clé persistée `accueil_resultDay`).
 export function ResultPanel({ results, loading, view = 'chrono', limit = null, onSeeAll = null }) {
-  const grouped  = groupByDay(results)
+  const grouped = groupByDay(results)
   // ⚠️ BUG CORRIGÉ (constat utilisateur : après avoir navigué jusqu'à un
   // jour précédent (ex: 8 juillet), cliqué sur un match, puis "retour",
   // ce panneau repartait à "Aujourd'hui" au lieu de rester sur le 8 juillet)
@@ -76,30 +77,62 @@ export function ResultPanel({ results, loading, view = 'chrono', limit = null, o
   const foundIdx = currentDayStr != null ? grouped.findIndex(([day]) => day === currentDayStr) : -1
   const dayIndex = foundIdx >= 0 ? foundIdx : 0
 
-  const currentDay     = grouped[dayIndex]
-  const dayLabel       = currentDay ? formatDayLabel(currentDay[0]) : null
+  const currentDay = grouped[dayIndex]
+  const dayLabel = currentDay ? formatDayLabel(currentDay[0]) : null
   const currentMatches = currentDay ? currentDay[1] : []
-  const canGoBack      = dayIndex < grouped.length - 1
-  const canGoForward   = dayIndex > 0
+  const canGoBack = dayIndex < grouped.length - 1
+  const canGoForward = dayIndex > 0
 
-  const goToDayIndex = (i) => {
+  const goToDayIndex = i => {
     const g = grouped[i]
     if (g) setCurrentDayStr(g[0])
   }
 
-  const hiddenCount  = limit != null ? Math.max(0, currentMatches.length - limit) : 0
+  const hiddenCount = limit != null ? Math.max(0, currentMatches.length - limit) : 0
   const shownMatches = hiddenCount > 0 ? currentMatches.slice(0, limit) : currentMatches
   const compGroups = groupByComp(shownMatches)
 
   return (
     <>
       <div className="accueil__resultNav">
-        <button className="accueil__dayArrow" onClick={() => goToDayIndex(dayIndex + 1)} disabled={!canGoBack} aria-label="Jour précédent">
-          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round"><polyline points="15 18 9 12 15 6"/></svg>
+        <button
+          className="accueil__dayArrow"
+          onClick={() => goToDayIndex(dayIndex + 1)}
+          disabled={!canGoBack}
+          aria-label="Jour précédent"
+        >
+          <svg
+            width="20"
+            height="20"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            strokeWidth="2.5"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+          >
+            <polyline points="15 18 9 12 15 6" />
+          </svg>
         </button>
         <span className="accueil__resultNavLabel">{dayLabel ?? '—'}</span>
-        <button className="accueil__dayArrow" onClick={() => goToDayIndex(dayIndex - 1)} disabled={!canGoForward} aria-label="Jour suivant">
-          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round"><polyline points="9 18 15 12 9 6"/></svg>
+        <button
+          className="accueil__dayArrow"
+          onClick={() => goToDayIndex(dayIndex - 1)}
+          disabled={!canGoForward}
+          aria-label="Jour suivant"
+        >
+          <svg
+            width="20"
+            height="20"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            strokeWidth="2.5"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+          >
+            <polyline points="9 18 15 12 9 6" />
+          </svg>
         </button>
       </div>
 
@@ -108,7 +141,9 @@ export function ResultPanel({ results, loading, view = 'chrono', limit = null, o
         {loading && <PanelSkeleton />}
         {!loading && results.length === 0 && (
           <div className="accueil__tickerEmpty">
-            <span className="accueil__tickerEmptyIcon" aria-hidden="true">⚽</span>
+            <span className="accueil__tickerEmptyIcon" aria-hidden="true">
+              ⚽
+            </span>
             <p className="accueil__tickerEmptyTitle">Aucun résultat disponible</p>
           </div>
         )}
@@ -148,7 +183,6 @@ export function ResultPanel({ results, loading, view = 'chrono', limit = null, o
           </button>
         )}
       </div>
-
     </>
   )
 }

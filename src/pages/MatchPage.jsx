@@ -5,25 +5,28 @@
 import { keepParticles, keepTogether, minuteJoiner } from '../utils/nameBreak'
 import { useParams, useNavigate, useLocation } from 'react-router-dom'
 import { formKey } from '../hooks/useTeamForm'
-import { useState, useMemo }       from 'react'
+import { useState, useMemo } from 'react'
 import { useQuery, useQueryClient } from '@tanstack/react-query'
-import { translateTeam }           from '../data/teamNames'
+import { translateTeam } from '../data/teamNames'
 import { withPageTheme, compForMatch, COMPETITION_ESPN_SLUG, MAJOR_LEAGUE_FD_ID } from '../data/competitions'
 import { fetchEspnCompMatches, fetchEspnCupMatches } from '../utils/espnAdapter'
-import { useTeamForm }             from '../hooks/useTeamForm'
+import { useTeamForm } from '../hooks/useTeamForm'
 import { useMatches, useH2HHistory, useLowerDivisionStats } from '../hooks/useMatchs'
-import { useSwipe }                from '../hooks/useSwipe'
+import { useSwipe } from '../hooks/useSwipe'
 import { getMatchThemeVars } from '../data/teamPhotos'
-import { finalScore, mergeScore, isNationalTeamComp, resolveFdTeamId, resolveFdMatchId, buildHeroSubline } from '../utils/matchUtils'
-import { getMatchState } from '../utils/matchStateTracker'
-import { FormDiamonds }            from '../accueil/FormDiamonds'
-import { WatchBadge }              from '../components/WatchBadge'
-import { fdFetch, fdUrl }          from '../utils/fdFetch'
 import {
-  useEspnMatchStats,
-  useFifaStats,
-  useMatchDetail,
-} from '../hooks/useMatchDetail'
+  finalScore,
+  mergeScore,
+  isNationalTeamComp,
+  resolveFdTeamId,
+  resolveFdMatchId,
+  buildHeroSubline,
+} from '../utils/matchUtils'
+import { getMatchState } from '../utils/matchStateTracker'
+import { FormDiamonds } from '../accueil/FormDiamonds'
+import { WatchBadge } from '../components/WatchBadge'
+import { fdFetch, fdUrl } from '../utils/fdFetch'
+import { useEspnMatchStats, useFifaStats, useMatchDetail } from '../hooks/useMatchDetail'
 import { useEspnMatchDetail } from '../hooks/useEspnMatchDetail'
 import { useAflMatchStats } from '../hooks/useApiFootball'
 import {
@@ -62,8 +65,6 @@ import { getBroadcaster } from '../data/broadcasters'
 import { frNum } from '../utils/frNum'
 import { useLiveData } from '../context/LiveProvider'
 
-
-
 // ── Fetch fallback si accès direct par URL ────────────────────────────────────
 // Match introuvable dans les listes déjà chargées → rechercher dans le cache React Query
 // (Accueil, Programme, Résultats… ont pu le charger) avant tout appel réseau.
@@ -79,8 +80,8 @@ function findInQueryCache(queryClient, id) {
 function useMatchData(matchId, initialMatch) {
   const queryClient = useQueryClient()
   return useQuery({
-    queryKey:  ['match', matchId],
-    queryFn:   async () => {
+    queryKey: ['match', matchId],
+    queryFn: async () => {
       // 12/11 (bug constaté : page rechargée par son adresse → chargement infini) : les matchs
       // venant d'ESPN (« espn-NL-401861151 », « espn-PD-cup-401928527 ») n'existent pas chez
       // football-data.org. On les retrouve dans le cache, sinon dans la fenêtre ESPN de leur
@@ -109,7 +110,7 @@ function useMatchData(matchId, initialMatch) {
       return res.json()
     },
     retry: 1,
-    enabled:   !initialMatch && !!matchId,
+    enabled: !initialMatch && !!matchId,
     staleTime: 5 * 60_000,
   })
 }
@@ -123,9 +124,9 @@ function formatTime(utcDate) {
 // ── Hero gradient plein-écran ─────────────────────────────────────────────────
 function MatchPageHero({ match, navigate, hForm, aForm, rawHomeId }) {
   const { espnScores } = useLiveData()
-  const comp       = withPageTheme(compForMatch(match))
-  const homeName   = translateTeam(match.homeTeam?.shortName || match.homeTeam?.name || '?')
-  const awayName   = translateTeam(match.awayTeam?.shortName || match.awayTeam?.name || '?')
+  const comp = withPageTheme(compForMatch(match))
+  const homeName = translateTeam(match.homeTeam?.shortName || match.homeTeam?.name || '?')
+  const awayName = translateTeam(match.awayTeam?.shortName || match.awayTeam?.name || '?')
   // ⚠️ BUG CORRIGÉ (constat utilisateur : après la redirection accélérée
   // LiveMatchPage→MatchPage — voir TERMINE_GRACE_MS dans matchStateTracker.js
   // — les buteurs n'apparaissaient plus et le match n'affichait pas
@@ -139,7 +140,8 @@ function MatchPageHero({ match, navigate, hForm, aForm, rawHomeId }) {
   // cette raison — ce composant était le seul oublié.
   const isFinished = match.status === 'FINISHED' || getMatchState(match.id).ft === true
   // Match à venir (bouton calendrier) : pas commencé et coup d'envoi dans le futur.
-  const isUpcoming = !isFinished && ['SCHEDULED', 'TIMED'].includes(match.status) && new Date(match.utcDate).getTime() > Date.now()
+  const isUpcoming =
+    !isFinished && ['SCHEDULED', 'TIMED'].includes(match.status) && new Date(match.utcDate).getTime() > Date.now()
 
   // Buteurs + cartons — même source/logique que MpMatchStats (cache
   // localStorage persistant si le match a été suivi en live, sinon fetch ESPN
@@ -151,19 +153,19 @@ function MatchPageHero({ match, navigate, hForm, aForm, rawHomeId }) {
   // score peut encore être celui d'avant la fin du match — on fusionne avec
   // le score ESPN persisté par confirmFt() (cachedEspn.home/away, déjà le bon
   // score final) pour ne jamais afficher un score obsolète ici.
-  const fs         = finalScore(match.score)
-  const hs         = mergeScore(cachedEspn?.home, fs.home ?? match.score?.halfTime?.home)
-  const as_        = mergeScore(cachedEspn?.away, fs.away ?? match.score?.halfTime?.away)
+  const fs = finalScore(match.score)
+  const hs = mergeScore(cachedEspn?.home, fs.home ?? match.score?.halfTime?.home)
+  const as_ = mergeScore(cachedEspn?.away, fs.away ?? match.score?.halfTime?.away)
   // Tirs au but / prolongation — même logique que Resultat.jsx et
   // accueil/MatchCard.jsx (mutuellement exclusifs : un match aux tab a
   // duration='PENALTY_SHOOTOUT', pas 'EXTRA_TIME'). Manquait ici : cette page
   // affichait juste "Terminé" sans jamais préciser tab/prolongation.
   const wentToPens = match.score?.duration === 'PENALTY_SHOOTOUT'
-  const wentToAet  = match.score?.duration === 'EXTRA_TIME'
-  const emblem     = comp?.emblem ?? match.competition?.emblem
+  const wentToAet = match.score?.duration === 'EXTRA_TIME'
+  const emblem = comp?.emblem ?? match.competition?.emblem
   // ⚠️ BUG CORRIGÉ (nom de compétition pas en français) — même correction
   // que LiveMatchPage.jsx, voir le commentaire là-bas.
-  const compName   = comp?.name ?? match.competition?.name ?? ''
+  const compName = comp?.name ?? match.competition?.name ?? ''
   // "Journée N · date" sous le nom du championnat — voir buildHeroSubline.
   const heroSubline = buildHeroSubline(match)
   // (plus de dégradé plein injecté ici : depuis le passage en panneau
@@ -185,9 +187,15 @@ function MatchPageHero({ match, navigate, hForm, aForm, rawHomeId }) {
   // `score.penalties`/`duration` peuvent manquer et le snapshot local aussi : « (4-1) » ne
   // s'affichait pas sous le 0 – 0 (constat utilisateur, Portugalete–Real Unión).
   const liveEspn = espnScores?.[match?.id]
-  const hPens = mergeScore(mergeScore(match.score?.penalties?.home ?? null, cachedEspn?.homeShootout ?? null), liveEspn?.homeShootout ?? null)
-  const aPens = mergeScore(mergeScore(match.score?.penalties?.away ?? null, cachedEspn?.awayShootout ?? null), liveEspn?.awayShootout ?? null)
-  const pensKnown = hPens != null && aPens != null && (hPens + aPens) > 0
+  const hPens = mergeScore(
+    mergeScore(match.score?.penalties?.home ?? null, cachedEspn?.homeShootout ?? null),
+    liveEspn?.homeShootout ?? null,
+  )
+  const aPens = mergeScore(
+    mergeScore(match.score?.penalties?.away ?? null, cachedEspn?.awayShootout ?? null),
+    liveEspn?.awayShootout ?? null,
+  )
+  const pensKnown = hPens != null && aPens != null && hPens + aPens > 0
   // ⚠️ BUG CORRIGÉ (constat utilisateur : le déroulement buts/cartons
   // n'affichait QUE les buts marqués pendant qu'il regardait le match — les
   // buts marqués après qu'il s'est endormi/a fermé l'app manquaient) : un
@@ -204,13 +212,9 @@ function MatchPageHero({ match, navigate, hForm, aForm, rawHomeId }) {
   // en priorité — cachedEspn ne sert plus que de repli si ce fetch échoue
   // (offline, ESPN indispo). React Query dédup/cache déjà cet appel
   // (staleTime 1h), donc aucun coût réseau superflu à chaque ouverture.
-  const { espnData: fetchedEspn } = useEspnMatchDetail(
-    isFinished ? match : null,
-    match?.competition?.id,
-    isFinished
-  )
+  const { espnData: fetchedEspn } = useEspnMatchDetail(isFinished ? match : null, match?.competition?.id, isFinished)
   const espnScorers = (fetchedEspn?.scorers?.length ? fetchedEspn.scorers : cachedEspn?.scorers) ?? []
-  const espnCards   = (fetchedEspn?.cards?.length   ? fetchedEspn.cards   : cachedEspn?.cards)   ?? []
+  const espnCards = (fetchedEspn?.cards?.length ? fetchedEspn.cards : cachedEspn?.cards) ?? []
   // Buts + cartons fusionnés et triés par minute (même logique que le Fil du
   // match dans l'onglet Statistiques, sans les remplacements — le hero reste
   // compact). Uniquement ici (page Résultat) : demande explicite de
@@ -226,7 +230,10 @@ function MatchPageHero({ match, navigate, hForm, aForm, rawHomeId }) {
   const espnSubs = fetchedEspn?.subs ?? []
   const [showSubs, toggleSubs] = useShowSubs(match.id)
   const { home: homeEvents, away: awayEvents } = buildMatchEvents({
-    espnScorers, espnCards, espnSubs: showSubs ? espnSubs : [], homeId: rawHomeId ?? match.homeTeam?.id,
+    espnScorers,
+    espnCards,
+    espnSubs: showSubs ? espnSubs : [],
+    homeId: rawHomeId ?? match.homeTeam?.id,
   })
 
   // Blason (club, pas de cercle forcé) vs drapeau (pays, cercle) — voir index.css
@@ -247,15 +254,32 @@ function MatchPageHero({ match, navigate, hForm, aForm, rawHomeId }) {
       {/* 22/11 : Retour à gauche, actions à droite — Partager (match terminé) ou Ajouter au
           calendrier (match à venir). Voir MatchActions.jsx. */}
       <div className="lmp__heroTopBar">
-        <button className="lmp__heroBack" onClick={() => navigate(-1)}>‹ Retour</button>
+        <button className="lmp__heroBack" onClick={() => navigate(-1)}>
+          ‹ Retour
+        </button>
         <div className="lmp__heroActions">
           {isFinished ? (
-            <ShareMatchButton match={match} homeName={homeName} awayName={awayName}
-              homeCrest={match.homeTeam?.crest} awayCrest={match.awayTeam?.crest}
-              hs={hs} as={as_} scorers={espnScorers} cards={espnCards} isFinished compName={compName} />
+            <ShareMatchButton
+              match={match}
+              homeName={homeName}
+              awayName={awayName}
+              homeCrest={match.homeTeam?.crest}
+              awayCrest={match.awayTeam?.crest}
+              hs={hs}
+              as={as_}
+              scorers={espnScorers}
+              cards={espnCards}
+              isFinished
+              compName={compName}
+            />
           ) : isUpcoming ? (
-            <CalendarMatchButton match={match} homeName={homeName} awayName={awayName} compName={compName}
-              channel={getBroadcaster(match)?.name ?? null} />
+            <CalendarMatchButton
+              match={match}
+              homeName={homeName}
+              awayName={awayName}
+              compName={compName}
+              channel={getBroadcaster(match)?.name ?? null}
+            />
           ) : null}
         </div>
       </div>
@@ -281,35 +305,40 @@ function MatchPageHero({ match, navigate, hForm, aForm, rawHomeId }) {
           // `tint3` / `tintStops` : voir LiveMatchPage.jsx (3e couleur et
           // positions des arrêts du dégradé, toutes deux optionnelles).
           ...(comp?.tint3 ? { '--lmp-comp3': comp.tint3 } : {}),
-          ...(comp?.tintStops ? {
-            '--lmp-stop-base': comp.tintStops.base,
-            '--lmp-stop-c2':   comp.tintStops.c2,
-            '--lmp-stop-c3':   comp.tintStops.c3,
-          } : {}),
+          ...(comp?.tintStops
+            ? {
+                '--lmp-stop-base': comp.tintStops.base,
+                '--lmp-stop-c2': comp.tintStops.c2,
+                '--lmp-stop-c3': comp.tintStops.c3,
+              }
+            : {}),
           ...(comp?.tintPearl != null ? { '--lmp-pearl': comp.tintPearl } : {}),
         }}
       >
-      <span className="lmp__heroTintB" aria-hidden="true" />
-      <span className="lmp__heroTintC" aria-hidden="true" />
+        <span className="lmp__heroTintB" aria-hidden="true" />
+        <span className="lmp__heroTintC" aria-hidden="true" />
 
-      {/* Bandeau : championnat à gauche, statut du match à droite */}
-      <div className="mp__hero__top lmp__heroTop">
-        <div className="mp__hero__comp lmp__heroComp">
-          {emblem && (
-            <span
-              className="lmp__heroCompIcon"
-              /* ⚠️ data-opaque/emblemBg manquaient ici alors qu'ils existaient
+        {/* Bandeau : championnat à gauche, statut du match à droite */}
+        <div className="mp__hero__top lmp__heroTop">
+          <div className="mp__hero__comp lmp__heroComp">
+            {emblem && (
+              <span
+                className="lmp__heroCompIcon"
+                /* ⚠️ data-opaque/emblemBg manquaient ici alors qu'ils existaient
                  déjà sur la carte "Match du jour" : les logos à fond plein
                  (Ligue 1, Premier League, Serie A) se retrouvaient donc dans
                  une pastille blanche sur CES pages — un carré de couleur dans
                  un carré blanc, le défaut corrigé ailleurs mais pas ici. */
-              data-opaque={comp?.emblemOpaque ? '1' : undefined}
-              style={{ ...(comp?.emblemBg ? { background: comp.emblemBg } : {}), ...(comp?.emblemHeroHeight ? { height: comp.emblemHeroHeight, maxWidth: 'none' } : {}) }}
-            >
-              <img src={emblem} alt="" />
-            </span>
-          )}
-          {/* ⚠️ AJOUT (05/09, constat utilisateur : "sur ces pages j'ai
+                data-opaque={comp?.emblemOpaque ? '1' : undefined}
+                style={{
+                  ...(comp?.emblemBg ? { background: comp.emblemBg } : {}),
+                  ...(comp?.emblemHeroHeight ? { height: comp.emblemHeroHeight, maxWidth: 'none' } : {}),
+                }}
+              >
+                <img src={emblem} alt="" />
+              </span>
+            )}
+            {/* ⚠️ AJOUT (05/09, constat utilisateur : "sur ces pages j'ai
               l'impression qu'il manque quelque chose"). Ce qui manquait est
               QUAND le match se joue : depuis que "Terminé" a remplacé la date
               au centre, plus rien n'indiquait ni le jour ni la journée de
@@ -319,12 +348,12 @@ function MatchPageHero({ match, navigate, hForm, aForm, rawHomeId }) {
               supplémentaire. La journée peut manquer (un match sourcé ESPN n'a
               pas toujours `matchday`) : la ligne se réduit alors à la date, et
               disparaît complètement si les deux manquent. */}
-          <span className="lmp__heroCompCol">
-            <span className="mp__hero__compName lmp__heroCompName">{compName}</span>
-            {heroSubline && <span className="lmp__heroCompSub">{heroSubline}</span>}
-          </span>
-        </div>
-        {/* ⚠️ ÉCHANGÉ avec le statut (03/09, demande utilisateur) : c'est le
+            <span className="lmp__heroCompCol">
+              <span className="mp__hero__compName lmp__heroCompName">{compName}</span>
+              {heroSubline && <span className="lmp__heroCompSub">{heroSubline}</span>}
+            </span>
+          </div>
+          {/* ⚠️ ÉCHANGÉ avec le statut (03/09, demande utilisateur) : c'est le
             DIFFUSEUR qui occupe le coin haut droit, et le statut (date ou
             "Terminé") qui passe au centre, juste au-dessus de l'heure.
             Logique : le statut qualifie l'heure/le score, sa place est collée
@@ -334,129 +363,169 @@ function MatchPageHero({ match, navigate, hForm, aForm, rawHomeId }) {
             fait donc disparaître au passage l'encadré "verre dépoli" qui
             entourait la date ici (fond translucide + bordure), signalé comme
             gênant. */}
-        <WatchBadge match={match} variant="hero" />
-      </div>
-
-      {/* Centre : crests + score/heure */}
-      <div className="mp__hero__mid">
-        <div className="mp__hero__team">
-          {match.homeTeam?.crest
-            ? <div className="mp__hero__crestWrap" data-crest={isWC ? 'country' : 'club'}><img src={match.homeTeam.crest} alt="" className="mp__hero__crest" data-team={match.homeTeam?.name} /></div>
-            : <div className="mp__hero__crestFb">{homeName?.[0] ?? ''}</div>}
-          <span className="mp__hero__name">{homeName}</span>
-          <FormDiamonds form={hForm} />
+          <WatchBadge match={match} variant="hero" />
         </div>
 
-        <div className="mp__hero__center">
-          {/* Statut AU-DESSUS de l'heure/du score, sans cadre — même
+        {/* Centre : crests + score/heure */}
+        <div className="mp__hero__mid">
+          <div className="mp__hero__team">
+            {match.homeTeam?.crest ? (
+              <div className="mp__hero__crestWrap" data-crest={isWC ? 'country' : 'club'}>
+                <img src={match.homeTeam.crest} alt="" className="mp__hero__crest" data-team={match.homeTeam?.name} />
+              </div>
+            ) : (
+              <div className="mp__hero__crestFb">{homeName?.[0] ?? ''}</div>
+            )}
+            <span className="mp__hero__name">{homeName}</span>
+            <FormDiamonds form={hForm} />
+          </div>
+
+          <div className="mp__hero__center">
+            {/* Statut AU-DESSUS de l'heure/du score, sans cadre — même
               disposition que la minute sur la page du direct. */}
-          {/* Modificateur --ft (04/09, demande utilisateur : "Terminé" en rouge)
+            {/* Modificateur --ft (04/09, demande utilisateur : "Terminé" en rouge)
               plutôt qu'une couleur posée sur .lmp__heroWhenLabel : cette même
               classe sert AUSSI à la date d'un match à venir ("Aujourd'hui",
               "Demain"…), qui n'a aucune raison de passer en rouge. */}
-          {/* 18/11 (demande utilisateur) : avant-match, plus de date au-dessus de l'heure — elle était en
+            {/* 18/11 (demande utilisateur) : avant-match, plus de date au-dessus de l'heure — elle était en
               double avec celle sous le nom du championnat (plus discrète, gardée). « Terminé » reste. */}
-          {isFinished && (
-            <span className="lmp__heroWhenLabel lmp__heroWhenLabel--ft">Terminé</span>
-          )}
-          {isFinished ? (
-            <>
-              <span className="mp__hero__score">{hs} – {as_}</span>
-              {(wentToPens || pensKnown) && hPens != null && aPens != null && (
-                <div className="mp__hero__pensBlock">
-                  <span className="mp__hero__pensLabel">T.A.B</span>
-                  <span className="mp__hero__pensScore">({hPens}-{aPens})</span>
-                </div>
-              )}
-              {wentToAet && (
-                <span className="mp__hero__aet">Après prolong.</span>
-              )}
-            </>
-          ) : (
-            <>
-              <span className="mp__hero__time">{formatTime(match.utcDate)}</span>
-            </>
-          )}
-          {/* ⚠️ AJOUT (28/08, demande utilisateur : "quand les matchs ont
+            {isFinished && <span className="lmp__heroWhenLabel lmp__heroWhenLabel--ft">Terminé</span>}
+            {isFinished ? (
+              <>
+                <span className="mp__hero__score">
+                  {hs} – {as_}
+                </span>
+                {(wentToPens || pensKnown) && hPens != null && aPens != null && (
+                  <div className="mp__hero__pensBlock">
+                    <span className="mp__hero__pensLabel">T.A.B</span>
+                    <span className="mp__hero__pensScore">
+                      ({hPens}-{aPens})
+                    </span>
+                  </div>
+                )}
+                {wentToAet && <span className="mp__hero__aet">Après prolong.</span>}
+              </>
+            ) : (
+              <>
+                <span className="mp__hero__time">{formatTime(match.utcDate)}</span>
+              </>
+            )}
+            {/* ⚠️ AJOUT (28/08, demande utilisateur : "quand les matchs ont
               pas commencé y'a pas le badge alors qu'on le sait d'avance") :
               MatchPage.jsx est justement la page consultée AVANT le coup
               d'envoi (pas seulement une fois le match terminé) — le
               diffuseur est connu dès la programmation de la saison, pas
               besoin d'attendre que le match commence pour l'afficher.
               ⚠️ DÉPLACÉ (03/09) dans le bandeau du haut, voir plus haut. */}
+          </div>
+
+          <div className="mp__hero__team mp__hero__team--away">
+            {match.awayTeam?.crest ? (
+              <div className="mp__hero__crestWrap" data-crest={isWC ? 'country' : 'club'}>
+                <img src={match.awayTeam.crest} alt="" className="mp__hero__crest" data-team={match.awayTeam?.name} />
+              </div>
+            ) : (
+              <div className="mp__hero__crestFb">{awayName?.[0] ?? ''}</div>
+            )}
+            <span className="mp__hero__name">{awayName}</span>
+            <FormDiamonds form={aForm} />
+          </div>
         </div>
 
-        <div className="mp__hero__team mp__hero__team--away">
-          {match.awayTeam?.crest
-            ? <div className="mp__hero__crestWrap" data-crest={isWC ? 'country' : 'club'}><img src={match.awayTeam.crest} alt="" className="mp__hero__crest" data-team={match.awayTeam?.name} /></div>
-            : <div className="mp__hero__crestFb">{awayName?.[0] ?? ''}</div>}
-          <span className="mp__hero__name">{awayName}</span>
-          <FormDiamonds form={aForm} />
-        </div>
-      </div>
-
-      {/* Buts + cartons — sous les noms d'équipe, triés par minute. Avant : ne
+        {/* Buts + cartons — sous les noms d'équipe, triés par minute. Avant : ne
           montrait que les buts ici, et l'onglet Statistiques répétait les
           mêmes buts en y ajoutant les cartons dans le Fil du match → les buts
           apparaissaient deux fois sur la page (signalé par l'utilisateur).
           Le hero montre maintenant la même liste fusionnée (buts+cartons),
           au bon endroit selon la minute. */}
-      {(homeEvents.length > 0 || awayEvents.length > 0) && (
-        <div className="lmp__heroScorers">
-          <div className="lmp__heroScorersHome">
-            {homeEvents.map((e, i, list) => (
-              <span key={e.key} className={`lmp__heroScorerItem${i > 0 && ((e.icon !== '⚽' && list[i - 1].icon === '⚽') || (e.kind === 'sub' && list[i - 1].kind !== 'sub') || (e.kind === 'tab' && list[i - 1].kind !== 'tab')) ? ' lmp__heroScorerItem--sep' : ''}`}>
-                {/* Nom sur plusieurs lignes si besoin, coupé entre les mots ; l'icône reste collée
+        {(homeEvents.length > 0 || awayEvents.length > 0) && (
+          <div className="lmp__heroScorers">
+            <div className="lmp__heroScorersHome">
+              {homeEvents.map((e, i, list) => (
+                <span
+                  key={e.key}
+                  className={`lmp__heroScorerItem${i > 0 && ((e.icon !== '⚽' && list[i - 1].icon === '⚽') || (e.kind === 'sub' && list[i - 1].kind !== 'sub') || (e.kind === 'tab' && list[i - 1].kind !== 'tab')) ? ' lmp__heroScorerItem--sep' : ''}`}
+                >
+                  {/* Nom sur plusieurs lignes si besoin, coupé entre les mots ; l'icône reste collée
                     au 1er mot ; initiale + particules collées au nom ; minute jamais coupée. */}
-                <span className="lmp__heroScorerIcon" aria-hidden="true">{e.kind === 'sub' ? <SubIcon size={15} /> : e.icon}</span>
-                {e.kind === 'sub' ? (
-                  // Remplacement (20/11, maquette validée) : minute à part en gris, entrant en blanc gras ↑ vert,
-                  // sortant en dessous, plus petit et gris, ↓ rouge.
-                  <>
-                    <span className="lmp__heroSubMin">{e.minute}</span>
-                    <span className="lmp__heroScorerText lmp__heroSub">
-                      <span className="lmp__heroSubIn"><i>↑</i>{keepParticles(e.inName)}</span>
-                      <span className="lmp__heroSubOut"><i>↓</i>{keepParticles(e.outName)}</span>
+                  <span className="lmp__heroScorerIcon" aria-hidden="true">
+                    {e.kind === 'sub' ? <SubIcon size={15} /> : e.icon}
+                  </span>
+                  {e.kind === 'sub' ? (
+                    // Remplacement (20/11, maquette validée) : minute à part en gris, entrant en blanc gras ↑ vert,
+                    // sortant en dessous, plus petit et gris, ↓ rouge.
+                    <>
+                      <span className="lmp__heroSubMin">{e.minute}</span>
+                      <span className="lmp__heroScorerText lmp__heroSub">
+                        <span className="lmp__heroSubIn">
+                          <i>↑</i>
+                          {keepParticles(e.inName)}
+                        </span>
+                        <span className="lmp__heroSubOut">
+                          <i>↓</i>
+                          {keepParticles(e.outName)}
+                        </span>
+                      </span>
+                    </>
+                  ) : (
+                    <span className="lmp__heroScorerText">
+                      {keepParticles(e.name)}
+                      {e.minute && (
+                        <>
+                          {minuteJoiner(e.minute)}
+                          <span className="lmp__heroScorerMin">{keepTogether(e.minute)}</span>
+                        </>
+                      )}
                     </span>
-                  </>
-                ) : (
-                <span className="lmp__heroScorerText">
-                  {keepParticles(e.name)}
-                  {e.minute && <>{minuteJoiner(e.minute)}<span className="lmp__heroScorerMin">{keepTogether(e.minute)}</span></>}
+                  )}
                 </span>
-                )}
-              </span>
-            ))}
-          </div>
-          <div className="lmp__heroScorersDiv" />
-          <div className="lmp__heroScorersAway">
-            {awayEvents.map((e, i, list) => (
-              <span key={e.key} className={`lmp__heroScorerItem${i > 0 && ((e.icon !== '⚽' && list[i - 1].icon === '⚽') || (e.kind === 'sub' && list[i - 1].kind !== 'sub') || (e.kind === 'tab' && list[i - 1].kind !== 'tab')) ? ' lmp__heroScorerItem--sep' : ''}`}>
-                {/* Nom sur plusieurs lignes si besoin, coupé entre les mots ; l'icône reste collée
+              ))}
+            </div>
+            <div className="lmp__heroScorersDiv" />
+            <div className="lmp__heroScorersAway">
+              {awayEvents.map((e, i, list) => (
+                <span
+                  key={e.key}
+                  className={`lmp__heroScorerItem${i > 0 && ((e.icon !== '⚽' && list[i - 1].icon === '⚽') || (e.kind === 'sub' && list[i - 1].kind !== 'sub') || (e.kind === 'tab' && list[i - 1].kind !== 'tab')) ? ' lmp__heroScorerItem--sep' : ''}`}
+                >
+                  {/* Nom sur plusieurs lignes si besoin, coupé entre les mots ; l'icône reste collée
                     au 1er mot ; initiale + particules collées au nom ; minute jamais coupée. */}
-                <span className="lmp__heroScorerIcon" aria-hidden="true">{e.kind === 'sub' ? <SubIcon size={15} /> : e.icon}</span>
-                {e.kind === 'sub' ? (
-                  // Remplacement (20/11, maquette validée) : minute à part en gris, entrant en blanc gras ↑ vert,
-                  // sortant en dessous, plus petit et gris, ↓ rouge.
-                  <>
-                    <span className="lmp__heroSubMin">{e.minute}</span>
-                    <span className="lmp__heroScorerText lmp__heroSub">
-                      <span className="lmp__heroSubIn"><i>↑</i>{keepParticles(e.inName)}</span>
-                      <span className="lmp__heroSubOut"><i>↓</i>{keepParticles(e.outName)}</span>
+                  <span className="lmp__heroScorerIcon" aria-hidden="true">
+                    {e.kind === 'sub' ? <SubIcon size={15} /> : e.icon}
+                  </span>
+                  {e.kind === 'sub' ? (
+                    // Remplacement (20/11, maquette validée) : minute à part en gris, entrant en blanc gras ↑ vert,
+                    // sortant en dessous, plus petit et gris, ↓ rouge.
+                    <>
+                      <span className="lmp__heroSubMin">{e.minute}</span>
+                      <span className="lmp__heroScorerText lmp__heroSub">
+                        <span className="lmp__heroSubIn">
+                          <i>↑</i>
+                          {keepParticles(e.inName)}
+                        </span>
+                        <span className="lmp__heroSubOut">
+                          <i>↓</i>
+                          {keepParticles(e.outName)}
+                        </span>
+                      </span>
+                    </>
+                  ) : (
+                    <span className="lmp__heroScorerText">
+                      {keepParticles(e.name)}
+                      {e.minute && (
+                        <>
+                          {minuteJoiner(e.minute)}
+                          <span className="lmp__heroScorerMin">{keepTogether(e.minute)}</span>
+                        </>
+                      )}
                     </span>
-                  </>
-                ) : (
-                <span className="lmp__heroScorerText">
-                  {keepParticles(e.name)}
-                  {e.minute && <>{minuteJoiner(e.minute)}<span className="lmp__heroScorerMin">{keepTogether(e.minute)}</span></>}
+                  )}
                 </span>
-                )}
-              </span>
-            ))}
+              ))}
+            </div>
           </div>
-        </div>
-      )}
-      <SubsToggle subs={espnSubs} open={showSubs} onToggle={toggleSubs} />
+        )}
+        <SubsToggle subs={espnSubs} open={showSubs} onToggle={toggleSubs} />
       </div>
     </div>
   )
@@ -473,11 +542,17 @@ function MpStatRow({ label, homeVal, awayVal, homeBetter, awayBetter, homeColor,
   return (
     <div className="statBar__wrap">
       <div className="mp__statRow">
-        <span className={`mp__statVal${homeBetter ? ' mp__statVal--home' : ''}`} style={homeColor ? { color: homeColor } : undefined}>
+        <span
+          className={`mp__statVal${homeBetter ? ' mp__statVal--home' : ''}`}
+          style={homeColor ? { color: homeColor } : undefined}
+        >
           {frNum(homeVal) ?? '–'}
         </span>
         <span className="mp__statLabel">{label}</span>
-        <span className={`mp__statVal mp__statVal--r${awayBetter ? ' mp__statVal--away' : ''}`} style={awayColor ? { color: awayColor } : undefined}>
+        <span
+          className={`mp__statVal mp__statVal--r${awayBetter ? ' mp__statVal--away' : ''}`}
+          style={awayColor ? { color: awayColor } : undefined}
+        >
           {frNum(awayVal) ?? '–'}
         </span>
       </div>
@@ -568,12 +643,12 @@ function MpMatchStats({ match, dataMatch }) {
   // useFifaStats) profite de ce qui a déjà été résolu ailleurs pour ce match.
   const dm = dataMatch ?? match
   const isWC = isNationalTeamComp(match)
-  const { data: fifaData,  isLoading: fifaLoading  } = useFifaStats(isWC ? dm : null, isWC, false)
+  const { data: fifaData, isLoading: fifaLoading } = useFifaStats(isWC ? dm : null, isWC, false)
   // MpMatchStats n'est rendu que pour un match déjà terminé (voir l'appelant
   // plus bas) — isFinished=true directement, stats définitives, cache jamais
   // redemandé (voir useEspnMatchStats).
   const { data: espnStatsData, isLoading: espnLoading } = useEspnMatchStats(dm, true)
-  const { data: aflStats,  isLoading: aflLoading   } = useAflMatchStats(match)
+  const { data: aflStats, isLoading: aflLoading } = useAflMatchStats(match)
 
   // ── Fil du match : remplacements uniquement ────────────────────────────────
   // Buts ET cartons sont désormais affichés dans le hero (MatchPageHero, qui
@@ -585,10 +660,10 @@ function MpMatchStats({ match, dataMatch }) {
   // synthétique, sinon l'appel /v4/matches/{id} échoue silencieusement.
   const { detail } = useMatchDetail(dm?.id)
 
-  const fdSubs      = detail?.substitutions ?? []
+  const fdSubs = detail?.substitutions ?? []
   // 20/11 : remplacements ESPN (compos du résumé, déjà chargé ci-dessus pour les stats), FD en repli.
   // (20/11 : les remplacements ESPN sont dans le déroulement du hero, plus ici — pas de doublon.)
-  const hasEvents   = fdSubs.length > 0 && substitutionsFromLineups(espnStatsData?.lineups).length === 0
+  const hasEvents = fdSubs.length > 0 && substitutionsFromLineups(espnStatsData?.lineups).length === 0
   // (`detailLoading` n'est plus lu ici depuis le retrait du message "Match
   // sans but", qui était le seul à distinguer "pas encore chargé" de
   // "vraiment aucun événement".)
@@ -603,7 +678,7 @@ function MpMatchStats({ match, dataMatch }) {
   // avec des buts a forcément eu des tirs cadrés — jamais vérifié avant. On
   // rejette FIFA dans ce cas précis (mais UNIQUEMENT ce cas, sans casser les
   // vrais 0-0) et on laisse la place à ESPN.
-  const fifaSotSum  = (fifaData?.home?.shotsOnTarget ?? 0) + (fifaData?.away?.shotsOnTarget ?? 0)
+  const fifaSotSum = (fifaData?.home?.shotsOnTarget ?? 0) + (fifaData?.away?.shotsOnTarget ?? 0)
   const fifaLooksOff = totalGoals > 0 && fifaSotSum === 0
 
   // ⚠️ BUG CORRIGÉ (constat utilisateur : "y'a que une partie des stats" sur
@@ -626,11 +701,15 @@ function MpMatchStats({ match, dataMatch }) {
     return out
   }
   const fifaSource = fifaLooksOff ? null : fifaData
-  const mergedStats = (fifaSource?.home || fifaSource?.away || espnStatsData?.stats?.home || espnStatsData?.stats?.away)
-    ? { home: mergeTeamStats(fifaSource?.home, espnStatsData?.stats?.home), away: mergeTeamStats(fifaSource?.away, espnStatsData?.stats?.away) }
-    : null
+  const mergedStats =
+    fifaSource?.home || fifaSource?.away || espnStatsData?.stats?.home || espnStatsData?.stats?.away
+      ? {
+          home: mergeTeamStats(fifaSource?.home, espnStatsData?.stats?.home),
+          away: mergeTeamStats(fifaSource?.away, espnStatsData?.stats?.away),
+        }
+      : null
   const mergedRows = fifaStatsToRows(mergedStats)
-  const aflRows  = aflStatsToRows(aflStats)
+  const aflRows = aflStatsToRows(aflStats)
   // Dernier filet de sécurité (demande explicite utilisateur) : l'instantané
   // ESPN capturé en direct (confirmFt(), voir matchStateTracker.js) si CE
   // téléphone a suivi le match en live — même source que les buteurs du hero
@@ -641,9 +720,7 @@ function MpMatchStats({ match, dataMatch }) {
   // plus bas), pas besoin de re-vérifier isFinished ici.
   const cachedLive = getEspnData(match?.id)
   const cachedRows = fifaStatsToRows(cachedLive?.stats)
-  const rows = mergedRows.length ? mergedRows
-    : cachedRows.length ? cachedRows
-    : aflRows
+  const rows = mergedRows.length ? mergedRows : cachedRows.length ? cachedRows : aflRows
 
   const isLoading = !rows.length && ((isWC && fifaLoading) || espnLoading || aflLoading)
 
@@ -673,9 +750,13 @@ function MpMatchStats({ match, dataMatch }) {
       ) : rows.length > 0 ? (
         <div className="mp__statsList">
           {rows.map(r => (
-            <MpStatRow key={r.label} label={r.label}
-              homeVal={r.hv} awayVal={r.av}
-              homeBetter={r.hBetter} awayBetter={r.aBetter}
+            <MpStatRow
+              key={r.label}
+              label={r.label}
+              homeVal={r.hv}
+              awayVal={r.av}
+              homeBetter={r.hBetter}
+              awayBetter={r.aBetter}
             />
           ))}
         </div>
@@ -700,7 +781,14 @@ function calcTeamStats(teamId, compMatches, split = 'all') {
     return true
   })
   if (!matches.length) return null
-  let wins = 0, draws = 0, losses = 0, gf = 0, ga = 0, cs = 0, btts = 0, over25 = 0
+  let wins = 0,
+    draws = 0,
+    losses = 0,
+    gf = 0,
+    ga = 0,
+    cs = 0,
+    btts = 0,
+    over25 = 0
   const results = []
   matches.forEach(m => {
     const myHome = m.homeTeam?.id === teamId
@@ -708,24 +796,35 @@ function calcTeamStats(teamId, compMatches, split = 'all') {
     const f = myHome ? fs.home : fs.away
     const a = myHome ? fs.away : fs.home
     if (f == null || a == null) return
-    gf += f; ga += a
+    gf += f
+    ga += a
     if (a === 0) cs++
     if (f > 0 && a > 0) btts++
     if (f + a >= 3) over25++
     // Aux tirs au but, le score 120min (f/a) est TOUJOURS à égalité : le vrai
     // résultat vient de score.penalties (même convention que FormDiamonds).
     let outcome
-    if (m.score?.duration === 'PENALTY_SHOOTOUT' &&
-        m.score?.penalties?.home != null && m.score?.penalties?.away != null) {
-      const myPens  = myHome ? m.score.penalties.home : m.score.penalties.away
+    if (
+      m.score?.duration === 'PENALTY_SHOOTOUT' &&
+      m.score?.penalties?.home != null &&
+      m.score?.penalties?.away != null
+    ) {
+      const myPens = myHome ? m.score.penalties.home : m.score.penalties.away
       const oppPens = myHome ? m.score.penalties.away : m.score.penalties.home
       outcome = myPens > oppPens ? 'W' : 'L'
     } else {
       outcome = f > a ? 'W' : f === a ? 'D' : 'L'
     }
-    if (outcome === 'W') { wins++; results.push('W') }
-    else if (outcome === 'D') { draws++; results.push('D') }
-    else { losses++; results.push('L') }
+    if (outcome === 'W') {
+      wins++
+      results.push('W')
+    } else if (outcome === 'D') {
+      draws++
+      results.push('D')
+    } else {
+      losses++
+      results.push('L')
+    }
   })
   // ⚠️ BUG CORRIGÉ (constat utilisateur : "l'Angleterre a 4 matchs joués
   // affichés alors qu'elle en a 5" pendant qu'elle jouait déjà son 6e) :
@@ -741,27 +840,34 @@ function calcTeamStats(teamId, compMatches, split = 'all') {
   // (moyennes, %) restent calculées sur scoredCount, le sous-ensemble avec
   // score connu — sinon un match sans score connu tirerait ces moyennes
   // vers le bas sans y avoir contribué.
-  const played     = matches.length
+  const played = matches.length
   const scoredCount = wins + draws + losses
   if (!played) return null
 
   // Série en cours (même logique que SeasonStatsSection dans MatchModal.jsx)
-  let streak = 0, streakType = null
+  let streak = 0,
+    streakType = null
   for (let i = results.length - 1; i >= 0; i--) {
-    if (streakType === null) { streakType = results[i]; streak = 1 }
-    else if (results[i] === streakType) streak++
+    if (streakType === null) {
+      streakType = results[i]
+      streak = 1
+    } else if (results[i] === streakType) streak++
     else break
   }
 
   return {
-    played, wins, draws, losses,
-    avgFor:     scoredCount ? (gf / scoredCount).toFixed(1) : '0.0',
+    played,
+    wins,
+    draws,
+    losses,
+    avgFor: scoredCount ? (gf / scoredCount).toFixed(1) : '0.0',
     avgAgainst: scoredCount ? (ga / scoredCount).toFixed(1) : '0.0',
-    winPct:     scoredCount ? Math.round((wins  / scoredCount) * 100) : 0,
-    bttsPct:    scoredCount ? Math.round((btts  / scoredCount) * 100) : 0,
-    over25Pct:  scoredCount ? Math.round((over25/ scoredCount) * 100) : 0,
+    winPct: scoredCount ? Math.round((wins / scoredCount) * 100) : 0,
+    bttsPct: scoredCount ? Math.round((btts / scoredCount) * 100) : 0,
+    over25Pct: scoredCount ? Math.round((over25 / scoredCount) * 100) : 0,
     cs,
-    streak, streakType,
+    streak,
+    streakType,
   }
 }
 
@@ -774,8 +880,8 @@ function calcTeamStats(teamId, compMatches, split = 'all') {
 // à la place de TOUT ce composant (stats ET forme) quand isLastSeason est
 // vrai, donc ce composant n'a plus besoin de connaître ce cas.
 function MpSeasonStats({ match, compMatches, hideForm = false }) {
-  const homeId   = match.homeTeam?.id
-  const awayId   = match.awayTeam?.id
+  const homeId = match.homeTeam?.id
+  const awayId = match.awayTeam?.id
   const homeName = translateTeam(match.homeTeam?.shortName || match.homeTeam?.name || '?')
   const awayName = translateTeam(match.awayTeam?.shortName || match.awayTeam?.name || '?')
 
@@ -810,18 +916,61 @@ function MpSeasonStats({ match, compMatches, hideForm = false }) {
     )
   }
 
-  const streakColor = type => type === 'W' ? '#4ade80' : type === 'D' ? '#facc15' : '#f87171'
-  const streakLabel = s => !s?.streak ? '–' : `${s.streak}${s.streakType === 'W' ? 'V' : s.streakType === 'D' ? 'N' : 'D'}`
+  const streakColor = type => (type === 'W' ? '#4ade80' : type === 'D' ? '#facc15' : '#f87171')
+  const streakLabel = s =>
+    !s?.streak ? '–' : `${s.streak}${s.streakType === 'W' ? 'V' : s.streakType === 'D' ? 'N' : 'D'}`
 
   const rows = [
-    { label: 'Matchs joués',            hv: h?.played,                 av: a?.played,                 noCompare: true },
-    { label: 'Buts marqués / match',    hv: h?.avgFor,                 av: a?.avgFor,                 hRaw: parseFloat(h?.avgFor),  aRaw: parseFloat(a?.avgFor),  higher: true  },
-    { label: 'Buts encaissés / match',  hv: h?.avgAgainst,             av: a?.avgAgainst,             hRaw: parseFloat(h?.avgAgainst),aRaw: parseFloat(a?.avgAgainst),higher: false },
-    { label: '% Victoires',             hv: h ? `${h.winPct}%` : '–',  av: a ? `${a.winPct}%` : '–', hRaw: h?.winPct,              aRaw: a?.winPct,              higher: true  },
-    { label: 'Clean sheets',            hv: h?.cs,                     av: a?.cs,                     hRaw: h?.cs,                  aRaw: a?.cs,                  higher: true  },
-    { label: 'Les deux marquent %',     hv: h ? `${h.bttsPct}%` : '–', av: a ? `${a.bttsPct}%` : '–',hRaw: h?.bttsPct,             aRaw: a?.bttsPct,             higher: true  },
-    { label: '+2.5 buts %',             hv: h ? `${h.over25Pct}%` : '–',av: a ? `${a.over25Pct}%` : '–',hRaw: h?.over25Pct,       aRaw: a?.over25Pct,           higher: true  },
-    { label: 'Série en cours',          hv: streakLabel(h), av: streakLabel(a), noCompare: true, hColor: h ? streakColor(h.streakType) : null, aColor: a ? streakColor(a.streakType) : null },
+    { label: 'Matchs joués', hv: h?.played, av: a?.played, noCompare: true },
+    {
+      label: 'Buts marqués / match',
+      hv: h?.avgFor,
+      av: a?.avgFor,
+      hRaw: parseFloat(h?.avgFor),
+      aRaw: parseFloat(a?.avgFor),
+      higher: true,
+    },
+    {
+      label: 'Buts encaissés / match',
+      hv: h?.avgAgainst,
+      av: a?.avgAgainst,
+      hRaw: parseFloat(h?.avgAgainst),
+      aRaw: parseFloat(a?.avgAgainst),
+      higher: false,
+    },
+    {
+      label: '% Victoires',
+      hv: h ? `${h.winPct}%` : '–',
+      av: a ? `${a.winPct}%` : '–',
+      hRaw: h?.winPct,
+      aRaw: a?.winPct,
+      higher: true,
+    },
+    { label: 'Clean sheets', hv: h?.cs, av: a?.cs, hRaw: h?.cs, aRaw: a?.cs, higher: true },
+    {
+      label: 'Les deux marquent %',
+      hv: h ? `${h.bttsPct}%` : '–',
+      av: a ? `${a.bttsPct}%` : '–',
+      hRaw: h?.bttsPct,
+      aRaw: a?.bttsPct,
+      higher: true,
+    },
+    {
+      label: '+2.5 buts %',
+      hv: h ? `${h.over25Pct}%` : '–',
+      av: a ? `${a.over25Pct}%` : '–',
+      hRaw: h?.over25Pct,
+      aRaw: a?.over25Pct,
+      higher: true,
+    },
+    {
+      label: 'Série en cours',
+      hv: streakLabel(h),
+      av: streakLabel(a),
+      noCompare: true,
+      hColor: h ? streakColor(h.streakType) : null,
+      aColor: a ? streakColor(a.streakType) : null,
+    },
   ]
 
   return (
@@ -838,9 +987,24 @@ function MpSeasonStats({ match, compMatches, hideForm = false }) {
           le premier élément du bloc, ce qui rapproche le réglage de ce qu'il
           règle. */}
       <div className="homeAwayToggle">
-        <button className={`homeAwayToggle__btn${split === 'all' ? ' homeAwayToggle__btn--active' : ''}`} onClick={() => setSplit('all')}>Global</button>
-        <button className={`homeAwayToggle__btn${split === 'home' ? ' homeAwayToggle__btn--active' : ''}`} onClick={() => setSplit('home')}>Domicile</button>
-        <button className={`homeAwayToggle__btn${split === 'away' ? ' homeAwayToggle__btn--active' : ''}`} onClick={() => setSplit('away')}>Extérieur</button>
+        <button
+          className={`homeAwayToggle__btn${split === 'all' ? ' homeAwayToggle__btn--active' : ''}`}
+          onClick={() => setSplit('all')}
+        >
+          Global
+        </button>
+        <button
+          className={`homeAwayToggle__btn${split === 'home' ? ' homeAwayToggle__btn--active' : ''}`}
+          onClick={() => setSplit('home')}
+        >
+          Domicile
+        </button>
+        <button
+          className={`homeAwayToggle__btn${split === 'away' ? ' homeAwayToggle__btn--active' : ''}`}
+          onClick={() => setSplit('away')}
+        >
+          Extérieur
+        </button>
       </div>
 
       <div className="mp__statsList">
@@ -848,9 +1012,13 @@ function MpSeasonStats({ match, compMatches, hideForm = false }) {
           const hBetter = !noCompare && hRaw != null && aRaw != null && (higher ? hRaw > aRaw : hRaw < aRaw)
           const aBetter = !noCompare && hRaw != null && aRaw != null && (higher ? aRaw > hRaw : aRaw < hRaw)
           return (
-            <MpStatRow key={label} label={label}
-              homeVal={hv ?? '–'} awayVal={av ?? '–'}
-              homeBetter={hBetter} awayBetter={aBetter}
+            <MpStatRow
+              key={label}
+              label={label}
+              homeVal={hv ?? '–'}
+              awayVal={av ?? '–'}
+              homeBetter={hBetter}
+              awayBetter={aBetter}
               noCompare={noCompare}
               homeColor={hColor}
               awayColor={aColor}
@@ -871,8 +1039,8 @@ function MpSeasonStats({ match, compMatches, hideForm = false }) {
 // ── Page principale ───────────────────────────────────────────────────────────
 export default function MatchPage() {
   const { matchId } = useParams()
-  const navigate    = useNavigate()
-  const location    = useLocation()
+  const navigate = useNavigate()
+  const location = useLocation()
 
   const stateMatch = location.state?.match ?? null
   const { data: fetchedMatch, isLoading, isError: matchError } = useMatchData(matchId, stateMatch)
@@ -917,10 +1085,7 @@ export default function MatchPage() {
   // supplémentaire — sinon un seul appel, strictement nécessaire de toute
   // façon pour retrouver ce match précis.
   const { matches: scheduledMatches } = useMatches(compId, 'SCHEDULED')
-  const resolveMatches = useMemo(
-    () => [...(scheduledMatches ?? []), ...compMatches],
-    [scheduledMatches, compMatches]
-  )
+  const resolveMatches = useMemo(() => [...(scheduledMatches ?? []), ...compMatches], [scheduledMatches, compMatches])
 
   const match = useMemo(() => {
     if (!rawMatch || !resolveMatches?.length) return rawMatch
@@ -982,7 +1147,7 @@ export default function MatchPage() {
   const dataMatch = useMemo(() => {
     if (!match) return match
     const resolvedId = resolveFdMatchId(match, resolveMatches, { loose: true })
-    return (resolvedId != null && resolvedId !== match.id) ? { ...match, id: resolvedId } : match
+    return resolvedId != null && resolvedId !== match.id ? { ...match, id: resolvedId } : match
   }, [match, resolveMatches])
 
   const hForm = formMap?.[formKey(match, match?.homeTeam?.id)]
@@ -992,11 +1157,7 @@ export default function MatchPage() {
   // : même appel que dans MatchPageHero (React Query dédup par queryKey donc
   // aucun fetch réseau supplémentaire) — nécessaire ICI pour transmettre les
   // buteurs à ComposTab, qui ne fait pas ce fetch lui-même.
-  const { espnData: composEspnData } = useEspnMatchDetail(
-    isFinished ? match : null,
-    match?.competition?.id,
-    isFinished
-  )
+  const { espnData: composEspnData } = useEspnMatchDetail(isFinished ? match : null, match?.competition?.id, isFinished)
   const composScorers = composEspnData?.scorers ?? []
   const homeShort = translateTeam(match?.homeTeam?.shortName || match?.homeTeam?.name || '?')
   const awayShort = translateTeam(match?.awayTeam?.shortName || match?.awayTeam?.name || '?')
@@ -1028,8 +1189,12 @@ export default function MatchPage() {
   // compétition, indépendant de fetchClubMatchesRaw) comble ce trou — fusionné
   // ici pour que resolveFdMatchId (le head2head AFFICHÉ) en profite aussi.
   const h2hHistory = useH2HHistory(compId, resolveMatches)
-  const h2hPool = (resolveMatches?.length || h2hHistory?.length) ? [...resolveMatches, ...h2hHistory] : resolveMatches
-  const { rows: h2hRows, isLoading: h2hLoading, homeId: h2hHomeId } = useH2HRows(match, h2hPool, 6_000, { looseTeamMatch: true, extendedH2H: true })
+  const h2hPool = resolveMatches?.length || h2hHistory?.length ? [...resolveMatches, ...h2hHistory] : resolveMatches
+  const {
+    rows: h2hRows,
+    isLoading: h2hLoading,
+    homeId: h2hHomeId,
+  } = useH2HRows(match, h2hPool, 6_000, { looseTeamMatch: true, extendedH2H: true })
   // ⚠️ RETIRÉ `!h2hLoading` (27/07, demande explicite utilisateur : "h2h
   // arrive direct la première fois sans que ça mette plusieurs secondes") :
   // useH2HRows retombe déjà, SANS requête supplémentaire, sur les
@@ -1048,13 +1213,16 @@ export default function MatchPage() {
   const TABS = ['statistiques', 'compos', 'classement']
 
   const [activeTab, setActiveTab] = useState('statistiques')
-  const [tabDir, setTabDir]       = useState(null)
+  const [tabDir, setTabDir] = useState(null)
   // Sous-onglet dans "Statistiques" : Stats live (récap du match, uniquement
   // si terminé) / Stats saison / Historique (si dispo). Avant le coup
   // d'envoi, pas de "Stats live" → on démarre sur "saison".
   const [statsView, setStatsView] = useState(isFinished ? 'live' : 'saison')
 
-  const goTab = (t, dir) => { setTabDir(dir); setActiveTab(t) }
+  const goTab = (t, dir) => {
+    setTabDir(dir)
+    setActiveTab(t)
+  }
 
   const swipe = useSwipe(
     () => {
@@ -1065,7 +1233,7 @@ export default function MatchPage() {
       const i = TABS.indexOf(activeTab)
       if (i > 0) goTab(TABS[i - 1], 'right')
       else navigate(-1)
-    }
+    },
   )
 
   // Match vraiment introuvable (trop ancien pour la fenêtre ESPN, lien cassé) : un message plutôt
@@ -1074,7 +1242,9 @@ export default function MatchPage() {
     return (
       <div style={{ padding: '3rem 1.5rem', textAlign: 'center', color: 'rgba(255,255,255,0.75)' }}>
         <p style={{ marginBottom: '1rem' }}>Ce match n'est plus disponible.</p>
-        <button type="button" className="lmp__backBtn" onClick={() => navigate("/resultats")}>Voir les résultats</button>
+        <button type="button" className="lmp__backBtn" onClick={() => navigate('/resultats')}>
+          Voir les résultats
+        </button>
       </div>
     )
   }
@@ -1084,13 +1254,11 @@ export default function MatchPage() {
 
   return (
     <div className="mp__page" style={themeVars}>
-
       {/* Hero plein-écran avec gradient */}
       <MatchPageHero match={match} navigate={navigate} hForm={hForm} aForm={aForm} rawHomeId={rawMatch?.homeTeam?.id} />
 
       <div className="mp__wrap">
         <div className="mp__body" ref={swipe.ref}>
-
           {/* Onglets */}
           <div className="mp__tabs">
             {TABS.map(t => (
@@ -1099,9 +1267,7 @@ export default function MatchPage() {
                 className={`mp__tab${activeTab === t ? ' mp__tab--active' : ''}`}
                 onClick={() => goTab(t, null)}
               >
-                {t === 'statistiques' ? 'Statistiques'
-               : t === 'compos'      ? 'Compos'
-               :                       'Classement'}
+                {t === 'statistiques' ? 'Statistiques' : t === 'compos' ? 'Compos' : 'Classement'}
               </button>
             ))}
           </div>
@@ -1111,98 +1277,101 @@ export default function MatchPage() {
           <div
             key={activeTab}
             className={`mp__tabContent${
-              !swipe.isDragging && tabDir === 'left'  ? ' mp__tabContent--fromRight' :
-              !swipe.isDragging && tabDir === 'right' ? ' mp__tabContent--fromLeft'  : ''
+              !swipe.isDragging && tabDir === 'left'
+                ? ' mp__tabContent--fromRight'
+                : !swipe.isDragging && tabDir === 'right'
+                  ? ' mp__tabContent--fromLeft'
+                  : ''
             }`}
             style={{
-              transform:  swipe.isDragging ? `translateX(${swipe.dragOffset}px)` : undefined,
+              transform: swipe.isDragging ? `translateX(${swipe.dragOffset}px)` : undefined,
               transition: swipe.isDragging ? 'none' : undefined,
             }}
           >
-            {activeTab === 'statistiques' && (
-              isFinished
-                ? <>
-                    <StatsSubTabs view={statsView} onChange={setStatsView} showHistorique={showH2HTab} />
-                    {/* Pronostic des fans + courbe de bascule — sous les
+            {activeTab === 'statistiques' &&
+              (isFinished ? (
+                <>
+                  <StatsSubTabs view={statsView} onChange={setStatsView} showHistorique={showH2HTab} />
+                  {/* Pronostic des fans + courbe de bascule — sous les
                         onglets Stats Live/Stats Saison, au-dessus du
                         contenu des stats (remplace l'ancienne barre de
                         proba algorithmique, déjà visible sur l'Accueil
                         via MatchPoster). */}
-                    {statsView === 'live'       ? <MpMatchStats match={match} dataMatch={dataMatch} />
-                   : statsView === 'historique' ? <H2HTabContent match={match} rows={h2hRows} isLoading={h2hLoading} homeId={h2hHomeId} />
-                   : (isLastSeason || compMatches.length === 0) ? <p className="pm__noData">Stats saison et forme récente disponibles dès le début de la saison</p>
-                   :                              <MpSeasonStats match={match} compMatches={compMatches} />
-                    }
-                  </>
-                : formLoading
-                  ? <MpStatsSkeleton />
-                  : <>
-                      {/* Cotes du match — tout en haut, au-dessus de Stats saison. */}
-                      <PreMatchProno
-                        match={match}
-                        compMatches={compMatches}
-                        hForm={hForm}
-                        aForm={aForm}
-                        fullH2H={pronoFullH2H}
-                        lowerDivMatches={lowerDivMatches}
-                      />
-                      {/* Sous-onglets seulement si Historique dispo — pas de
+                  {statsView === 'live' ? (
+                    <MpMatchStats match={match} dataMatch={dataMatch} />
+                  ) : statsView === 'historique' ? (
+                    <H2HTabContent match={match} rows={h2hRows} isLoading={h2hLoading} homeId={h2hHomeId} />
+                  ) : isLastSeason || compMatches.length === 0 ? (
+                    <p className="pm__noData">Stats saison et forme récente disponibles dès le début de la saison</p>
+                  ) : (
+                    <MpSeasonStats match={match} compMatches={compMatches} />
+                  )}
+                </>
+              ) : formLoading ? (
+                <MpStatsSkeleton />
+              ) : (
+                <>
+                  {/* Cotes du match — tout en haut, au-dessus de Stats saison. */}
+                  <PreMatchProno
+                    match={match}
+                    compMatches={compMatches}
+                    hForm={hForm}
+                    aForm={aForm}
+                    fullH2H={pronoFullH2H}
+                    lowerDivMatches={lowerDivMatches}
+                  />
+                  {/* Sous-onglets seulement si Historique dispo — pas de
                           "Stats live" avant le coup d'envoi (rien à
                           récapituler), donc juste Stats saison / Historique. */}
-                      {showH2HTab && (
-                        <StatsSubTabs view={statsView} onChange={setStatsView} showLive={false} showHistorique />
-                      )}
-                      {statsView === 'historique' && showH2HTab
-                        ? <H2HTabContent match={match} rows={h2hRows} isLoading={h2hLoading} homeId={h2hHomeId} />
-                        : (isLastSeason || compMatches.length === 0)
-                        // ⚠️ AJOUT (27/07, demande explicite utilisateur : "comme
-                        // la les championnat ont pas commencé pas la peine de
-                        // recuperer la forme recente et stat saison des dernieres
-                        // saison... juste h2h... et après on affichera forme
-                        // recente et stat saison quand les championnat
-                        // debuteront") : compMatches vient alors du repli "saison
-                        // précédente" de useTeamForm (voir isLastSeason,
-                        // useTeamForm.js) — ni les stats ni la forme d'une saison
-                        // déjà terminée ne sont affichées, seul l'Historique
-                        // (useH2HRows, ci-dessus, inchangé) reste disponible.
-                        // Redevient `false` automatiquement (voir useTeamForm.js)
-                        // dès les premiers vrais matchs de la nouvelle saison —
-                        // rien à modifier ici quand les championnats démarreront.
-                        // ⚠️ AJOUT `|| compMatches.length === 0` (30/07, constat
-                        // utilisateur : onglet Statistiques totalement vide/noir
-                        // pour des matchs à venir, ex. Toulouse-Lyon) : isLastSeason
-                        // peut être `false` alors que compMatches est quand même
-                        // vide (ex. cas limite où même le repli saison précédente
-                        // échoue, voir bug NaN corrigé dans useTeamForm.js) — dans
-                        // ce cas MpSeasonStats retourne `null` (aucune donnée pour
-                        // calcTeamStats) ET PreMatchSection ne rend rien non plus
-                        // (compMatches vide) → écran vide sans aucun message. Ce
-                        // garde-fou garantit qu'un message reste TOUJOURS visible
-                        // dès que compMatches est vide, quelle qu'en soit la cause.
-                        ? <p className="pm__noData">Stats saison et forme récente disponibles dès le début de la saison</p>
-                        : <>
-                            {/* Pronostic des fans — tout en haut, avant Stats saison
+                  {showH2HTab && (
+                    <StatsSubTabs view={statsView} onChange={setStatsView} showLive={false} showHistorique />
+                  )}
+                  {statsView === 'historique' && showH2HTab ? (
+                    <H2HTabContent match={match} rows={h2hRows} isLoading={h2hLoading} homeId={h2hHomeId} />
+                  ) : isLastSeason || compMatches.length === 0 ? (
+                    // ⚠️ AJOUT (27/07, demande explicite utilisateur : "comme
+                    // la les championnat ont pas commencé pas la peine de
+                    // recuperer la forme recente et stat saison des dernieres
+                    // saison... juste h2h... et après on affichera forme
+                    // recente et stat saison quand les championnat
+                    // debuteront") : compMatches vient alors du repli "saison
+                    // précédente" de useTeamForm (voir isLastSeason,
+                    // useTeamForm.js) — ni les stats ni la forme d'une saison
+                    // déjà terminée ne sont affichées, seul l'Historique
+                    // (useH2HRows, ci-dessus, inchangé) reste disponible.
+                    // Redevient `false` automatiquement (voir useTeamForm.js)
+                    // dès les premiers vrais matchs de la nouvelle saison —
+                    // rien à modifier ici quand les championnats démarreront.
+                    // ⚠️ AJOUT `|| compMatches.length === 0` (30/07, constat
+                    // utilisateur : onglet Statistiques totalement vide/noir
+                    // pour des matchs à venir, ex. Toulouse-Lyon) : isLastSeason
+                    // peut être `false` alors que compMatches est quand même
+                    // vide (ex. cas limite où même le repli saison précédente
+                    // échoue, voir bug NaN corrigé dans useTeamForm.js) — dans
+                    // ce cas MpSeasonStats retourne `null` (aucune donnée pour
+                    // calcTeamStats) ET PreMatchSection ne rend rien non plus
+                    // (compMatches vide) → écran vide sans aucun message. Ce
+                    // garde-fou garantit qu'un message reste TOUJOURS visible
+                    // dès que compMatches est vide, quelle qu'en soit la cause.
+                    <p className="pm__noData">Stats saison et forme récente disponibles dès le début de la saison</p>
+                  ) : (
+                    <>
+                      {/* Pronostic des fans — tout en haut, avant Stats saison
                                 (pas de tabs Stats Live/Stats Saison avant le
                                 coup d'envoi, donc pas de raison de le descendre). */}
-                            <MpSeasonStats
-                              match={match}
-                              compMatches={compMatches}
-                              hideForm
-                            />
-                            <PreMatchSection
-                              match={match}
-                              compMatches={compMatches}
-                              hideStats
-                            />
-                          </>
-                      }
+                      <MpSeasonStats match={match} compMatches={compMatches} hideForm />
+                      <PreMatchSection match={match} compMatches={compMatches} hideStats />
                     </>
-            )}
+                  )}
+                </>
+              ))}
             {/* compMatches transmis même pour un match terminé : nécessaire au
                 fallback "compositions probables" de ComposTab (dernier XI
                 connu), maintenant aussi actif après-coup si la vraie compo
                 n'a jamais pu être récupérée. */}
-            {activeTab === 'compos'     && <ComposTab match={match} dataMatch={dataMatch} compMatches={compMatches} scorers={composScorers} />}
+            {activeTab === 'compos' && (
+              <ComposTab match={match} dataMatch={dataMatch} compMatches={compMatches} scorers={composScorers} />
+            )}
             {activeTab === 'classement' && <ClassementTab match={match} compId={compId} />}
           </div>
         </div>

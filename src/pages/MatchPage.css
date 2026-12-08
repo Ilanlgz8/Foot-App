@@ -20,9 +20,9 @@
   inset: 0;
   background: linear-gradient(
     to bottom,
-    rgba(var(--black-rgb),.38) 0%,
-    rgba(var(--black-rgb),.08) 45%,
-    rgba(var(--black-rgb),.62) 100%
+    rgba(var(--black-rgb), 0.38) 0%,
+    rgba(var(--black-rgb), 0.08) 45%,
+    rgba(var(--black-rgb), 0.62) 100%
   );
   z-index: 0;
 }
@@ -38,17 +38,19 @@
 }
 
 .mp__hero__back {
-  background: rgba(var(--black-rgb),.32);
-  border: 1px solid rgba(var(--white-rgb),.14);
+  background: rgba(var(--black-rgb), 0.32);
+  border: 1px solid rgba(var(--white-rgb), 0.14);
   border-radius: 20px;
-  color: rgba(var(--white-rgb),.8);
+  color: rgba(var(--white-rgb), 0.8);
   font-size: 0.82rem;
   font-weight: 600;
   padding: 5px 14px;
   cursor: pointer;
-  transition: background .15s;
+  transition: background 0.15s;
 }
-.mp__hero__back:hover { background: rgba(var(--black-rgb),.55); }
+.mp__hero__back:hover {
+  background: rgba(var(--black-rgb), 0.55);
+}
 
 .mp__hero__comp {
   display: flex;
@@ -59,14 +61,14 @@
   width: 18px;
   height: 18px;
   object-fit: contain;
-  opacity: .85;
+  opacity: 0.85;
 }
 .mp__hero__compName {
   font-size: 0.65rem;
   font-weight: 700;
-  letter-spacing: .1em;
+  letter-spacing: 0.1em;
   text-transform: uppercase;
-  color: rgba(var(--white-rgb),.5);
+  color: rgba(var(--white-rgb), 0.5);
 }
 
 /* Centre : crests + score/heure */
@@ -104,8 +106,10 @@
   height: 54px;
   border-radius: 50%;
   overflow: hidden;
-  border: 1.5px solid rgba(200,210,225,0.28);
-  box-shadow: 0 0 0 3px rgba(200,210,225,0.07), 0 2px 10px rgba(var(--black-rgb),.55);
+  border: 1.5px solid rgba(200, 210, 225, 0.28);
+  box-shadow:
+    0 0 0 3px rgba(200, 210, 225, 0.07),
+    0 2px 10px rgba(var(--black-rgb), 0.55);
   background: rgba(10, 14, 24, 0.88);
   flex-shrink: 0;
 }
@@ -123,21 +127,21 @@
 .mp__hero__crestFb {
   width: 54px;
   height: 54px;
-  background: rgba(var(--white-rgb),.08);
+  background: rgba(var(--white-rgb), 0.08);
   border-radius: 10px;
   display: flex;
   align-items: center;
   justify-content: center;
   font-size: 1.05rem;
   font-weight: 800;
-  color: rgba(230,235,245,0.55);
+  color: rgba(230, 235, 245, 0.55);
 }
 .mp__hero__name {
   font-size: 0.73rem;
   font-weight: 800;
   color: #fff;
   text-align: center;
-  text-shadow: 0 1px 8px rgba(var(--black-rgb),.85);
+  text-shadow: 0 1px 8px rgba(var(--black-rgb), 0.85);
   max-width: 76px;
   overflow: hidden;
   text-overflow: ellipsis;
@@ -154,9 +158,9 @@
 .mp__hero__label {
   font-size: 0.6rem;
   font-weight: 700;
-  letter-spacing: .14em;
+  letter-spacing: 0.14em;
   text-transform: uppercase;
-  color: rgba(var(--white-rgb),.38);
+  color: rgba(var(--white-rgb), 0.38);
   text-align: center;
 }
 .mp__hero__score {
@@ -165,8 +169,8 @@
   font-weight: 900;
   color: #fff;
   line-height: 1;
-  letter-spacing: .04em;
-  text-shadow: 0 2px 12px rgba(var(--black-rgb),.5);
+  letter-spacing: 0.04em;
+  text-shadow: 0 2px 12px rgba(var(--black-rgb), 0.5);
 }
 .mp__hero__time {
   font-family: var(--sf-font-ui);
@@ -174,8 +178,8 @@
   font-weight: 700;
   color: #fff;
   line-height: 1;
-  letter-spacing: .04em;
-  text-shadow: 0 2px 12px rgba(var(--black-rgb),.5);
+  letter-spacing: 0.04em;
+  text-shadow: 0 2px 12px rgba(var(--black-rgb), 0.5);
 }
 
 /* Tirs au but / prolongation — même pattern que .resultats__pensBlock /
@@ -191,13 +195,13 @@
   font-size: 0.6rem;
   font-weight: 800;
   letter-spacing: 0.08em;
-  color: rgba(var(--white-rgb),0.5);
+  color: rgba(var(--white-rgb), 0.5);
   text-transform: uppercase;
 }
 .mp__hero__pensScore {
   font-size: 0.85rem;
   font-weight: 700;
-  color: rgba(var(--white-rgb),0.7);
+  color: rgba(var(--white-rgb), 0.7);
   letter-spacing: 0.02em;
   font-variant-numeric: tabular-nums;
 }
@@ -205,7 +209,7 @@
   font-size: 0.6rem;
   font-weight: 700;
   letter-spacing: 0.04em;
-  color: rgba(var(--white-rgb),0.5);
+  color: rgba(var(--white-rgb), 0.5);
   margin-top: 0.25rem;
 }
 
@@ -243,7 +247,7 @@
 .mp__tabs {
   display: flex;
   gap: 0;
-  border-bottom: 1px solid rgba(var(--white-rgb),.07);
+  border-bottom: 1px solid rgba(var(--white-rgb), 0.07);
   margin-top: 0;
 }
 
@@ -253,16 +257,20 @@
   background: transparent;
   border: none;
   border-bottom: 2px solid transparent;
-  color: rgba(var(--white-rgb),.38);
+  color: rgba(var(--white-rgb), 0.38);
   font-size: 0.82rem;
   font-weight: 600;
-  letter-spacing: .03em;
+  letter-spacing: 0.03em;
   cursor: pointer;
-  transition: color .15s, border-color .15s;
+  transition:
+    color 0.15s,
+    border-color 0.15s;
   white-space: nowrap;
   text-align: center;
 }
-.mp__tab:hover { color: rgba(var(--white-rgb),.65); }
+.mp__tab:hover {
+  color: rgba(var(--white-rgb), 0.65);
+}
 /* ⚠️ ROUGE PAR DÉFAUT, PLUS LA COULEUR DE L'ÉQUIPE (06/09, demande explicite :
    "enlever les couleurs assorties aux équipes pour les onglets Statistiques et
    tout, dans MatchPage/LiveMatchPage/Résultat, et remettre par défaut, c'est
@@ -276,7 +284,10 @@
    qui, sur un fond sombre, se lit plutôt rose ; #ff2d2d est franc et reste
    lisible sur le noir. Le soulignement garde `--red` (#ef4444) : un trait de
    2px n'a pas besoin d'être aussi saturé que le mot. */
-.mp__tab--active { color: #ff2d2d; border-bottom-color: var(--red); }
+.mp__tab--active {
+  color: #ff2d2d;
+  border-bottom-color: var(--red);
+}
 
 /* ── Contenu ──────────────────────────────────────────────────────────────────*/
 .mp__tabContent {
@@ -285,18 +296,30 @@
   will-change: transform, opacity;
 }
 .mp__tabContent--fromRight {
-  animation: mpSlideFromRight .2s cubic-bezier(.25,.46,.45,.94) both;
+  animation: mpSlideFromRight 0.2s cubic-bezier(0.25, 0.46, 0.45, 0.94) both;
 }
 .mp__tabContent--fromLeft {
-  animation: mpSlideFromLeft  .2s cubic-bezier(.25,.46,.45,.94) both;
+  animation: mpSlideFromLeft 0.2s cubic-bezier(0.25, 0.46, 0.45, 0.94) both;
 }
 @keyframes mpSlideFromRight {
-  from { transform: translateX(22px); opacity: .4; }
-  to   { transform: translateX(0);    opacity: 1; }
+  from {
+    transform: translateX(22px);
+    opacity: 0.4;
+  }
+  to {
+    transform: translateX(0);
+    opacity: 1;
+  }
 }
 @keyframes mpSlideFromLeft {
-  from { transform: translateX(-22px); opacity: .4; }
-  to   { transform: translateX(0);     opacity: 1; }
+  from {
+    transform: translateX(-22px);
+    opacity: 0.4;
+  }
+  to {
+    transform: translateX(0);
+    opacity: 1;
+  }
 }
 
 /* ── Spinners ─────────────────────────────────────────────────────────────────*/
@@ -307,8 +330,8 @@
   justify-content: center;
   gap: 1rem;
   min-height: 60vh;
-  color: rgba(var(--white-rgb),.4);
-  font-size: .9rem;
+  color: rgba(var(--white-rgb), 0.4);
+  font-size: 0.9rem;
 }
 .mp__tabLoading {
   display: flex;
@@ -339,16 +362,18 @@
 .mp__statsTeam {
   font-size: 0.8rem;
   font-weight: 800;
-  color: rgba(var(--white-rgb),.85);
+  color: rgba(var(--white-rgb), 0.85);
 }
-.mp__statsTeam--r { text-align: right; }
+.mp__statsTeam--r {
+  text-align: right;
+}
 
 .mp__statsCenter {
   font-size: 0.6rem;
   font-weight: 700;
-  letter-spacing: .16em;
+  letter-spacing: 0.16em;
   text-transform: uppercase;
-  color: rgba(var(--white-rgb),.45);
+  color: rgba(var(--white-rgb), 0.45);
 }
 
 /* Table minimaliste (variante D) : une seule carte avec liseré rouge en
@@ -358,8 +383,8 @@
 .mp__statsList {
   display: flex;
   flex-direction: column;
-  background: linear-gradient(165deg, rgba(var(--white-rgb),0.035), rgba(var(--white-rgb),0.01));
-  border: 1px solid rgba(var(--white-rgb),0.07);
+  background: linear-gradient(165deg, rgba(var(--white-rgb), 0.035), rgba(var(--white-rgb), 0.01));
+  border: 1px solid rgba(var(--white-rgb), 0.07);
   border-radius: 1.1rem;
   padding: 0.2rem 1rem;
   position: relative;
@@ -368,9 +393,11 @@
 .mp__statsList::before {
   content: '';
   position: absolute;
-  top: 0; left: 0; right: 0;
+  top: 0;
+  left: 0;
+  right: 0;
   height: 2px;
-  background: linear-gradient(90deg, transparent, rgba(var(--red-rgb),0.55), transparent);
+  background: linear-gradient(90deg, transparent, rgba(var(--red-rgb), 0.55), transparent);
 }
 
 .mp__statRow {
@@ -381,7 +408,7 @@
   padding: 0.55rem 0.1rem;
 }
 .mp__statRow + .mp__statRow {
-  border-top: 1px solid rgba(var(--white-rgb),0.045);
+  border-top: 1px solid rgba(var(--white-rgb), 0.045);
 }
 
 .mp__statLabel {
@@ -389,7 +416,7 @@
   font-weight: 700;
   letter-spacing: 0.08em;
   text-transform: uppercase;
-  color: rgba(var(--white-rgb),0.9);
+  color: rgba(var(--white-rgb), 0.9);
   text-align: center;
   white-space: nowrap;
   padding: 0 0.25rem;
@@ -398,17 +425,22 @@
 .mp__statVal {
   font-size: 0.92rem;
   font-weight: 600;
-  color: rgba(var(--white-rgb),0.92);
+  color: rgba(var(--white-rgb), 0.92);
   font-variant-numeric: tabular-nums;
   min-width: 0;
   white-space: nowrap;
 }
-.mp__statVal--r     { text-align: right; }
+.mp__statVal--r {
+  text-align: right;
+}
 /* Retour utilisateur : même blanc clair pour tous les chiffres (pas de
    grisé) — le meneur se distingue uniquement par le poids (gras), la barre
    colorée en dessous suffit déjà à montrer qui domine. */
 .mp__statVal--home,
-.mp__statVal--away { color: rgba(var(--white-rgb),0.92); font-weight: 900; }
+.mp__statVal--away {
+  color: rgba(var(--white-rgb), 0.92);
+  font-weight: 900;
+}
 
 /* ── Barre à couleurs fixes bleu clair/rose-violet clair (retour utilisateur :
    pas la couleur de l'équipe) : même classes .statBar__* que MatchModal.jsx
@@ -416,53 +448,141 @@
    calcul de proportions/rendu de piste pour toute l'app. .mp__statRow perd
    son padding/bordure propres quand il est imbriqué dans .statBar__wrap
    (qui les porte à sa place) pour ne pas doubler l'espacement. */
-.statBar__wrap .mp__statRow { padding: 0; }
-.statBar__wrap .mp__statRow + .mp__statRow { border-top: none; }
+.statBar__wrap .mp__statRow {
+  padding: 0;
+}
+.statBar__wrap .mp__statRow + .mp__statRow {
+  border-top: none;
+}
 
 /* ── Desktop ──────────────────────────────────────────────────────────────────*/
 @media (min-width: 768px) {
-  .mp__hero { padding: 20px 24px 30px; }
-  .mp__hero__crestWrap { width: 72px; height: 72px; }
-  .mp__hero__crestFb { width: 72px; height: 72px; }
-  .mp__hero__name   { font-size: .88rem; max-width: 100px; }
-  .mp__hero__score  { font-size: 3rem; }
-  .mp__hero__time   { font-size: 2.6rem; }
-  .mp__hero__team   { width: 100px; }
+  .mp__hero {
+    padding: 20px 24px 30px;
+  }
+  .mp__hero__crestWrap {
+    width: 72px;
+    height: 72px;
+  }
+  .mp__hero__crestFb {
+    width: 72px;
+    height: 72px;
+  }
+  .mp__hero__name {
+    font-size: 0.88rem;
+    max-width: 100px;
+  }
+  .mp__hero__score {
+    font-size: 3rem;
+  }
+  .mp__hero__time {
+    font-size: 2.6rem;
+  }
+  .mp__hero__team {
+    width: 100px;
+  }
 
-  .mp__wrap { padding: 0 1.5rem 2rem; }
+  .mp__wrap {
+    padding: 0 1.5rem 2rem;
+  }
 
-  .mp__tab { padding: .9rem 0; font-size: .95rem; letter-spacing: .04em; }
+  .mp__tab {
+    padding: 0.9rem 0;
+    font-size: 0.95rem;
+    letter-spacing: 0.04em;
+  }
 
-  .mp__statsHeader { margin-bottom: 14px; }
-  .mp__statsTeam   { font-size: .9rem; }
-  .mp__statRow     { padding: .7rem .2rem; }
-  .mp__statLabel   { font-size: .62rem; }
-  .mp__statVal     { font-size: 1rem; }
+  .mp__statsHeader {
+    margin-bottom: 14px;
+  }
+  .mp__statsTeam {
+    font-size: 0.9rem;
+  }
+  .mp__statRow {
+    padding: 0.7rem 0.2rem;
+  }
+  .mp__statLabel {
+    font-size: 0.62rem;
+  }
+  .mp__statVal {
+    font-size: 1rem;
+  }
 
   /* Sections modal dans MatchPage agrandies */
-  .mp__tabContent .pm__wrap         { gap: 2.5rem; }
-  .mp__tabContent .pm__section      { gap: 1rem; }
-  .mp__tabContent .pm__sectionTitle { font-size: .75rem; letter-spacing: .18em; }
-  .mp__tabContent .pm__formGrid     { gap: 0 2rem; }
-  .mp__tabContent .pm__formRow      { gap: .6rem; font-size: .92rem; padding: .25rem 0; }
-  .mp__tabContent .pm__badge        { font-size: .72rem; width: 1.7rem; height: 1.7rem; border-radius: .4rem; }
-  .mp__tabContent .h2h__row         { padding: .7rem .9rem; }
-  .mp__tabContent .h2h__date        { font-size: .72rem; min-width: 3.4rem; }
-  .mp__tabContent .h2h__team        { font-size: .88rem; }
-  .mp__tabContent .h2h__crestWrap   { width: 1.6rem; height: 1.6rem; }
-  .mp__tabContent .h2h__score       { font-size: 1.05rem; }
-  .mp__tabContent .h2h__pens        { font-size: .62rem; }
+  .mp__tabContent .pm__wrap {
+    gap: 2.5rem;
+  }
+  .mp__tabContent .pm__section {
+    gap: 1rem;
+  }
+  .mp__tabContent .pm__sectionTitle {
+    font-size: 0.75rem;
+    letter-spacing: 0.18em;
+  }
+  .mp__tabContent .pm__formGrid {
+    gap: 0 2rem;
+  }
+  .mp__tabContent .pm__formRow {
+    gap: 0.6rem;
+    font-size: 0.92rem;
+    padding: 0.25rem 0;
+  }
+  .mp__tabContent .pm__badge {
+    font-size: 0.72rem;
+    width: 1.7rem;
+    height: 1.7rem;
+    border-radius: 0.4rem;
+  }
+  .mp__tabContent .h2h__row {
+    padding: 0.7rem 0.9rem;
+  }
+  .mp__tabContent .h2h__date {
+    font-size: 0.72rem;
+    min-width: 3.4rem;
+  }
+  .mp__tabContent .h2h__team {
+    font-size: 0.88rem;
+  }
+  .mp__tabContent .h2h__crestWrap {
+    width: 1.6rem;
+    height: 1.6rem;
+  }
+  .mp__tabContent .h2h__score {
+    font-size: 1.05rem;
+  }
+  .mp__tabContent .h2h__pens {
+    font-size: 0.62rem;
+  }
 }
 
 /* ── Classement mobile ────────────────────────────────────────────────────────*/
 @media (max-width: 640px) {
-  .mp__tabContent .classement__teamName       { font-size: .88rem; }
-  .mp__tabContent .classement__row td         { font-size: .92rem; padding: .7rem .6rem; }
-  .mp__tabContent .classement__row td strong  { font-size: 1rem; }
-  .mp__tabContent .classement__table:not(.classement__table--compact) { min-width: 560px; }
+  .mp__tabContent .classement__teamName {
+    font-size: 0.88rem;
+  }
+  .mp__tabContent .classement__row td {
+    font-size: 0.92rem;
+    padding: 0.7rem 0.6rem;
+  }
+  .mp__tabContent .classement__row td strong {
+    font-size: 1rem;
+  }
+  .mp__tabContent .classement__table:not(.classement__table--compact) {
+    min-width: 560px;
+  }
   .mp__tabContent .classement__table:not(.classement__table--compact) thead th,
-  .mp__tabContent .classement__table:not(.classement__table--compact) tbody td { font-size: .9rem; }
-  .mp__tabContent .classement__table:not(.classement__table--compact) thead th { font-size: .68rem; }
-  .mp__tabContent .classement__formeBadge     { width: 1.35rem; height: 1.35rem; font-size: .58rem; }
-  .mp__tabContent .classement__position       { font-size: .92rem; }
+  .mp__tabContent .classement__table:not(.classement__table--compact) tbody td {
+    font-size: 0.9rem;
+  }
+  .mp__tabContent .classement__table:not(.classement__table--compact) thead th {
+    font-size: 0.68rem;
+  }
+  .mp__tabContent .classement__formeBadge {
+    width: 1.35rem;
+    height: 1.35rem;
+    font-size: 0.58rem;
+  }
+  .mp__tabContent .classement__position {
+    font-size: 0.92rem;
+  }
 }

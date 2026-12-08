@@ -6,11 +6,23 @@
 // dans AUCUN des deux fichiers qui importent ce module.
 import { describe, it, expect } from 'vitest'
 import {
-  LIVE_ESPN, FINAL_ESPN, normalizeEspnStatus,
-  fuzzyTeamFifa, fifaEffectiveStatus, fifaConfirmsShootoutOver,
-  extractEspnScorers, extractEspnCards, generateRecap,
-  minuteLabel, dateStr, parseMin, hasUsefulSummaryData,
-  espnEventSide, pickUnsentGoalScorers, pickScorersForNewGoals, goalSignature,
+  LIVE_ESPN,
+  FINAL_ESPN,
+  normalizeEspnStatus,
+  fuzzyTeamFifa,
+  fifaEffectiveStatus,
+  fifaConfirmsShootoutOver,
+  extractEspnScorers,
+  extractEspnCards,
+  generateRecap,
+  minuteLabel,
+  dateStr,
+  parseMin,
+  hasUsefulSummaryData,
+  espnEventSide,
+  pickUnsentGoalScorers,
+  pickScorersForNewGoals,
+  goalSignature,
 } from './liveDetection'
 
 describe('normalizeEspnStatus', () => {
@@ -34,7 +46,7 @@ describe('normalizeEspnStatus', () => {
     expect(normalizeEspnStatus({ type: { name: 'STATUS_MYSTERE', state: 'pre' } })).toBe('STATUS_MYSTERE')
   })
 
-  it('retombe sur STATUS_SCHEDULED si rien n\'est exploitable', () => {
+  it("retombe sur STATUS_SCHEDULED si rien n'est exploitable", () => {
     expect(normalizeEspnStatus(undefined)).toBe('STATUS_SCHEDULED')
     expect(normalizeEspnStatus({})).toBe('STATUS_SCHEDULED')
   })
@@ -73,10 +85,10 @@ describe('fuzzyTeamFifa', () => {
 })
 
 describe('fifaEffectiveStatus', () => {
-  it('renvoie null avant le coup d\'envoi (Period 0)', () => {
+  it("renvoie null avant le coup d'envoi (Period 0)", () => {
     expect(fifaEffectiveStatus({ MatchStatus: 1, Period: 0 })).toBeNull()
   })
-  it('renvoie null si le match n\'est pas en cours (MatchStatus != 1)', () => {
+  it("renvoie null si le match n'est pas en cours (MatchStatus != 1)", () => {
     expect(fifaEffectiveStatus({ MatchStatus: 0, Period: 1 })).toBeNull()
     expect(fifaEffectiveStatus({ MatchStatus: 3, Period: 1 })).toBeNull()
   })
@@ -106,30 +118,50 @@ describe('extractEspnScorers', () => {
   // alors qu'ESPN libelle ce type d'événement avec un espace/tiret réel
   // ("Penalty - Scored").
   it('détecte un but sur penalty malgré le libellé avec espace/tiret', () => {
-    const comp = { details: [{
-      type: { text: 'Penalty - Scored', id: '' },
-      clock: { displayValue: '45:00' },
-      team: { id: homeId },
-      athletesInvolved: [{ shortName: 'Mbappé' }],
-    }] }
+    const comp = {
+      details: [
+        {
+          type: { text: 'Penalty - Scored', id: '' },
+          clock: { displayValue: '45:00' },
+          team: { id: homeId },
+          athletesInvolved: [{ shortName: 'Mbappé' }],
+        },
+      ],
+    }
     const scorers = extractEspnScorers(comp, homeId)
     expect(scorers).toHaveLength(1)
     expect(scorers[0]).toMatchObject({ name: 'Mbappé', team: 'home', penaltyKick: true })
   })
 
   it('exclut un penalty raté', () => {
-    const comp = { details: [{
-      type: { text: 'Penalty - Missed', id: '' },
-      team: { id: homeId },
-    }] }
+    const comp = {
+      details: [
+        {
+          type: { text: 'Penalty - Missed', id: '' },
+          team: { id: homeId },
+        },
+      ],
+    }
     expect(extractEspnScorers(comp, homeId)).toHaveLength(0)
   })
 
   it('affecte le bon camp (home/away)', () => {
-    const comp = { details: [
-      { type: { text: 'Goal', id: '' }, team: { id: homeId }, clock: { displayValue: '10:00' }, athletesInvolved: [{ shortName: 'A' }] },
-      { type: { text: 'Goal', id: '' }, team: { id: 'away1' }, clock: { displayValue: '20:00' }, athletesInvolved: [{ shortName: 'B' }] },
-    ] }
+    const comp = {
+      details: [
+        {
+          type: { text: 'Goal', id: '' },
+          team: { id: homeId },
+          clock: { displayValue: '10:00' },
+          athletesInvolved: [{ shortName: 'A' }],
+        },
+        {
+          type: { text: 'Goal', id: '' },
+          team: { id: 'away1' },
+          clock: { displayValue: '20:00' },
+          athletesInvolved: [{ shortName: 'B' }],
+        },
+      ],
+    }
     const scorers = extractEspnScorers(comp, homeId)
     expect(scorers.map(s => s.team)).toEqual(['home', 'away'])
   })
@@ -137,10 +169,22 @@ describe('extractEspnScorers', () => {
 
 describe('extractEspnCards', () => {
   it('détecte un carton rouge (id 93) et le distingue du jaune (id 94)', () => {
-    const comp = { details: [
-      { type: { id: '93' }, team: { id: 'h1' }, clock: { displayValue: '60:00' }, athletesInvolved: [{ shortName: 'X' }] },
-      { type: { id: '94' }, team: { id: 'h1' }, clock: { displayValue: '61:00' }, athletesInvolved: [{ shortName: 'Y' }] },
-    ] }
+    const comp = {
+      details: [
+        {
+          type: { id: '93' },
+          team: { id: 'h1' },
+          clock: { displayValue: '60:00' },
+          athletesInvolved: [{ shortName: 'X' }],
+        },
+        {
+          type: { id: '94' },
+          team: { id: 'h1' },
+          clock: { displayValue: '61:00' },
+          athletesInvolved: [{ shortName: 'Y' }],
+        },
+      ],
+    }
     const cards = extractEspnCards(comp, 'h1')
     expect(cards).toHaveLength(2)
     expect(cards.find(c => c.name === 'X').red).toBe(true)
@@ -156,7 +200,7 @@ describe('generateRecap', () => {
     expect(generateRecap({ ...base, home: 1, away: undefined })).toBeNull()
   })
 
-  it('décrit un match nul 0-0 distinctement d\'un nul avec buts', () => {
+  it("décrit un match nul 0-0 distinctement d'un nul avec buts", () => {
     expect(generateRecap({ ...base, home: 0, away: 0 })).toContain('0-0')
     expect(generateRecap({ ...base, home: 2, away: 2 })).toContain('2-2')
   })
@@ -169,10 +213,12 @@ describe('generateRecap', () => {
 
   it('liste les buteurs triés par minute', () => {
     const recap = generateRecap({
-      ...base, home: 2, away: 0,
+      ...base,
+      home: 2,
+      away: 0,
       scorers: [
-        { name: 'B', minute: '60\'', team: 'home' },
-        { name: 'A', minute: '10\'', team: 'home' },
+        { name: 'B', minute: "60'", team: 'home' },
+        { name: 'A', minute: "10'", team: 'home' },
       ],
     })
     expect(recap.indexOf('A')).toBeLessThan(recap.indexOf('B'))
@@ -180,8 +226,10 @@ describe('generateRecap', () => {
 
   it('mentionne un carton rouge unique avec le nom du joueur', () => {
     const recap = generateRecap({
-      ...base, home: 1, away: 0,
-      cards: [{ name: 'Dupont', minute: '70\'', team: 'away', red: true }],
+      ...base,
+      home: 1,
+      away: 0,
+      cards: [{ name: 'Dupont', minute: "70'", team: 'away', red: true }],
     })
     expect(recap).toContain('Dupont')
     expect(recap).toContain('carton rouge')
@@ -195,7 +243,7 @@ describe('formatage', () => {
     expect(minuteLabel(null)).toBe('')
   })
 
-  it('minuteLabel n\'ajoute pas une 2e apostrophe si ESPN en fournit déjà une (constat utilisateur : notifs de but affichant "45\'\'")', () => {
+  it("minuteLabel n'ajoute pas une 2e apostrophe si ESPN en fournit déjà une (constat utilisateur : notifs de but affichant \"45''\")", () => {
     expect(minuteLabel("36'")).toBe("36'")
     expect(minuteLabel("45'+2'")).toBe("45'+2'")
     expect(minuteLabel("93'")).toBe("93'")
@@ -239,10 +287,9 @@ describe('hasUsefulSummaryData', () => {
     const wcSummary = {
       rosters: [],
       boxscore: { teams: [] },
-      header: { competitions: [{ competitors: [
-        { roster: [{ athlete: { displayName: 'Joueur 1' } }] },
-        { roster: [] },
-      ] }] },
+      header: {
+        competitions: [{ competitors: [{ roster: [{ athlete: { displayName: 'Joueur 1' } }] }, { roster: [] }] }],
+      },
     }
     expect(hasUsefulSummaryData(wcSummary)).toBe(true)
   })
@@ -254,7 +301,7 @@ describe('hasUsefulSummaryData', () => {
 describe('espnEventSide — attribution d’un événement ESPN', () => {
   it('attribue par identifiant', () => {
     expect(espnEventSide({ team: { id: '244' } }, '244', '86')).toBe('home')
-    expect(espnEventSide({ team: { id: '86' } },  '244', '86')).toBe('away')
+    expect(espnEventSide({ team: { id: '86' } }, '244', '86')).toBe('away')
   })
 
   it('tolère un identifiant numérique face à une chaîne', () => {
@@ -283,16 +330,26 @@ describe('espnEventSide — attribution d’un événement ESPN', () => {
 describe('extractEspnCards — bout en bout sur Betis - Real Madrid', () => {
   const comp = {
     details: [
-      { type: { id: '94' }, team: { id: '86' },  athletesInvolved: [{ shortName: 'A. Güler' }],   clock: { displayValue: "45'+3'" } },
-      { type: { id: '94' }, team: { id: '244' }, athletesInvolved: [{ shortName: 'F. Bernal' }],  clock: { displayValue: "64'" } },
-      { type: { id: '94' }, athletesInvolved: [{ shortName: 'Sans équipe' }],                     clock: { displayValue: "70'" } },
+      {
+        type: { id: '94' },
+        team: { id: '86' },
+        athletesInvolved: [{ shortName: 'A. Güler' }],
+        clock: { displayValue: "45'+3'" },
+      },
+      {
+        type: { id: '94' },
+        team: { id: '244' },
+        athletesInvolved: [{ shortName: 'F. Bernal' }],
+        clock: { displayValue: "64'" },
+      },
+      { type: { id: '94' }, athletesInvolved: [{ shortName: 'Sans équipe' }], clock: { displayValue: "70'" } },
     ],
   }
   it('rend chaque carton à son équipe et écarte l’inattribuable', () => {
     const cards = extractEspnCards(comp, '244', '86')
     expect(cards.map(c => [c.name, c.team])).toEqual([
-      ['A. Güler', 'away'],     // Real Madrid, extérieur
-      ['F. Bernal', 'home'],    // Betis, domicile
+      ['A. Güler', 'away'], // Real Madrid, extérieur
+      ['F. Bernal', 'home'], // Betis, domicile
     ])
   })
 })
@@ -306,8 +363,8 @@ describe('extractEspnCards — bout en bout sur Betis - Real Madrid', () => {
 // pointent vers le mauvais buteur. pickUnsentGoalScorers identifie les buts
 // déjà envoyés par SIGNATURE (nom+minute) plutôt que par position.
 describe('pickScorersForNewGoals — but générique puis but suivant (04/11)', () => {
-  const enzo  = { name: 'Enzo Fernandez', minute: "58'", team: 'home' }
-  const haal  = { name: 'Erling Haaland', minute: "80'", team: 'home' }
+  const enzo = { name: 'Enzo Fernandez', minute: "58'", team: 'home' }
+  const haal = { name: 'Erling Haaland', minute: "80'", team: 'home' }
   it("n'attribue PAS le buteur du but précédent (notifié en générique) au nouveau but", () => {
     // But 2 notifié "But marqué" (aucune signature), ESPN publie ensuite Enzo 58', puis 3e but sans buteur publié.
     expect(pickScorersForNewGoals([enzo], [], 2, 1)).toEqual([])
@@ -340,8 +397,8 @@ describe('goalSignature / pickUnsentGoalScorers', () => {
     // code indexé par position aurait pu confondre les deux ; ici, Dembélé
     // reste identifié correctement par sa propre signature.
     const goalScorersAprèsCorrection = [
-      { name: 'Doué', minute: "12'" },     // même but, minute corrigée par ESPN
-      { name: 'Dembélé', minute: "45'" },  // vrai nouveau but
+      { name: 'Doué', minute: "12'" }, // même but, minute corrigée par ESPN
+      { name: 'Dembélé', minute: "45'" }, // vrai nouveau but
     ]
     const pending = pickUnsentGoalScorers(goalScorersAprèsCorrection, ["Doué|11'"])
     // Doué|12' ne matche plus Doué|11' (signature différente) → il remonte
@@ -380,7 +437,7 @@ describe('goalSignature / pickUnsentGoalScorers', () => {
       { name: 'Yamal', minute: "10'" },
       { name: 'Dembélé', minute: "40'" },
       { name: 'Dembélé', minute: "40'" }, // doublon ESPN du but déjà envoyé
-      { name: 'Mbappé', minute: "70'" },  // le vrai nouveau (3e) but
+      { name: 'Mbappé', minute: "70'" }, // le vrai nouveau (3e) but
     ]
     const sentSigs = ["Yamal|10'", "Dembélé|40'"]
     // targetCount=3 : 3 vrais buts réels pour ce camp, mais la liste ESPN en
@@ -403,10 +460,24 @@ describe('goalSignature / pickUnsentGoalScorers', () => {
 
 describe('extractEspnScorers — tirs au but (18/11)', () => {
   it('ignore les tirs de la séance de tirs au but (shootout: true)', () => {
-    const comp = { details: [
-      { type: { id: '57', text: 'Goal' }, clock: { displayValue: "34'" }, team: { id: 'h' }, shootout: false, athletesInvolved: [{ shortName: 'A. Buteur' }] },
-      { type: { id: '104', text: 'Penalty - Scored' }, clock: { displayValue: "120'" }, team: { id: 'h' }, shootout: true, athletesInvolved: [{ shortName: 'B. Tireur' }] },
-    ] }
+    const comp = {
+      details: [
+        {
+          type: { id: '57', text: 'Goal' },
+          clock: { displayValue: "34'" },
+          team: { id: 'h' },
+          shootout: false,
+          athletesInvolved: [{ shortName: 'A. Buteur' }],
+        },
+        {
+          type: { id: '104', text: 'Penalty - Scored' },
+          clock: { displayValue: "120'" },
+          team: { id: 'h' },
+          shootout: true,
+          athletesInvolved: [{ shortName: 'B. Tireur' }],
+        },
+      ],
+    }
     const scorers = extractEspnScorers(comp, 'h', 'a')
     expect(scorers).toHaveLength(1)
     expect(scorers[0].name).toBe('A. Buteur')

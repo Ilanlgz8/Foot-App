@@ -159,10 +159,7 @@ export default defineConfig(({ mode }) => {
             // ⚠️  urlPattern reçoit l'URL complète en prod (https://domain.com/api/...)
             //     → utiliser une fonction qui teste pathname plutôt qu'un regex ^/
             {
-              urlPattern: ({ url }) =>
-                ['/api', '/espn', '/apifootball', '/news'].some(p =>
-                  url.pathname.startsWith(p)
-                ),
+              urlPattern: ({ url }) => ['/api', '/espn', '/apifootball', '/news'].some(p => url.pathname.startsWith(p)),
               handler: 'NetworkOnly',
             },
           ],
@@ -191,7 +188,7 @@ export default defineConfig(({ mode }) => {
         '/news': {
           target: 'https://gnews.io',
           changeOrigin: true,
-          rewrite: (path) => {
+          rewrite: path => {
             const qs = path.includes('?') ? path.split('?')[1] : ''
             const params = new URLSearchParams(qs)
             params.set('token', env.GNEWS_API_KEY)
@@ -204,12 +201,12 @@ export default defineConfig(({ mode }) => {
         '/espn': {
           target: 'https://site.api.espn.com',
           changeOrigin: true,
-          rewrite: (path) => {
-            const qs      = path.includes('?') ? path.split('?')[1] : ''
-            const params  = new URLSearchParams(qs)
-            const slug    = params.get('slug') ?? ''
+          rewrite: path => {
+            const qs = path.includes('?') ? path.split('?')[1] : ''
+            const params = new URLSearchParams(qs)
+            const slug = params.get('slug') ?? ''
             const eventId = params.get('eventId')
-            const dates   = params.get('dates')
+            const dates = params.get('dates')
             if (eventId) {
               return `/apis/site/v2/sports/soccer/${slug}/summary?event=${eventId}`
             }
@@ -227,7 +224,7 @@ export default defineConfig(({ mode }) => {
         '/apifootball': {
           target: 'https://v3.football.api-sports.io',
           changeOrigin: true,
-          rewrite: (path) => {
+          rewrite: path => {
             const qs = path.includes('?') ? path.split('?')[1] : ''
             const params = new URLSearchParams(qs)
             const ep = params.get('_ep') ?? 'fixtures'

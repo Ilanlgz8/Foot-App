@@ -11,9 +11,7 @@ export function CompetitionHead({ group, count }) {
   return (
     <>
       <span className={'hubCocoon__logo' + (opaque ? ' hubCocoon__logo--opaque' : '')}>
-        {emblem
-          ? <img src={emblem} alt="" loading="lazy" />
-          : <span aria-hidden="true">⚽</span>}
+        {emblem ? <img src={emblem} alt="" loading="lazy" /> : <span aria-hidden="true">⚽</span>}
       </span>
       <b className="hubCocoon__name">{group.name}</b>
       <span className="hubCocoon__count">{count}</span>
@@ -34,7 +32,9 @@ export function Cocoon({ group, count, open = true, onToggle, footer = null, alw
           aria-expanded={open}
         >
           <CompetitionHead group={group} count={count} />
-          <span className="hubCocoon__chev" aria-hidden="true">›</span>
+          <span className="hubCocoon__chev" aria-hidden="true">
+            ›
+          </span>
         </button>
       ) : (
         <div className="hubCocoon__head">

@@ -11,7 +11,7 @@ import { NO_SCORERS_COMPS } from '../data/competitions'
 // ⚠️ 2min → 5min (02/11, même changement que le TTL serveur, api/football.js
 // getTtl — garde les deux alignés, sinon React Query redemanderait côté
 // client avant même que le cache serveur ait expiré, sans aucun gain).
-const STALE_MS = 1000 * 60 * 5  // 5min (était 2min, 30min avant ça)
+const STALE_MS = 1000 * 60 * 5 // 5min (était 2min, 30min avant ça)
 
 // ⚠️ AJOUT (même optimisation que useStandings.js, 23/07 — idée utilisateur
 // appliquée par cohérence ici aussi) : les buteurs ne peuvent pas plus
@@ -20,7 +20,7 @@ const STALE_MS = 1000 * 60 * 5  // 5min (était 2min, 30min avant ça)
 // (passé par l'appelant, même valeur déjà calculée pour useStandings dans
 // Classement.jsx — aucun calcul en double) bascule le staleTime : 24h les
 // jours sans match, 2min les jours où ça joue.
-const NO_MATCH_STALE_MS = 1000 * 60 * 60 * 6  // 6h (voir scorersUpdateDue : hors mise à jour attendue, inutile de redemander)
+const NO_MATCH_STALE_MS = 1000 * 60 * 60 * 6 // 6h (voir scorersUpdateDue : hors mise à jour attendue, inutile de redemander)
 
 // ⚠️ EXTRAIT ici (02/11, constat utilisateur : "si on fait un appel pour la
 // CAN alors qu'elle joue pas ce jour-là, ça sert à rien") — ce calcul vivait
@@ -52,12 +52,18 @@ const NOT_PLAYED = new Set(['POSTPONED', 'CANCELLED', 'SUSPENDED', 'AWARDED'])
 export function scorersUpdateDue(finishedMatches, compId, scheduledMatches = null, now = Date.now()) {
   const t = m => (m?.utcDate ? new Date(m.utcDate).getTime() : NaN)
   const day = m => new Date(t(m)).toLocaleDateString('sv-SE')
-  const finished = (finishedMatches ?? []).filter(m => Number.isFinite(t(m)) && t(m) <= now && now - t(m) < 3 * 86_400_000)
+  const finished = (finishedMatches ?? []).filter(
+    m => Number.isFinite(t(m)) && t(m) <= now && now - t(m) < 3 * 86_400_000,
+  )
   if (finished.length === 0) return false
   const lastDay = finished.map(day).sort().at(-1)
-  const sameDay = [...finished, ...(scheduledMatches ?? [])].filter(m => Number.isFinite(t(m)) && day(m) === lastDay && !NOT_PLAYED.has(m.status))
+  const sameDay = [...finished, ...(scheduledMatches ?? [])].filter(
+    m => Number.isFinite(t(m)) && day(m) === lastDay && !NOT_PLAYED.has(m.status),
+  )
   // Un match de ce jour pas encore terminé (programmé, ou commencé il y a < 150min) : on attend.
-  const pending = sameDay.some(m => m.status !== 'FINISHED' && (t(m) > now || now - t(m) < SCORERS_END_AFTER_KICKOFF_MS))
+  const pending = sameDay.some(
+    m => m.status !== 'FINISHED' && (t(m) > now || now - t(m) < SCORERS_END_AFTER_KICKOFF_MS),
+  )
   if (pending) return false
   // Fin du dernier match : `lastUpdated` de football-data.org (moment où il l'a passé FINISHED) si
   // présent, sinon coup d'envoi + 150min (matchs sourcés ESPN, sans ce champ).
@@ -141,7 +147,10 @@ export function scorersUpdateDue(finishedMatches, compId, scheduledMatches = nul
 export async function fetchScorersData(compId, delayMs = 0, hasMatchToday = true) {
   const key = `scorers3_${compId}`
 
-  if (NO_SCORERS_COMPS.has(compId)) { writeCache(key, [], STALE_MS); return [] }
+  if (NO_SCORERS_COMPS.has(compId)) {
+    writeCache(key, [], STALE_MS)
+    return []
+  }
 
   if (delayMs > 0) await waitForFdSpacing(delayMs)
   const isAnnualIntl = compId === 'WC' || compId === 'EC'
@@ -238,10 +247,10 @@ export function useScorers(compId, hasMatchToday = true, delayMs = 0, { live = f
     // cette fonction, extraction du 28/10) — appelée ici à l'identique,
     // aucun changement de comportement.
     queryFn: () => fetchScorersData(compId, delayMs, hasMatchToday),
-    initialData:          readCacheStale(key) ?? undefined,
+    initialData: readCacheStale(key) ?? undefined,
     initialDataUpdatedAt: getCacheSavedAt(key),
-    staleTime:            hasMatchToday ? STALE_MS : NO_MATCH_STALE_MS,
-    refetchInterval:      live ? 10 * 60_000 : false,
+    staleTime: hasMatchToday ? STALE_MS : NO_MATCH_STALE_MS,
+    refetchInterval: live ? 10 * 60_000 : false,
     // ⚠️ BUG CORRIGÉ (constat utilisateur, 02/09 : "le classement des buteurs
     // a du mal à se charger, faut changer de championnat et revenir sur celui
     // qu'on voulait voir"). Ce `retry: false` était la cause exacte du
@@ -343,26 +352,39 @@ export function useScorers(compId, hasMatchToday = true, delayMs = 0, { live = f
   const prevHasMatchToday = useRef(hasMatchToday)
   const retryTimer = useRef(null)
   const dataRef = useRef(data)
-  useEffect(() => { dataRef.current = data }, [data])
+  useEffect(() => {
+    dataRef.current = data
+  }, [data])
   useEffect(() => {
     if (hasMatchToday && !prevHasMatchToday.current) {
       const total = d => (d ?? []).reduce((n, x) => n + (x.goals || 0), 0)
       const before = total(dataRef.current)
-      refetch().then(res => {
-        if (total(res?.data) === before && !retryTimer.current) {
-          retryTimer.current = setTimeout(() => { retryTimer.current = null; refetch() }, 10 * 60_000)
-        }
-      }).catch(() => {})
+      refetch()
+        .then(res => {
+          if (total(res?.data) === before && !retryTimer.current) {
+            retryTimer.current = setTimeout(() => {
+              retryTimer.current = null
+              refetch()
+            }, 10 * 60_000)
+          }
+        })
+        .catch(() => {})
     }
     prevHasMatchToday.current = hasMatchToday
   }, [hasMatchToday, refetch])
-  useEffect(() => () => { clearTimeout(retryTimer.current); retryTimer.current = null }, [])
+  useEffect(
+    () => () => {
+      clearTimeout(retryTimer.current)
+      retryTimer.current = null
+    },
+    [],
+  )
 
   const shown = data ?? quickData ?? null
   return {
     scorers: shown ?? [],
     loading: isLoading && shown == null,
     // Voir classifyFetchError (utils/fetchErrors.js).
-    error:   classifyFetchError(error?.message),
+    error: classifyFetchError(error?.message),
   }
 }

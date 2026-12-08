@@ -77,7 +77,10 @@ const CURRENT_SEASON = seasonCodesBack(1)[0]
 function parseSeasonCsv(text) {
   const lines = text.split('\n').filter(l => l.trim())
   if (lines.length < 2) return []
-  const header = lines[0].replace(/^\uFEFF/, '').split(',').map(h => h.trim())
+  const header = lines[0]
+    .replace(/^\uFEFF/, '')
+    .split(',')
+    .map(h => h.trim())
   const idx = {
     date: header.indexOf('Date'),
     home: header.indexOf('HomeTeam'),
@@ -105,9 +108,9 @@ function parseSeasonCsv(text) {
 // en direct pour la Bundesliga 2026-2027 au moment de cet ajout) est aussi
 // mise en cache, mais courte : éviter de re-tenter un fetch 404 à chaque
 // requête tout en laissant une chance de le retrouver une fois publié.
-const SEASON_CACHE_TTL      = 60 * 60 * 24 * 30 // 30j — saison terminée, immuable
-const CURRENT_SEASON_TTL    = 60 * 60 * 6       // 6h — saison en cours, nouveaux matchs chaque semaine
-const MISSING_SEASON_TTL    = 60 * 60 * 6       // 6h — fichier pas (encore) publié
+const SEASON_CACHE_TTL = 60 * 60 * 24 * 30 // 30j — saison terminée, immuable
+const CURRENT_SEASON_TTL = 60 * 60 * 6 // 6h — saison en cours, nouveaux matchs chaque semaine
+const MISSING_SEASON_TTL = 60 * 60 * 6 // 6h — fichier pas (encore) publié
 
 async function fetchSeason(leagueFile, seasonCode) {
   const cacheKey = `h2h:csv:${leagueFile}:${seasonCode}`
@@ -128,14 +131,17 @@ async function fetchSeason(leagueFile, seasonCode) {
     rows = []
   }
   if (kvClient) {
-    const ttl = rows.length === 0 ? MISSING_SEASON_TTL : (seasonCode === CURRENT_SEASON ? CURRENT_SEASON_TTL : SEASON_CACHE_TTL)
-    try { await kvClient.set(cacheKey, rows, { ex: ttl }) } catch {}
+    const ttl =
+      rows.length === 0 ? MISSING_SEASON_TTL : seasonCode === CURRENT_SEASON ? CURRENT_SEASON_TTL : SEASON_CACHE_TTL
+    try {
+      await kvClient.set(cacheKey, rows, { ex: ttl })
+    } catch {}
   }
   return rows
 }
 
 async function handler(req, res) {
-  const ip    = (req.headers['x-forwarded-for'] ?? '').split(',')[0].trim() || 'unknown'
+  const ip = (req.headers['x-forwarded-for'] ?? '').split(',')[0].trim() || 'unknown'
   const kvClient = getKv()
   if (kvClient) {
     const rlKey = `ratelimit:h2h:${ip}`
@@ -148,7 +154,8 @@ async function handler(req, res) {
 
   const { comp, home, away } = req.query
   const leagueFile = comp ? FDCOUK_LEAGUE_FILE[comp] : null
-  if (!leagueFile) return res.status(400).json({ error: 'Championnat non couvert (5 grands championnats club uniquement)' })
+  if (!leagueFile)
+    return res.status(400).json({ error: 'Championnat non couvert (5 grands championnats club uniquement)' })
 
   const fdcoukHome = toFdcoukName(home)
   const fdcoukAway = toFdcoukName(away)
@@ -171,9 +178,16 @@ async function handler(req, res) {
     if (season === CURRENT_SEASON) return
     allRows[i].forEach(m => {
       const isMatch =
-        (m.home === fdcoukHome && m.away === fdcoukAway) ||
-        (m.home === fdcoukAway && m.away === fdcoukHome)
-      if (isMatch) meetings.push({ season, date: m.date, home: m.home, away: m.away, homeGoals: m.homeGoals, awayGoals: m.awayGoals })
+        (m.home === fdcoukHome && m.away === fdcoukAway) || (m.home === fdcoukAway && m.away === fdcoukHome)
+      if (isMatch)
+        meetings.push({
+          season,
+          date: m.date,
+          home: m.home,
+          away: m.away,
+          homeGoals: m.homeGoals,
+          awayGoals: m.awayGoals,
+        })
     })
   })
   // Plus récent en premier — dates au format JJ/MM/AAAA (football-data.co.uk),

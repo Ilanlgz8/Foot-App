@@ -8,8 +8,12 @@ export default function MatchsSwitch() {
   const cls = ({ isActive }) => (isActive ? 'is-on' : '')
   return (
     <nav className="hubSeg matchsSwitch" aria-label="Programme ou résultats">
-      <NavLink to="/matchs" className={cls}>Programme</NavLink>
-      <NavLink to="/resultats" className={cls}>Résultats</NavLink>
+      <NavLink to="/matchs" className={cls}>
+        Programme
+      </NavLink>
+      <NavLink to="/resultats" className={cls}>
+        Résultats
+      </NavLink>
     </nav>
   )
 }

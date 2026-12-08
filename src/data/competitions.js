@@ -42,7 +42,7 @@ import championsLeagueLogo from '../assets/leagues/ldc.png'
 // ... LEAGUE", déjà validé en prod pour la C1), désormais utilisés (demande
 // utilisateur, 23/07 : "et pour la ligue europa et la ligue conference espn
 // prend ça en compte normalement ?" → intégration complète ajoutée).
-import europaLeagueLogo     from '../assets/leagues/europa-league.png'
+import europaLeagueLogo from '../assets/leagues/europa-league.png'
 import conferenceLeagueLogo from '../assets/leagues/conference-league.png'
 // Vrais logos ajoutés par l'utilisateur (12/07) — tous nettoyés/détourés :
 // - CAF : logo officiel de la confédération, utilisé génériquement pour la
@@ -82,48 +82,47 @@ import faCupLogo from '../assets/leagues/fa-cup.png'
 import coppaItaliaLogo from '../assets/leagues/coppa-italia.png'
 import dfbPokalLogo from '../assets/leagues/dfb-pokal.png'
 
-
 // Slug ESPN correspondant à chaque compétition — c'est cet identifiant que
 // cron-goals.js utilise pour boucler sur les matchs (ESPN_SLUGS), donc c'est
 // ce qu'on stocke comme favori côté abonnement push (voir useFavoriteComps.js)
 // pour un filtre serveur simple, sans ambiguïté de nom d'équipe/traduction.
 export const COMPETITION_ESPN_SLUG = {
   FL1: 'fra.1',
-  PL:  'eng.1',
-  PD:  'esp.1',
+  PL: 'eng.1',
+  PD: 'esp.1',
   BL1: 'ger.1',
-  SA:  'ita.1',
-  CL:  'uefa.champions',
-  WC:  'fifa.world',
-  EC:  'uefa.euro',
-  NL:  'uefa.nations',
+  SA: 'ita.1',
+  CL: 'uefa.champions',
+  WC: 'fifa.world',
+  EC: 'uefa.euro',
+  NL: 'uefa.nations',
   CAN: 'caf.nations',
   // Qualifications CAN 2027 (14/11, constat utilisateur : Maroc–Niger absent) : ESPN les couvre en
   // direct (scores, buts, compos, stats, 12 groupes au classement — vérifié).
   CANQ: 'caf.nations_qual',
   COPA: 'conmebol.america',
-  UEL:  'uefa.europa',
+  UEL: 'uefa.europa',
   UECL: 'uefa.europa.conf',
   // Tours de qualification des coupes d'Europe (14/11, demande utilisateur) : ESPN, direct complet
   // (vérifié sur juillet-août 2026). Joués de juillet à fin août.
-  CLQ:   'uefa.champions_qual',
-  UELQ:  'uefa.europa_qual',
+  CLQ: 'uefa.champions_qual',
+  UELQ: 'uefa.europa_qual',
   UECLQ: 'uefa.europa.conf_qual',
   // Ligue 2 (12/11) : ESPN la couvre en direct (scores, buts, cartons, compos, stats — vérifié).
-  FL2:  'fra.2',
+  FL2: 'fra.2',
   // Compléments de saison (14/11, demande utilisateur : « qu'on suive tout, de 0 à 100 ») — slugs
   // ESPN vérifiés le 14/11 (scoreboard 200, saisons précédentes présentes).
-  ECQ:   'uefa.euroq',                   // Qualifications Euro 2028 (mars 2027 → mars 2028)
-  BARL1: 'fra.1.promotion.relegation',   // Play-offs Ligue 2 + barrage L1/L2 (mai)
-  BARBL: 'ger.playoff.relegation',       // Barrage Bundesliga / 2. Bundesliga (fin mai)
-  SCE:   'esp.super_cup',                // Supercoupe d'Espagne (janvier)
-  SCI:   'ita.super_cup',                // Supercoupe d'Italie (décembre/janvier)
-  DSC:   'ger.super_cup',                // Supercoupe d'Allemagne (août)
-  USC:  'uefa.super_cup',
+  ECQ: 'uefa.euroq', // Qualifications Euro 2028 (mars 2027 → mars 2028)
+  BARL1: 'fra.1.promotion.relegation', // Play-offs Ligue 2 + barrage L1/L2 (mai)
+  BARBL: 'ger.playoff.relegation', // Barrage Bundesliga / 2. Bundesliga (fin mai)
+  SCE: 'esp.super_cup', // Supercoupe d'Espagne (janvier)
+  SCI: 'ita.super_cup', // Supercoupe d'Italie (décembre/janvier)
+  DSC: 'ger.super_cup', // Supercoupe d'Allemagne (août)
+  USC: 'uefa.super_cup',
   // Supercoupes nationales (16/08, demande explicite utilisateur) — voir
   // NATIONAL_SUPER_CUP_SLUGS dans espnSlugs.js pour le détail/la vérification.
-  TDC:  'fra.super_cup',
-  CS:   'eng.charity',
+  TDC: 'fra.super_cup',
+  CS: 'eng.charity',
 }
 
 // ID numérique football-data.org réel des 6 grands championnats club —
@@ -153,11 +152,11 @@ export const MAJOR_LEAGUE_FD_ID = { CL: 2001, PL: 2021, FL1: 2015, PD: 2014, BL1
 // invalide (comme tout le reste des fetchs FD.org du projet), donc une
 // entrée fausse ici ne casse rien, elle prive juste ce repli de données.
 export const LOWER_DIVISION_FD_CODE = {
-  PL:  'ELC',  // Championship — vérifié 02/08
-  FL1: 'FL2',  // Ligue 2 — assumé, non vérifié (verrou FD.org)
-  PD:  'SD',   // Segunda División — assumé, non vérifié
-  BL1: 'BL2',  // 2. Bundesliga — assumé, non vérifié
-  SA:  'SB',   // Serie B — assumé, non vérifié
+  PL: 'ELC', // Championship — vérifié 02/08
+  FL1: 'FL2', // Ligue 2 — assumé, non vérifié (verrou FD.org)
+  PD: 'SD', // Segunda División — assumé, non vérifié
+  BL1: 'BL2', // 2. Bundesliga — assumé, non vérifié
+  SA: 'SB', // Serie B — assumé, non vérifié
 }
 
 // ⚠️ TheSportsDB : testé comme 3e repli classement (23/07), retiré le même
@@ -189,10 +188,10 @@ export const LOWER_DIVISION_FD_CODE = {
 // en blanc et bandeau sponsor Frecciarossa retiré, pour la lisibilité sur fond sombre.
 export const DOMESTIC_CUPS = {
   FL1: { slug: 'fra.coupe_de_france', name: 'Coupe de France', emblem: coupeDeFranceLogo },
-  PD:  { slug: 'esp.copa_del_rey',    name: 'Copa del Rey',    emblem: copaDelReyLogo },
-  PL:  { slug: 'eng.fa',              name: 'FA Cup',          emblem: faCupLogo },
-  SA:  { slug: 'ita.coppa_italia',    name: 'Coppa Italia',    emblem: coppaItaliaLogo },
-  BL1: { slug: 'ger.dfb_pokal',       name: 'DFB-Pokal',       emblem: dfbPokalLogo },
+  PD: { slug: 'esp.copa_del_rey', name: 'Copa del Rey', emblem: copaDelReyLogo },
+  PL: { slug: 'eng.fa', name: 'FA Cup', emblem: faCupLogo },
+  SA: { slug: 'ita.coppa_italia', name: 'Coppa Italia', emblem: coppaItaliaLogo },
+  BL1: { slug: 'ger.dfb_pokal', name: 'DFB-Pokal', emblem: dfbPokalLogo },
 }
 
 // ⚠️ RÉDUIT (26/09, constat utilisateur : "dans la page classement y'a pas
@@ -217,7 +216,19 @@ export const DOMESTIC_CUPS = {
 // USC/TDC/CS restent exclues pour une raison différente et toujours valide :
 // un seul match par an, aucun classement n'a jamais de sens ici (même
 // principe que SINGLE_MATCH_COMPS ci-dessus, pour Programme/Résultats).
-export const NO_STANDINGS_COMPS = new Set(['USC', 'TDC', 'CS', 'CLQ', 'UELQ', 'UECLQ', 'BARL1', 'BARBL', 'SCE', 'SCI', 'DSC'])
+export const NO_STANDINGS_COMPS = new Set([
+  'USC',
+  'TDC',
+  'CS',
+  'CLQ',
+  'UELQ',
+  'UECLQ',
+  'BARL1',
+  'BARBL',
+  'SCE',
+  'SCI',
+  'DSC',
+])
 
 // ⚠️ AJOUT, "CORRIGÉ" PAR ERREUR, PUIS RE-RÉTABLI LE MÊME JOUR (26/09) :
 // d'abord introduit en partant du gap documenté de longue date ("aucune
@@ -260,7 +271,25 @@ export const NO_STANDINGS_COMPS = new Set(['USC', 'TDC', 'CS', 'CLQ', 'UELQ', 'U
 // l'historique complet des 2 tentatives (endpoint /statistics, puis calcul
 // maison) et git history si le calcul maison doit être repris un jour une
 // fois le quota Upstash résolu (code supprimé, pas juste désactivé).
-export const NO_SCORERS_COMPS = new Set(['NL', 'CAN', 'CANQ', 'COPA', 'UEL', 'UECL', 'L3', 'FL2', 'CLQ', 'UELQ', 'UECLQ', 'ECQ', 'BARL1', 'BARBL', 'SCE', 'SCI', 'DSC'])
+export const NO_SCORERS_COMPS = new Set([
+  'NL',
+  'CAN',
+  'CANQ',
+  'COPA',
+  'UEL',
+  'UECL',
+  'L3',
+  'FL2',
+  'CLQ',
+  'UELQ',
+  'UECLQ',
+  'ECQ',
+  'BARL1',
+  'BARBL',
+  'SCE',
+  'SCI',
+  'DSC',
+])
 
 // ⚠️ AJOUT (16/08, demande explicite utilisateur : "ce genre de championnat
 // où c'est qu'un match par an, ne le mets pas dans la liste où y'a tous les
@@ -864,21 +893,32 @@ export const COMPETITIONS = [
   // Tours de qualification (14/11) : sous leur coupe dans le menu déroulant du nom (`parent`).
   // Élimination directe → pas de classement ni de buteurs.
   {
-    id: 'CLQ', parent: 'CL',
-    tintTheme: 'ucl', tintLight: true,
-    name: 'Qualifications Ligue des Champions', shortName: 'Qualif. C1',
-    emblem: championsLeagueLogo, emblemOpaque: true,
+    id: 'CLQ',
+    parent: 'CL',
+    tintTheme: 'ucl',
+    tintLight: true,
+    name: 'Qualifications Ligue des Champions',
+    shortName: 'Qualif. C1',
+    emblem: championsLeagueLogo,
+    emblemOpaque: true,
   },
   {
-    id: 'UELQ', parent: 'UEL',
-    tintTheme: 'uel', tintLight: true,
-    name: 'Qualifications Ligue Europa', shortName: 'Qualif. C3',
-    emblem: europaLeagueLogo, emblemOpaque: true, emblemTransparent: true,
+    id: 'UELQ',
+    parent: 'UEL',
+    tintTheme: 'uel',
+    tintLight: true,
+    name: 'Qualifications Ligue Europa',
+    shortName: 'Qualif. C3',
+    emblem: europaLeagueLogo,
+    emblemOpaque: true,
+    emblemTransparent: true,
   },
   {
-    id: 'UECLQ', parent: 'UECL',
+    id: 'UECLQ',
+    parent: 'UECL',
     tintTheme: 'uecl',
-    name: 'Qualifications Ligue Conférence', shortName: 'Qualif. C4',
+    name: 'Qualifications Ligue Conférence',
+    shortName: 'Qualif. C4',
     emblem: conferenceLeagueLogo,
   },
   {
@@ -912,11 +952,51 @@ export const COMPETITIONS = [
   },
   // Compléments de saison (14/11) : rangés sous leur championnat (menu déroulant du nom).
   // 17/11 : ils reprennent les couleurs de leur championnat sur les cartes (avant : cartes noires).
-  { id: 'BARL1', parent: 'FL1', name: 'Play-offs et barrage L1/L2', shortName: 'Barrages L1', emblem: null, tintTheme: 'fl1', tintLight: true },
-  { id: 'SCE',   parent: 'PD',  name: "Supercoupe d'Espagne",      shortName: 'Supercopa',  emblem: null, tintTheme: 'pd', tintLight: true },
-  { id: 'DSC',   parent: 'BL1', name: "Supercoupe d'Allemagne",    shortName: 'Supercup',   emblem: null, tintTheme: 'bl1', tintLight: true },
-  { id: 'BARBL', parent: 'BL1', name: 'Barrage Bundesliga',        shortName: 'Barrage BL', emblem: null, tintTheme: 'bl1', tintLight: true },
-  { id: 'SCI',   parent: 'SA',  name: "Supercoupe d'Italie",       shortName: 'Supercoppa', emblem: null, tintTheme: 'sa', tintLight: true },
+  {
+    id: 'BARL1',
+    parent: 'FL1',
+    name: 'Play-offs et barrage L1/L2',
+    shortName: 'Barrages L1',
+    emblem: null,
+    tintTheme: 'fl1',
+    tintLight: true,
+  },
+  {
+    id: 'SCE',
+    parent: 'PD',
+    name: "Supercoupe d'Espagne",
+    shortName: 'Supercopa',
+    emblem: null,
+    tintTheme: 'pd',
+    tintLight: true,
+  },
+  {
+    id: 'DSC',
+    parent: 'BL1',
+    name: "Supercoupe d'Allemagne",
+    shortName: 'Supercup',
+    emblem: null,
+    tintTheme: 'bl1',
+    tintLight: true,
+  },
+  {
+    id: 'BARBL',
+    parent: 'BL1',
+    name: 'Barrage Bundesliga',
+    shortName: 'Barrage BL',
+    emblem: null,
+    tintTheme: 'bl1',
+    tintLight: true,
+  },
+  {
+    id: 'SCI',
+    parent: 'SA',
+    name: "Supercoupe d'Italie",
+    shortName: 'Supercoppa',
+    emblem: null,
+    tintTheme: 'sa',
+    tintLight: true,
+  },
   {
     // ⚠️ TEINTE AJOUTÉE (10/09, demande utilisateur : "regarder les couleurs
     // pour la ligue des nations... etc" → confirmé via AskUserQuestion :
@@ -1107,12 +1187,12 @@ export const COMPETITIONS = [
 // du "mode peinture" Coupe du Monde (composition finale : or dominant + vert
 // + rouge/jaune vif).
 const TINT_THEME_CAMP_COLORS = {
-  ucl:  ['#0232FF', '#010056'],
-  nl:   ['#0c3c90', '#d8000c'],
-  wc:   ['#ffe135', '#c1121f'],
-  uel:  ['#c8551a', '#000000'],
+  ucl: ['#0232FF', '#010056'],
+  nl: ['#0c3c90', '#d8000c'],
+  wc: ['#ffe135', '#c1121f'],
+  uel: ['#c8551a', '#000000'],
   uecl: ['#2f8a3e', '#000000'],
-  can:  ['#d8b400', '#00903c'],
+  can: ['#d8b400', '#00903c'],
   // Ajoutés le 12/09 avec le passage de LaLiga/Bundesliga en mode peinture
   // (voir leurs entrées ci-dessus) — mêmes couleurs que les taches dominantes
   // de chaque thème.
@@ -1120,16 +1200,16 @@ const TINT_THEME_CAMP_COLORS = {
   // (rouge orangé, rouge vif, rouge=couleur du logo #ff4b44, tentatives de
   // "vrai mélange" noir/rouge/or) tous rejetés, retour à la valeur d'avant
   // la première retouche : voir le commentaire détaillé dans accueil.css.
-  pd:   ['#b3242b', '#e0b040'],
+  pd: ['#b3242b', '#e0b040'],
   // ⚠️ bl1 : noir retiré le 12/09 (voir commentaire détaillé sur l'entrée
   // Bundesliga ci-dessus, "que rouge et blanc pas de noir") — 2e couleur
   // repassée à `#c41230` (rouge sombre déjà présent dans le dégradé), plus
   // de `#000000` référencé.
-  bl1:  ['#e30613', '#c41230'],
-  sa:   ['#0b3a4d', '#3bb3c7'],
+  bl1: ['#e30613', '#c41230'],
+  sa: ['#0b3a4d', '#3bb3c7'],
   // Ajoutés le 12/09 avec le passage de Ligue 1/Premier League en mode
   // peinture (constat utilisateur : "y'a que une couleur c fade").
-  fl1:  ['#085dfe', '#04225c'],
+  fl1: ['#085dfe', '#04225c'],
   // ⚠️ pl : rose/magenta retiré le 12/09 (reconsidération utilisateur, voir
   // commentaire détaillé sur l'entrée PL ci-dessus) — 2e couleur repassée à
   // `#37003c` (violet foncé de marque, déjà présent dans le dégradé).
@@ -1148,7 +1228,7 @@ const TINT_THEME_CAMP_COLORS = {
   // documenté dans ce fichier avant le passage en mode peinture du 12/09
   // (ancien `tint2`) — réutilisation d'une couleur déjà établie plutôt
   // qu'une nouvelle teinte inventée.
-  pl:   ['#8a1d92', '#ffffff'],
+  pl: ['#8a1d92', '#ffffff'],
 }
 
 // Couleurs "camp" (domicile/extérieur) pour la carte "Match du jour" —
@@ -1193,8 +1273,10 @@ export function getCompFamily(compId) {
   const base = COMPETITIONS.find(c => c.id === compId)
   if (!base || base.parent) return []
   const out = [{ key: compId, kind: 'comp', id: compId, name: base.name, emblem: base.emblem }]
-  for (const c of COMPETITIONS) if (c.parent === compId) out.push({ key: c.id, kind: 'comp', id: c.id, name: c.name, emblem: c.emblem })
-  if (compId === 'FL1') out.push({ key: 'L3', kind: 'comp', id: 'L3', name: LIGUE3_COMPETITION.name, emblem: LIGUE3_COMPETITION.emblem })
+  for (const c of COMPETITIONS)
+    if (c.parent === compId) out.push({ key: c.id, kind: 'comp', id: c.id, name: c.name, emblem: c.emblem })
+  if (compId === 'FL1')
+    out.push({ key: 'L3', kind: 'comp', id: 'L3', name: LIGUE3_COMPETITION.name, emblem: LIGUE3_COMPETITION.emblem })
   const cup = DOMESTIC_CUPS[compId]
   if (cup) out.push({ key: 'cup', kind: 'cup', id: compId, name: cup.name, emblem: cup.emblem ?? null })
   return out.length > 1 ? out : []
@@ -1205,7 +1287,7 @@ export const TOP_COMPETITIONS = COMPETITIONS.filter(c => !c.parent)
 
 // Résout le choix du menu pour une compétition : entrée active, compétition des données, vue coupe.
 export function resolveCompFamily(compId, subKey, { withCup = true, exclude = null } = {}) {
-  const family = getCompFamily(compId).filter(f => (withCup || f.kind !== 'cup') && !(exclude?.has(f.id)))
+  const family = getCompFamily(compId).filter(f => (withCup || f.kind !== 'cup') && !exclude?.has(f.id))
   const active = family.find(f => f.key === subKey) ?? family[0] ?? null
   const dataComp = active?.kind === 'comp' ? active.id : compId
   const showingCup = active?.kind === 'cup'
@@ -1230,7 +1312,7 @@ export function compForMatch(match) {
     name: cup.name,
     shortName: cup.name,
     emblem: cup.emblem ?? base?.emblem,
-    emblemOpaque: true,      // logo détouré : pas de pastille blanche derrière
+    emblemOpaque: true, // logo détouré : pas de pastille blanche derrière
     emblemTransparent: true,
     emblemBg: undefined,
     emblemHeroHeight: 28,

@@ -80,36 +80,53 @@ export class ErrorBoundary extends Component {
     const message = this.state.error?.message || String(this.state.error ?? '')
 
     return (
-      <div style={{
-        display: 'flex', flexDirection: 'column', alignItems: 'center',
-        justifyContent: 'center', gap: '0.85rem', padding: '3rem 1.5rem',
-        minHeight: '50vh', textAlign: 'center',
-      }}>
+      <div
+        style={{
+          display: 'flex',
+          flexDirection: 'column',
+          alignItems: 'center',
+          justifyContent: 'center',
+          gap: '0.85rem',
+          padding: '3rem 1.5rem',
+          minHeight: '50vh',
+          textAlign: 'center',
+        }}
+      >
         <div style={{ fontSize: '2.2rem' }}>⚠️</div>
-        <h2 style={{ color: 'rgba(var(--white-rgb),0.92)', fontSize: '1.1rem', margin: 0 }}>
-          Un problème est survenu
-        </h2>
+        <h2 style={{ color: 'rgba(var(--white-rgb),0.92)', fontSize: '1.1rem', margin: 0 }}>Un problème est survenu</h2>
         <p style={{ color: 'rgba(var(--white-rgb),0.6)', fontSize: '0.9rem', maxWidth: '26rem', margin: 0 }}>
-          Cette page a rencontré une erreur inattendue. Le reste de l'app reste
-          utilisable — tu peux réessayer, recharger la page, ou changer de page
-          depuis le menu.
+          Cette page a rencontré une erreur inattendue. Le reste de l'app reste utilisable — tu peux réessayer,
+          recharger la page, ou changer de page depuis le menu.
         </p>
         {message && (
-          <p style={{
-            color: 'rgba(var(--white-rgb),0.4)', fontSize: '0.75rem', maxWidth: '26rem',
-            margin: 0, fontFamily: 'monospace', wordBreak: 'break-word',
-          }}>
+          <p
+            style={{
+              color: 'rgba(var(--white-rgb),0.4)',
+              fontSize: '0.75rem',
+              maxWidth: '26rem',
+              margin: 0,
+              fontFamily: 'monospace',
+              wordBreak: 'break-word',
+            }}
+          >
             {message}
           </p>
         )}
-        <div style={{ display: 'flex', gap: '0.6rem', marginTop: '0.5rem', flexWrap: 'wrap', justifyContent: 'center' }}>
+        <div
+          style={{ display: 'flex', gap: '0.6rem', marginTop: '0.5rem', flexWrap: 'wrap', justifyContent: 'center' }}
+        >
           {this.state.retryCount === 0 && (
             <button
               onClick={this.handleRetry}
               style={{
-                padding: '0.6rem 1.4rem', borderRadius: '999px',
-                border: 'none', background: '#ef4444', color: '#fff',
-                fontSize: '0.9rem', fontWeight: 600, cursor: 'pointer',
+                padding: '0.6rem 1.4rem',
+                borderRadius: '999px',
+                border: 'none',
+                background: '#ef4444',
+                color: '#fff',
+                fontSize: '0.9rem',
+                fontWeight: 600,
+                cursor: 'pointer',
               }}
             >
               Réessayer
@@ -118,10 +135,14 @@ export class ErrorBoundary extends Component {
           <button
             onClick={this.handleReload}
             style={{
-              padding: '0.6rem 1.4rem', borderRadius: '999px',
-              border: '1px solid rgba(var(--white-rgb),0.25)', background: 'transparent',
+              padding: '0.6rem 1.4rem',
+              borderRadius: '999px',
+              border: '1px solid rgba(var(--white-rgb),0.25)',
+              background: 'transparent',
               color: 'rgba(var(--white-rgb),0.92)',
-              fontSize: '0.9rem', fontWeight: 600, cursor: 'pointer',
+              fontSize: '0.9rem',
+              fontWeight: 600,
+              cursor: 'pointer',
             }}
           >
             Recharger la page

@@ -1,5 +1,7 @@
 /* Page « Tous les résultats » (/tous-les-resultats, 17/11) */
-.tousRes { min-height: 100%; }
+.tousRes {
+  min-height: 100%;
+}
 .tousRes__inner {
   max-width: 760px;
   margin: 0 auto;
@@ -8,21 +10,43 @@
   flex-direction: column;
   gap: 12px;
 }
-.tousRes__head { display: flex; align-items: center; gap: 10px; }
+.tousRes__head {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
 .tousRes__back {
-  width: 38px; height: 38px; flex-shrink: 0;
+  width: 38px;
+  height: 38px;
+  flex-shrink: 0;
   border-radius: 50%;
   border: 1px solid var(--sf-border, rgba(255, 255, 255, 0.09));
   background: var(--sf-surface, #141419);
   color: #eceef2;
-  display: flex; align-items: center; justify-content: center;
+  display: flex;
+  align-items: center;
+  justify-content: center;
   cursor: pointer;
 }
-.tousRes__back svg { width: 18px; height: 18px; }
-.tousRes__title { margin: 0; font-family: var(--sf-font-ui); font-size: 21px; font-weight: 800; color: #fff; }
-.tousRes__tabs { align-self: center; }
+.tousRes__back svg {
+  width: 18px;
+  height: 18px;
+}
+.tousRes__title {
+  margin: 0;
+  font-family: var(--sf-font-ui);
+  font-size: 21px;
+  font-weight: 800;
+  color: #fff;
+}
+.tousRes__tabs {
+  align-self: center;
+}
 /* En plein écran : jamais de défilement interne, le panneau prend toute sa hauteur */
-.tousRes__panel .accueil__dashPanelBody { max-height: none; overflow: visible; }
+.tousRes__panel .accueil__dashPanelBody {
+  max-height: none;
+  overflow: visible;
+}
 
 /* Chaque championnat dans son propre bloc, bien espacé (17/11 : « espace bien chaque championnat
    pour bien différencier »). Le panneau lui-même devient transparent : seuls les blocs se voient. */
@@ -33,16 +57,24 @@
   padding: 0;
   animation: none;
 }
-#root .tousRes .tousRes__panel::before { display: none; }
-#root .tousRes .accueil__dashPanelDivider { display: none; }
-#root .tousRes .accueil__compGroups { gap: 22px; }
+#root .tousRes .tousRes__panel::before {
+  display: none;
+}
+#root .tousRes .accueil__dashPanelDivider {
+  display: none;
+}
+#root .tousRes .accueil__compGroups {
+  gap: 22px;
+}
 #root .tousRes .accueil__compGroup {
   background: var(--sf-surface, #141419);
   border: 1px solid var(--sf-border, rgba(255, 255, 255, 0.09));
   border-radius: 18px;
   padding: 12px 10px 10px;
 }
-#root .tousRes .accueil__compGroup:last-child { border-bottom: 1px solid var(--sf-border, rgba(255, 255, 255, 0.09)); }
+#root .tousRes .accueil__compGroup:last-child {
+  border-bottom: 1px solid var(--sf-border, rgba(255, 255, 255, 0.09));
+}
 #root .tousRes .accueil__compGroupTitle {
   font-size: 15px;
   font-weight: 800;
@@ -53,6 +85,13 @@
   margin: 0 0 10px;
   border-bottom: 1px solid var(--sf-border, rgba(255, 255, 255, 0.09));
 }
-#root .tousRes .accueil__resultNav { margin-bottom: 14px; }
-#root .tousRes .accueil__compGroupTitle { gap: 10px; }
-#root .tousRes .accueil__compGroupLogo { width: 26px; height: 26px; }
+#root .tousRes .accueil__resultNav {
+  margin-bottom: 14px;
+}
+#root .tousRes .accueil__compGroupTitle {
+  gap: 10px;
+}
+#root .tousRes .accueil__compGroupLogo {
+  width: 26px;
+  height: 26px;
+}

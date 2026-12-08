@@ -5,7 +5,13 @@ import { useNavigate } from 'react-router-dom'
 import { useQueryClient } from '@tanstack/react-query'
 import './../match.css'
 import './../compHeader.css'
-import { COMPETITIONS, TOP_COMPETITIONS, DOMESTIC_CUPS, SINGLE_MATCH_COMPS, resolveCompFamily } from '../data/competitions'
+import {
+  COMPETITIONS,
+  TOP_COMPETITIONS,
+  DOMESTIC_CUPS,
+  SINGLE_MATCH_COMPS,
+  resolveCompFamily,
+} from '../data/competitions'
 import CompFamilyMenu from './CompFamilyMenu'
 import { formatGroupName } from '../utils/groupName'
 import { lockBodyScroll } from '../utils/scrollLock'
@@ -17,7 +23,12 @@ const SWITCHER_COMPETITIONS = TOP_COMPETITIONS.filter(c => !SINGLE_MATCH_COMPS.h
 import { translateTeam } from '../data/teamNames.js'
 import { useMatches, groupRounds } from '../hooks/useMatchs'
 import { prefetchTeamForm } from '../hooks/useTeamForm'
-import { useWcKnockout, useCupKnockout, getKnockoutTeamOverrides, applyKnockoutTeamOverrides } from '../hooks/useWcKnockout'
+import {
+  useWcKnockout,
+  useCupKnockout,
+  getKnockoutTeamOverrides,
+  applyKnockoutTeamOverrides,
+} from '../hooks/useWcKnockout'
 import { GroupModal } from './GroupModal'
 import { usePersistedState, NAV_POSITION_TTL } from '../hooks/usePersistedState'
 import { isNationalTeamComp } from '../utils/matchUtils'
@@ -70,11 +81,11 @@ const BK_FINAL_W_MOBILE = 62
 // zoom fit-to-screen qui peut désormais dépasser 1 en desktop (voir
 // BK_ZOOM_CAP_DESKTOP plus bas), le tableau remplit vraiment l'espace dispo
 // au lieu de rester à sa taille naturelle quand l'écran est très large.
-const BK_CARD_W_DESKTOP   = 216
-const BK_FINAL_W_DESKTOP  = 270
-const BK_CONN_W_DESKTOP   = 40
+const BK_CARD_W_DESKTOP = 216
+const BK_FINAL_W_DESKTOP = 270
+const BK_CONN_W_DESKTOP = 40
 const BK_CARD_GAP_DESKTOP = 26
-const BK_HDR_H_DESKTOP    = 40
+const BK_HDR_H_DESKTOP = 40
 // Le zoom fit-to-screen était plafonné à 1 (jamais agrandi au-delà de la
 // taille naturelle des cards) — pertinent en mobile (la taille naturelle
 // est déjà celle voulue), mais pas en desktop : sur un grand écran, la
@@ -107,7 +118,7 @@ const BK_CONN_W_MOBILE = 8
 // mettre au niveau de la card de la finale plutôt que tout en haut.
 // 16→18 : suit l'agrandissement du texte des chips (bracket__roundTitle
 // 0.38rem→0.58rem dans match.css), pour ne pas les couper verticalement.
-const BK_HDR_H_MOBILE  = 18
+const BK_HDR_H_MOBILE = 18
 // Espace réservé au-dessus de la card de la finale pour son propre label
 // "🏆 FINALE" — resserré pour que le label reste visuellement "accroché" à
 // sa card plutôt que de flotter avec un grand vide entre les deux.
@@ -124,14 +135,14 @@ const BK_PAD_X = 3
 // modèle "8e/4e/2e" demandé) : libère de la largeur dans chaque colonne pour
 // pouvoir réduire BK_CONN_W (voir plus haut) et donc grossir le reste.
 const BK_SHORT_LABELS = {
-  LAST_32:        '1/16',
-  LAST_16:        '1/8',
+  LAST_32: '1/16',
+  LAST_16: '1/8',
   QUARTER_FINALS: '1/4',
-  SEMI_FINALS:    '1/2',
-  FINAL:          'Finale',
-  THIRD_PLACE:    '3e place',
+  SEMI_FINALS: '1/2',
+  FINAL: 'Finale',
+  THIRD_PLACE: '3e place',
 }
-const _shortLabel = (round) => BK_SHORT_LABELS[round.stage] ?? round.label
+const _shortLabel = round => BK_SHORT_LABELS[round.stage] ?? round.label
 
 // Card-sonde : mesure la hauteur réelle du composant BkCard (2 lignes de
 // drapeau) tel qu'il sera vraiment rendu (fonte/padding PWA réels).
@@ -150,18 +161,20 @@ const BK_PROBE_MATCH = {
 // "_fmtD is not defined" qui faisait planter toute l'appli au chargement de
 // Programme (aucune Error Boundary dans App.jsx → un throw ici démonte tout
 // l'arbre React, navbar comprise). Restaurées à l'identique.
-const _fmtH = (d) => new Date(d).toLocaleTimeString('fr-FR', { hour:'2-digit', minute:'2-digit' })
-const _fmtD = (d) => {
-  const today    = new Date(); today.setHours(0,0,0,0)
-  const tomorrow = new Date(today); tomorrow.setDate(today.getDate() + 1)
-  const date     = new Date(d); date.setHours(0,0,0,0)
-  if (date.getTime() === today.getTime())    return `Aujourd'hui`
+const _fmtH = d => new Date(d).toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit' })
+const _fmtD = d => {
+  const today = new Date()
+  today.setHours(0, 0, 0, 0)
+  const tomorrow = new Date(today)
+  tomorrow.setDate(today.getDate() + 1)
+  const date = new Date(d)
+  date.setHours(0, 0, 0, 0)
+  if (date.getTime() === today.getTime()) return `Aujourd'hui`
   if (date.getTime() === tomorrow.getTime()) return `Demain`
-  return new Date(d).toLocaleDateString('fr-FR', { weekday:'short', day:'2-digit', month:'short' })
+  return new Date(d).toLocaleDateString('fr-FR', { weekday: 'short', day: '2-digit', month: 'short' })
 }
 
-const teamName = (team) =>
-  team?.name ? translateTeam(team.shortName || team.name) : 'À déterminer'
+const teamName = team => (team?.name ? translateTeam(team.shortName || team.name) : 'À déterminer')
 
 /* Ligne de match (poules + journée) — définie AU NIVEAU MODULE (comme
    BracketSvgView plus haut) : sinon, recréée à chaque render de Matchs()
@@ -204,8 +217,15 @@ function MatchRow({ match, index, inModal = false }) {
       <span className="matchs__scoreDate">{_fmtD(match.utcDate)}</span>
       <div className="matchs__team matchs__team--home">
         {match.homeTeam.crest && (
-          <div className="matchs__crestWrap" data-crest={isWC ? 'country' : 'club'}><img src={match.homeTeam.crest} alt="" className="matchs__crest" data-team={match.homeTeam?.name}
-            onError={e => e.target.style.display = 'none'} /></div>
+          <div className="matchs__crestWrap" data-crest={isWC ? 'country' : 'club'}>
+            <img
+              src={match.homeTeam.crest}
+              alt=""
+              className="matchs__crest"
+              data-team={match.homeTeam?.name}
+              onError={e => (e.target.style.display = 'none')}
+            />
+          </div>
         )}
         <span className="matchs__teamName">{teamName(match.homeTeam)}</span>
       </div>
@@ -214,15 +234,22 @@ function MatchRow({ match, index, inModal = false }) {
       </div>
       <div className="matchs__team matchs__team--away">
         {match.awayTeam.crest && (
-          <div className="matchs__crestWrap" data-crest={isWC ? 'country' : 'club'}><img src={match.awayTeam.crest} alt="" className="matchs__crest" data-team={match.awayTeam?.name}
-            onError={e => e.target.style.display = 'none'} /></div>
+          <div className="matchs__crestWrap" data-crest={isWC ? 'country' : 'club'}>
+            <img
+              src={match.awayTeam.crest}
+              alt=""
+              className="matchs__crest"
+              data-team={match.awayTeam?.name}
+              onError={e => (e.target.style.display = 'none')}
+            />
+          </div>
         )}
         <span className="matchs__teamName">{teamName(match.awayTeam)}</span>
       </div>
     </div>
   )
 }
-const _name = (t) => t?.name ? translateTeam(t.shortName || t.name) : 'À venir'
+const _name = t => (t?.name ? translateTeam(t.shortName || t.name) : 'À venir')
 
 // Card compacte pour le bracket : SEULEMENT le drapeau (plus de nom, plus de
 // code 3 lettres, plus de score ni date/heure — le nom complet reste dispo
@@ -254,8 +281,10 @@ function startedOnServer(m, started) {
     const et = e.utcDate ? new Date(e.utcDate).getTime() : NaN
     if (!Number.isFinite(et) || Math.abs(et - kt) > 6 * 3600_000) return false
     if (m.competition?.code && e.competition?.code && m.competition.code !== e.competition.code) return false
-    return fuzzyTeam(h, e.homeTeam?.name ?? e.homeTeam?.shortName ?? '') &&
+    return (
+      fuzzyTeam(h, e.homeTeam?.name ?? e.homeTeam?.shortName ?? '') &&
       fuzzyTeam(a, e.awayTeam?.name ?? e.awayTeam?.shortName ?? '')
+    )
   })
 }
 
@@ -266,30 +295,30 @@ function kickoffLongPast(m) {
 }
 
 function BkCard({ m, style, onSelect, cardH, big = false, desktop = false, isCountry = true }) {
-  const fin  = m.status === 'FINISHED'
+  const fin = m.status === 'FINISHED'
   const live = m.status === 'IN_PLAY' || m.status === 'PAUSED'
-  const tbd  = !m.homeTeam?.name && !m.awayTeam?.name
-  const hs   = m.score?.fullTime?.home
-  const as_  = m.score?.fullTime?.away
+  const tbd = !m.homeTeam?.name && !m.awayTeam?.name
+  const hs = m.score?.fullTime?.home
+  const as_ = m.score?.fullTime?.away
   // fullTime inclut déjà les buts de prolongations — un match décidé aux tirs au
   // but y est TOUJOURS à égalité, le vrai vainqueur se lit dans score.penalties.
   const wentToPens = m.score?.duration === 'PENALTY_SHOOTOUT'
-  const hp   = m.score?.penalties?.home ?? null
-  const ap   = m.score?.penalties?.away ?? null
-  const hW   = fin && (wentToPens ? (hp != null && ap != null && hp > ap) : hs > as_)
-  const aW   = fin && (wentToPens ? (hp != null && ap != null && ap > hp) : as_ > hs)
+  const hp = m.score?.penalties?.home ?? null
+  const ap = m.score?.penalties?.away ?? null
+  const hW = fin && (wentToPens ? hp != null && ap != null && hp > ap : hs > as_)
+  const aW = fin && (wentToPens ? hp != null && ap != null && ap > hp : as_ > hs)
 
   // `title` (nom complet au survol) ne se déclenche jamais au tactile — sur
   // mobile, seul le drapeau reste visible, sans aucun moyen de connaître le
   // nom de l'équipe sans taper la card (qui navigue direct vers /match/:id).
   // Appui long sur un drapeau = révèle le nom en surimpression sans naviguer
   // (le tap simple continue de naviguer comme avant, comportement inchangé).
-  const longPressRef  = useRef(false)
+  const longPressRef = useRef(false)
   const pressTimerRef = useRef(null)
   const revealTimerRef = useRef(null)
   const [revealedSide, setRevealedSide] = useState(null) // 'home' | 'away' | null
 
-  const startPress = (side) => {
+  const startPress = side => {
     pressTimerRef.current = setTimeout(() => {
       longPressRef.current = true
       setRevealedSide(side)
@@ -297,15 +326,24 @@ function BkCard({ m, style, onSelect, cardH, big = false, desktop = false, isCou
     }, 420)
   }
   const cancelPress = () => {
-    if (pressTimerRef.current) { clearTimeout(pressTimerRef.current); pressTimerRef.current = null }
+    if (pressTimerRef.current) {
+      clearTimeout(pressTimerRef.current)
+      pressTimerRef.current = null
+    }
   }
-  useEffect(() => () => {
-    cancelPress()
-    if (revealTimerRef.current) clearTimeout(revealTimerRef.current)
-  }, [])
+  useEffect(
+    () => () => {
+      cancelPress()
+      if (revealTimerRef.current) clearTimeout(revealTimerRef.current)
+    },
+    [],
+  )
 
   const handleClick = () => {
-    if (longPressRef.current) { longPressRef.current = false; return }
+    if (longPressRef.current) {
+      longPressRef.current = false
+      return
+    }
     if (!tbd) onSelect(m)
   }
 
@@ -316,36 +354,56 @@ function BkCard({ m, style, onSelect, cardH, big = false, desktop = false, isCou
   return (
     <div
       className={`bracket__card bracket__card--compact ${big ? 'bracket__card--big' : ''} ${live ? 'bracket__card--live' : ''} ${desktop ? 'bracket__card--desktop' : ''}`}
-      style={{ ...style, ...(cardH != null ? { minHeight: cardH } : {}), display:'flex', flexDirection:'column' }}
+      style={{ ...style, ...(cardH != null ? { minHeight: cardH } : {}), display: 'flex', flexDirection: 'column' }}
       onClick={handleClick}
     >
       <div
-        className={`bracket__team ${desktop ? 'bracket__team--desktop' : ''} ${hW?'bracket__team--winner':''} ${aW?'bracket__team--loser':''}`}
+        className={`bracket__team ${desktop ? 'bracket__team--desktop' : ''} ${hW ? 'bracket__team--winner' : ''} ${aW ? 'bracket__team--loser' : ''}`}
         title={desktop ? undefined : _name(m.homeTeam)}
         onTouchStart={() => startPress('home')}
         onTouchEnd={cancelPress}
         onTouchMove={cancelPress}
       >
         <span className="bracket__crestWrap" data-crest={isCountry ? 'country' : 'club'}>
-          {m.homeTeam?.crest
-            ? <img src={m.homeTeam.crest} alt="" className="bracket__crest" data-team={m.homeTeam?.name} onError={e=>{e.currentTarget.style.display='none'}}/>
-            : <span className="bracket__crestTbd">?</span>}
+          {m.homeTeam?.crest ? (
+            <img
+              src={m.homeTeam.crest}
+              alt=""
+              className="bracket__crest"
+              data-team={m.homeTeam?.name}
+              onError={e => {
+                e.currentTarget.style.display = 'none'
+              }}
+            />
+          ) : (
+            <span className="bracket__crestTbd">?</span>
+          )}
         </span>
         {desktop && <span className="bracket__teamNameDesktop">{_name(m.homeTeam)}</span>}
         {showScore && <span className="bracket__scoreDesktop">{hs ?? (wentToPens ? hp : '–')}</span>}
         {revealedSide === 'home' && !desktop && <span className="bracket__nameTip">{_name(m.homeTeam)}</span>}
       </div>
       <div
-        className={`bracket__team ${desktop ? 'bracket__team--desktop' : ''} ${aW?'bracket__team--winner':''} ${hW?'bracket__team--loser':''}`}
+        className={`bracket__team ${desktop ? 'bracket__team--desktop' : ''} ${aW ? 'bracket__team--winner' : ''} ${hW ? 'bracket__team--loser' : ''}`}
         title={desktop ? undefined : _name(m.awayTeam)}
         onTouchStart={() => startPress('away')}
         onTouchEnd={cancelPress}
         onTouchMove={cancelPress}
       >
         <span className="bracket__crestWrap" data-crest={isCountry ? 'country' : 'club'}>
-          {m.awayTeam?.crest
-            ? <img src={m.awayTeam.crest} alt="" className="bracket__crest" data-team={m.awayTeam?.name} onError={e=>{e.currentTarget.style.display='none'}}/>
-            : <span className="bracket__crestTbd">?</span>}
+          {m.awayTeam?.crest ? (
+            <img
+              src={m.awayTeam.crest}
+              alt=""
+              className="bracket__crest"
+              data-team={m.awayTeam?.name}
+              onError={e => {
+                e.currentTarget.style.display = 'none'
+              }}
+            />
+          ) : (
+            <span className="bracket__crestTbd">?</span>
+          )}
         </span>
         {desktop && <span className="bracket__teamNameDesktop">{_name(m.awayTeam)}</span>}
         {showScore && <span className="bracket__scoreDesktop">{as_ ?? (wentToPens ? ap : '–')}</span>}
@@ -373,11 +431,11 @@ function BracketSvgView({ rounds, onSelect, containerRef, isDesktop = false, isC
   // Constantes de layout résolues selon le mode (BK_*_DESKTOP vs BK_*_MOBILE,
   // définies au niveau module plus haut) — nommées pareil (BK_CARD_W etc.)
   // pour tout le reste de cette fonction, aucun autre call site à toucher.
-  const BK_CARD_W   = isDesktop ? BK_CARD_W_DESKTOP   : BK_CARD_W_MOBILE
-  const BK_FINAL_W  = isDesktop ? BK_FINAL_W_DESKTOP  : BK_FINAL_W_MOBILE
+  const BK_CARD_W = isDesktop ? BK_CARD_W_DESKTOP : BK_CARD_W_MOBILE
+  const BK_FINAL_W = isDesktop ? BK_FINAL_W_DESKTOP : BK_FINAL_W_MOBILE
   const BK_CARD_GAP = isDesktop ? BK_CARD_GAP_DESKTOP : BK_CARD_GAP_MOBILE
-  const BK_CONN_W   = isDesktop ? BK_CONN_W_DESKTOP   : BK_CONN_W_MOBILE
-  const BK_HDR_H    = isDesktop ? BK_HDR_H_DESKTOP    : BK_HDR_H_MOBILE
+  const BK_CONN_W = isDesktop ? BK_CONN_W_DESKTOP : BK_CONN_W_MOBILE
+  const BK_HDR_H = isDesktop ? BK_HDR_H_DESKTOP : BK_HDR_H_MOBILE
   // Espace pour le label "🏆 FINALE" au-dessus de sa card — agrandi en
   // desktop car le chip lui-même est plus grand (voir bracket__finalLabel
   // desktop dans match.css), sinon il chevaucherait les connecteurs SVG.
@@ -407,9 +465,9 @@ function BracketSvgView({ rounds, onSelect, containerRef, isDesktop = false, isC
   // card "big" (finale/petite finale, BK_FINAL_W) — le drapeau y est plus
   // grand (CSS bracket__card--big) donc la hauteur diffère réellement, on la
   // mesure séparément plutôt que d'extrapoler un ratio à la main.
-  const probeRef    = useRef(null)
+  const probeRef = useRef(null)
   const probeBigRef = useRef(null)
-  const [cardH, setCardH]       = useState(BK_CARD_H_FALLBACK)
+  const [cardH, setCardH] = useState(BK_CARD_H_FALLBACK)
   const [cardHBig, setCardHBig] = useState(BK_CARD_H_FALLBACK + 12)
 
   useLayoutEffect(() => {
@@ -423,18 +481,49 @@ function BracketSvgView({ rounds, onSelect, containerRef, isDesktop = false, isC
 
   const probe = createPortal(
     <>
-      <div ref={probeRef} aria-hidden="true"
-        style={{ position:'fixed', top:-9999, left:-9999, width:BK_CARD_W,
-                 visibility:'hidden', pointerEvents:'none' }}>
-        <BkCard m={BK_PROBE_MATCH} onSelect={() => {}} style={{ position:'static' }} cardH={null} desktop={isDesktop} />
+      <div
+        ref={probeRef}
+        aria-hidden="true"
+        style={{
+          position: 'fixed',
+          top: -9999,
+          left: -9999,
+          width: BK_CARD_W,
+          visibility: 'hidden',
+          pointerEvents: 'none',
+        }}
+      >
+        <BkCard
+          m={BK_PROBE_MATCH}
+          onSelect={() => {}}
+          style={{ position: 'static' }}
+          cardH={null}
+          desktop={isDesktop}
+        />
       </div>
-      <div ref={probeBigRef} aria-hidden="true"
-        style={{ position:'fixed', top:-9999, left:-9999, width:BK_FINAL_W,
-                 visibility:'hidden', pointerEvents:'none' }}>
-        <BkCard m={BK_PROBE_MATCH} onSelect={() => {}} style={{ position:'static' }} cardH={null} big desktop={isDesktop} />
+      <div
+        ref={probeBigRef}
+        aria-hidden="true"
+        style={{
+          position: 'fixed',
+          top: -9999,
+          left: -9999,
+          width: BK_FINAL_W,
+          visibility: 'hidden',
+          pointerEvents: 'none',
+        }}
+      >
+        <BkCard
+          m={BK_PROBE_MATCH}
+          onSelect={() => {}}
+          style={{ position: 'static' }}
+          cardH={null}
+          big
+          desktop={isDesktop}
+        />
       </div>
     </>,
-    document.body
+    document.body,
   )
 
   // THIRD_PLACE et FINAL sortent des 2 "branches" gauche/droite : la finale
@@ -444,28 +533,28 @@ function BracketSvgView({ rounds, onSelect, containerRef, isDesktop = false, isC
   // Calculé sans early-return AVANT les hooks suivants (règle des Hooks) —
   // tableaux vides si `rounds` est vide, ce qui donne des tailles à 0, sans
   // planter — le vrai "rien à afficher" est géré tout en bas, au retour JSX.
-  const main       = (rounds ?? []).filter(r => r.stage !== 'THIRD_PLACE' && r.stage !== 'FINAL')
+  const main = (rounds ?? []).filter(r => r.stage !== 'THIRD_PLACE' && r.stage !== 'FINAL')
   const finalRound = (rounds ?? []).find(r => r.stage === 'FINAL')
-  const third       = (rounds ?? []).find(r => r.stage === 'THIRD_PLACE')
+  const third = (rounds ?? []).find(r => r.stage === 'THIRD_PLACE')
 
   // 2 branches, chacune avec la moitié des matchs de chaque tour.
-  const leftRounds  = main.map(r => ({ ...r, matches: splitHalf(r.matches)[0] }))
+  const leftRounds = main.map(r => ({ ...r, matches: splitHalf(r.matches)[0] }))
   const rightRounds = main.map(r => ({ ...r, matches: splitHalf(r.matches)[1] }))
 
-  const slotH    = cardH + BK_CARD_GAP
-  const firstN   = Math.max(leftRounds[0]?.matches.length ?? 0, rightRounds[0]?.matches.length ?? 0)
+  const slotH = cardH + BK_CARD_GAP
+  const firstN = Math.max(leftRounds[0]?.matches.length ?? 0, rightRounds[0]?.matches.length ?? 0)
   // Cas réel du jour (voir mCY) : aucune branche (main vide), seule la
   // finale existe → firstN vaut 0, donc une grille de hauteur 0 aurait
   // rogné la card de la finale (finalTop négatif, card qui dépasse en haut
   // du wrapper). On impose une hauteur mini suffisante pour loger la card
   // "big" dans ce cas précis, sans changer le calcul normal (branches
   // présentes) qui reste piloté par firstN comme avant.
-  const GRID_H   = main.length === 0 ? cardHBig : firstN * slotH
-  const nSides   = main.length   // nb de tours par branche (hors finale)
-  const sideW    = nSides * BK_CARD_W + Math.max(0, nSides - 1) * BK_CONN_W
+  const GRID_H = main.length === 0 ? cardHBig : firstN * slotH
+  const nSides = main.length // nb de tours par branche (hors finale)
+  const sideW = nSides * BK_CARD_W + Math.max(0, nSides - 1) * BK_CONN_W
   const CENTER_W = BK_FINAL_W
-  const TOTAL_W  = 2 * BK_PAD_X + 2 * sideW + 2 * BK_CONN_W + CENTER_W
-  const TOTAL_H  = BK_HDR_H + GRID_H + (third ? 180 : 0)
+  const TOTAL_W = 2 * BK_PAD_X + 2 * sideW + 2 * BK_CONN_W + CENTER_W
+  const TOTAL_H = BK_HDR_H + GRID_H + (third ? 180 : 0)
 
   // ── Zoom "fit-to-screen" calculé dynamiquement ──
   // ERREUR CORRIGÉE : la version précédente donnait à .bracket__container un
@@ -497,7 +586,8 @@ function BracketSvgView({ rounds, onSelect, containerRef, isDesktop = false, isC
     // l'état actuel de cette barre. Fallback sur innerHeight si lvh non
     // supporté (Safari < 15.4, vieux Android).
     const lvhProbe = document.createElement('div')
-    lvhProbe.style.cssText = 'position:fixed; top:0; left:0; width:0; height:100lvh; visibility:hidden; pointer-events:none;'
+    lvhProbe.style.cssText =
+      'position:fixed; top:0; left:0; width:0; height:100lvh; visibility:hidden; pointer-events:none;'
     document.body.appendChild(lvhProbe)
 
     // ERREUR CORRIGÉE (v1) : window.scrollTo(0,0) remontait à l'ABSOLU tout
@@ -522,7 +612,7 @@ function BracketSvgView({ rounds, onSelect, containerRef, isDesktop = false, isC
     // l'écran.
     const compute = () => {
       const availW = el.clientWidth
-      const maxVH  = lvhProbe.getBoundingClientRect().height || window.innerHeight
+      const maxVH = lvhProbe.getBoundingClientRect().height || window.innerHeight
       const availH = Math.max(0, maxVH - BOTTOM_SAFETY)
       if (!availW || !availH) return
       const zoomCap = isDesktop ? BK_ZOOM_CAP_DESKTOP : 1
@@ -544,10 +634,10 @@ function BracketSvgView({ rounds, onSelect, containerRef, isDesktop = false, isC
   }, [containerRef, TOTAL_W, TOTAL_H, isDesktop])
 
   // X gauche d'un tour, branche GAUCHE (croissant vers la droite)
-  const rXLeft  = (ri) => BK_PAD_X + ri * (BK_CARD_W + BK_CONN_W)
+  const rXLeft = ri => BK_PAD_X + ri * (BK_CARD_W + BK_CONN_W)
   // X gauche d'un tour, branche DROITE (miroir : décroissant vers la gauche
   // à mesure qu'on se rapproche du centre, comme sur l'affiche)
-  const rXRight = (ri) => TOTAL_W - BK_PAD_X - BK_CARD_W - ri * (BK_CARD_W + BK_CONN_W)
+  const rXRight = ri => TOTAL_W - BK_PAD_X - BK_CARD_W - ri * (BK_CARD_W + BK_CONN_W)
   const centerX = (TOTAL_W - CENTER_W) / 2
 
   // Centre Y d'un match dans sa grille, pour une branche donnée.
@@ -566,7 +656,7 @@ function BracketSvgView({ rounds, onSelect, containerRef, isDesktop = false, isC
   const mCY = (sideRounds, ri, mi) => {
     const n = sideRounds[ri]?.matches?.length
     if (!n) return BK_HDR_H + GRID_H / 2
-    return BK_HDR_H + GRID_H / n * (mi + 0.5)
+    return BK_HDR_H + (GRID_H / n) * (mi + 0.5)
   }
 
   // ── Chemins SVG d'une branche ──
@@ -577,43 +667,42 @@ function BracketSvgView({ rounds, onSelect, containerRef, isDesktop = false, isC
     for (let ri = 0; ri < sideRounds.length - 1; ri++) {
       const curr = sideRounds[ri]
       for (let mi = 0; mi + 1 < curr.matches.length; mi += 2) {
-        const y1   = mCY(sideRounds, ri, mi)
-        const y2   = mCY(sideRounds, ri, mi + 1)
+        const y1 = mCY(sideRounds, ri, mi)
+        const y2 = mCY(sideRounds, ri, mi + 1)
         const yMid = (y1 + y2) / 2
-        const x1   = xOfRound(ri) + outEdge
-        const x2   = xOfRound(ri + 1) + inEdge
+        const x1 = xOfRound(ri) + outEdge
+        const x2 = xOfRound(ri + 1) + inEdge
         const xMid = (x1 + x2) / 2
-        paths.push(
-          `M ${x1} ${y1} H ${xMid} V ${y2} ` +
-          `M ${x1} ${y2} H ${xMid} ` +
-          `M ${xMid} ${yMid} H ${x2}`
-        )
+        paths.push(`M ${x1} ${y1} H ${xMid} V ${y2} ` + `M ${x1} ${y2} H ${xMid} ` + `M ${xMid} ${yMid} H ${x2}`)
       }
     }
     return paths
   }
-  const svgPathsLeft  = buildConnectors(leftRounds,  rXLeft,  BK_CARD_W, 0)
+  const svgPathsLeft = buildConnectors(leftRounds, rXLeft, BK_CARD_W, 0)
   const svgPathsRight = buildConnectors(rightRounds, rXRight, 0, BK_CARD_W)
 
   // ── Connecteurs demi-finale → finale (centre) ──
-  const lastLi     = leftRounds.length - 1
-  const lastRi     = rightRounds.length - 1
-  const finalCY    = BK_HDR_H + GRID_H / 2
+  const lastLi = leftRounds.length - 1
+  const lastRi = rightRounds.length - 1
+  const finalCY = BK_HDR_H + GRID_H / 2
   // La card de la finale utilise cardHBig (mesurée séparément, elle est
   // physiquement plus grande — voir bracket__card--big).
-  const finalTop   = finalCY - cardHBig / 2
-  const leftFeedX  = rXLeft(lastLi) + BK_CARD_W
-  const leftFeedY  = mCY(leftRounds, lastLi, 0)
+  const finalTop = finalCY - cardHBig / 2
+  const leftFeedX = rXLeft(lastLi) + BK_CARD_W
+  const leftFeedY = mCY(leftRounds, lastLi, 0)
   const rightFeedX = rXRight(lastRi)
   const rightFeedY = mCY(rightRounds, lastRi, 0)
   // Pas de connecteur à tracer s'il n'y a aucune branche gauche/droite (voir
   // commentaire mCY ci-dessus, même cas réel) : une ligne partant de nulle
   // part vers la finale n'aurait aucun sens visuellement — la finale
   // s'affiche alors seule, centrée, sans trait.
-  const finalPaths = (finalRound && main.length > 0) ? [
-    `M ${leftFeedX} ${leftFeedY} H ${(leftFeedX + centerX) / 2} V ${finalCY} H ${centerX}`,
-    `M ${rightFeedX} ${rightFeedY} H ${(rightFeedX + centerX + CENTER_W) / 2} V ${finalCY} H ${centerX + CENTER_W}`,
-  ] : []
+  const finalPaths =
+    finalRound && main.length > 0
+      ? [
+          `M ${leftFeedX} ${leftFeedY} H ${(leftFeedX + centerX) / 2} V ${finalCY} H ${centerX}`,
+          `M ${rightFeedX} ${rightFeedY} H ${(rightFeedX + centerX + CENTER_W) / 2} V ${finalCY} H ${centerX + CENTER_W}`,
+        ]
+      : []
 
   const thirdTop = finalTop + cardHBig + 56
 
@@ -634,119 +723,178 @@ function BracketSvgView({ rounds, onSelect, containerRef, isDesktop = false, isC
           toujours "layout-able" (donc mesurable) mais jamais visible. */}
       {probe}
 
-    <div className={`bracket__svgWrap${isDesktop ? ' bracket__svgWrap--desktop' : ''}`} style={{ zoom: fitZoom }}>
-      {/* ── Tableau symétrique : 2 branches convergent vers la finale au
+      <div className={`bracket__svgWrap${isDesktop ? ' bracket__svgWrap--desktop' : ''}`} style={{ zoom: fitZoom }}>
+        {/* ── Tableau symétrique : 2 branches convergent vers la finale au
           centre, comme une affiche classique de Coupe du Monde. ── */}
-      <div style={{ position:'relative', width:TOTAL_W, height:TOTAL_H, minWidth:TOTAL_W }}>
-
-        {/* Traits SVG des 2 branches + finale — léger glow (filter sur le
+        <div style={{ position: 'relative', width: TOTAL_W, height: TOTAL_H, minWidth: TOTAL_W }}>
+          {/* Traits SVG des 2 branches + finale — léger glow (filter sur le
             <svg> global, pas besoin de <defs>/<filter> par path) pour un
             rendu plus "app moderne" que des traits plats. */}
-        <svg
-          style={{ position:'absolute', top:0, left:0, width:TOTAL_W, height:TOTAL_H,
-                   overflow:'visible', pointerEvents:'none', zIndex:0,
-                   filter:'drop-shadow(0 0 2px rgba(239,68,68,0.35))' }}
-        >
-          {[...svgPathsLeft, ...svgPathsRight, ...finalPaths].map((d, i) => (
-            <path key={i} d={d} fill="none"
-              stroke="rgba(239,68,68,0.55)" strokeWidth="1.75"
-              // strokeLinejoin="round" arrondissait le coin à chaque angle
-              // droit (horizontal → vertical) des connecteurs — d'où
-              // l'impression de lignes "légèrement courbées" alors que les
-              // tracés eux-mêmes (commandes H/V du path) sont mathématiquement
-              // parfaitement droits. "miter" donne un angle net à 90°, comme
-              // sur un vrai tableau de phases finales. strokeLinecap="round"
-              // conservé : il n'arrondit que les extrémités libres des
-              // segments, pas les angles — c'est l'effet "moderne" voulu.
-              strokeLinecap="round" strokeLinejoin="miter"
-            />
+          <svg
+            style={{
+              position: 'absolute',
+              top: 0,
+              left: 0,
+              width: TOTAL_W,
+              height: TOTAL_H,
+              overflow: 'visible',
+              pointerEvents: 'none',
+              zIndex: 0,
+              filter: 'drop-shadow(0 0 2px rgba(239,68,68,0.35))',
+            }}
+          >
+            {[...svgPathsLeft, ...svgPathsRight, ...finalPaths].map((d, i) => (
+              <path
+                key={i}
+                d={d}
+                fill="none"
+                stroke="rgba(239,68,68,0.55)"
+                strokeWidth="1.75"
+                // strokeLinejoin="round" arrondissait le coin à chaque angle
+                // droit (horizontal → vertical) des connecteurs — d'où
+                // l'impression de lignes "légèrement courbées" alors que les
+                // tracés eux-mêmes (commandes H/V du path) sont mathématiquement
+                // parfaitement droits. "miter" donne un angle net à 90°, comme
+                // sur un vrai tableau de phases finales. strokeLinecap="round"
+                // conservé : il n'arrondit que les extrémités libres des
+                // segments, pas les angles — c'est l'effet "moderne" voulu.
+                strokeLinecap="round"
+                strokeLinejoin="miter"
+              />
+            ))}
+          </svg>
+
+          {/* Titres des tours — branche gauche */}
+          {leftRounds.map((round, ri) => (
+            <div
+              key={`hdr-l-${round.stage}`}
+              style={{
+                position: 'absolute',
+                left: rXLeft(ri),
+                top: 0,
+                width: BK_CARD_W,
+                height: BK_HDR_H,
+                display: 'flex',
+                alignItems: 'center',
+                justifyContent: 'center',
+              }}
+            >
+              <span className="bracket__roundTitle">{_shortLabel(round)}</span>
+            </div>
           ))}
-        </svg>
+          {/* Titres des tours — branche droite */}
+          {rightRounds.map((round, ri) => (
+            <div
+              key={`hdr-r-${round.stage}`}
+              style={{
+                position: 'absolute',
+                left: rXRight(ri),
+                top: 0,
+                width: BK_CARD_W,
+                height: BK_HDR_H,
+                display: 'flex',
+                alignItems: 'center',
+                justifyContent: 'center',
+              }}
+            >
+              <span className="bracket__roundTitle">{_shortLabel(round)}</span>
+            </div>
+          ))}
+          {/* Cards branche gauche */}
+          {leftRounds.map((round, ri) =>
+            round.matches.map((m, mi) => {
+              const n = round.matches.length
+              const sH = GRID_H / n
+              const cardTop = BK_HDR_H + sH * mi + (sH - cardH) / 2
+              return (
+                <BkCard
+                  key={m.id}
+                  m={m}
+                  onSelect={onSelect}
+                  cardH={cardH}
+                  desktop={isDesktop}
+                  isCountry={isCountry}
+                  style={{ position: 'absolute', left: rXLeft(ri), top: cardTop, width: BK_CARD_W, zIndex: 1 }}
+                />
+              )
+            }),
+          )}
+          {/* Cards branche droite */}
+          {rightRounds.map((round, ri) =>
+            round.matches.map((m, mi) => {
+              const n = round.matches.length
+              const sH = GRID_H / n
+              const cardTop = BK_HDR_H + sH * mi + (sH - cardH) / 2
+              return (
+                <BkCard
+                  key={m.id}
+                  m={m}
+                  onSelect={onSelect}
+                  cardH={cardH}
+                  desktop={isDesktop}
+                  isCountry={isCountry}
+                  style={{ position: 'absolute', left: rXRight(ri), top: cardTop, width: BK_CARD_W, zIndex: 1 }}
+                />
+              )
+            }),
+          )}
 
-        {/* Titres des tours — branche gauche */}
-        {leftRounds.map((round, ri) => (
-          <div key={`hdr-l-${round.stage}`} style={{
-            position:'absolute', left:rXLeft(ri), top:0,
-            width:BK_CARD_W, height:BK_HDR_H,
-            display:'flex', alignItems:'center', justifyContent:'center',
-          }}>
-            <span className="bracket__roundTitle">{_shortLabel(round)}</span>
-          </div>
-        ))}
-        {/* Titres des tours — branche droite */}
-        {rightRounds.map((round, ri) => (
-          <div key={`hdr-r-${round.stage}`} style={{
-            position:'absolute', left:rXRight(ri), top:0,
-            width:BK_CARD_W, height:BK_HDR_H,
-            display:'flex', alignItems:'center', justifyContent:'center',
-          }}>
-            <span className="bracket__roundTitle">{_shortLabel(round)}</span>
-          </div>
-        ))}
-        {/* Cards branche gauche */}
-        {leftRounds.map((round, ri) =>
-          round.matches.map((m, mi) => {
-            const n       = round.matches.length
-            const sH      = GRID_H / n
-            const cardTop = BK_HDR_H + sH * mi + (sH - cardH) / 2
-            return (
-              <BkCard key={m.id} m={m} onSelect={onSelect} cardH={cardH} desktop={isDesktop} isCountry={isCountry}
-                style={{ position:'absolute', left:rXLeft(ri), top:cardTop, width:BK_CARD_W, zIndex:1 }}
-              />
-            )
-          })
-        )}
-        {/* Cards branche droite */}
-        {rightRounds.map((round, ri) =>
-          round.matches.map((m, mi) => {
-            const n       = round.matches.length
-            const sH      = GRID_H / n
-            const cardTop = BK_HDR_H + sH * mi + (sH - cardH) / 2
-            return (
-              <BkCard key={m.id} m={m} onSelect={onSelect} cardH={cardH} desktop={isDesktop} isCountry={isCountry}
-                style={{ position:'absolute', left:rXRight(ri), top:cardTop, width:BK_CARD_W, zIndex:1 }}
-              />
-            )
-          })
-        )}
-
-        {/* Titre + card de la finale, au centre — le label "🏆 FINALE" est
+          {/* Titre + card de la finale, au centre — le label "🏆 FINALE" est
             positionné juste au-dessus de LA CARD elle-même (pas tout en haut
             dans la rangée des titres de tour avec tout le monde) : demande
             explicite pour la mettre en valeur, au niveau des finalistes. */}
-        {finalRound && (
-          <div style={{
-            position:'absolute', left:centerX, top:finalTop - BK_FINAL_LABEL_H - 8, width:CENTER_W,
-            display:'flex', justifyContent:'center',
-          }}>
-            <div className="bracket__finalLabel">🏆 {_shortLabel(finalRound)}</div>
-          </div>
-        )}
-        {finalRound?.matches[0] && (
-          <BkCard key={finalRound.matches[0].id} m={finalRound.matches[0]} onSelect={onSelect} cardH={cardHBig} big desktop={isDesktop} isCountry={isCountry}
-            style={{ position:'absolute', left:centerX, top:finalTop, width:CENTER_W, zIndex:2 }}
-          />
-        )}
+          {finalRound && (
+            <div
+              style={{
+                position: 'absolute',
+                left: centerX,
+                top: finalTop - BK_FINAL_LABEL_H - 8,
+                width: CENTER_W,
+                display: 'flex',
+                justifyContent: 'center',
+              }}
+            >
+              <div className="bracket__finalLabel">🏆 {_shortLabel(finalRound)}</div>
+            </div>
+          )}
+          {finalRound?.matches[0] && (
+            <BkCard
+              key={finalRound.matches[0].id}
+              m={finalRound.matches[0]}
+              onSelect={onSelect}
+              cardH={cardHBig}
+              big
+              desktop={isDesktop}
+              isCountry={isCountry}
+              style={{ position: 'absolute', left: centerX, top: finalTop, width: CENTER_W, zIndex: 2 }}
+            />
+          )}
 
-        {/* Petite finale, sous la finale */}
-        {third?.matches[0] && (
-          <div style={{ position:'absolute', left:centerX, top:thirdTop, width:CENTER_W }}>
-            {/* BUG CORRIGÉ : text-align:center était posé sur le label lui-même
+          {/* Petite finale, sous la finale */}
+          {third?.matches[0] && (
+            <div style={{ position: 'absolute', left: centerX, top: thirdTop, width: CENTER_W }}>
+              {/* BUG CORRIGÉ : text-align:center était posé sur le label lui-même
                 (inline-block, donc sans effet — il se contracte à la taille de
                 son texte) au lieu du conteneur. Le label n'était donc pas
                 centré par rapport à la card en dessous. Flexbox sur le
                 conteneur (même technique que le label de la finale ci-dessus). */}
-            <div style={{ display:'flex', justifyContent:'center', marginBottom:'0.5rem' }}>
-              <div className="bracket__thirdLabel">🥉 {_shortLabel(third)}</div>
+              <div style={{ display: 'flex', justifyContent: 'center', marginBottom: '0.5rem' }}>
+                <div className="bracket__thirdLabel">🥉 {_shortLabel(third)}</div>
+              </div>
+              <BkCard
+                key={third.matches[0].id}
+                m={third.matches[0]}
+                onSelect={onSelect}
+                cardH={cardHBig}
+                big
+                desktop={isDesktop}
+                isCountry={isCountry}
+                style={{ position: 'static', width: CENTER_W }}
+              />
             </div>
-            <BkCard key={third.matches[0].id} m={third.matches[0]} onSelect={onSelect} cardH={cardHBig} big desktop={isDesktop} isCountry={isCountry}
-              style={{ position:'static', width:CENTER_W }}
-            />
-          </div>
-        )}
+          )}
+        </div>
       </div>
-
-    </div>
     </>
   )
 }
@@ -767,9 +915,11 @@ function Matchs() {
   // ⚠️ Défaut changé de 'WC' à 'FL1' (Ligue 1) — demande utilisateur : la CM
   // 2026 est terminée (finale le 19/07), plus de raison de l'avoir par
   // défaut jusqu'à la reprise des championnats de club fin août.
-  const [selectedComp,  setSelectedComp]  = usePersistedState('shared_selectedComp', 'FL1')
+  const [selectedComp, setSelectedComp] = usePersistedState('shared_selectedComp', 'FL1')
   // Migration : la Ligue 3 a été un choix du sélecteur pendant quelques minutes le 12/11 → Ligue 1.
-  useEffect(() => { if (selectedComp === 'L3' || selectedComp === 'FL2') setSelectedComp('FL1') }, [selectedComp, setSelectedComp])
+  useEffect(() => {
+    if (selectedComp === 'L3' || selectedComp === 'FL2') setSelectedComp('FL1')
+  }, [selectedComp, setSelectedComp])
   // Menu déroulant du nom (12/11) : Ligue 1 / Ligue 2 / Ligue 3 / Coupe de France — clé partagée
   // avec Résultats et Classement. `dataComp` = compétition dont on affiche les matchs.
   const [subComp, setSubComp] = usePersistedState('shared_subComp', null)
@@ -787,14 +937,18 @@ function Matchs() {
   // TTL : voir usePersistedState.js — une position de journée mémorisée sert
   // à retrouver sa place en revenant d'une fiche match, pas à figer la page
   // sur une journée consultée il y a plusieurs jours.
-  const [currentIndex,  setCurrentIndex]  = usePersistedState(`matchs_currentIndex_${famActive && famActive.key !== selectedComp ? `${selectedComp}_${famActive.key}` : selectedComp}`, 0, NAV_POSITION_TTL)
-  const [rawWcView,     setWcView]        = usePersistedState('matchs_wcView', 'poules') // 'poules' | 'bracket' | 'matchs' | 'cup'
+  const [currentIndex, setCurrentIndex] = usePersistedState(
+    `matchs_currentIndex_${famActive && famActive.key !== selectedComp ? `${selectedComp}_${famActive.key}` : selectedComp}`,
+    0,
+    NAV_POSITION_TTL,
+  )
+  const [rawWcView, setWcView] = usePersistedState('matchs_wcView', 'poules') // 'poules' | 'bracket' | 'matchs' | 'cup'
   // Vue réellement affichée : poules/tableau seulement pour CdM/Euro, et pour une coupe nationale
   // choisie dans le menu (« Par journée » = 'cup', « Tableau » = 'bracket'). Championnat → liste.
   const isWCComp = selectedComp === 'WC' || selectedComp === 'EC'
   const wcView = isWCComp ? rawWcView : showingCup ? (rawWcView === 'bracket' ? 'bracket' : 'cup') : 'matchs'
-  const [openedGroup,   setOpenedGroup]   = useState(null)
-  const [compOpen,      setCompOpen]      = useState(false)
+  const [openedGroup, setOpenedGroup] = useState(null)
+  const [compOpen, setCompOpen] = useState(false)
   // Recherche équipe (vue "Par journée" uniquement) — même pattern que
   // Resultat.jsx, pour la parité avec les 2 autres pages liste de l'app.
   const [search, setSearch] = useState('')
@@ -810,7 +964,7 @@ function Matchs() {
   }, [compOpen])
   useEffect(() => {
     if (!compOpen) return
-    const onClick = (e) => {
+    const onClick = e => {
       if (compHeroRef.current?.contains(e.target)) return
       if (e.target.closest?.('.compHeader__pickerWrap')) return
       setCompOpen(false)
@@ -838,7 +992,7 @@ function Matchs() {
   // Tableau desktop (≥900px) : cards larges avec nom complet + score au lieu
   // du drapeau seul compact — voir BK_*_DESKTOP dans BracketSvgView.
   const [isBracketDesktop, setIsBracketDesktop] = useState(
-    () => typeof window !== 'undefined' && window.matchMedia('(min-width: 900px)').matches
+    () => typeof window !== 'undefined' && window.matchMedia('(min-width: 900px)').matches,
   )
   useEffect(() => {
     const mq = window.matchMedia('(min-width: 900px)')
@@ -862,12 +1016,12 @@ function Matchs() {
   // catalogue avec une phase de groupes + bracket à élimination directe côté
   // football-data.org). Le nom "isWC" reste historique (beaucoup de call
   // sites), mais couvre bien les 2 depuis l'ajout de l'Euro.
-  const isWC        = selectedComp === 'WC' || selectedComp === 'EC'
+  const isWC = selectedComp === 'WC' || selectedComp === 'EC'
   // Coupe nationale fusionnée dans cet onglet (Coupe de France/Copa del
   // Rey/FA Cup) : pas de vue "Poules" (pas de phase de groupes), mais un
   // tableau à élimination directe SI — voir useCupKnockout (source ESPN,
   // useWcKnockout.js) et DOMESTIC_CUPS (competitions.js).
-  const hasCup       = !!DOMESTIC_CUPS[selectedComp]
+  const hasCup = !!DOMESTIC_CUPS[selectedComp]
   // ⚠️ SÉPARATION championnat/coupe (28/10, demande explicite utilisateur :
   // "c'est mélangé avec la compétition Copa del Rey [...] faudrait séparer
   // tout ça") — `matches` (useMatches ci-dessus) contient TOUJOURS le
@@ -879,31 +1033,18 @@ function Matchs() {
   // le championnat (vue "Par journée" existante, désormais filtrée),
   // cupOnlyMatches pour le nouvel onglet dédié à la coupe (voir
   // showingCupList/activeMatches plus bas).
-  const leagueOnlyMatches = useMemo(
-    () => hasCup ? matches.filter(m => !m.isCup) : matches,
-    [matches, hasCup]
-  )
-  const cupOnlyMatches = useMemo(
-    () => hasCup ? matches.filter(m => m.isCup) : [],
-    [matches, hasCup]
-  )
-  const {
-    rounds:  cupRounds,
-    loading: cupBracketLoading,
-    error:   cupBracketError,
-  } = useCupKnockout(selectedComp)
-  const bracketRounds  = hasCup ? cupRounds        : rounds
-  const bracketLoad    = hasCup ? cupBracketLoading : bracketLoading
-  const bracketErr     = hasCup ? cupBracketError   : bracketError
+  const leagueOnlyMatches = useMemo(() => (hasCup ? matches.filter(m => !m.isCup) : matches), [matches, hasCup])
+  const cupOnlyMatches = useMemo(() => (hasCup ? matches.filter(m => m.isCup) : []), [matches, hasCup])
+  const { rounds: cupRounds, loading: cupBracketLoading, error: cupBracketError } = useCupKnockout(selectedComp)
+  const bracketRounds = hasCup ? cupRounds : rounds
+  const bracketLoad = hasCup ? cupBracketLoading : bracketLoading
+  const bracketErr = hasCup ? cupBracketError : bracketError
   // Correctif fraîcheur "à déterminer" (voir commentaire détaillé dans
   // useWcKnockout.js) : le bracket ci-dessus est déjà chargé et plus frais
   // (10min) que la vue "Par journée" (matches/grouped, 1h) — on réutilise ses
   // rounds pour corriger l'affichage des mêmes matchs plus bas, sans requête
   // réseau en plus.
-  const knockoutOverrides = useMemo(
-    () => getKnockoutTeamOverrides(bracketRounds),
-    [bracketRounds]
-  )
+  const knockoutOverrides = useMemo(() => getKnockoutTeamOverrides(bracketRounds), [bracketRounds])
   // Retour utilisateur : bug rencontré en ouvrant le tableau d'une coupe
   // nationale (ex. Coupe de France) pas encore rempli côté ESPN — désactive
   // l'onglet "Phase finale" pour ces compétitions tant qu'aucun match n'y
@@ -920,14 +1061,14 @@ function Matchs() {
   // rester désactivé tant qu'AU MOINS un tour hors finale/3e place (donc un
   // vrai début de tableau à élimination directe de la saison EN COURS) n'est
   // pas apparu.
-  const cupBracketDisabled = hasCup &&
-    cupRounds.filter(r => r.stage !== 'THIRD_PLACE' && r.stage !== 'FINAL').length === 0
+  const cupBracketDisabled =
+    hasCup && cupRounds.filter(r => r.stage !== 'THIRD_PLACE' && r.stage !== 'FINAL').length === 0
   // Vrai pour toute compétition ayant un toggle Poules/Journée/Phase finale
   // (WC, EC, ou une coupe nationale fusionnée) — remplace les anciens tests
   // "!isWC"/"isWC" isolés dans les vues ci-dessous, qui ignoraient le cas
   // coupe nationale et auraient affiché "Par journée" ET le bracket en même
   // temps pour ces onglets.
-  const hasToggle    = isWC || showingCup
+  const hasToggle = isWC || showingCup
   // wcView 'cup' : nouvel onglet dédié aux matchs de la coupe nationale
   // fusionnée, affichés "Par journée" exactement comme le championnat mais
   // jamais mélangés avec lui (voir leagueOnlyMatches/cupOnlyMatches
@@ -935,9 +1076,9 @@ function Matchs() {
   // exactement le même rendu (recherche, nav par journée/tour), seule la
   // liste de matchs sous-jacente change (activeMatches ci-dessous).
   const showingCupList = showingCup && wcView === 'cup'
-  const inListView      = wcView === 'matchs' || wcView === 'cup'
-  const activeMatches   = showingCupList ? cupOnlyMatches : leagueOnlyMatches
-  const activeGrouped   = useMemo(() => groupRounds(activeMatches, 'asc'), [activeMatches])
+  const inListView = wcView === 'matchs' || wcView === 'cup'
+  const activeMatches = showingCupList ? cupOnlyMatches : leagueOnlyMatches
+  const activeGrouped = useMemo(() => groupRounds(activeMatches, 'asc'), [activeMatches])
   // Sur l'onglet "Phase finale" en desktop, la sidebar "Championnats" ne sert
   // à rien (le bracket est propre à la CdM, changer de championnat en sort de
   // toute façon) — on la masque et on laisse le tableau utiliser toute la
@@ -958,7 +1099,7 @@ function Matchs() {
     const groups = []
 
     for (const m of matches) {
-      const g = m.group ?? null  // on n'utilise PAS m.stage ici
+      const g = m.group ?? null // on n'utilise PAS m.stage ici
       if (g && g.startsWith('GROUP_') && !seen.has(g)) {
         seen.add(g)
         groups.push(g)
@@ -978,7 +1119,7 @@ function Matchs() {
     return map
   }, [matches, wcGroups])
 
-  const groupTeams = (groupMatches) => {
+  const groupTeams = groupMatches => {
     const seen = new Set()
     const teams = []
 
@@ -1053,9 +1194,9 @@ function Matchs() {
       setCurrentIndex(0)
       autoSwitchDone.current = true
     }
-  // setWcView/setCurrentIndex (useState) : identité garantie stable par React
-  // entre les renders, sans risque à ajouter aux deps (résout juste le
-  // warning exhaustive-deps, aucun changement de comportement).
+    // setWcView/setCurrentIndex (useState) : identité garantie stable par React
+    // entre les renders, sans risque à ajouter aux deps (résout juste le
+    // warning exhaustive-deps, aucun changement de comportement).
   }, [isWC, hasCup, wcView, loading, wcGroups.length, setWcView, setCurrentIndex])
 
   /* Auto-switch (2e garde-fou, plus fiable) : si un match à élimination directe
@@ -1092,7 +1233,7 @@ function Matchs() {
 
   /* Changement manuel de vue (clics utilisateur) → on considère l'auto-switch
      "consommé" pour cette compétition, il ne doit plus jamais forcer la vue. */
-  const pickWcView = (v) => {
+  const pickWcView = v => {
     autoSwitchDone.current = true
     setWcView(v)
   }
@@ -1107,15 +1248,20 @@ function Matchs() {
   const { liveMatches: serverLive } = useLiveData()
   const serverStarted = useMemo(
     () => [...(serverToday ?? []), ...(serverLive ?? [])].filter(m => STARTED.has(m.status)),
-    [serverToday, serverLive]
+    [serverToday, serverLive],
   )
   const filteredGrouped = useMemo(() => {
     return activeGrouped
       .map(g => ({
         ...g,
         matches: applyKnockoutTeamOverrides(
-          g.matches.filter(m => (m.status === 'TIMED' || m.status === 'SCHEDULED') && !kickoffLongPast(m) && !startedOnServer(m, serverStarted)),
-          knockoutOverrides
+          g.matches.filter(
+            m =>
+              (m.status === 'TIMED' || m.status === 'SCHEDULED') &&
+              !kickoffLongPast(m) &&
+              !startedOnServer(m, serverStarted),
+          ),
+          knockoutOverrides,
         ),
       }))
       .filter(g => g.matches.length > 0)
@@ -1129,9 +1275,9 @@ function Matchs() {
   useEffect(() => {
     if (total > 0 && currentIndex >= total) setCurrentIndex(total - 1)
   }, [total, currentIndex, setCurrentIndex])
-  const currentGroup      = filteredGrouped[currentIndex]
+  const currentGroup = filteredGrouped[currentIndex]
   const currentRoundLabel = currentGroup?.label ?? ''
-  const currentMatches    = currentGroup?.matches ?? []
+  const currentMatches = currentGroup?.matches ?? []
 
   // Recherche — filtre côté client par nom d'équipe (traduit ou brut), même
   // logique que Resultat.jsx. En recherche, on ignore le découpage par
@@ -1147,7 +1293,7 @@ function Matchs() {
     // aux deps — son comportement dépend uniquement de searchNorm, déjà listé).
     function matchesTeamSearch(team) {
       const translated = translateTeam(team?.shortName || team?.name || '').toLowerCase()
-      const raw         = (team?.name ?? '').toLowerCase()
+      const raw = (team?.name ?? '').toLowerCase()
       return translated.includes(searchNorm) || raw.includes(searchNorm)
     }
     // Override AVANT le filtre de recherche : sinon un match dont le vrai
@@ -1159,7 +1305,7 @@ function Matchs() {
   }, [activeMatches, knockoutOverrides, searchNorm])
 
   /* ── Helpers ── */
-  const handleSelectComp = (id) => {
+  const handleSelectComp = id => {
     autoSwitchDone.current = false
     // Défaut choisi directement selon la compétition CIBLÉE (pas l'ancienne
     // sélection) : seules WC/EC ont une vraie phase de groupes ('poules') —
@@ -1168,9 +1314,12 @@ function Matchs() {
     // attendre la correction réactive ci-dessus (voir son commentaire) — zéro
     // flash, correct dès le premier rendu, peu importe la vitesse du réseau.
     const targetIsWC = id === 'WC' || id === 'EC'
-    setSelectedComp(id); setSubComp(null); setCurrentIndex(0); setWcView(targetIsWC ? 'poules' : 'matchs'); setOpenedGroup(null)
+    setSelectedComp(id)
+    setSubComp(null)
+    setCurrentIndex(0)
+    setWcView(targetIsWC ? 'poules' : 'matchs')
+    setOpenedGroup(null)
   }
-
 
   /* ── Rendu ── */
   return (
@@ -1179,18 +1328,31 @@ function Matchs() {
       <div className="matchs__backdrop matchs__backdrop--two" />
 
       <div className={`matchs__layout${bracketFullWidth ? ' matchs__layout--bracketFull' : ''}`}>
-
         {/* ── Mobile : header compétition vedette (Option B) ── */}
         <div className={`compHeader${compOpen ? ' compHeader--open' : ''}`}>
           <div className="compHeader__hero" ref={compHeroRef} onClick={() => setCompOpen(o => !o)}>
             {(famActive?.emblem ?? currentComp?.emblem) && (
-              <img src={famActive?.emblem ?? currentComp.emblem} alt="" className="compHeader__logo"
-                onError={e => e.currentTarget.style.display = 'none'} />
+              <img
+                src={famActive?.emblem ?? currentComp.emblem}
+                alt=""
+                className="compHeader__logo"
+                onError={e => (e.currentTarget.style.display = 'none')}
+              />
             )}
             <div className="compHeader__info">
-              {family.length > 0
-                ? <CompFamilyMenu family={family} active={famActive} onPick={k => { setSubComp(k); setCurrentIndex(0) }} fallbackName={currentComp?.name} />
-                : <span className="compHeader__name">{currentComp?.name}</span>}
+              {family.length > 0 ? (
+                <CompFamilyMenu
+                  family={family}
+                  active={famActive}
+                  onPick={k => {
+                    setSubComp(k)
+                    setCurrentIndex(0)
+                  }}
+                  fallbackName={currentComp?.name}
+                />
+              ) : (
+                <span className="compHeader__name">{currentComp?.name}</span>
+              )}
             </div>
             <button className="compHeader__btn" aria-label="Changer de compétition">
               {compOpen ? 'Fermer ✕' : 'Changer ›'}
@@ -1198,30 +1360,41 @@ function Matchs() {
           </div>
           <div className="compHeader__dots">
             {SWITCHER_COMPETITIONS.map(c => (
-              <span key={c.id} className={`compHeader__dot${c.id === selectedComp ? ' compHeader__dot--active' : ''}`} />
+              <span
+                key={c.id}
+                className={`compHeader__dot${c.id === selectedComp ? ' compHeader__dot--active' : ''}`}
+              />
             ))}
           </div>
-          {compAnchor && createPortal(
-            <div
-              className={`compHeader__pickerWrap${compOpen ? ' compHeader__pickerWrap--open' : ''}`}
-              style={{ top: compAnchor.top, left: compAnchor.left, width: compAnchor.width }}
-            >
-              <div className="compHeader__picker">
-                {SWITCHER_COMPETITIONS.map(comp => (
-                  <button
-                    key={comp.id}
-                    className={`compHeader__item${comp.id === selectedComp ? ' compHeader__item--active' : ''}`}
-                    onClick={() => { handleSelectComp(comp.id); setCompOpen(false) }}
-                  >
-                    <img src={comp.emblem} alt="" className="compHeader__itemLogo"
-                      onError={e => e.currentTarget.style.display = 'none'} />
-                    <span className="compHeader__itemName">{comp.name}</span>
-                  </button>
-                ))}
-              </div>
-            </div>,
-            document.body
-          )}
+          {compAnchor &&
+            createPortal(
+              <div
+                className={`compHeader__pickerWrap${compOpen ? ' compHeader__pickerWrap--open' : ''}`}
+                style={{ top: compAnchor.top, left: compAnchor.left, width: compAnchor.width }}
+              >
+                <div className="compHeader__picker">
+                  {SWITCHER_COMPETITIONS.map(comp => (
+                    <button
+                      key={comp.id}
+                      className={`compHeader__item${comp.id === selectedComp ? ' compHeader__item--active' : ''}`}
+                      onClick={() => {
+                        handleSelectComp(comp.id)
+                        setCompOpen(false)
+                      }}
+                    >
+                      <img
+                        src={comp.emblem}
+                        alt=""
+                        className="compHeader__itemLogo"
+                        onError={e => (e.currentTarget.style.display = 'none')}
+                      />
+                      <span className="compHeader__itemName">{comp.name}</span>
+                    </button>
+                  ))}
+                </div>
+              </div>,
+              document.body,
+            )}
         </div>
 
         {/* ── Desktop : sidebar liste — masquée sur l'onglet Phase finale
@@ -1230,13 +1403,17 @@ function Matchs() {
           <p className="matchs__sidebarLabel">Championnats</p>
           <nav className="matchs__sidebarNav">
             {SWITCHER_COMPETITIONS.map(comp => (
-              <button key={comp.id}
+              <button
+                key={comp.id}
                 onClick={() => handleSelectComp(comp.id)}
                 className={`matchs__sidebarItem ${selectedComp === comp.id ? 'matchs__sidebarItem--active' : ''}`}
               >
-                <img src={comp.emblem} alt=""
+                <img
+                  src={comp.emblem}
+                  alt=""
                   className="matchs__competitionLogo matchs__competitionLogo--sidebar"
-                  onError={e => e.currentTarget.style.display = 'none'} />
+                  onError={e => (e.currentTarget.style.display = 'none')}
+                />
                 <span className="matchs__sidebarName matchs__sidebarName--full">{comp.name}</span>
                 <span className="matchs__sidebarName matchs__sidebarName--short">{comp.shortName ?? comp.name}</span>
                 {selectedComp === comp.id && <span className="matchs__sidebarDot" />}
@@ -1247,13 +1424,21 @@ function Matchs() {
 
         {/* Contenu principal */}
         <main className="matchs__main">
-
           {/* Header */}
           <div className="matchs__header">
             {/* Grand écran : le header mobile (avec le menu du nom) est masqué → même menu ici. */}
             {family.length > 0 && (
               <div className="compFamily__desktopOnly">
-                <CompFamilyMenu family={family} active={famActive} onPick={k => { setSubComp(k); setCurrentIndex(0) }} fallbackName={currentComp?.name} variant="desktop" />
+                <CompFamilyMenu
+                  family={family}
+                  active={famActive}
+                  onPick={k => {
+                    setSubComp(k)
+                    setCurrentIndex(0)
+                  }}
+                  fallbackName={currentComp?.name}
+                  variant="desktop"
+                />
               </div>
             )}
             <h1 className="matchs__kicker">
@@ -1265,72 +1450,162 @@ function Matchs() {
                 <div className="matchs__wcToggle">
                   {/* ── Poules : terrain de foot vu du dessus (WC/EC seulement — pas de phase de groupes pour une coupe nationale) ── */}
                   {isWC && (
-                  <button
-                    className={`matchs__wcToggleBtn ${wcView === 'poules' ? 'matchs__wcToggleBtn--active' : ''}`}
-                    onClick={() => pickWcView('poules')}
-                  >
-                    <svg className="matchs__wcToggleIcon" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
-                      {/* Terrain */}
-                      <rect x="1.5" y="3" width="21" height="18" rx="2" stroke="currentColor" strokeWidth="1.6" fill="currentColor" fillOpacity=".07"/>
-                      {/* Ligne mi-terrain */}
-                      <line x1="12" y1="3" x2="12" y2="21" stroke="currentColor" strokeWidth="1.4" strokeDasharray="1.5 1"/>
-                      {/* Cercle central */}
-                      <circle cx="12" cy="12" r="3.5" stroke="currentColor" strokeWidth="1.4" fill="none"/>
-                      {/* Point central */}
-                      <circle cx="12" cy="12" r="0.8" fill="currentColor"/>
-                      {/* Surface de réparation gauche */}
-                      <rect x="1.5" y="7.5" width="4.5" height="9" stroke="currentColor" strokeWidth="1.2" fill="none"/>
-                      {/* Surface de réparation droite */}
-                      <rect x="18" y="7.5" width="4.5" height="9" stroke="currentColor" strokeWidth="1.2" fill="none"/>
-                    </svg>
-                    Poules
-                  </button>
+                    <button
+                      className={`matchs__wcToggleBtn ${wcView === 'poules' ? 'matchs__wcToggleBtn--active' : ''}`}
+                      onClick={() => pickWcView('poules')}
+                    >
+                      <svg
+                        className="matchs__wcToggleIcon"
+                        viewBox="0 0 24 24"
+                        fill="none"
+                        xmlns="http://www.w3.org/2000/svg"
+                      >
+                        {/* Terrain */}
+                        <rect
+                          x="1.5"
+                          y="3"
+                          width="21"
+                          height="18"
+                          rx="2"
+                          stroke="currentColor"
+                          strokeWidth="1.6"
+                          fill="currentColor"
+                          fillOpacity=".07"
+                        />
+                        {/* Ligne mi-terrain */}
+                        <line
+                          x1="12"
+                          y1="3"
+                          x2="12"
+                          y2="21"
+                          stroke="currentColor"
+                          strokeWidth="1.4"
+                          strokeDasharray="1.5 1"
+                        />
+                        {/* Cercle central */}
+                        <circle cx="12" cy="12" r="3.5" stroke="currentColor" strokeWidth="1.4" fill="none" />
+                        {/* Point central */}
+                        <circle cx="12" cy="12" r="0.8" fill="currentColor" />
+                        {/* Surface de réparation gauche */}
+                        <rect
+                          x="1.5"
+                          y="7.5"
+                          width="4.5"
+                          height="9"
+                          stroke="currentColor"
+                          strokeWidth="1.2"
+                          fill="none"
+                        />
+                        {/* Surface de réparation droite */}
+                        <rect
+                          x="18"
+                          y="7.5"
+                          width="4.5"
+                          height="9"
+                          stroke="currentColor"
+                          strokeWidth="1.2"
+                          fill="none"
+                        />
+                      </svg>
+                      Poules
+                    </button>
                   )}
 
                   {/* ── Par journée : liste de matchs ── */}
                   <button
                     className={`matchs__wcToggleBtn ${wcView === 'matchs' || wcView === 'cup' ? 'matchs__wcToggleBtn--active' : ''}`}
-                    onClick={() => { pickWcView(showingCup ? 'cup' : 'matchs'); setCurrentIndex(0) }}
+                    onClick={() => {
+                      pickWcView(showingCup ? 'cup' : 'matchs')
+                      setCurrentIndex(0)
+                    }}
                   >
-                    <svg className="matchs__wcToggleIcon" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                    <svg
+                      className="matchs__wcToggleIcon"
+                      viewBox="0 0 24 24"
+                      fill="none"
+                      xmlns="http://www.w3.org/2000/svg"
+                    >
                       {/* Fond carte */}
-                      <rect x="2" y="3" width="20" height="18" rx="2.5" fill="currentColor" fillOpacity=".08" stroke="currentColor" strokeWidth="1.5"/>
+                      <rect
+                        x="2"
+                        y="3"
+                        width="20"
+                        height="18"
+                        rx="2.5"
+                        fill="currentColor"
+                        fillOpacity=".08"
+                        stroke="currentColor"
+                        strokeWidth="1.5"
+                      />
                       {/* Header coloré */}
-                      <rect x="2" y="3" width="20" height="5" rx="2.5" fill="currentColor" fillOpacity=".3"/>
+                      <rect x="2" y="3" width="20" height="5" rx="2.5" fill="currentColor" fillOpacity=".3" />
                       {/* Lignes de match */}
-                      <rect x="5" y="11.5" width="14" height="2" rx="1" fill="currentColor" opacity=".7"/>
-                      <rect x="5" y="15.5" width="10" height="2" rx="1" fill="currentColor" opacity=".45"/>
+                      <rect x="5" y="11.5" width="14" height="2" rx="1" fill="currentColor" opacity=".7" />
+                      <rect x="5" y="15.5" width="10" height="2" rx="1" fill="currentColor" opacity=".45" />
                       {/* Numéro journée */}
-                      <text x="12" y="7.2" textAnchor="middle" fontSize="3.5" fontWeight="bold" fill="currentColor" opacity=".9">J·12</text>
+                      <text
+                        x="12"
+                        y="7.2"
+                        textAnchor="middle"
+                        fontSize="3.5"
+                        fontWeight="bold"
+                        fill="currentColor"
+                        opacity=".9"
+                      >
+                        J·12
+                      </text>
                     </svg>
                     Par journée
                   </button>
 
-
-
                   {/* ── Phase finale : arbre de tournoi ── */}
                   <button
                     className={`matchs__wcToggleBtn ${wcView === 'bracket' ? 'matchs__wcToggleBtn--active' : ''} ${cupBracketDisabled ? 'matchs__wcToggleBtn--disabled' : ''}`}
-                    onClick={() => { if (!cupBracketDisabled) pickWcView('bracket') }}
+                    onClick={() => {
+                      if (!cupBracketDisabled) pickWcView('bracket')
+                    }}
                     disabled={cupBracketDisabled}
                     title={cupBracketDisabled ? 'Le tableau apparaît dès les premiers matchs programmés' : undefined}
                   >
-                    <svg className="matchs__wcToggleIcon" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                    <svg
+                      className="matchs__wcToggleIcon"
+                      viewBox="0 0 24 24"
+                      fill="none"
+                      xmlns="http://www.w3.org/2000/svg"
+                    >
                       {/* Matchs 1er tour */}
-                      <rect x="1" y="2.5" width="5.5" height="2.5" rx="0.8" fill="currentColor" opacity=".9"/>
-                      <rect x="1" y="7"   width="5.5" height="2.5" rx="0.8" fill="currentColor" opacity=".9"/>
-                      <rect x="1" y="14"  width="5.5" height="2.5" rx="0.8" fill="currentColor" opacity=".9"/>
-                      <rect x="1" y="18.5" width="5.5" height="2.5" rx="0.8" fill="currentColor" opacity=".9"/>
+                      <rect x="1" y="2.5" width="5.5" height="2.5" rx="0.8" fill="currentColor" opacity=".9" />
+                      <rect x="1" y="7" width="5.5" height="2.5" rx="0.8" fill="currentColor" opacity=".9" />
+                      <rect x="1" y="14" width="5.5" height="2.5" rx="0.8" fill="currentColor" opacity=".9" />
+                      <rect x="1" y="18.5" width="5.5" height="2.5" rx="0.8" fill="currentColor" opacity=".9" />
                       {/* Connecteurs gauche */}
-                      <path d="M6.5 3.75 H8.5 V8.25 H6.5" stroke="currentColor" strokeWidth="1.3" fill="none" strokeLinecap="round"/>
-                      <path d="M6.5 15.25 H8.5 V19.75 H6.5" stroke="currentColor" strokeWidth="1.3" fill="none" strokeLinecap="round"/>
+                      <path
+                        d="M6.5 3.75 H8.5 V8.25 H6.5"
+                        stroke="currentColor"
+                        strokeWidth="1.3"
+                        fill="none"
+                        strokeLinecap="round"
+                      />
+                      <path
+                        d="M6.5 15.25 H8.5 V19.75 H6.5"
+                        stroke="currentColor"
+                        strokeWidth="1.3"
+                        fill="none"
+                        strokeLinecap="round"
+                      />
                       {/* Demi-finales */}
-                      <rect x="9" y="5.25" width="5.5" height="2.5" rx="0.8" fill="currentColor" opacity=".75"/>
-                      <rect x="9" y="16.25" width="5.5" height="2.5" rx="0.8" fill="currentColor" opacity=".75"/>
+                      <rect x="9" y="5.25" width="5.5" height="2.5" rx="0.8" fill="currentColor" opacity=".75" />
+                      <rect x="9" y="16.25" width="5.5" height="2.5" rx="0.8" fill="currentColor" opacity=".75" />
                       {/* Connecteur centre */}
-                      <path d="M14.5 6.5 H16.5 V17.5 H14.5" stroke="currentColor" strokeWidth="1.3" fill="none" strokeLinecap="round"/>
+                      <path
+                        d="M14.5 6.5 H16.5 V17.5 H14.5"
+                        stroke="currentColor"
+                        strokeWidth="1.3"
+                        fill="none"
+                        strokeLinecap="round"
+                      />
                       {/* Finale */}
-                      <rect x="17" y="10.75" width="6" height="2.5" rx="0.8" fill="currentColor" opacity=".6"/>
+                      <rect x="17" y="10.75" width="6" height="2.5" rx="0.8" fill="currentColor" opacity=".6" />
                     </svg>
                     {hasCup ? 'Tableau' : 'Phase finale'}
                   </button>
@@ -1343,14 +1618,17 @@ function Matchs() {
           {!loading && isWC && wcView === 'poules' && (
             <>
               {loading && (
-                <div className="matchs__state"><div className="matchs__spinner" /><p>Chargement...</p></div>
+                <div className="matchs__state">
+                  <div className="matchs__spinner" />
+                  <p>Chargement...</p>
+                </div>
               )}
               {wcGroups.length > 0 && (
                 <div className="matchs__wcBoard">
                   {wcGroups.map(g => {
                     const gMatches = matchesByGroup.get(g) ?? []
-                    const teams    = groupTeams(gMatches)
-                    const letter   = g.replace('GROUP_', '')
+                    const teams = groupTeams(gMatches)
+                    const letter = g.replace('GROUP_', '')
                     return (
                       <button key={g} className="matchs__wcGroupCard" onClick={() => setOpenedGroup(g)}>
                         <div className="matchs__wcGroupCard__top">
@@ -1360,11 +1638,21 @@ function Matchs() {
                         <ul className="matchs__wcGroupCard__teams">
                           {teams.map(t => (
                             <li key={t.id} className="matchs__wcGroupCard__team">
-                              {t.crest
-                                ? <div className="matchs__wcGroupCard__crestWrap" data-crest="country"><img src={t.crest} alt="" className="matchs__wcGroupCard__crest" data-team={t.name}
-                                    onError={e => e.currentTarget.style.display = 'none'} /></div>
-                                : <span className="matchs__wcGroupCard__crestFallback">{(t.shortName || t.name)?.[0]}</span>
-                              }
+                              {t.crest ? (
+                                <div className="matchs__wcGroupCard__crestWrap" data-crest="country">
+                                  <img
+                                    src={t.crest}
+                                    alt=""
+                                    className="matchs__wcGroupCard__crest"
+                                    data-team={t.name}
+                                    onError={e => (e.currentTarget.style.display = 'none')}
+                                  />
+                                </div>
+                              ) : (
+                                <span className="matchs__wcGroupCard__crestFallback">
+                                  {(t.shortName || t.name)?.[0]}
+                                </span>
+                              )}
                               <span className="matchs__wcGroupCard__teamName">
                                 {translateTeam(t.shortName || t.name)}
                               </span>
@@ -1372,7 +1660,9 @@ function Matchs() {
                           ))}
                         </ul>
                         <div className="matchs__wcGroupCard__footer">
-                          <span>{gMatches.length} match{gMatches.length > 1 ? 's' : ''}</span>
+                          <span>
+                            {gMatches.length} match{gMatches.length > 1 ? 's' : ''}
+                          </span>
                           <span className="matchs__wcGroupCard__cta">Voir →</span>
                         </div>
                       </button>
@@ -1380,15 +1670,16 @@ function Matchs() {
                   })}
                 </div>
               )}
-              {!loading && !error && wcGroups.length === 0 && (
-                <p className="matchs__state">Aucune poule disponible.</p>
-              )}
+              {!loading && !error && wcGroups.length === 0 && <p className="matchs__state">Aucune poule disponible.</p>}
             </>
           )}
 
           {/* États chargement pour les autres vues */}
           {loading && (!hasToggle || wcView !== 'poules') && (
-            <div className="matchs__state"><div className="matchs__spinner" /><p>Chargement des matchs...</p></div>
+            <div className="matchs__state">
+              <div className="matchs__spinner" />
+              <p>Chargement des matchs...</p>
+            </div>
           )}
           {/* ⚠️ AJOUT `matches.length === 0` (25/07, constat utilisateur : Premier
               League s'affichait puis "Veuillez patienter" ~2s après) : une
@@ -1407,28 +1698,44 @@ function Matchs() {
           {hasToggle && wcView === 'bracket' && (
             <>
               {bracketLoad && (
-                <div className="matchs__state"><div className="matchs__spinner" /><p>Chargement du tableau...</p></div>
+                <div className="matchs__state">
+                  <div className="matchs__spinner" />
+                  <p>Chargement du tableau...</p>
+                </div>
               )}
-              {bracketErr && (
-                <p className="matchs__state matchs__state--error">{bracketErr}</p>
-              )}
+              {bracketErr && <p className="matchs__state matchs__state--error">{bracketErr}</p>}
               {!bracketLoad && !bracketErr && bracketRounds.length === 0 && (
                 <div className="bracket__empty">
                   <span className="bracket__emptyIcon">🏆</span>
-                  <p className="bracket__emptyTitle">{hasCup ? `${DOMESTIC_CUPS[selectedComp]?.name} à venir` : 'Phase finale à venir'}</p>
+                  <p className="bracket__emptyTitle">
+                    {hasCup ? `${DOMESTIC_CUPS[selectedComp]?.name} à venir` : 'Phase finale à venir'}
+                  </p>
                   <p className="bracket__emptyText">
                     {hasCup
-                      ? "Le tableau apparaît dès que des matchs à partir des 32es de finale sont programmés ou joués."
+                      ? 'Le tableau apparaît dès que des matchs à partir des 32es de finale sont programmés ou joués.'
                       : 'Le tableau des phases finales sera disponible dès la fin de la phase de groupes.'}
                   </p>
-                  <button className="bracket__emptyCta" onClick={() => pickWcView(isWC ? 'poules' : (hasCup ? 'cup' : 'matchs'))}>
-                    {isWC ? 'Voir les poules →' : (hasCup ? `Voir les matchs de ${DOMESTIC_CUPS[selectedComp]?.name} →` : 'Voir le programme →')}
+                  <button
+                    className="bracket__emptyCta"
+                    onClick={() => pickWcView(isWC ? 'poules' : hasCup ? 'cup' : 'matchs')}
+                  >
+                    {isWC
+                      ? 'Voir les poules →'
+                      : hasCup
+                        ? `Voir les matchs de ${DOMESTIC_CUPS[selectedComp]?.name} →`
+                        : 'Voir le programme →'}
                   </button>
                 </div>
               )}
               {!bracketLoad && !bracketErr && bracketRounds.length > 0 && (
                 <div className="bracket__container" ref={bracketWrapRef}>
-                  <BracketSvgView rounds={bracketRounds} onSelect={m => navigate(`/match/${m.id}`, { state: { match: m } })} containerRef={bracketWrapRef} isDesktop={isBracketDesktop} isCountry={isWC} />
+                  <BracketSvgView
+                    rounds={bracketRounds}
+                    onSelect={m => navigate(`/match/${m.id}`, { state: { match: m } })}
+                    containerRef={bracketWrapRef}
+                    isDesktop={isBracketDesktop}
+                    isCountry={isWC}
+                  />
                 </div>
               )}
             </>
@@ -1450,34 +1757,49 @@ function Matchs() {
                 onChange={e => setSearch(e.target.value)}
               />
               {search && (
-                <button className="matchs__searchClear" onClick={() => setSearch('')} aria-label="Effacer la recherche">✕</button>
+                <button className="matchs__searchClear" onClick={() => setSearch('')} aria-label="Effacer la recherche">
+                  ✕
+                </button>
               )}
             </div>
           )}
 
-          {!loading && (!hasToggle || inListView) && searchNorm && (
-            filteredSearchMatches.length === 0 ? (
+          {!loading &&
+            (!hasToggle || inListView) &&
+            searchNorm &&
+            (filteredSearchMatches.length === 0 ? (
               <p className="matchs__state">Aucun match à venir ne correspond à « {search} ».</p>
             ) : (
               <div className="matchs__panel">
-                {filteredSearchMatches.map((m, i) => <MatchRow key={m.id} match={m} index={i} />)}
+                {filteredSearchMatches.map((m, i) => (
+                  <MatchRow key={m.id} match={m} index={i} />
+                ))}
               </div>
-            )
-          )}
+            ))}
 
           {!loading && (!hasToggle || inListView) && !searchNorm && total > 0 && (
             <>
               <div className="matchs__nav">
-                <button className="matchs__navBtn"
+                <button
+                  className="matchs__navBtn"
                   onClick={() => setCurrentIndex(i => i - 1)}
-                  disabled={currentIndex <= 0}>←</button>
+                  disabled={currentIndex <= 0}
+                >
+                  ←
+                </button>
                 <span className="matchs__navLabel">{currentRoundLabel}</span>
-                <button className="matchs__navBtn"
+                <button
+                  className="matchs__navBtn"
                   onClick={() => setCurrentIndex(i => i + 1)}
-                  disabled={currentIndex >= total - 1}>→</button>
+                  disabled={currentIndex >= total - 1}
+                >
+                  →
+                </button>
               </div>
               <div className="matchs__panel">
-                {currentMatches.map((m, i) => <MatchRow key={m.id} match={m} index={i} />)}
+                {currentMatches.map((m, i) => (
+                  <MatchRow key={m.id} match={m} index={i} />
+                ))}
               </div>
             </>
           )}
@@ -1487,20 +1809,18 @@ function Matchs() {
               {showingCupList
                 ? `Aucun match de ${DOMESTIC_CUPS[selectedComp]?.name} à venir pour le moment.`
                 : famActive && famActive.kind === 'comp' && famActive.id !== selectedComp
-                ? `Aucun match de ${famActive.name} à venir pour le moment.`
-                : 'Aucun match à venir pour le moment.'}
+                  ? `Aucun match de ${famActive.name} à venir pour le moment.`
+                  : 'Aucun match à venir pour le moment.'}
             </p>
           )}
-
         </main>
       </div>
 
       {openedGroup && (
         <GroupModal
           title={formatGroupName(openedGroup)}
-          matches={(matchesByGroup.get(openedGroup) ?? []).filter(m =>
-            m.status === 'TIMED' || m.status === 'SCHEDULED' ||
-            m.status === 'IN_PLAY' || m.status === 'PAUSED'
+          matches={(matchesByGroup.get(openedGroup) ?? []).filter(
+            m => m.status === 'TIMED' || m.status === 'SCHEDULED' || m.status === 'IN_PLAY' || m.status === 'PAUSED',
           )}
           renderMatch={(m, i) => <MatchRow key={m.id} match={m} index={i} inModal />}
           emptyMessage="Aucun match à venir dans ce groupe."

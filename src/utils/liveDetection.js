@@ -17,24 +17,34 @@
 
 // ── Statuts ESPN ────────────────────────────────────────────────────────
 export const LIVE_ESPN = new Set([
-  'STATUS_IN_PROGRESS', 'STATUS_HALFTIME', 'STATUS_END_PERIOD',
-  'STATUS_EXTRA_TIME', 'STATUS_OVERTIME', 'STATUS_SHOOTOUT',
+  'STATUS_IN_PROGRESS',
+  'STATUS_HALFTIME',
+  'STATUS_END_PERIOD',
+  'STATUS_EXTRA_TIME',
+  'STATUS_OVERTIME',
+  'STATUS_SHOOTOUT',
 ])
 
 // ⚠️ Un match à élimination directe décidé en prolongation ou aux tirs au
 // but ne renvoie JAMAIS 'STATUS_FINAL' côté ESPN — il renvoie
 // 'STATUS_FINAL_AET' ou 'STATUS_FINAL_PEN'. Sans ces 2 valeurs, un match
 // dans ce cas ne serait jamais considéré "vraiment terminé".
-export const FINAL_ESPN = new Set([
-  'STATUS_FINAL', 'STATUS_FULL_TIME',
-  'STATUS_FINAL_AET', 'STATUS_FINAL_PEN',
-])
+export const FINAL_ESPN = new Set(['STATUS_FINAL', 'STATUS_FULL_TIME', 'STATUS_FINAL_AET', 'STATUS_FINAL_PEN'])
 
 export const KNOWN_ESPN_STATUS = new Set([
-  'STATUS_SCHEDULED', 'STATUS_IN_PROGRESS', 'STATUS_HALFTIME', 'STATUS_END_PERIOD',
-  'STATUS_EXTRA_TIME', 'STATUS_OVERTIME', 'STATUS_SHOOTOUT',
-  'STATUS_FINAL', 'STATUS_FULL_TIME', 'STATUS_FINAL_AET', 'STATUS_FINAL_PEN',
-  'STATUS_POSTPONED', 'STATUS_CANCELED',
+  'STATUS_SCHEDULED',
+  'STATUS_IN_PROGRESS',
+  'STATUS_HALFTIME',
+  'STATUS_END_PERIOD',
+  'STATUS_EXTRA_TIME',
+  'STATUS_OVERTIME',
+  'STATUS_SHOOTOUT',
+  'STATUS_FINAL',
+  'STATUS_FULL_TIME',
+  'STATUS_FINAL_AET',
+  'STATUS_FINAL_PEN',
+  'STATUS_POSTPONED',
+  'STATUS_CANCELED',
 ])
 
 // Normalise le statut brut ESPN (comp.status) vers une des valeurs connues
@@ -48,20 +58,23 @@ export function normalizeEspnStatus(st) {
   if (KNOWN_ESPN_STATUS.has(name)) return name
   if (name === 'STATUS_FIRST_HALF' || name === 'STATUS_SECOND_HALF') return 'STATUS_IN_PROGRESS'
   if (st?.type?.completed === true) return 'STATUS_FINAL'
-  if (st?.type?.state === 'in')   return 'STATUS_IN_PROGRESS'
+  if (st?.type?.state === 'in') return 'STATUS_IN_PROGRESS'
   if (st?.type?.state === 'post') return 'STATUS_FINAL'
   return name || 'STATUS_SCHEDULED'
 }
 
 // ── FIFA live — matching flou par nom d'équipe ─────────────────────────────
 export function normalizeFifa(name = '') {
-  return name.toLowerCase()
-    .normalize('NFD').replace(/[̀-ͯ]/g, '')
+  return name
+    .toLowerCase()
+    .normalize('NFD')
+    .replace(/[̀-ͯ]/g, '')
     .replace(/[^a-z0-9]/g, '')
 }
 
 export function fuzzyTeamFifa(a, b) {
-  const na = normalizeFifa(a), nb = normalizeFifa(b)
+  const na = normalizeFifa(a),
+    nb = normalizeFifa(b)
   if (!na || !nb) return false
   if (na === nb) return true
   if (na.startsWith(nb.slice(0, 5)) || nb.startsWith(na.slice(0, 5))) return true
@@ -121,31 +134,39 @@ export function espnEventSide(detail, homeTeamId, awayTeamId) {
 
 // ── Extraction buteurs/cartons depuis comp.details (scoreboard ESPN) ──────
 export function extractEspnScorers(comp, homeTeamId, awayTeamId) {
-  return (comp.details ?? [])
-    // 18/11 : tirs de la séance de tirs au but (ESPN `shootout: true`) exclus — ce ne sont pas des
-    // buts du match (sinon : notification « BUT » à chaque tir réussi et score gonflé).
-    .filter(d => d.shootout !== true)
-    .filter(d => {
-      const txt = (d.type?.text ?? '').toLowerCase()
-      const id  = String(d.type?.id ?? '')
-      // "Penalty - Scored" (avec espace/tiret) — txt==='penaltykick' strict
-      // ne matchait quasiment jamais, voir generateRecap ci-dessous.
-      return txt.includes('goal') || (txt.includes('penalty') && !txt.includes('miss')) || id === '57' || id === '58' || id === '72'
-    })
-    .map(d => {
-      const ath = d.athletesInvolved?.[0]
-      const txt = (d.type?.text ?? '').toLowerCase()
-      const side = espnEventSide(d, homeTeamId, awayTeamId)
-      if (!side) return null
-      return {
-        name:        ath?.shortName ?? ath?.displayName ?? '?',
-        minute:      d.clock?.displayValue ?? '',
-        team:        side,
-        ownGoal:     d.ownGoal ?? txt.includes('own') ?? false,
-        penaltyKick: d.penaltyKick ?? txt.includes('penalty') ?? false,
-      }
-    })
-    .filter(Boolean)
+  return (
+    (comp.details ?? [])
+      // 18/11 : tirs de la séance de tirs au but (ESPN `shootout: true`) exclus — ce ne sont pas des
+      // buts du match (sinon : notification « BUT » à chaque tir réussi et score gonflé).
+      .filter(d => d.shootout !== true)
+      .filter(d => {
+        const txt = (d.type?.text ?? '').toLowerCase()
+        const id = String(d.type?.id ?? '')
+        // "Penalty - Scored" (avec espace/tiret) — txt==='penaltykick' strict
+        // ne matchait quasiment jamais, voir generateRecap ci-dessous.
+        return (
+          txt.includes('goal') ||
+          (txt.includes('penalty') && !txt.includes('miss')) ||
+          id === '57' ||
+          id === '58' ||
+          id === '72'
+        )
+      })
+      .map(d => {
+        const ath = d.athletesInvolved?.[0]
+        const txt = (d.type?.text ?? '').toLowerCase()
+        const side = espnEventSide(d, homeTeamId, awayTeamId)
+        if (!side) return null
+        return {
+          name: ath?.shortName ?? ath?.displayName ?? '?',
+          minute: d.clock?.displayValue ?? '',
+          team: side,
+          ownGoal: d.ownGoal ?? txt.includes('own') ?? false,
+          penaltyKick: d.penaltyKick ?? txt.includes('penalty') ?? false,
+        }
+      })
+      .filter(Boolean)
+  )
 }
 
 export function extractEspnCards(comp, homeTeamId, awayTeamId) {
@@ -159,10 +180,10 @@ export function extractEspnCards(comp, homeTeamId, awayTeamId) {
       const side = espnEventSide(d, homeTeamId, awayTeamId)
       if (!side) return null
       return {
-        name:   ath?.shortName ?? ath?.displayName ?? '?',
+        name: ath?.shortName ?? ath?.displayName ?? '?',
         minute: d.clock?.displayValue ?? '',
-        team:   side,
-        red:    d.redCard === true || String(d.type?.id) === '93',
+        team: side,
+        red: d.redCard === true || String(d.type?.id) === '93',
       }
     })
     .filter(Boolean)
@@ -242,17 +263,18 @@ export function pickUnsentGoalScorers(goalScorers, sentSignatures, targetCount) 
   // a plus (condition déclenchée, dédoublonnage par signature). `targetCount`
   // reste optionnel (si omis, aucun trim — comportement d'avant inchangé).
   const scorers = goalScorers ?? []
-  const effective = (targetCount != null && scorers.length > targetCount)
-    ? (() => {
-        const seen = new Set()
-        return scorers.filter(g => {
-          const sig = goalSignature(g)
-          if (seen.has(sig)) return false
-          seen.add(sig)
-          return true
-        })
-      })()
-    : scorers
+  const effective =
+    targetCount != null && scorers.length > targetCount
+      ? (() => {
+          const seen = new Set()
+          return scorers.filter(g => {
+            const sig = goalSignature(g)
+            if (seen.has(sig)) return false
+            seen.add(sig)
+            return true
+          })
+        })()
+      : scorers
   const remaining = [...(sentSignatures ?? [])]
   return effective.filter(g => {
     const sig = goalSignature(g)
@@ -285,17 +307,18 @@ export function pickScorersForNewGoals(goalScorers, sentSignatures, targetCount,
 export function generateRecap({ homeTeam, awayTeam, home, away, scorers, cards }) {
   if (home == null || away == null) return null
 
-  const diff    = Math.abs(home - away)
-  const total   = home + away
-  const winner  = home > away ? 'home' : away > home ? 'away' : null
+  const diff = Math.abs(home - away)
+  const total = home + away
+  const winner = home > away ? 'home' : away > home ? 'away' : null
   const winnerName = winner === 'home' ? homeTeam : winner === 'away' ? awayTeam : null
-  const loserName  = winner === 'home' ? awayTeam : winner === 'away' ? homeTeam : null
+  const loserName = winner === 'home' ? awayTeam : winner === 'away' ? homeTeam : null
 
   let intro
   if (winner === null) {
-    intro = total === 0
-      ? `${homeTeam} et ${awayTeam} n'ont pas réussi à se départager (0-0).`
-      : `${homeTeam} et ${awayTeam} se quittent sur un match nul (${home}-${away}).`
+    intro =
+      total === 0
+        ? `${homeTeam} et ${awayTeam} n'ont pas réussi à se départager (0-0).`
+        : `${homeTeam} et ${awayTeam} se quittent sur un match nul (${home}-${away}).`
   } else if (diff >= 3) {
     intro = `${winnerName} s'impose largement face à ${loserName} (${home}-${away}).`
   } else if (diff === 2) {
@@ -352,7 +375,7 @@ export function generateRecap({ homeTeam, awayTeam, home, away, scorers, cards }
 // affichait "Compos non disponibles" alors que l'app avait déjà les 2
 // compositions à un moment donné, jamais sauvegardées faute de ce check).
 export function hasUsefulSummaryData(json) {
-  const hasRosters  = Array.isArray(json?.rosters) && json.rosters.length > 0
+  const hasRosters = Array.isArray(json?.rosters) && json.rosters.length > 0
   const hasBoxscore = Array.isArray(json?.boxscore?.teams) && json.boxscore.teams.length > 0
   const competitors = json?.header?.competitions?.[0]?.competitors ?? []
   const hasHeaderRoster = competitors.some(c => Array.isArray(c?.roster) && c.roster.length > 0)

@@ -5,7 +5,9 @@ import { getMatchState, setHalf2Start, trackMatchState } from './matchStateTrack
 const KO = Date.parse('2026-11-08T15:00:00Z')
 const match = { id: 777, utcDate: new Date(KO).toISOString(), status: 'IN_PLAY' }
 
-beforeEach(() => { localStorage.clear() })
+beforeEach(() => {
+  localStorage.clear()
+})
 
 describe('halftimeLabel', () => {
   it('pause connue : compte à rebours', () => {

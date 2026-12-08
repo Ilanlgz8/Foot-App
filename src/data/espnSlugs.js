@@ -21,7 +21,7 @@
 // COMPETITION_ESPN_SLUG/COMPETITIONS dans competitions.js, qui ne couvrent
 // que les compétitions sélectionnables dans l'UI.
 export const ESPN_SLUG_BY_COMP_ID = {
-  2000: 'fifa.world',       // WC 2026
+  2000: 'fifa.world', // WC 2026
   2015: 'fra.1',
   2021: 'eng.1',
   2014: 'esp.1',
@@ -61,22 +61,22 @@ export const ESPN_SLUG_BY_COMP_ID = {
 // l'historique CLAUDE.md dessus). Deux tables séparées, indexées par le CODE
 // de compétition (string, jamais en collision avec les id numériques) :
 export const NATIONAL_COMP_SLUGS = {
-  NL:   'uefa.nations',       // Ligue des Nations
-  CAN:  'caf.nations',        // CAN
-  CANQ: 'caf.nations_qual',   // Qualifications CAN (14/11)
-  ECQ:  'uefa.euroq',         // Qualifications Euro (14/11)
-  COPA: 'conmebol.america',   // Copa America
+  NL: 'uefa.nations', // Ligue des Nations
+  CAN: 'caf.nations', // CAN
+  CANQ: 'caf.nations_qual', // Qualifications CAN (14/11)
+  ECQ: 'uefa.euroq', // Qualifications Euro (14/11)
+  COPA: 'conmebol.america', // Copa America
 }
 export const DOMESTIC_CUP_SLUGS = {
-  FL1: 'fra.coupe_de_france',  // Coupe de France (code du championnat PARENT)
-  PD:  'esp.copa_del_rey',     // Copa del Rey
-  PL:  'eng.fa',                // FA Cup
+  FL1: 'fra.coupe_de_france', // Coupe de France (code du championnat PARENT)
+  PD: 'esp.copa_del_rey', // Copa del Rey
+  PL: 'eng.fa', // FA Cup
   // ⚠️ AJOUT (28/10, voir DOMESTIC_CUPS dans competitions.js pour le contexte
   // complet) : doit rester en MIROIR EXACT de DOMESTIC_CUPS — duplication
   // manuelle assumée (comme pour FL1/PD/PL ci-dessus), pas de dérivation
   // automatique entre les 2 fichiers à ce jour.
-  SA:  'ita.coppa_italia',     // Coppa Italia
-  BL1: 'ger.dfb_pokal',        // DFB-Pokal
+  SA: 'ita.coppa_italia', // Coppa Italia
+  BL1: 'ger.dfb_pokal', // DFB-Pokal
 }
 // Coupes d'Europe de club, standalone (pas fusionnées dans un championnat
 // parent, contrairement à DOMESTIC_CUP_SLUGS) — ajoutées suite à la demande
@@ -88,14 +88,14 @@ export const DOMESTIC_CUP_SLUGS = {
 // vrai branchement pour ces matchs passe désormais par ici (code string,
 // même mécanisme que NATIONAL_COMP_SLUGS/DOMESTIC_CUP_SLUGS).
 export const EUROPEAN_CUP_SLUGS = {
-  UEL:  'uefa.europa',
+  UEL: 'uefa.europa',
   UECL: 'uefa.europa.conf',
   // Tours de qualification (14/11) — juillet/août seulement : le Worker les met au repos le reste
   // de l'année (aucun match proche → contrôle toutes les 30 min).
-  CLQ:   'uefa.champions_qual',
-  UELQ:  'uefa.europa_qual',
+  CLQ: 'uefa.champions_qual',
+  UELQ: 'uefa.europa_qual',
   UECLQ: 'uefa.europa.conf_qual',
-  USC:  'uefa.super_cup', // Supercoupe UEFA (vainqueur C1 vs vainqueur Ligue Europa) — 1 match/an
+  USC: 'uefa.super_cup', // Supercoupe UEFA (vainqueur C1 vs vainqueur Ligue Europa) — 1 match/an
 }
 // ⚠️ AJOUT (16/08, demande explicite utilisateur : "PSG-Lens pour le trophée
 // des champions... Arsenal-Manchester City aussi") : supercoupes NATIONALES
@@ -108,7 +108,7 @@ export const EUROPEAN_CUP_SLUGS = {
 // avec données complètes (score, buteurs, cartons, stats).
 export const NATIONAL_SUPER_CUP_SLUGS = {
   TDC: 'fra.super_cup', // Trophée des Champions
-  CS:  'eng.charity',   // Community Shield (nom ESPN historique "Charity Shield")
+  CS: 'eng.charity', // Community Shield (nom ESPN historique "Charity Shield")
   SCE: 'esp.super_cup', // Supercoupe d'Espagne (14/11)
   SCI: 'ita.super_cup', // Supercoupe d'Italie (14/11)
   DSC: 'ger.super_cup', // Supercoupe d'Allemagne (14/11)
@@ -211,6 +211,12 @@ export function espnNativeSlug(match) {
   const code = match.competition?.code
   // LOWER_LEAGUE_SLUGS (Ligue 2, 12/11) : sans elle, la page match d'un match de Ligue 2 ne
   // retrouvait pas son event ESPN → ni buteurs, ni cartons, ni stats.
-  return NATIONAL_COMP_SLUGS[code] ?? EUROPEAN_CUP_SLUGS[code] ?? NATIONAL_SUPER_CUP_SLUGS[code] ?? LOWER_LEAGUE_SLUGS[code]
-    ?? ESPN_SLUG_BY_COMP_ID[match.competition?.id] ?? null
+  return (
+    NATIONAL_COMP_SLUGS[code] ??
+    EUROPEAN_CUP_SLUGS[code] ??
+    NATIONAL_SUPER_CUP_SLUGS[code] ??
+    LOWER_LEAGUE_SLUGS[code] ??
+    ESPN_SLUG_BY_COMP_ID[match.competition?.id] ??
+    null
+  )
 }

@@ -21,20 +21,57 @@ async function getFffLigue2() {
   if (memo && Date.now() - memoAt < MEMO_MS) return memo
   if (inflight) return inflight
   inflight = fetchFffCompetition(L2_CP_NO, fetch, 20_000)
-    .then(r => { memo = r.matches; memoAt = Date.now(); return memo })
-    .finally(() => { inflight = null })
+    .then(r => {
+      memo = r.matches
+      memoAt = Date.now()
+      return memo
+    })
+    .finally(() => {
+      inflight = null
+    })
   return inflight
 }
 
 // Mots qui ne distinguent pas un club (sigles, « stade », « foot »…) — retirés avant comparaison.
 const FILLER = new Set([
-  'fc', 'as', 'sc', 'us', 'usl', 'af', 'hsc', 'fco', 'mfc', 'usco', 'ea', 'ac', 'rc', 'sm', 'og', 'ogc',
-  'foot', 'football', 'club', 'stade', 'olympique', 'de', 'du', 'd', 'la', 'le', 'les', 'l', 's', 'sur', 'st', 'saint',
+  'fc',
+  'as',
+  'sc',
+  'us',
+  'usl',
+  'af',
+  'hsc',
+  'fco',
+  'mfc',
+  'usco',
+  'ea',
+  'ac',
+  'rc',
+  'sm',
+  'og',
+  'ogc',
+  'foot',
+  'football',
+  'club',
+  'stade',
+  'olympique',
+  'de',
+  'du',
+  'd',
+  'la',
+  'le',
+  'les',
+  'l',
+  's',
+  'sur',
+  'st',
+  'saint',
 ])
 
 export function normTeam(name) {
   return String(name ?? '')
-    .normalize('NFD').replace(/[̀-ͯ]/g, '')
+    .normalize('NFD')
+    .replace(/[̀-ͯ]/g, '')
     .toLowerCase()
     .replace(/[^a-z0-9]+/g, ' ')
     .split(' ')

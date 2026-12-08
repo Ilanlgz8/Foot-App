@@ -5,12 +5,12 @@
     "api/espn.js": { "maxDuration": 30 }
   },
   "rewrites": [
-    { "source": "/news",           "destination": "/api/news" },
-    { "source": "/espn",           "destination": "/api/espn" },
-    { "source": "/apifootball",    "destination": "/api/apifootball" },
-    { "source": "/api/fifa-live",     "destination": "/api/fifa-live" },
+    { "source": "/news", "destination": "/api/news" },
+    { "source": "/espn", "destination": "/api/espn" },
+    { "source": "/apifootball", "destination": "/api/apifootball" },
+    { "source": "/api/fifa-live", "destination": "/api/fifa-live" },
     { "source": "/api/fifa-lineups", "destination": "/api/fifa-lineups" },
-    { "source": "/cron-goals",        "destination": "/api/cron-goals" },
+    { "source": "/cron-goals", "destination": "/api/cron-goals" },
     { "source": "/((?!assets/).*)", "destination": "/index.html" }
   ],
   "headers": [
@@ -19,10 +19,10 @@
       "headers": [
         { "key": "X-Content-Type-Options", "value": "nosniff" },
         { "key": "Strict-Transport-Security", "value": "max-age=63072000; includeSubDomains" },
-        { "key": "X-Frame-Options",        "value": "DENY" },
-        { "key": "X-XSS-Protection",       "value": "1; mode=block" },
-        { "key": "Referrer-Policy",        "value": "strict-origin-when-cross-origin" },
-        { "key": "Permissions-Policy",     "value": "geolocation=(), camera=(), microphone=(), payment=(), usb=()" },
+        { "key": "X-Frame-Options", "value": "DENY" },
+        { "key": "X-XSS-Protection", "value": "1; mode=block" },
+        { "key": "Referrer-Policy", "value": "strict-origin-when-cross-origin" },
+        { "key": "Permissions-Policy", "value": "geolocation=(), camera=(), microphone=(), payment=(), usb=()" },
         {
           "key": "Content-Security-Policy",
           "value": "default-src 'self'; script-src 'self' 'sha256-8HMm6A49rMwzNe0Wz0XJiSvq7/pZinnWuHS+Wgn5Rdo=' 'sha256-WEaKDsSlQm42pxa/jD5e74ro+j8OekPpYvPmAuzYOoE='; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data: https:; connect-src 'self' https://*.ingest.sentry.io https://*.ingest.de.sentry.io https://*.ingest.us.sentry.io https://api-dofa.fff.fr https://crests.football-data.org https://a.espncdn.com https://flagcdn.com https://*.ably.io wss://*.ably.io https://*.ably-realtime.com wss://*.ably-realtime.com; manifest-src 'self'; worker-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'; upgrade-insecure-requests"
@@ -31,16 +31,11 @@
     },
     {
       "source": "/sw.js",
-      "headers": [
-        { "key": "Cache-Control", "value": "no-cache, no-store, must-revalidate" }
-      ]
+      "headers": [{ "key": "Cache-Control", "value": "no-cache, no-store, must-revalidate" }]
     },
     {
       "source": "/manifest.webmanifest",
-      "headers": [
-        { "key": "Cache-Control", "value": "no-cache, must-revalidate" }
-      ]
+      "headers": [{ "key": "Cache-Control", "value": "no-cache, must-revalidate" }]
     }
   ]
 }
-

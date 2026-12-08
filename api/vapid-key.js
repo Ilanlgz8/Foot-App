@@ -44,12 +44,14 @@ async function handler(req, res) {
     const redis = getKv()
     if (redis) {
       try {
-        const ip    = (req.headers['x-forwarded-for'] ?? '').split(',')[0].trim() || 'unknown'
+        const ip = (req.headers['x-forwarded-for'] ?? '').split(',')[0].trim() || 'unknown'
         const rlKey = `ratelimit:ablytoken:${ip}`
         const count = await redis.incr(rlKey)
         if (count === 1) await redis.expire(rlKey, 60)
         if (count > 30) return res.status(429).json({ error: 'Trop de requêtes' })
-      } catch { /* Redis indisponible → on ne bloque pas le service pour ça */ }
+      } catch {
+        /* Redis indisponible → on ne bloque pas le service pour ça */
+      }
     }
     try {
       const client = new Ably.Rest(apiKey)
@@ -79,10 +81,7 @@ async function handler(req, res) {
   }
 
   // Cache court : la clé change rarement, mais on ne veut pas qu'elle reste en cache trop longtemps
-  res
-    .status(200)
-    .setHeader('Cache-Control', 'public, max-age=3600')
-    .json({ publicKey })
+  res.status(200).setHeader('Cache-Control', 'public, max-age=3600').json({ publicKey })
 }
 
 // Compteur de CPU par fonction (19/11, voir api/_cpuMeter.js)

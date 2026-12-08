@@ -12,7 +12,7 @@ import { Redis } from '@upstash/redis'
 import { withCpuMeter } from './_cpuMeter.js'
 
 const kv = new Redis({
-  url:   process.env.KV_REST_API_URL,
+  url: process.env.KV_REST_API_URL,
   token: process.env.KV_REST_API_TOKEN,
 })
 
@@ -21,9 +21,7 @@ const kv = new Redis({
 const SUBS_KEY = 'push:subs'
 
 // Domaines autorisés — production + previews Vercel propres au projet
-const ALLOWED_ORIGINS = new Set([
-  'https://statfootix.vercel.app',
-])
+const ALLOWED_ORIGINS = new Set(['https://statfootix.vercel.app'])
 
 function isAllowedOrigin(origin) {
   // ⚠️ FIX SÉCURITÉ (audit demandé par l'utilisateur, 28/09) : l'ancien
@@ -56,7 +54,7 @@ function isValidSubscription(sub) {
   if (!sub.endpoint.startsWith('https://')) return false
   if (!sub.keys || typeof sub.keys !== 'object') return false
   if (typeof sub.keys.p256dh !== 'string' || sub.keys.p256dh.length < 10) return false
-  if (typeof sub.keys.auth !== 'string'   || sub.keys.auth.length < 5)    return false
+  if (typeof sub.keys.auth !== 'string' || sub.keys.auth.length < 5) return false
   return true
 }
 
@@ -65,9 +63,7 @@ function isValidSubscription(sub) {
 // cron-goals.js. Absent/vide = comportement historique (tout reçoit).
 function sanitizeComps(comps) {
   if (!Array.isArray(comps)) return []
-  return comps
-    .filter(c => typeof c === 'string' && c.length > 0 && c.length <= 40)
-    .slice(0, 20)
+  return comps.filter(c => typeof c === 'string' && c.length > 0 && c.length <= 40).slice(0, 20)
 }
 
 // `clubs` (optionnel) : noms d'équipes favorites (useFavoriteClubs.js côté
@@ -79,9 +75,7 @@ function sanitizeComps(comps) {
 // marge de sécurité).
 function sanitizeClubs(clubs) {
   if (!Array.isArray(clubs)) return []
-  return clubs
-    .filter(c => typeof c === 'string' && c.length > 0 && c.length <= 60)
-    .slice(0, 30)
+  return clubs.filter(c => typeof c === 'string' && c.length > 0 && c.length <= 60).slice(0, 30)
 }
 
 async function handler(req, res) {

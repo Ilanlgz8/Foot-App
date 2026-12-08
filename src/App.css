@@ -10,8 +10,8 @@
    mécanisme (compositing, glissement au scroll, écart viewport visuel/
    layout...) ne peut plus affecter la barre du bas. */
 .appShell {
-  height: 100vh;    /* repli navigateurs anciens */
-  height: 100dvh;   /* hauteur de viewport dynamique — tient compte de la
+  height: 100vh; /* repli navigateurs anciens */
+  height: 100dvh; /* hauteur de viewport dynamique — tient compte de la
                         barre d'adresse mobile qui se masque/affiche, contrairement
                         à 100vh qui reste figée sur sa valeur la plus grande */
   display: flex;
@@ -100,8 +100,14 @@
 
 /* ── Transition de page ── */
 @keyframes pageIn {
-  from { opacity: 0; transform: translateY(10px); }
-  to   { opacity: 1; transform: translateY(0); }
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
 }
 
 .page-transition {
@@ -131,9 +137,7 @@
 
 .routeFallback {
   min-height: 45vh;
-  background:
-    radial-gradient(circle at 50% 0%, rgba(var(--red-rgb),0.08), transparent 42%),
-    #050505;
+  background: radial-gradient(circle at 50% 0%, rgba(var(--red-rgb), 0.08), transparent 42%), #050505;
 }
 
 .counter {
@@ -180,8 +184,7 @@
     z-index: 1;
     top: 34px;
     height: 28px;
-    transform: perspective(2000px) rotateZ(300deg) rotateX(44deg) rotateY(39deg)
-      scale(1.4);
+    transform: perspective(2000px) rotateZ(300deg) rotateX(44deg) rotateY(39deg) scale(1.4);
   }
 
   .vite {
@@ -189,8 +192,7 @@
     top: 107px;
     height: 26px;
     width: auto;
-    transform: perspective(2000px) rotateZ(300deg) rotateX(40deg) rotateY(39deg)
-      scale(0.8);
+    transform: perspective(2000px) rotateZ(300deg) rotateX(40deg) rotateY(39deg) scale(0.8);
   }
 }
 

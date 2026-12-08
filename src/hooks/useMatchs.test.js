@@ -13,11 +13,7 @@ function cupDay(dateStr, id) {
 
 describe('groupRounds', () => {
   it('ordre inchangé sans dayEntries (aucune régression sur les compétitions sans coupe fusionnée)', () => {
-    const matches = [
-      md(2, '2026-09-20T18:00:00Z'),
-      md(1, '2026-09-13T18:00:00Z'),
-      md(3, '2026-09-27T18:00:00Z'),
-    ]
+    const matches = [md(2, '2026-09-20T18:00:00Z'), md(1, '2026-09-13T18:00:00Z'), md(3, '2026-09-27T18:00:00Z')]
     const groups = groupRounds(matches, 'asc')
     expect(groups.map(g => g.key)).toEqual(['md-1', 'md-2', 'md-3'])
   })

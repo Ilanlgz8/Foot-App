@@ -58,10 +58,14 @@ export function buildRecentResults({ resultsSourceMatches, filteredResults, espn
   })
   const todayFtIds = new Set(todayFt.map(m => m.id))
   const todayFtMapped = todayFt.map(m => {
-    let lsHome = null, lsAway = null
+    let lsHome = null,
+      lsAway = null
     try {
       const lsScore = JSON.parse(localStorage.getItem(`foot_espn_${m.id}`) ?? 'null')
-      if (lsScore && lsScore.home != null) { lsHome = lsScore.home; lsAway = lsScore.away }
+      if (lsScore && lsScore.home != null) {
+        lsHome = lsScore.home
+        lsAway = lsScore.away
+      }
     } catch {}
     const es = espnScores[m.id]
     // Tirs au but : voir même fix dans Resultat.jsx — sans ça, score.duration/
@@ -72,19 +76,23 @@ export function buildRecentResults({ resultsSourceMatches, filteredResults, espn
     // 09/11 : même correctif que Resultat.jsx — score de la liste (match déjà TERMINÉ) prioritaire,
     // sinon le suivi direct pendant la séance de tab pouvait cumuler score 120 min + tab.
     const listFinal = m.status === 'FINISHED' && m.score?.fullTime?.home != null && m.score?.fullTime?.away != null
-    const listPens  = m.score?.duration === 'PENALTY_SHOOTOUT' && m.score?.penalties?.home != null
+    const listPens = m.score?.duration === 'PENALTY_SHOOTOUT' && m.score?.penalties?.home != null
     return {
       ...m,
       score: {
         ...m.score,
-        fullTime: listFinal ? m.score.fullTime : {
-          home: mergeScore(es?.home, lsHome ?? m.score?.fullTime?.home),
-          away: mergeScore(es?.away, lsAway ?? m.score?.fullTime?.away),
-        },
-        ...(wentToPens && !listPens ? {
-          duration: 'PENALTY_SHOOTOUT',
-          penalties: { home: es.homeShootout, away: es.awayShootout },
-        } : {}),
+        fullTime: listFinal
+          ? m.score.fullTime
+          : {
+              home: mergeScore(es?.home, lsHome ?? m.score?.fullTime?.home),
+              away: mergeScore(es?.away, lsAway ?? m.score?.fullTime?.away),
+            },
+        ...(wentToPens && !listPens
+          ? {
+              duration: 'PENALTY_SHOOTOUT',
+              penalties: { home: es.homeShootout, away: es.awayShootout },
+            }
+          : {}),
       },
       status: 'FINISHED',
     }

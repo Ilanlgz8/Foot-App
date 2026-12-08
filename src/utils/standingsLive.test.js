@@ -1,9 +1,11 @@
 import { describe, it, expect } from 'vitest'
 import { liveOutcomeFor, reconcileRow, reconcileStandings } from './standingsLive'
 
-const PSG = 524, MON = 548
+const PSG = 524,
+  MON = 548
 const enCours = (h, a) => ({
-  homeTeam: { id: PSG }, awayTeam: { id: MON },
+  homeTeam: { id: PSG },
+  awayTeam: { id: MON },
   score: { fullTime: { home: h, away: a } },
 })
 // PSG : 2 nuls réels + le match en cours. Ligne saine si le match en cours est
@@ -26,7 +28,7 @@ describe('liveOutcomeFor', () => {
 
 describe('reconcileRow — ne touche pas à une ligne saine', () => {
   it('laisse la ligne telle quelle, à l’identique (même référence)', () => {
-    const r = ligne(1, 2, 0, 5)          // 3x1 + 2 = 5 : cohérent
+    const r = ligne(1, 2, 0, 5) // 3x1 + 2 = 5 : cohérent
     expect(reconcileRow(r, 'W')).toBe(r)
   })
   it('ne fait rien sans match en cours', () => {
@@ -44,8 +46,8 @@ describe('reconcileRow — le cas décrit par l’utilisateur', () => {
     // 5 pts affichés (donc la victoire est comptée), mais V0 N3 -> 3 pts.
     const r = reconcileRow(ligne(0, 3, 0, 5), 'W')
     expect([r.won, r.draw, r.lost]).toEqual([1, 2, 0])
-    expect(r.points).toBe(5)                       // les points ne bougent pas
-    expect(3 * r.won + r.draw).toBe(r.points)      // ligne redevenue cohérente
+    expect(r.points).toBe(5) // les points ne bougent pas
+    expect(3 * r.won + r.draw).toBe(r.points) // ligne redevenue cohérente
   })
 
   it('score revenu au nul alors qu’une victoire était comptée : -1 victoire, +1 nul', () => {
@@ -78,11 +80,11 @@ describe('reconcileRow — le cas décrit par l’utilisateur', () => {
 
 describe('reconcileRow — s’abstient quand la déduction n’est pas sûre', () => {
   it('écart inexplicable par un seul match mal rangé (pénalité de points)', () => {
-    const r = ligne(2, 0, 1, 1)   // écart -5 : aucune issue ne l'explique
+    const r = ligne(2, 0, 1, 1) // écart -5 : aucune issue ne l'explique
     expect(reconcileRow(r, 'W')).toBe(r)
   })
   it('la case supposée erronée est vide : on ne décrémente pas en négatif', () => {
-    const r = ligne(0, 0, 0, 2)   // écart +2 -> il faudrait retirer un nul, il n'y en a pas
+    const r = ligne(0, 0, 0, 2) // écart +2 -> il faudrait retirer un nul, il n'y en a pas
     expect(reconcileRow(r, 'W')).toBe(r)
   })
 })
@@ -92,7 +94,7 @@ describe('reconcileStandings', () => {
     const rows = [ligne(0, 3, 0, 5), { team: { id: 999 }, won: 0, draw: 3, lost: 0, points: 5 }]
     const out = reconcileStandings(rows, [enCours(1, 0)])
     expect(out[0].won).toBe(1)
-    expect(out[1]).toBe(rows[1])        // intacte, aucune copie
+    expect(out[1]).toBe(rows[1]) // intacte, aucune copie
   })
   it('renvoie le tableau tel quel sans match en cours', () => {
     const rows = [ligne(0, 3, 0, 5)]
@@ -109,11 +111,37 @@ import { withServerResults } from './standingsLive'
 describe('withServerResults — forme/classement à jour dès la fin confirmée par le serveur', () => {
   const season = { startDate: '2026-08-22' }
   const fd = [
-    { id: 1, utcDate: '2026-12-06T16:15:00Z', status: 'TIMED', season, homeTeam: { id: 529, name: 'Stade Rennais FC 1901' }, awayTeam: { id: 512, name: 'Stade Brestois 29' }, score: { fullTime: { home: null, away: null } } },
-    { id: 2, utcDate: '2026-11-29T14:00:00Z', status: 'FINISHED', season, homeTeam: { id: 512, name: 'Stade Brestois 29' }, awayTeam: { id: 529, name: 'Stade Rennais FC 1901' }, score: { fullTime: { home: 1, away: 0 } } },
+    {
+      id: 1,
+      utcDate: '2026-12-06T16:15:00Z',
+      status: 'TIMED',
+      season,
+      homeTeam: { id: 529, name: 'Stade Rennais FC 1901' },
+      awayTeam: { id: 512, name: 'Stade Brestois 29' },
+      score: { fullTime: { home: null, away: null } },
+    },
+    {
+      id: 2,
+      utcDate: '2026-11-29T14:00:00Z',
+      status: 'FINISHED',
+      season,
+      homeTeam: { id: 512, name: 'Stade Brestois 29' },
+      awayTeam: { id: 529, name: 'Stade Rennais FC 1901' },
+      score: { fullTime: { home: 1, away: 0 } },
+    },
   ]
-  const byName = (team) => /rennais/i.test(team.name) ? 529 : /brest/i.test(team.name) ? 512 : null
-  const srv = [{ id: 999, utcDate: '2026-12-06T16:15:00Z', status: 'FINISHED', competition: { code: 'FL1' }, homeTeam: { id: 529, name: 'Stade Rennais' }, awayTeam: { id: 512, name: 'Brest' }, score: { fullTime: { home: 4, away: 3 } } }]
+  const byName = team => (/rennais/i.test(team.name) ? 529 : /brest/i.test(team.name) ? 512 : null)
+  const srv = [
+    {
+      id: 999,
+      utcDate: '2026-12-06T16:15:00Z',
+      status: 'FINISHED',
+      competition: { code: 'FL1' },
+      homeTeam: { id: 529, name: 'Stade Rennais' },
+      awayTeam: { id: 512, name: 'Brest' },
+      score: { fullTime: { home: 4, away: 3 } },
+    },
+  ]
 
   it('remplace le match FD encore « à venir » par le résultat du serveur, ids FD gardés', () => {
     const out = withServerResults(fd, srv, 'FL1', byName)

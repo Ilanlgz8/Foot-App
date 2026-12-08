@@ -1,7 +1,13 @@
 import { describe, it, expect } from 'vitest'
 import { getBroadcaster } from './broadcasters'
 
-const m = (code, extra = {}) => ({ competition: { code }, homeTeam: { name: 'A' }, awayTeam: { name: 'B' }, utcDate: '2026-11-22T20:00:00Z', ...extra })
+const m = (code, extra = {}) => ({
+  competition: { code },
+  homeTeam: { name: 'A' },
+  awayTeam: { name: 'B' },
+  utcDate: '2026-11-22T20:00:00Z',
+  ...extra,
+})
 
 describe('getBroadcaster', () => {
   it('championnats', () => {
@@ -10,7 +16,7 @@ describe('getBroadcaster', () => {
     expect(getBroadcaster(m('L3')).name).toBe('Ligue 1+')
   })
   it('coupe nationale : plus le diffuseur du championnat', () => {
-    expect(getBroadcaster(m('FL1', { isCup: true }))).toBeNull()                       // tours de novembre
+    expect(getBroadcaster(m('FL1', { isCup: true }))).toBeNull() // tours de novembre
     expect(getBroadcaster(m('FL1', { isCup: true, utcDate: '2026-12-20T18:00:00Z' })).name).toBe('beIN Sports')
     expect(getBroadcaster(m('PD', { isCup: true })).name).toBe('DAZN')
     expect(getBroadcaster(m('BL1', { isCup: true })).name).toBe('beIN Sports')

@@ -55,7 +55,10 @@
   color: #f5f5f5;
   box-sizing: border-box;
 }
-.teamSearchPage__searchInput::placeholder { color: rgba(var(--white-rgb), 0.35); font-weight: 500; }
+.teamSearchPage__searchInput::placeholder {
+  color: rgba(var(--white-rgb), 0.35);
+  font-weight: 500;
+}
 .teamSearchPage__searchInput:focus {
   outline: none;
   border-color: rgba(var(--red-rgb), 0.5);
@@ -99,8 +102,15 @@
   text-align: left;
   cursor: pointer;
 }
-.teamSearchPage__suggestItem:hover { background: rgba(var(--white-rgb), 0.06); }
-.teamSearchPage__suggestItem img { width: 20px; height: 20px; object-fit: contain; flex-shrink: 0; }
+.teamSearchPage__suggestItem:hover {
+  background: rgba(var(--white-rgb), 0.06);
+}
+.teamSearchPage__suggestItem img {
+  width: 20px;
+  height: 20px;
+  object-fit: contain;
+  flex-shrink: 0;
+}
 
 .teamSearchPage__hint {
   font-size: 0.82rem;
@@ -143,9 +153,16 @@
   align-items: center;
   justify-content: center;
   flex-shrink: 0;
-  background: radial-gradient(circle at 50% 35%, rgba(255, 255, 255, 0.16), rgba(255, 255, 255, 0.04) 65%, transparent 100%);
+  background: radial-gradient(
+    circle at 50% 35%,
+    rgba(255, 255, 255, 0.16),
+    rgba(255, 255, 255, 0.04) 65%,
+    transparent 100%
+  );
   border: 1px solid rgba(var(--team-color-rgb, 239, 68, 68), 0.4);
-  box-shadow: 0 10px 26px rgba(var(--team-color-rgb, 239, 68, 68), 0.3), inset 0 0 0 1px rgba(255, 255, 255, 0.04);
+  box-shadow:
+    0 10px 26px rgba(var(--team-color-rgb, 239, 68, 68), 0.3),
+    inset 0 0 0 1px rgba(255, 255, 255, 0.04);
 }
 
 .teamSearchPage__profileCrest {
@@ -262,7 +279,12 @@
   color: rgba(var(--white-rgb), 0.6);
   cursor: pointer;
 }
-.teamSearchPage__compChip img { width: 16px; height: 16px; object-fit: contain; flex-shrink: 0; }
+.teamSearchPage__compChip img {
+  width: 16px;
+  height: 16px;
+  object-fit: contain;
+  flex-shrink: 0;
+}
 .teamSearchPage__compChip--active {
   background: rgba(var(--team-color-rgb, 239, 68, 68), 0.16);
   border-color: rgba(var(--team-color-rgb, 239, 68, 68), 0.45);
@@ -284,7 +306,9 @@
   padding: 1rem 1.1rem 1.15rem;
   margin-bottom: 1.6rem;
 }
-.teamSearchPage__statsPanel .teamSearchPage__sectionTitle { margin: 0 0 0.95rem; }
+.teamSearchPage__statsPanel .teamSearchPage__sectionTitle {
+  margin: 0 0 0.95rem;
+}
 
 .teamSearchPage__statsPanelDivider {
   height: 1px;
@@ -319,11 +343,19 @@
   margin-left: 0.15rem;
   opacity: 0.7;
 }
-.teamSearchPage__recordNum--w { color: #4ade80; }
-.teamSearchPage__recordNum--d { color: #facc15; }
-.teamSearchPage__recordNum--l { color: #f87171; }
+.teamSearchPage__recordNum--w {
+  color: #4ade80;
+}
+.teamSearchPage__recordNum--d {
+  color: #facc15;
+}
+.teamSearchPage__recordNum--l {
+  color: #f87171;
+}
 
-.teamSearchPage__statsPanelRow--record .teamSearchPage__recordBar { max-width: 260px; }
+.teamSearchPage__statsPanelRow--record .teamSearchPage__recordBar {
+  max-width: 260px;
+}
 
 .teamSearchPage__recordCaption {
   font-size: 0.72rem;
@@ -339,7 +371,9 @@
   gap: 0.5rem;
 }
 @media (max-width: 380px) {
-  .teamSearchPage__statsPanelRow--goals { grid-template-columns: repeat(2, 1fr); }
+  .teamSearchPage__statsPanelRow--goals {
+    grid-template-columns: repeat(2, 1fr);
+  }
 }
 
 .teamSearchPage__goalPill {
@@ -358,7 +392,9 @@
 }
 /* Clean sheets (28/10, demande explicite utilisateur) — teinte bleue/"gardien"
    distincte du vert victoire, pour ne pas la confondre avec un résultat W/D/L. */
-.teamSearchPage__goalPill--cs .teamSearchPage__goalPillValue { color: #38bdf8; }
+.teamSearchPage__goalPill--cs .teamSearchPage__goalPillValue {
+  color: #38bdf8;
+}
 
 .teamSearchPage__goalPillLabel {
   font-size: 0.6rem;
@@ -414,11 +450,21 @@
   overflow: hidden;
   background: rgba(var(--white-rgb), 0.08);
 }
-.teamSearchPage__recordBar--empty { background: rgba(var(--white-rgb), 0.05); }
-.teamSearchPage__recordBarSeg { height: 100%; }
-.teamSearchPage__recordBarSeg--w { background: #4ade80; }
-.teamSearchPage__recordBarSeg--d { background: #facc15; }
-.teamSearchPage__recordBarSeg--l { background: #f87171; }
+.teamSearchPage__recordBar--empty {
+  background: rgba(var(--white-rgb), 0.05);
+}
+.teamSearchPage__recordBarSeg {
+  height: 100%;
+}
+.teamSearchPage__recordBarSeg--w {
+  background: #4ade80;
+}
+.teamSearchPage__recordBarSeg--d {
+  background: #facc15;
+}
+.teamSearchPage__recordBarSeg--l {
+  background: #f87171;
+}
 
 /* ── Liste des matchs ──
    Redessinée (28/10, demande explicite : "pour la liste des matchs,
@@ -453,7 +499,9 @@
   border: 1px solid rgba(var(--team-color-rgb, 239, 68, 68), 0.22);
   border-radius: 0.9rem;
   padding: 0.7rem 0.85rem 0.8rem;
-  transition: border-color 0.15s ease, box-shadow 0.15s ease;
+  transition:
+    border-color 0.15s ease,
+    box-shadow 0.15s ease;
 }
 .teamSearchPage__matchRow:hover {
   border-color: rgba(var(--team-color-rgb, 239, 68, 68), 0.4);
@@ -516,7 +564,13 @@
   border: 1px solid rgba(var(--white-rgb), 0.1);
   filter: drop-shadow(0 1px 4px rgba(var(--black-rgb, 0, 0, 0), 0.5));
 }
-.teamSearchPage__matchCrestWrap img { width: 100%; height: 100%; object-fit: contain; padding: 0.35rem; box-sizing: border-box; }
+.teamSearchPage__matchCrestWrap img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  padding: 0.35rem;
+  box-sizing: border-box;
+}
 .teamSearchPage__matchCrestFb {
   font-size: 0.9rem;
   font-weight: 800;
@@ -577,8 +631,13 @@
 /* Or/ambre pour une victoire (plus "comme programme et résultat" que le
    vert d'avant, voir .resultats__scoreNum--win) ; gris pour un nul,
    inchangé. */
-#root .teamSearchPage__matchScoreNum--win  { color: var(--sf-gold); text-shadow: 0 0 9px rgba(245, 158, 11, 0.4); }
-#root .teamSearchPage__matchScoreNum--draw { color: #94a3b8; }
+#root .teamSearchPage__matchScoreNum--win {
+  color: var(--sf-gold);
+  text-shadow: 0 0 9px rgba(245, 158, 11, 0.4);
+}
+#root .teamSearchPage__matchScoreNum--draw {
+  color: #94a3b8;
+}
 
 .teamSearchPage__matchScoreDash {
   font-size: 1.3rem;
@@ -603,10 +662,19 @@
 }
 
 @media (max-width: 380px) {
-  .teamSearchPage__matchBody { grid-template-columns: 1fr 4.6rem 1fr; }
-  .teamSearchPage__matchCrestWrap { width: 2.15rem; height: 2.15rem; }
-  .teamSearchPage__matchSideName { font-size: 0.68rem; }
-  .teamSearchPage__matchScoreNum { font-size: 1.35rem; }
+  .teamSearchPage__matchBody {
+    grid-template-columns: 1fr 4.6rem 1fr;
+  }
+  .teamSearchPage__matchCrestWrap {
+    width: 2.15rem;
+    height: 2.15rem;
+  }
+  .teamSearchPage__matchSideName {
+    font-size: 0.68rem;
+  }
+  .teamSearchPage__matchScoreNum {
+    font-size: 1.35rem;
+  }
 }
 
 /* ── Classement par compétition (28/10, demande utilisateur) ──
@@ -630,8 +698,12 @@
   font-weight: 700;
   cursor: pointer;
 }
-.teamSearchPage__standingsToggle:active { background: rgba(var(--white-rgb), 0.08); }
-.teamSearchPage__standingsSection .teamSearchPage__compChips { margin-bottom: 0.6rem; }
+.teamSearchPage__standingsToggle:active {
+  background: rgba(var(--white-rgb), 0.08);
+}
+.teamSearchPage__standingsSection .teamSearchPage__compChips {
+  margin-bottom: 0.6rem;
+}
 .teamSearchPage__standingsList {
   list-style: none;
   margin: 0;
@@ -662,7 +734,12 @@
   color: #f5f5f5;
   min-width: 0;
 }
-.teamSearchPage__standingsComp img { width: 18px; height: 18px; object-fit: contain; flex-shrink: 0; }
+.teamSearchPage__standingsComp img {
+  width: 18px;
+  height: 18px;
+  object-fit: contain;
+  flex-shrink: 0;
+}
 .teamSearchPage__standingsComp span {
   overflow: hidden;
   text-overflow: ellipsis;
@@ -695,7 +772,11 @@
   color: var(--team-color, #f5f5f5);
   font-variant-numeric: tabular-nums;
 }
-.teamSearchPage__standingsPos small { font-size: 0.62rem; margin-left: 0.1rem; opacity: 0.7; }
+.teamSearchPage__standingsPos small {
+  font-size: 0.62rem;
+  margin-left: 0.1rem;
+  opacity: 0.7;
+}
 
 .teamSearchPage__standingsPts {
   font-size: 0.75rem;
@@ -718,8 +799,12 @@
 }
 
 @media (max-width: 420px) {
-  .teamSearchPage__standingsStats { gap: 0.5rem; }
-  .teamSearchPage__standingsDetail:last-child { display: none; }
+  .teamSearchPage__standingsStats {
+    gap: 0.5rem;
+  }
+  .teamSearchPage__standingsDetail:last-child {
+    display: none;
+  }
 }
 
 /* ── Meilleurs buteurs (28/10, demande utilisateur) ──
@@ -729,7 +814,9 @@
 .teamSearchPage__scorersBlock {
   margin-bottom: 0.9rem;
 }
-.teamSearchPage__scorersBlock:last-child { margin-bottom: 0; }
+.teamSearchPage__scorersBlock:last-child {
+  margin-bottom: 0;
+}
 
 .teamSearchPage__scorersCompLabel {
   display: block;
@@ -804,7 +891,9 @@
   font-size: 0.78rem;
   font-weight: 800;
   cursor: pointer;
-  transition: background 0.15s ease, color 0.15s ease;
+  transition:
+    background 0.15s ease,
+    color 0.15s ease;
 }
 .teamSearchPage__tab--active {
   background: rgba(var(--team-color-rgb, 239, 68, 68), 0.22);
@@ -835,8 +924,12 @@
   color: rgba(var(--white-rgb), 0.38);
   border-bottom: 1px solid rgba(var(--white-rgb), 0.06);
 }
-.teamStandOv__head span:not(:first-child) { text-align: center; }
-.teamStandOv__item + .teamStandOv__item { border-top: 1px solid rgba(var(--white-rgb), 0.06); }
+.teamStandOv__head span:not(:first-child) {
+  text-align: center;
+}
+.teamStandOv__item + .teamStandOv__item {
+  border-top: 1px solid rgba(var(--white-rgb), 0.06);
+}
 .teamStandOv__row {
   width: 100%;
   min-height: 3.2rem;
@@ -847,7 +940,10 @@
   text-align: left;
   cursor: pointer;
 }
-.teamStandOv__row:disabled { cursor: default; opacity: 0.6; }
+.teamStandOv__row:disabled {
+  cursor: default;
+  opacity: 0.6;
+}
 /* Ligne collée en haut pendant qu'on fait défiler le classement déroulé : on peut le replier à tout moment. */
 .teamStandOv__item--open .teamStandOv__row {
   position: sticky;
@@ -864,8 +960,17 @@
   font-size: 0.82rem;
   font-weight: 700;
 }
-.teamStandOv__comp img { width: 20px; height: 20px; object-fit: contain; flex-shrink: 0; }
-.teamStandOv__comp span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.teamStandOv__comp img {
+  width: 20px;
+  height: 20px;
+  object-fit: contain;
+  flex-shrink: 0;
+}
+.teamStandOv__comp span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
 .teamStandOv__pos {
   text-align: center;
   font-size: 1rem;
@@ -888,8 +993,12 @@
   color: rgba(var(--white-rgb), 0.5);
   transition: transform 0.2s ease;
 }
-.teamStandOv__item--open .teamStandOv__chevron { transform: rotate(180deg); }
-.teamStandOv__table { padding: 0.4rem 0.4rem 0.6rem; }
+.teamStandOv__item--open .teamStandOv__chevron {
+  transform: rotate(180deg);
+}
+.teamStandOv__table {
+  padding: 0.4rem 0.4rem 0.6rem;
+}
 .teamStandOv__hint {
   margin: 0.55rem 0.2rem 0;
   font-size: 0.7rem;

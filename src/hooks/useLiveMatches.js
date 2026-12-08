@@ -38,7 +38,7 @@ export function useLiveMatches() {
     const onVisible = () => {
       if (document.visibilityState !== 'visible') return
       const state = queryClient.getQueryState(['liveMatches'])
-      const age   = Date.now() - (state?.dataUpdatedAt ?? 0)
+      const age = Date.now() - (state?.dataUpdatedAt ?? 0)
       if (age > 90_000) {
         queryClient.invalidateQueries({ queryKey: ['liveMatches'] })
       }
@@ -67,7 +67,7 @@ export function useLiveMatches() {
         if (res.status === 429) throw new Error('429')
         if (res.status === 403) throw new Error('403')
 
-        const result = res.ok ? (await res.json()).matches ?? [] : []
+        const result = res.ok ? ((await res.json()).matches ?? []) : []
 
         result.forEach(trackMatchState)
 

@@ -29,7 +29,15 @@ import { useUpcomingMatchesAllComps, useFinishedMatchesAllComps, useLowerDivisio
 import { useTeamFormMulti, formKey } from '../hooks/useTeamForm'
 import { useLiveData } from '../context/LiveProvider'
 import { getMatchState } from '../utils/matchStateTracker'
-import { calcMinute, getMatchPeriod, mergeScore, finalScore, isNationalTeamComp, isNeutralVenueComp, resolveFdTeamId } from '../utils/matchUtils'
+import {
+  calcMinute,
+  getMatchPeriod,
+  mergeScore,
+  finalScore,
+  isNationalTeamComp,
+  isNeutralVenueComp,
+  resolveFdTeamId,
+} from '../utils/matchUtils'
 import { halftimeLabel } from '../utils/halftimeCountdown'
 import { calcPronoAdvanced } from '../utils/calcProno'
 import { COMPETITIONS, SINGLE_MATCH_COMPS, DOMESTIC_CUPS, compForMatch } from '../data/competitions'
@@ -49,21 +57,24 @@ const COMP_IDS = COMPETITIONS.map(c => c.id)
 // au but compris).
 const FINISHED_DISPLAY_MS = 27 * 60 * 60 * 1000
 
-const _fmtH = (d) => new Date(d).toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit' })
-const _fmtD = (d) => {
-  const today    = new Date(); today.setHours(0, 0, 0, 0)
-  const tomorrow = new Date(today); tomorrow.setDate(today.getDate() + 1)
-  const date     = new Date(d); date.setHours(0, 0, 0, 0)
-  if (date.getTime() === today.getTime())    return `Aujourd'hui`
+const _fmtH = d => new Date(d).toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit' })
+const _fmtD = d => {
+  const today = new Date()
+  today.setHours(0, 0, 0, 0)
+  const tomorrow = new Date(today)
+  tomorrow.setDate(today.getDate() + 1)
+  const date = new Date(d)
+  date.setHours(0, 0, 0, 0)
+  if (date.getTime() === today.getTime()) return `Aujourd'hui`
   if (date.getTime() === tomorrow.getTime()) return `Demain`
   return new Date(d).toLocaleDateString('fr-FR', { weekday: 'short', day: '2-digit', month: 'short' })
 }
-const teamName = (team) => team?.name ? translateTeam(team.shortName || team.name) : 'À déterminer'
-const isWCMatch = (match) => isNationalTeamComp(match)
+const teamName = team => (team?.name ? translateTeam(team.shortName || team.name) : 'À déterminer')
+const isWCMatch = match => isNationalTeamComp(match)
 // Nom FR + logo de la compétition (ex: "FIFA World Cup" → "Coupe du Monde"
 // + emblème), même mapping que COMPETITIONS (data/competitions.js) utilisé
 // partout ailleurs (Live.jsx, etc.).
-const compInfo = (match) => {
+const compInfo = match => {
   // compForMatch : nom + logo de la coupe pour un match de coupe nationale (12/11).
   const comp = compForMatch(match)
   return { name: comp?.name ?? match.competition?.name ?? '', emblem: comp?.emblem ?? null }
@@ -119,8 +130,13 @@ function TeamCrest({ team, isWC }) {
   return (
     <div className="pronos__crestWrap" data-crest={isWC ? 'country' : 'club'}>
       <img
-        src={team.crest} alt="" className="pronos__crest" data-team={team?.name}
-        onError={e => { e.currentTarget.style.display = 'none' }}
+        src={team.crest}
+        alt=""
+        className="pronos__crest"
+        data-team={team?.name}
+        onError={e => {
+          e.currentTarget.style.display = 'none'
+        }}
       />
     </div>
   )
@@ -212,10 +228,10 @@ function matchProno(match, formMapByComp, matchesByComp, lowerDivByComp) {
 
 function computePoints(pred, actualHome, actualAway, prono) {
   if (!pred || actualHome == null || actualAway == null) return 0
-  const predOutcome   = outcomeOf(pred.home, pred.away)
+  const predOutcome = outcomeOf(pred.home, pred.away)
   const actualOutcome = outcomeOf(actualHome, actualAway)
   if (predOutcome !== actualOutcome) return 0
-  const base  = pronoPointsForProb(prono?.[predOutcome])
+  const base = pronoPointsForProb(prono?.[predOutcome])
   const exact = pred.home === actualHome && pred.away === actualAway
   return exact ? base + EXACT_SCORE_BONUS : base
 }
@@ -227,10 +243,11 @@ function JoinCreateScreen({ onCreate, onJoin }) {
   const [busy, setBusy] = useState(false)
   const [err, setErr] = useState(null)
 
-  const submitCreate = async (e) => {
+  const submitCreate = async e => {
     e.preventDefault()
     if (!name.trim()) return
-    setBusy(true); setErr(null)
+    setBusy(true)
+    setErr(null)
     try {
       await onCreate(name.trim())
     } catch (e2) {
@@ -240,10 +257,11 @@ function JoinCreateScreen({ onCreate, onJoin }) {
     }
   }
 
-  const submitJoin = async (e) => {
+  const submitJoin = async e => {
     e.preventDefault()
     if (!name.trim() || code.trim().length !== 6) return
-    setBusy(true); setErr(null)
+    setBusy(true)
+    setErr(null)
     try {
       await onJoin(code.trim(), name.trim())
     } catch (e2) {
@@ -259,8 +277,8 @@ function JoinCreateScreen({ onCreate, onJoin }) {
         <span className="pronos__introIcon">⚽</span>
         <h1 className="pronos__introTitle">Pronos entre amis</h1>
         <p className="pronos__introText">
-          Crée un groupe et partage le code, ou rejoins celui d'un ami.
-          Pronostiquez les matchs à venir et comparez vos points.
+          Crée un groupe et partage le code, ou rejoins celui d'un ami. Pronostiquez les matchs à venir et comparez vos
+          points.
         </p>
         <button className="pronos__introBtn pronos__introBtn--primary" onClick={() => setMode('create')}>
           Créer un groupe
@@ -288,7 +306,9 @@ function JoinCreateScreen({ onCreate, onJoin }) {
         <button className="pronos__introBtn pronos__introBtn--primary" type="submit" disabled={busy || !name.trim()}>
           {busy ? 'Création…' : 'Créer'}
         </button>
-        <button className="pronos__introBtn" type="button" onClick={() => setMode('choice')}>Retour</button>
+        <button className="pronos__introBtn" type="button" onClick={() => setMode('choice')}>
+          Retour
+        </button>
       </form>
     )
   }
@@ -312,10 +332,16 @@ function JoinCreateScreen({ onCreate, onJoin }) {
         onChange={e => setName(e.target.value)}
       />
       {err && <p className="pronos__error">{err}</p>}
-      <button className="pronos__introBtn pronos__introBtn--primary" type="submit" disabled={busy || !name.trim() || code.trim().length !== 6}>
+      <button
+        className="pronos__introBtn pronos__introBtn--primary"
+        type="submit"
+        disabled={busy || !name.trim() || code.trim().length !== 6}
+      >
         {busy ? 'Connexion…' : 'Rejoindre'}
       </button>
-      <button className="pronos__introBtn" type="button" onClick={() => setMode('choice')}>Retour</button>
+      <button className="pronos__introBtn" type="button" onClick={() => setMode('choice')}>
+        Retour
+      </button>
     </form>
   )
 }
@@ -358,7 +384,7 @@ function useWarmOnIntersect(marginPx = 1800) {
           obs.disconnect()
         }
       },
-      { root, rootMargin: `${marginPx}px 0px ${marginPx}px 0px` }
+      { root, rootMargin: `${marginPx}px 0px ${marginPx}px 0px` },
     )
     obs.observe(el)
     return () => obs.disconnect()
@@ -429,124 +455,153 @@ function MatchRowPlaceholder({ innerRef }) {
 // stable hors refetch) — même principe déjà appliqué à MatchPoster.jsx/
 // MatchCard.jsx le 27/10 pour le même symptôme (flash noir au scroll Accueil,
 // cause réelle : re-render de masse non mémoïsé).
-const MatchPredictRow = memo(function MatchPredictRow({ match, myPred, saveStatus, onSave, formMapByComp, matchesByComp, lowerDivByComp, nextMatchId, registerInputRef, focusInput }) {
-  const [home, setHome] = useState(myPred?.home ?? '')
-  const [away, setAway] = useState(myPred?.away ?? '')
-  // Dernières valeurs saisies, lues par commit() : le blur d'une case part
-  // AVANT le re-rendu qui suit la frappe — avec l'état seul, il envoyait
-  // l'ancienne valeur (ex. 1-0 → taper 2 à domicile envoyait encore 1-0).
-  const homeRef = useRef(home)
-  const awayRef = useRef(away)
+const MatchPredictRow = memo(
+  function MatchPredictRow({
+    match,
+    myPred,
+    saveStatus,
+    onSave,
+    formMapByComp,
+    matchesByComp,
+    lowerDivByComp,
+    nextMatchId,
+    registerInputRef,
+    focusInput,
+  }) {
+    const [home, setHome] = useState(myPred?.home ?? '')
+    const [away, setAway] = useState(myPred?.away ?? '')
+    // Dernières valeurs saisies, lues par commit() : le blur d'une case part
+    // AVANT le re-rendu qui suit la frappe — avec l'état seul, il envoyait
+    // l'ancienne valeur (ex. 1-0 → taper 2 à domicile envoyait encore 1-0).
+    const homeRef = useRef(home)
+    const awayRef = useRef(away)
 
-  useEffect(() => {
-    setHome(myPred?.home ?? '')
-    setAway(myPred?.away ?? '')
-    homeRef.current = myPred?.home ?? ''
-    awayRef.current = myPred?.away ?? ''
-  }, [myPred?.home, myPred?.away, match.id])
+    useEffect(() => {
+      setHome(myPred?.home ?? '')
+      setAway(myPred?.away ?? '')
+      homeRef.current = myPred?.home ?? ''
+      awayRef.current = myPred?.away ?? ''
+    }, [myPred?.home, myPred?.away, match.id])
 
-  const commitScore = (h, a) => {
-    if (Number.isInteger(h) && Number.isInteger(a) && h >= 0 && h <= 20 && a >= 0 && a <= 20) {
-      onSave(match.id, h, a)
+    const commitScore = (h, a) => {
+      if (Number.isInteger(h) && Number.isInteger(a) && h >= 0 && h <= 20 && a >= 0 && a <= 20) {
+        onSave(match.id, h, a)
+      }
     }
-  }
-  const commit = () => commitScore(parseInt(homeRef.current, 10), parseInt(awayRef.current, 10))
+    const commit = () => commitScore(parseInt(homeRef.current, 10), parseInt(awayRef.current, 10))
 
-  const isFreshDigit = (v) => v.length === 1 && /^[0-9]$/.test(v)
+    const isFreshDigit = v => v.length === 1 && /^[0-9]$/.test(v)
 
-  const handleHomeChange = (e) => {
-    const v = e.target.value
-    homeRef.current = v
-    setHome(v)
-    if (isFreshDigit(v)) focusInput(match.id, 'away')
-  }
-  const handleAwayChange = (e) => {
-    const v = e.target.value
-    awayRef.current = v
-    setAway(v)
-    if (isFreshDigit(v)) {
-      commitScore(parseInt(homeRef.current, 10), parseInt(v, 10))
-      if (nextMatchId) focusInput(nextMatchId, 'home')
+    const handleHomeChange = e => {
+      const v = e.target.value
+      homeRef.current = v
+      setHome(v)
+      if (isFreshDigit(v)) focusInput(match.id, 'away')
     }
-  }
+    const handleAwayChange = e => {
+      const v = e.target.value
+      awayRef.current = v
+      setAway(v)
+      if (isFreshDigit(v)) {
+        commitScore(parseInt(homeRef.current, 10), parseInt(v, 10))
+        if (nextMatchId) focusInput(nextMatchId, 'home')
+      }
+    }
 
-  // Points potentiels en direct, selon le score en cours de saisie — recalculé
-  // à chaque frappe : change de camp/valeur dès que le résultat pronostiqué
-  // (victoire dom./nul/victoire ext.) change. Basé sur le même % que la barre
-  // de pronostic de l'Accueil (calcProno) — voir computePoints plus haut.
-  const h = parseInt(home, 10)
-  const a = parseInt(away, 10)
-  const hasValidPred = Number.isInteger(h) && Number.isInteger(a) && h >= 0 && h <= 20 && a >= 0 && a <= 20
-  const prono = useMemo(() => matchProno(match, formMapByComp, matchesByComp, lowerDivByComp), [match, formMapByComp, matchesByComp, lowerDivByComp])
-  const [homeForm, awayForm] = useMemo(() => matchForms(match, formMapByComp, matchesByComp), [match, formMapByComp, matchesByComp])
-  const potentialPoints = hasValidPred ? pronoPointsForProb(prono[outcomeOf(h, a)]) : null
+    // Points potentiels en direct, selon le score en cours de saisie — recalculé
+    // à chaque frappe : change de camp/valeur dès que le résultat pronostiqué
+    // (victoire dom./nul/victoire ext.) change. Basé sur le même % que la barre
+    // de pronostic de l'Accueil (calcProno) — voir computePoints plus haut.
+    const h = parseInt(home, 10)
+    const a = parseInt(away, 10)
+    const hasValidPred = Number.isInteger(h) && Number.isInteger(a) && h >= 0 && h <= 20 && a >= 0 && a <= 20
+    const prono = useMemo(
+      () => matchProno(match, formMapByComp, matchesByComp, lowerDivByComp),
+      [match, formMapByComp, matchesByComp, lowerDivByComp],
+    )
+    const [homeForm, awayForm] = useMemo(
+      () => matchForms(match, formMapByComp, matchesByComp),
+      [match, formMapByComp, matchesByComp],
+    )
+    const potentialPoints = hasValidPred ? pronoPointsForProb(prono[outcomeOf(h, a)]) : null
 
-  return (
-    <div className="pronos__matchRow">
-      <div className="pronos__matchMeta">
-        <CompLabel match={match} />
-        <span className="pronos__metaTime">{_fmtH(match.utcDate)}</span>
-      </div>
-      <div className="pronos__matchTeams">
-        <div className="pronos__team">
-          <TeamCrest team={match.homeTeam} isWC={isWCMatch(match)} />
-          <span className="pronos__teamName">{teamName(match.homeTeam)}</span>
-          <FormDiamonds form={homeForm} />
+    return (
+      <div className="pronos__matchRow">
+        <div className="pronos__matchMeta">
+          <CompLabel match={match} />
+          <span className="pronos__metaTime">{_fmtH(match.utcDate)}</span>
         </div>
-        <div className="pronos__scoreCol">
-          <div className="pronos__scoreGroup">
-            <input
-              type="number" inputMode="numeric" min="0" max="20"
-              className="pronos__scoreInput"
-              value={home}
-              onChange={handleHomeChange}
-              onBlur={commit}
-              ref={el => registerInputRef(match.id, 'home', el)}
-            />
-            <span className="pronos__scoreSep">-</span>
-            <input
-              type="number" inputMode="numeric" min="0" max="20"
-              className="pronos__scoreInput"
-              value={away}
-              onChange={handleAwayChange}
-              onBlur={commit}
-              ref={el => registerInputRef(match.id, 'away', el)}
-            />
+        <div className="pronos__matchTeams">
+          <div className="pronos__team">
+            <TeamCrest team={match.homeTeam} isWC={isWCMatch(match)} />
+            <span className="pronos__teamName">{teamName(match.homeTeam)}</span>
+            <FormDiamonds form={homeForm} />
           </div>
-          {saveStatus && (
-            <div className={`pronos__saveStatus${saveStatus.error ? ' pronos__saveStatus--error' : ''}`}>
-              {saveStatus.error ? `Non enregistré : ${saveStatus.error}` : 'Envoi en cours… (gardé sur ton téléphone)'}
+          <div className="pronos__scoreCol">
+            <div className="pronos__scoreGroup">
+              <input
+                type="number"
+                inputMode="numeric"
+                min="0"
+                max="20"
+                className="pronos__scoreInput"
+                value={home}
+                onChange={handleHomeChange}
+                onBlur={commit}
+                ref={el => registerInputRef(match.id, 'home', el)}
+              />
+              <span className="pronos__scoreSep">-</span>
+              <input
+                type="number"
+                inputMode="numeric"
+                min="0"
+                max="20"
+                className="pronos__scoreInput"
+                value={away}
+                onChange={handleAwayChange}
+                onBlur={commit}
+                ref={el => registerInputRef(match.id, 'away', el)}
+              />
             </div>
-          )}
-          {potentialPoints != null && (
-            <div className="pronos__pointsHint">
-              <span className="pronos__pointsHintValue">+{potentialPoints}</span> pt{potentialPoints > 1 ? 's' : ''} si bon résultat
-              <span className="pronos__pointsHintBonus">+{EXACT_SCORE_BONUS} bonus si exact</span>
-            </div>
-          )}
-        </div>
-        <div className="pronos__team">
-          <TeamCrest team={match.awayTeam} isWC={isWCMatch(match)} />
-          <span className="pronos__teamName">{teamName(match.awayTeam)}</span>
-          <FormDiamonds form={awayForm} />
+            {saveStatus && (
+              <div className={`pronos__saveStatus${saveStatus.error ? ' pronos__saveStatus--error' : ''}`}>
+                {saveStatus.error
+                  ? `Non enregistré : ${saveStatus.error}`
+                  : 'Envoi en cours… (gardé sur ton téléphone)'}
+              </div>
+            )}
+            {potentialPoints != null && (
+              <div className="pronos__pointsHint">
+                <span className="pronos__pointsHintValue">+{potentialPoints}</span> pt{potentialPoints > 1 ? 's' : ''}{' '}
+                si bon résultat
+                <span className="pronos__pointsHintBonus">+{EXACT_SCORE_BONUS} bonus si exact</span>
+              </div>
+            )}
+          </div>
+          <div className="pronos__team">
+            <TeamCrest team={match.awayTeam} isWC={isWCMatch(match)} />
+            <span className="pronos__teamName">{teamName(match.awayTeam)}</span>
+            <FormDiamonds form={awayForm} />
+          </div>
         </div>
       </div>
-    </div>
-  )
-}, (prev, next) => {
-  if (prev.match !== next.match) return false
-  if (prev.myPred?.home !== next.myPred?.home || prev.myPred?.away !== next.myPred?.away) return false
-  if (prev.saveStatus?.error !== next.saveStatus?.error || !!prev.saveStatus !== !!next.saveStatus) return false
-  if (prev.nextMatchId !== next.nextMatchId) return false
-  if (prev.onSave !== next.onSave) return false
-  if (prev.registerInputRef !== next.registerInputRef) return false
-  if (prev.focusInput !== next.focusInput) return false
-  const code = next.match?.competition?.code
-  if (prev.formMapByComp?.[code] !== next.formMapByComp?.[code]) return false
-  if (prev.matchesByComp?.[code] !== next.matchesByComp?.[code]) return false
-  if (prev.lowerDivByComp?.[code] !== next.lowerDivByComp?.[code]) return false
-  return true // rien de pertinent n'a changé pour CE match → skip re-render
-})
+    )
+  },
+  (prev, next) => {
+    if (prev.match !== next.match) return false
+    if (prev.myPred?.home !== next.myPred?.home || prev.myPred?.away !== next.myPred?.away) return false
+    if (prev.saveStatus?.error !== next.saveStatus?.error || !!prev.saveStatus !== !!next.saveStatus) return false
+    if (prev.nextMatchId !== next.nextMatchId) return false
+    if (prev.onSave !== next.onSave) return false
+    if (prev.registerInputRef !== next.registerInputRef) return false
+    if (prev.focusInput !== next.focusInput) return false
+    const code = next.match?.competition?.code
+    if (prev.formMapByComp?.[code] !== next.formMapByComp?.[code]) return false
+    if (prev.matchesByComp?.[code] !== next.matchesByComp?.[code]) return false
+    if (prev.lowerDivByComp?.[code] !== next.lowerDivByComp?.[code]) return false
+    return true // rien de pertinent n'a changé pour CE match → skip re-render
+  },
+)
 
 // Wrapper lazy : ne monte le vrai MatchPredictRow (et son calcul Poisson,
 // voir le commentaire détaillé juste au-dessus de useWarmOnIntersect) qu'une
@@ -580,10 +635,17 @@ function PredictionsPanel({ matchId, players, predictions, deviceId, actual, pro
         const exact = !!actual && pred.home === actual.home && pred.away === actual.away
         return (
           <div key={pid} className={`pronos__predictRow${pid === deviceId ? ' pronos__predictRow--me' : ''}`}>
-            <span className="pronos__predictName">{players[pid] ?? '?'}{pid === deviceId ? ' (toi)' : ''}</span>
-            <span className="pronos__predictScore">{pred.home}-{pred.away}</span>
+            <span className="pronos__predictName">
+              {players[pid] ?? '?'}
+              {pid === deviceId ? ' (toi)' : ''}
+            </span>
+            <span className="pronos__predictScore">
+              {pred.home}-{pred.away}
+            </span>
             {pts != null && (
-              <span className={`pronos__predictPts${exact ? ' pronos__predictPts--exact' : pts > 0 ? ' pronos__predictPts--ok' : ''}`}>
+              <span
+                className={`pronos__predictPts${exact ? ' pronos__predictPts--exact' : pts > 0 ? ' pronos__predictPts--ok' : ''}`}
+              >
                 {pts > 0 ? `+${pts}` : '0'} pt{pts > 1 ? 's' : ''}
               </span>
             )}
@@ -600,7 +662,10 @@ function PredictionsPanel({ matchId, players, predictions, deviceId, actual, pro
 // terminé). Ticker 5s pour faire avancer calcMinute() entre deux polls ESPN,
 // même logique que LiveCard (Live.jsx).
 function LiveResultRow({ match, espn, players, predictions, deviceId, formMapByComp, matchesByComp }) {
-  const [homeForm, awayForm] = useMemo(() => matchForms(match, formMapByComp, matchesByComp), [match, formMapByComp, matchesByComp])
+  const [homeForm, awayForm] = useMemo(
+    () => matchForms(match, formMapByComp, matchesByComp),
+    [match, formMapByComp, matchesByComp],
+  )
   const [, setTick] = useState(0)
   const [open, setOpen] = useState(false)
   useEffect(() => {
@@ -650,7 +715,14 @@ function LiveResultRow({ match, espn, players, predictions, deviceId, formMapByC
         </div>
       )}
       {open && (
-        <PredictionsPanel matchId={match.id} players={players} predictions={predictions} deviceId={deviceId} actual={null} prono={null} />
+        <PredictionsPanel
+          matchId={match.id}
+          players={players}
+          predictions={predictions}
+          deviceId={deviceId}
+          actual={null}
+          prono={null}
+        />
       )}
     </div>
   )
@@ -661,15 +733,19 @@ function LiveResultRow({ match, espn, players, predictions, deviceId, formMapByC
 // (même formule variable que computePoints, cf. classement), et un bouton
 // pour déplier les pronos de tout le groupe (voir PredictionsPanel).
 function FinishedResultRow({ match, players, predictions, deviceId, prono, formMapByComp, matchesByComp }) {
-  const [homeForm, awayForm] = useMemo(() => matchForms(match, formMapByComp, matchesByComp), [match, formMapByComp, matchesByComp])
+  const [homeForm, awayForm] = useMemo(
+    () => matchForms(match, formMapByComp, matchesByComp),
+    [match, formMapByComp, matchesByComp],
+  )
   const [open, setOpen] = useState(false)
   const fs = finalScore(match.score)
-  const actual = (fs.home != null && fs.away != null) ? { home: fs.home, away: fs.away } : null
+  const actual = fs.home != null && fs.away != null ? { home: fs.home, away: fs.away } : null
   const myPred = predictions[String(match.id)]?.[deviceId] ?? null
-  const myPoints = (myPred && actual) ? computePoints(myPred, actual.home, actual.away, prono) : null
+  const myPoints = myPred && actual ? computePoints(myPred, actual.home, actual.away, prono) : null
   const exactMatch = !!myPred && !!actual && myPred.home === actual.home && myPred.away === actual.away
   const predCount = Object.keys(predictions[String(match.id)] ?? {}).length
-  const predClass = myPoints == null ? '' : exactMatch ? ' pronos__myPredict--exact' : myPoints > 0 ? ' pronos__myPredict--ok' : ''
+  const predClass =
+    myPoints == null ? '' : exactMatch ? ' pronos__myPredict--exact' : myPoints > 0 ? ' pronos__myPredict--ok' : ''
 
   return (
     <div className="pronos__matchRow">
@@ -699,9 +775,16 @@ function FinishedResultRow({ match, players, predictions, deviceId, prono, formM
           {myPred ? (
             <span className={`pronos__myPredict${predClass}`}>
               Ton prono : {myPred.home}-{myPred.away}
-              {myPoints != null && <strong> · {myPoints > 0 ? `+${myPoints}` : '0'} pt{myPoints > 1 ? 's' : ''}</strong>}
+              {myPoints != null && (
+                <strong>
+                  {' '}
+                  · {myPoints > 0 ? `+${myPoints}` : '0'} pt{myPoints > 1 ? 's' : ''}
+                </strong>
+              )}
             </span>
-          ) : <span />}
+          ) : (
+            <span />
+          )}
           {predCount > 0 && (
             <button className="pronos__toggleBtn" onClick={() => setOpen(o => !o)}>
               {open ? 'Masquer' : `Voir les pronos (${predCount})`}
@@ -710,7 +793,14 @@ function FinishedResultRow({ match, players, predictions, deviceId, prono, formM
         </div>
       )}
       {open && (
-        <PredictionsPanel matchId={match.id} players={players} predictions={predictions} deviceId={deviceId} actual={actual} prono={prono} />
+        <PredictionsPanel
+          matchId={match.id}
+          players={players}
+          predictions={predictions}
+          deviceId={deviceId}
+          actual={actual}
+          prono={prono}
+        />
       )}
     </div>
   )
@@ -786,7 +876,7 @@ function Pronos() {
   // devenait invisible dans "Résultat" pendant tout ce délai.
   const inProgress = useMemo(
     () => liveMatches.filter(m => getMatchState(m.id).ft !== true && (m.status === 'IN_PLAY' || m.status === 'PAUSED')),
-    [liveMatches]
+    [liveMatches],
   )
 
   // Pont ft→FINISHED (même principe que resultPanel dans Accueil.jsx) : dès
@@ -810,10 +900,14 @@ function Pronos() {
       .filter(m => getMatchState(m.id).ft === true && !finishedIds.has(String(m.id)))
       .map(m => {
         const es = espnScores[m.id]
-        let lsHome = null, lsAway = null
+        let lsHome = null,
+          lsAway = null
         try {
           const lsScore = JSON.parse(localStorage.getItem(`foot_espn_${m.id}`) ?? 'null')
-          if (lsScore && lsScore.home != null) { lsHome = lsScore.home; lsAway = lsScore.away }
+          if (lsScore && lsScore.home != null) {
+            lsHome = lsScore.home
+            lsAway = lsScore.away
+          }
         } catch {}
         const wentToPens = es?.homeShootout != null && es?.awayShootout != null
         return {
@@ -824,10 +918,12 @@ function Pronos() {
               home: mergeScore(es?.home, lsHome ?? m.score?.fullTime?.home),
               away: mergeScore(es?.away, lsAway ?? m.score?.fullTime?.away),
             },
-            ...(wentToPens ? {
-              duration: 'PENALTY_SHOOTOUT',
-              penalties: { home: es.homeShootout, away: es.awayShootout },
-            } : {}),
+            ...(wentToPens
+              ? {
+                  duration: 'PENALTY_SHOOTOUT',
+                  penalties: { home: es.homeShootout, away: es.awayShootout },
+                }
+              : {}),
           },
           status: 'FINISHED',
         }
@@ -866,14 +962,18 @@ function Pronos() {
   // SINGLE_MATCH_COMPS) — rien d'utile à filtrer dessus.
   const filterableComps = useMemo(() => {
     const seen = new Set()
-    const out  = []
+    const out = []
     for (const m of [...upcoming, ...inProgress, ...recentFinished]) {
       const id = m.competition?.id
       if (id && !seen.has(id) && !SINGLE_MATCH_COMPS.has(m.competition?.code)) {
         seen.add(id)
         const meta = COMPETITIONS.find(c => c.id === id)
         const cupEmblem = m.isCup ? DOMESTIC_CUPS[m.competition?.code]?.emblem : null
-        out.push({ id, shortName: meta?.shortName ?? m.competition?.name ?? id, emblem: cupEmblem ?? meta?.emblem ?? null })
+        out.push({
+          id,
+          shortName: meta?.shortName ?? m.competition?.name ?? id,
+          emblem: cupEmblem ?? meta?.emblem ?? null,
+        })
       }
     }
     return out
@@ -887,16 +987,28 @@ function Pronos() {
   // mais sans le rendu en cascade d'un setState dans un effet). Si la
   // compétition réapparaît plus tard (ex: nouveau match programmé), le choix
   // déjà fait par l'utilisateur redevient actif tout seul.
-  const effectiveCompFilter = (compFilter && filterableComps.some(c => c.id === compFilter)) ? compFilter : null
+  const effectiveCompFilter = compFilter && filterableComps.some(c => c.id === compFilter) ? compFilter : null
 
-  const filteredUpcoming       = effectiveCompFilter ? upcoming.filter(m => m.competition?.id === effectiveCompFilter)       : upcoming
-  const filteredInProgress     = effectiveCompFilter ? inProgress.filter(m => m.competition?.id === effectiveCompFilter)     : inProgress
-  const filteredRecentFinished = effectiveCompFilter ? recentFinished.filter(m => m.competition?.id === effectiveCompFilter) : recentFinished
+  const filteredUpcoming = effectiveCompFilter
+    ? upcoming.filter(m => m.competition?.id === effectiveCompFilter)
+    : upcoming
+  const filteredInProgress = effectiveCompFilter
+    ? inProgress.filter(m => m.competition?.id === effectiveCompFilter)
+    : inProgress
+  const filteredRecentFinished = effectiveCompFilter
+    ? recentFinished.filter(m => m.competition?.id === effectiveCompFilter)
+    : recentFinished
 
-  const goTab = (t) => startTransition(() => setActiveTab(t))
+  const goTab = t => startTransition(() => setActiveTab(t))
   const swipe = useSwipe(
-    () => { const i = TABS.indexOf(activeTab); if (i < TABS.length - 1) goTab(TABS[i + 1]) },
-    () => { const i = TABS.indexOf(activeTab); if (i > 0) goTab(TABS[i - 1]) }
+    () => {
+      const i = TABS.indexOf(activeTab)
+      if (i < TABS.length - 1) goTab(TABS[i + 1])
+    },
+    () => {
+      const i = TABS.indexOf(activeTab)
+      if (i > 0) goTab(TABS[i - 1])
+    },
   )
 
   const grouped = useMemo(() => groupByDay(filteredUpcoming), [filteredUpcoming])
@@ -932,7 +1044,9 @@ function Pronos() {
 
   const finishedById = useMemo(() => {
     const map = {}
-    finishedAll.forEach(m => { map[String(m.id)] = m.score?.fullTime ?? null })
+    finishedAll.forEach(m => {
+      map[String(m.id)] = m.score?.fullTime ?? null
+    })
     return map
   }, [finishedAll])
 
@@ -958,16 +1072,18 @@ function Pronos() {
   // (calcProno.js, même jour, qui réduit déjà fortement le coût brut de ce
   // calcul), les deux changements s'additionnent : moins de travail, ET ce
   // travail ne bloque plus jamais une interaction urgente.
-  const deferredFinishedAll    = useDeferredValue(finishedAll)
-  const deferredFormMapByComp  = useDeferredValue(formMapByComp)
-  const deferredMatchesByComp  = useDeferredValue(matchesByComp)
+  const deferredFinishedAll = useDeferredValue(finishedAll)
+  const deferredFormMapByComp = useDeferredValue(formMapByComp)
+  const deferredMatchesByComp = useDeferredValue(matchesByComp)
   const deferredLowerDivByComp = useDeferredValue(lowerDivByComp)
 
   // % 1/N/2 (calcProno) par match terminé, pour scorer avec le même barème
   // que celui affiché avant le match (voir computePoints).
   const pronoByMatchId = useMemo(() => {
     const map = {}
-    deferredFinishedAll.forEach(m => { map[String(m.id)] = matchProno(m, deferredFormMapByComp, deferredMatchesByComp, deferredLowerDivByComp) })
+    deferredFinishedAll.forEach(m => {
+      map[String(m.id)] = matchProno(m, deferredFormMapByComp, deferredMatchesByComp, deferredLowerDivByComp)
+    })
     return map
   }, [deferredFinishedAll, deferredFormMapByComp, deferredMatchesByComp, deferredLowerDivByComp])
 
@@ -985,15 +1101,18 @@ function Pronos() {
       .sort((a, b) => b.points - a.points)
   }, [players, predictions, finishedById, pronoByMatchId])
 
-  const handlePredict = useCallback(async (matchId, home, away) => {
-    try {
-      await predict(matchId, home, away)
-      refresh()
-    } catch {
-      // Échec : le prono reste gardé sur le téléphone et sera renvoyé
-      // automatiquement (voir usePronosGroup) ; la ligne affiche l'état.
-    }
-  }, [predict, refresh])
+  const handlePredict = useCallback(
+    async (matchId, home, away) => {
+      try {
+        await predict(matchId, home, away)
+        refresh()
+      } catch {
+        // Échec : le prono reste gardé sur le téléphone et sera renvoyé
+        // automatiquement (voir usePronosGroup) ; la ligne affiche l'état.
+      }
+    },
+    [predict, refresh],
+  )
 
   const playerCount = Object.keys(players).length || 1
 
@@ -1009,10 +1128,14 @@ function Pronos() {
               <div className="pronos__headerCode">{groupCode}</div>
             </div>
             <div className="pronos__headerRight">
-              <span className="pronos__playerCount">{playerCount} joueur{playerCount > 1 ? 's' : ''}</span>
+              <span className="pronos__playerCount">
+                {playerCount} joueur{playerCount > 1 ? 's' : ''}
+              </span>
               <button
                 className="pronos__leaveBtn"
-                onClick={() => { if (window.confirm('Quitter ce groupe de pronos ?')) leaveGroup() }}
+                onClick={() => {
+                  if (window.confirm('Quitter ce groupe de pronos ?')) leaveGroup()
+                }}
               >
                 Quitter
               </button>
@@ -1045,8 +1168,8 @@ function Pronos() {
           )}
 
           <div ref={swipe.ref} className="pronos__tabContent">
-            {activeTab === 'pronos' && (
-              loadingUpcoming ? (
+            {activeTab === 'pronos' &&
+              (loadingUpcoming ? (
                 <div className="pronos__empty">
                   <span className="pronos__emptyTitle">Chargement…</span>
                 </div>
@@ -1064,7 +1187,9 @@ function Pronos() {
                         key={m.id}
                         match={m}
                         myPred={predictions[String(m.id)]?.[deviceId]}
-                        saveStatus={myPreds[String(m.id)] && !myPreds[String(m.id)].synced ? myPreds[String(m.id)] : null}
+                        saveStatus={
+                          myPreds[String(m.id)] && !myPreds[String(m.id)].synced ? myPreds[String(m.id)] : null
+                        }
                         onSave={handlePredict}
                         formMapByComp={formMapByComp}
                         matchesByComp={matchesByComp}
@@ -1076,11 +1201,10 @@ function Pronos() {
                     ))}
                   </div>
                 ))
-              )
-            )}
+              ))}
 
-            {activeTab === 'resultat' && (
-              filteredInProgress.length === 0 && filteredRecentFinished.length === 0 ? (
+            {activeTab === 'resultat' &&
+              (filteredInProgress.length === 0 && filteredRecentFinished.length === 0 ? (
                 <div className="pronos__empty">
                   <span className="pronos__emptyIcon">⚽</span>
                   <span className="pronos__emptyTitle">Aucun match en cours ou terminé récemment</span>
@@ -1092,9 +1216,14 @@ function Pronos() {
                       <div className="pronos__dayLabel">En cours</div>
                       {filteredInProgress.map(m => (
                         <LiveResultRow
-                          key={m.id} match={m} espn={espnScores[m.id] ?? null}
-                          players={players} predictions={predictions} deviceId={deviceId}
-                          formMapByComp={formMapByComp} matchesByComp={matchesByComp}
+                          key={m.id}
+                          match={m}
+                          espn={espnScores[m.id] ?? null}
+                          players={players}
+                          predictions={predictions}
+                          deviceId={deviceId}
+                          formMapByComp={formMapByComp}
+                          matchesByComp={matchesByComp}
                         />
                       ))}
                     </div>
@@ -1104,20 +1233,23 @@ function Pronos() {
                       <div className="pronos__dayLabel">Terminés (24h)</div>
                       {filteredRecentFinished.map(m => (
                         <FinishedResultRow
-                          key={m.id} match={m}
-                          players={players} predictions={predictions} deviceId={deviceId}
+                          key={m.id}
+                          match={m}
+                          players={players}
+                          predictions={predictions}
+                          deviceId={deviceId}
                           prono={pronoByMatchId[String(m.id)]}
-                          formMapByComp={formMapByComp} matchesByComp={matchesByComp}
+                          formMapByComp={formMapByComp}
+                          matchesByComp={matchesByComp}
                         />
                       ))}
                     </div>
                   )}
                 </>
-              )
-            )}
+              ))}
 
-            {activeTab === 'classement' && (
-              leaderboard.length === 0 ? (
+            {activeTab === 'classement' &&
+              (leaderboard.length === 0 ? (
                 <div className="pronos__empty">
                   <span className="pronos__emptyIcon">🏆</span>
                   <span className="pronos__emptyTitle">Personne n'a encore pronostiqué</span>
@@ -1127,13 +1259,15 @@ function Pronos() {
                   {leaderboard.map((p, i) => (
                     <div key={p.id} className={`pronos__lbRow${p.id === deviceId ? ' pronos__lbRow--me' : ''}`}>
                       <span className="pronos__lbRank">{i + 1}</span>
-                      <span className="pronos__lbName">{p.name}{p.id === deviceId ? ' (toi)' : ''}</span>
+                      <span className="pronos__lbName">
+                        {p.name}
+                        {p.id === deviceId ? ' (toi)' : ''}
+                      </span>
                       <span className="pronos__lbPoints">{p.points} pts</span>
                     </div>
                   ))}
                 </div>
-              )
-            )}
+              ))}
           </div>
         </>
       )}

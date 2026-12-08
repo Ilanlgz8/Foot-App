@@ -10,7 +10,9 @@ import { lockBodyScroll } from '../utils/scrollLock'
 // de card différents (matchs__match vs resultats__card).
 export function GroupModal({ title, matches, renderMatch, emptyMessage, onClose }) {
   useEffect(() => {
-    const handler = e => { if (e.key === 'Escape') onClose() }
+    const handler = e => {
+      if (e.key === 'Escape') onClose()
+    }
     window.addEventListener('keydown', handler)
     // Verrou de scroll partagé (11/09, voir scrollLock.js — remplace le
     // pattern position:fixed direct sur body, qui décalait .sfTabbar depuis
@@ -35,18 +37,19 @@ export function GroupModal({ title, matches, renderMatch, emptyMessage, onClose 
         <div className="wcModal__header">
           <div className="wcModal__titleRow">
             <h2 className="wcModal__title">{title}</h2>
-            <span className="wcModal__count">{matches.length} match{matches.length !== 1 ? 's' : ''}</span>
+            <span className="wcModal__count">
+              {matches.length} match{matches.length !== 1 ? 's' : ''}
+            </span>
           </div>
-          <button className="wcModal__close" onClick={onClose} aria-label="Fermer">✕</button>
+          <button className="wcModal__close" onClick={onClose} aria-label="Fermer">
+            ✕
+          </button>
         </div>
         <div className="wcModal__body">
-          {matches.length === 0
-            ? <p className="matchs__noMatch">{emptyMessage}</p>
-            : matches.map(renderMatch)
-          }
+          {matches.length === 0 ? <p className="matchs__noMatch">{emptyMessage}</p> : matches.map(renderMatch)}
         </div>
       </div>
     </div>,
-    document.body
+    document.body,
   )
 }

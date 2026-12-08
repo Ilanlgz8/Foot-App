@@ -7,11 +7,30 @@ import { bigTeamScore } from './matchDuJour'
 // teintes principales des thèmes poster (accueil.css, `.poster--theme-*`) pour
 // que le cocon "parle" comme les cards de la même compétition.
 export const COMP_ACCENT = {
-  CL: '#2f55ff',   UEL: '#e0661f',  UECL: '#2f8a3e',
-  CLQ: '#2f55ff',  UELQ: '#e0661f', UECLQ: '#2f8a3e',
-  FL1: '#2a7bff',  FL2: '#15ffcf', PL: '#a23ab0',   PD: '#d23b3b',  BL1: '#e30613',  SA: '#3bb3c7',
-  WC: '#f2c232',   EC: '#2f6fd6',   NL: '#4f7cff',  CAN: '#1fb050',  CANQ: '#1fb050',  COPA: '#2a7bff',
-  ECQ: '#2f6fd6',  BARL1: '#2a7bff', BARBL: '#e30613', SCE: '#d23b3b', SCI: '#3bb3c7', DSC: '#e30613',
+  CL: '#2f55ff',
+  UEL: '#e0661f',
+  UECL: '#2f8a3e',
+  CLQ: '#2f55ff',
+  UELQ: '#e0661f',
+  UECLQ: '#2f8a3e',
+  FL1: '#2a7bff',
+  FL2: '#15ffcf',
+  PL: '#a23ab0',
+  PD: '#d23b3b',
+  BL1: '#e30613',
+  SA: '#3bb3c7',
+  WC: '#f2c232',
+  EC: '#2f6fd6',
+  NL: '#4f7cff',
+  CAN: '#1fb050',
+  CANQ: '#1fb050',
+  COPA: '#2a7bff',
+  ECQ: '#2f6fd6',
+  BARL1: '#2a7bff',
+  BARBL: '#e30613',
+  SCE: '#d23b3b',
+  SCI: '#3bb3c7',
+  DSC: '#e30613',
 }
 const FALLBACK_ACCENT = '#6b7a99'
 export const accentFor = code => COMP_ACCENT[code] ?? FALLBACK_ACCENT
@@ -26,17 +45,23 @@ const sectionRank = g => (SECTION_ORDER[g.code] ?? 10) + (g.isCup ? 0.5 : 0)
 export function groupMatchesByCompetition(matches) {
   const map = new Map()
   for (const m of matches) {
-    const code   = m.competition?.code ?? 'AUTRE'
-    const isCup  = !!m.isCup
-    const key    = isCup ? `${code}:cup:${m.competition?.name ?? ''}` : code
-    const comp   = COMPETITIONS.find(c => c.id === code)
+    const code = m.competition?.code ?? 'AUTRE'
+    const isCup = !!m.isCup
+    const key = isCup ? `${code}:cup:${m.competition?.name ?? ''}` : code
+    const comp = COMPETITIONS.find(c => c.id === code)
     if (!map.has(key)) {
       map.set(key, {
-        key, code, isCup,
-        name:   isCup ? (m.competition?.name ?? comp?.name ?? 'Coupe') : (comp?.name ?? m.competition?.name ?? 'Autre compétition'),
+        key,
+        code,
+        isCup,
+        name: isCup
+          ? (m.competition?.name ?? comp?.name ?? 'Coupe')
+          : (comp?.name ?? m.competition?.name ?? 'Autre compétition'),
         // Coupe : son propre logo (12/11, constat utilisateur : la Copa del Rey affichait celui de
         // LaLiga) — détouré, donc sans pastille blanche (emblemOpaque).
-        emblem: isCup ? (DOMESTIC_CUPS[code]?.emblem ?? m.competition?.emblem ?? comp?.emblem ?? null) : (comp?.emblem ?? m.competition?.emblem ?? null),
+        emblem: isCup
+          ? (DOMESTIC_CUPS[code]?.emblem ?? m.competition?.emblem ?? comp?.emblem ?? null)
+          : (comp?.emblem ?? m.competition?.emblem ?? null),
         emblemOpaque: isCup ? !!DOMESTIC_CUPS[code]?.emblem : comp?.emblemOpaque === true,
         accent: accentFor(code),
         matches: [],
@@ -61,7 +86,10 @@ export function pickBestMatch(matches, isLive = () => false) {
   const sorted = [...matches].sort((a, b) => new Date(a.utcDate) - new Date(b.utcDate))
   for (const m of sorted) {
     const score = (isLive(m) ? 100 : 0) + bigTeamScore(m)
-    if (score > bestScore) { best = m; bestScore = score }
+    if (score > bestScore) {
+      best = m
+      bestScore = score
+    }
   }
   return best
 }

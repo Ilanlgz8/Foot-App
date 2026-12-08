@@ -21,7 +21,7 @@
   transform: translateX(-50%);
   width: 60rem;
   height: 20rem;
-  background: radial-gradient(ellipse, rgba(185,28,28,0.06) 0%, transparent 70%);
+  background: radial-gradient(ellipse, rgba(185, 28, 28, 0.06) 0%, transparent 70%);
   pointer-events: none;
   z-index: 0;
 }
@@ -34,16 +34,20 @@
 }
 
 .accueil__backdrop--one {
-  top: 0; right: -8rem;
-  width: 28rem; height: 28rem;
-  background: radial-gradient(circle, rgba(185,28,28,0.08) 0%, transparent 70%);
+  top: 0;
+  right: -8rem;
+  width: 28rem;
+  height: 28rem;
+  background: radial-gradient(circle, rgba(185, 28, 28, 0.08) 0%, transparent 70%);
   animation: float 8s ease-in-out infinite;
 }
 
 .accueil__backdrop--two {
-  bottom: 0; left: -10rem;
-  width: 32rem; height: 32rem;
-  background: radial-gradient(circle, rgba(127,29,29,0.05) 0%, transparent 70%);
+  bottom: 0;
+  left: -10rem;
+  width: 32rem;
+  height: 32rem;
+  background: radial-gradient(circle, rgba(127, 29, 29, 0.05) 0%, transparent 70%);
   animation: float 10s ease-in-out infinite reverse;
 }
 
@@ -122,8 +126,7 @@
   gap: 0.5rem;
   width: 100%;
   background:
-    linear-gradient(135deg, rgba(var(--fav-team-rgb, 239,68,68), 0.1), transparent 60%),
-    var(--bg-panel-grad);
+    linear-gradient(135deg, rgba(var(--fav-team-rgb, 239, 68, 68), 0.1), transparent 60%), var(--bg-panel-grad);
   border: 1px solid #1d1d1d;
   border-left: 3px solid var(--fav-team-color, var(--red));
   border-radius: 0.85rem;
@@ -132,14 +135,17 @@
   cursor: pointer;
   text-align: left;
   font-family: inherit;
-  transition: background 0.15s, border-color 0.15s;
+  transition:
+    background 0.15s,
+    border-color 0.15s;
 }
 .myTeamBanner:hover {
   background:
-    linear-gradient(135deg, rgba(var(--fav-team-rgb, 239,68,68), 0.16), transparent 60%),
-    var(--bg-panel-grad);
+    linear-gradient(135deg, rgba(var(--fav-team-rgb, 239, 68, 68), 0.16), transparent 60%), var(--bg-panel-grad);
 }
-.myTeamBanner:active { transform: scale(0.99); }
+.myTeamBanner:active {
+  transform: scale(0.99);
+}
 
 .myTeamBanner__kicker {
   display: flex;
@@ -152,10 +158,11 @@
   color: var(--fav-team-color, var(--red-light, #ef4444));
 }
 .myTeamBanner__liveDot {
-  width: 5px; height: 5px;
+  width: 5px;
+  height: 5px;
   border-radius: 50%;
   background: var(--fav-team-color, var(--red));
-  box-shadow: 0 0 6px rgba(var(--fav-team-rgb, 239,68,68), 0.8);
+  box-shadow: 0 0 6px rgba(var(--fav-team-rgb, 239, 68, 68), 0.8);
   animation: pulse 1.5s ease-in-out infinite;
   flex-shrink: 0;
 }
@@ -174,17 +181,33 @@
   min-width: 0;
   flex: 1;
 }
-.myTeamBanner__team--away { flex-direction: row-reverse; text-align: right; }
+.myTeamBanner__team--away {
+  flex-direction: row-reverse;
+  text-align: right;
+}
 
 .myTeamBanner__crestWrap {
-  width: 1.9rem; height: 1.9rem;
+  width: 1.9rem;
+  height: 1.9rem;
   border-radius: 50%;
   overflow: hidden;
   flex-shrink: 0;
-  background: rgba(var(--white-rgb),0.04);
+  background: rgba(var(--white-rgb), 0.04);
 }
-.myTeamBanner__crest { width: 100%; height: 100%; object-fit: cover; object-position: center; transform: scale(1.15); }
-.myTeamBanner__crestEmpty { width: 1.9rem; height: 1.9rem; border-radius: 50%; background: rgba(var(--white-rgb),0.06); flex-shrink: 0; }
+.myTeamBanner__crest {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center;
+  transform: scale(1.15);
+}
+.myTeamBanner__crestEmpty {
+  width: 1.9rem;
+  height: 1.9rem;
+  border-radius: 50%;
+  background: rgba(var(--white-rgb), 0.06);
+  flex-shrink: 0;
+}
 
 .myTeamBanner__name {
   font-size: 0.78rem;
@@ -197,7 +220,7 @@
 
 .myTeamBanner__date {
   font-size: 0.72rem;
-  color: rgba(var(--white-rgb),0.45);
+  color: rgba(var(--white-rgb), 0.45);
   flex-shrink: 0;
   text-align: center;
 }
@@ -219,10 +242,15 @@
 }
 
 @media (max-width: 480px) {
-  .myTeamBanner__name { font-size: 0.7rem; }
-  .myTeamBanner__crestWrap, .myTeamBanner__crestEmpty { width: 1.6rem; height: 1.6rem; }
+  .myTeamBanner__name {
+    font-size: 0.7rem;
+  }
+  .myTeamBanner__crestWrap,
+  .myTeamBanner__crestEmpty {
+    width: 1.6rem;
+    height: 1.6rem;
+  }
 }
-
 
 /* ── GRILLE PRINCIPALE ──
    Refonte desktop (demande utilisateur) — positionnement par grid-area,
@@ -236,34 +264,44 @@
   display: grid;
   grid-template-columns: 1fr 360px;
   grid-template-areas:
-    "filters filters"
-    "center right";
+    'filters filters'
+    'center right';
   align-items: start;
   gap: 1.2rem;
   margin-bottom: 1.2rem;
   animation: fadeUp 0.5s ease both;
 }
 .accueil__mainGrid--noFilters {
-  grid-template-areas: "center right";
+  grid-template-areas: 'center right';
 }
 .accueil__mainGrid--live {
   grid-template-columns: 1fr 360px;
   grid-template-areas:
-    "filters filters"
-    "live live"
-    "upcoming caption";
+    'filters filters'
+    'live live'
+    'upcoming caption';
 }
 .accueil__mainGrid--live.accueil__mainGrid--noFilters {
   grid-template-areas:
-    "live live"
-    "upcoming caption";
+    'live live'
+    'upcoming caption';
 }
 
-.accueil__liveWidgets { grid-area: live; }
-.accueil__liveCaption { grid-area: caption; }
-.accueil__mainGrid .accueil__dashPanel--matchPanel { grid-area: center; }
-.accueil__mainGrid--live .accueil__dashPanel--matchPanel { grid-area: upcoming; }
-.accueil__mainGrid .accueil__dashPanel--result { grid-area: right; }
+.accueil__liveWidgets {
+  grid-area: live;
+}
+.accueil__liveCaption {
+  grid-area: caption;
+}
+.accueil__mainGrid .accueil__dashPanel--matchPanel {
+  grid-area: center;
+}
+.accueil__mainGrid--live .accueil__dashPanel--matchPanel {
+  grid-area: upcoming;
+}
+.accueil__mainGrid .accueil__dashPanel--result {
+  grid-area: right;
+}
 
 /* Seuil 1024px (PAS 640px) — voir le commentaire détaillé dans Accueil.jsx
    (isDesktop) : la sidebar (220px) + la colonne résultats/live (360px)
@@ -328,8 +366,8 @@
   text-align: center;
   padding: 1.5rem 1.2rem;
   border-radius: 1.25rem;
-  border: 1px dashed rgba(var(--white-rgb),0.1);
-  color: rgba(var(--white-rgb),0.4);
+  border: 1px dashed rgba(var(--white-rgb), 0.1);
+  color: rgba(var(--white-rgb), 0.4);
   font-size: 0.78rem;
   font-weight: 600;
   min-height: 8rem;
@@ -349,24 +387,31 @@
   height: 8px;
   border-radius: 50%;
   background: var(--red-light, #ef4444);
-  box-shadow: 0 0 0 4px rgba(var(--red-rgb),0.18);
+  box-shadow: 0 0 0 4px rgba(var(--red-rgb), 0.18);
   flex-shrink: 0;
   animation: livePulseDot 1.6s ease-in-out infinite;
 }
 @keyframes livePulseDot {
-  0%, 100% { opacity: 1; }
-  50%      { opacity: 0.4; }
+  0%,
+  100% {
+    opacity: 1;
+  }
+  50% {
+    opacity: 0.4;
+  }
 }
 @media (prefers-reduced-motion: reduce) {
-  .accueil__liveWidgetsDot { animation: none; }
+  .accueil__liveWidgetsDot {
+    animation: none;
+  }
 }
 .accueil__liveWidgetsCount {
   margin-left: auto;
   font-size: 0.7rem;
   font-weight: 800;
-  color: rgba(var(--white-rgb),0.5);
-  background: rgba(var(--white-rgb),0.06);
-  border: 1px solid rgba(var(--white-rgb),0.1);
+  color: rgba(var(--white-rgb), 0.5);
+  background: rgba(var(--white-rgb), 0.06);
+  border: 1px solid rgba(var(--white-rgb), 0.1);
   border-radius: var(--radius-pill);
   padding: 0.1rem 0.55rem;
 }
@@ -398,24 +443,36 @@
    panel a overflow:hidden (une ombre portée classique serait rognée). */
 .accueil__dashPanel--result {
   background: #0a0a0a;
-  border-color: rgba(var(--red-rgb),0.25);
+  border-color: rgba(var(--red-rgb), 0.25);
   animation: resultPanelBorderPulse 2.6s ease-in-out infinite;
 }
 @keyframes resultPanelBorderPulse {
-  0%, 100% { border-color: rgba(var(--red-rgb),0.18); box-shadow: inset 0 0 0 rgba(var(--red-rgb),0); }
-  50%      { border-color: rgba(var(--red-rgb),0.6); box-shadow: inset 0 0 16px rgba(var(--red-rgb),0.12); }
+  0%,
+  100% {
+    border-color: rgba(var(--red-rgb), 0.18);
+    box-shadow: inset 0 0 0 rgba(var(--red-rgb), 0);
+  }
+  50% {
+    border-color: rgba(var(--red-rgb), 0.6);
+    box-shadow: inset 0 0 16px rgba(var(--red-rgb), 0.12);
+  }
 }
 @media (prefers-reduced-motion: reduce) {
-  .accueil__dashPanel--result { animation: none; border-color: rgba(var(--red-rgb),0.35); }
+  .accueil__dashPanel--result {
+    animation: none;
+    border-color: rgba(var(--red-rgb), 0.35);
+  }
 }
 
 /* Accent ligne rouge en haut du panel */
 .accueil__dashPanel::before {
   content: '';
   position: absolute;
-  top: 0; left: 0; right: 0;
+  top: 0;
+  left: 0;
+  right: 0;
   height: 2px;
-  background: linear-gradient(90deg, var(--red-deep) 0%, rgba(var(--red-deep-rgb),0.35) 55%, transparent 100%);
+  background: linear-gradient(90deg, var(--red-deep) 0%, rgba(var(--red-deep-rgb), 0.35) 55%, transparent 100%);
   z-index: 1;
   pointer-events: none;
   border-radius: 1.25rem 1.25rem 0 0;
@@ -473,7 +530,9 @@
   align-items: center;
   justify-content: center;
   flex-shrink: 0;
-  transition: color 0.18s, transform 0.18s;
+  transition:
+    color 0.18s,
+    transform 0.18s;
   padding: 0;
 }
 
@@ -494,8 +553,8 @@
   flex-wrap: wrap;
   gap: 0.25rem;
   padding: 8px 1.1rem 4px;
-  background: rgba(var(--white-rgb),0.04);
-  border: 1px solid rgba(var(--white-rgb),0.07);
+  background: rgba(var(--white-rgb), 0.04);
+  border: 1px solid rgba(var(--white-rgb), 0.07);
   border-radius: 0.75rem;
   padding: 0.22rem;
 }
@@ -506,9 +565,9 @@
   gap: 5px;
   padding: 0.3rem 0.65rem;
   border-radius: var(--radius-pill);
-  border: 1px solid rgba(var(--white-rgb),0.08);
-  background: rgba(var(--white-rgb),0.04);
-  color: rgba(var(--white-rgb),0.38);
+  border: 1px solid rgba(var(--white-rgb), 0.08);
+  background: rgba(var(--white-rgb), 0.04);
+  color: rgba(var(--white-rgb), 0.38);
   font-size: 0.68rem;
   font-weight: 700;
   cursor: pointer;
@@ -519,16 +578,18 @@
 }
 
 .accueil__compChip:hover:not(.accueil__compChip--active) {
-  color: rgba(var(--white-rgb),0.65);
-  background: rgba(var(--white-rgb),0.08);
-  border-color: rgba(var(--white-rgb),0.15);
+  color: rgba(var(--white-rgb), 0.65);
+  background: rgba(var(--white-rgb), 0.08);
+  border-color: rgba(var(--white-rgb), 0.15);
 }
 
 .accueil__compChip--active {
-  background: rgba(var(--red-rgb),0.18);
-  border-color: rgba(var(--red-rgb),0.45);
+  background: rgba(var(--red-rgb), 0.18);
+  border-color: rgba(var(--red-rgb), 0.45);
   color: #fff;
-  box-shadow: 0 0 0 3px rgba(var(--red-rgb),0.08), 0 2px 6px rgba(var(--red-rgb),0.2);
+  box-shadow:
+    0 0 0 3px rgba(var(--red-rgb), 0.08),
+    0 2px 6px rgba(var(--red-rgb), 0.2);
 }
 
 .accueil__compChip img {
@@ -537,8 +598,8 @@
   object-fit: contain;
   flex-shrink: 0;
   border-radius: 50%;
-  border: 1px solid rgba(var(--white-rgb),0.12);
-  background: rgba(var(--white-rgb),0.06);
+  border: 1px solid rgba(var(--white-rgb), 0.12);
+  background: rgba(var(--white-rgb), 0.06);
   padding: 1px;
 }
 
@@ -565,7 +626,7 @@
   overflow-y: auto;
   overscroll-behavior: contain;
   scrollbar-width: thin;
-  scrollbar-color: rgba(var(--white-rgb),0.08) transparent;
+  scrollbar-color: rgba(var(--white-rgb), 0.08) transparent;
 }
 
 .accueil__dashPanelBody::-webkit-scrollbar {
@@ -577,14 +638,13 @@
 }
 
 .accueil__dashPanelBody::-webkit-scrollbar-thumb {
-  background: rgba(var(--white-rgb),0.08);
+  background: rgba(var(--white-rgb), 0.08);
   border-radius: var(--radius-pill);
 }
 
 .accueil__dashPanelBody::-webkit-scrollbar-thumb:hover {
-  background: rgba(var(--white-rgb),0.15);
+  background: rgba(var(--white-rgb), 0.15);
 }
-
 
 /* ── État chargement / erreur ── */
 .accueil__state {
@@ -597,7 +657,9 @@
   font-size: 0.9rem;
 }
 
-.accueil__state--error { color: var(--red-light); }
+.accueil__state--error {
+  color: var(--red-light);
+}
 
 /* ── Sections ── */
 .accueil__section {
@@ -618,7 +680,8 @@
 .accueil__sectionHeader::before {
   content: '';
   position: absolute;
-  left: 0; bottom: -1px;
+  left: 0;
+  bottom: -1px;
   width: 2.5rem;
   height: 2px;
   background: var(--red-deep);
@@ -638,14 +701,14 @@
    ══════════════════════════════════════════ */
 
 .accueil__ticker {
-  background: linear-gradient(160deg, rgba(10,15,26,0.98) 0%, rgba(6,10,18,0.99) 100%);
-  border: 1px solid rgba(var(--white-rgb),0.07);
+  background: linear-gradient(160deg, rgba(10, 15, 26, 0.98) 0%, rgba(6, 10, 18, 0.99) 100%);
+  border: 1px solid rgba(var(--white-rgb), 0.07);
   border-radius: 1.3rem;
   overflow: hidden;
   box-shadow:
-    0 0 0 1px rgba(var(--red-rgb),0.06),
-    0 8px 40px rgba(var(--black-rgb),0.5),
-    0 2px 8px rgba(var(--black-rgb),0.3);
+    0 0 0 1px rgba(var(--red-rgb), 0.06),
+    0 8px 40px rgba(var(--black-rgb), 0.5),
+    0 2px 8px rgba(var(--black-rgb), 0.3);
   display: flex;
   flex-direction: column;
   animation: fadeUp 0.6s ease both;
@@ -670,10 +733,15 @@
   align-items: start;
   column-gap: 1rem;
   padding: 0.7rem 0.4rem;
-  background: var(--match-card-gradient, linear-gradient(90deg, rgba(var(--white-rgb),0.026), rgba(var(--white-rgb),0.012)));
-  border: 1px solid rgba(var(--white-rgb),0.045);
+  background: var(
+    --match-card-gradient,
+    linear-gradient(90deg, rgba(var(--white-rgb), 0.026), rgba(var(--white-rgb), 0.012))
+  );
+  border: 1px solid rgba(var(--white-rgb), 0.045);
   border-radius: 0.6rem;
-  transition: background 0.15s, border-color 0.15s;
+  transition:
+    background 0.15s,
+    border-color 0.15s;
   cursor: default;
 }
 
@@ -685,8 +753,12 @@
   pointer-events: none;
   /* Allégé (était 0.40/0.18/0.40) : le dégradé couleurs équipes était quasi invisible
      sur beaucoup de paires d'équipes, contrairement à MatchPage qui l'affiche bien net. */
-  background:
-    linear-gradient(90deg, rgba(var(--black-rgb),0.26), rgba(var(--black-rgb),0.10) 48%, rgba(var(--black-rgb),0.26));
+  background: linear-gradient(
+    90deg,
+    rgba(var(--black-rgb), 0.26),
+    rgba(var(--black-rgb), 0.1) 48%,
+    rgba(var(--black-rgb), 0.26)
+  );
 }
 
 .accueil__matchCard > * {
@@ -695,21 +767,21 @@
 }
 
 .accueil__matchCard:last-child {
-  border-bottom: 1px solid rgba(var(--white-rgb),0.045);
+  border-bottom: 1px solid rgba(var(--white-rgb), 0.045);
 }
 
 .accueil__matchCard:hover {
-  border-color: rgba(var(--white-rgb),0.075);
+  border-color: rgba(var(--white-rgb), 0.075);
 }
 
 .accueil__matchCard--live {
-  background: linear-gradient(90deg, rgba(var(--red-deep-rgb),0.1) 0%, rgba(var(--red-deep-rgb),0.02) 100%);
-  border-left: 2px solid rgba(var(--red-deep-rgb),0.8);
-  box-shadow: inset 4px 0 18px rgba(var(--red-deep-rgb),0.05);
+  background: linear-gradient(90deg, rgba(var(--red-deep-rgb), 0.1) 0%, rgba(var(--red-deep-rgb), 0.02) 100%);
+  border-left: 2px solid rgba(var(--red-deep-rgb), 0.8);
+  box-shadow: inset 4px 0 18px rgba(var(--red-deep-rgb), 0.05);
 }
 
 .accueil__matchCard--live:hover {
-  background: linear-gradient(90deg, rgba(var(--red-deep-rgb),0.14) 0%, rgba(var(--red-deep-rgb),0.04) 100%);
+  background: linear-gradient(90deg, rgba(var(--red-deep-rgb), 0.14) 0%, rgba(var(--red-deep-rgb), 0.04) 100%);
 }
 
 /* Bandeau live : compétition (gauche) + statut période (droite) — même
@@ -739,7 +811,7 @@
   font-weight: 700;
   letter-spacing: 0.08em;
   text-transform: uppercase;
-  color: rgba(var(--white-rgb),0.5);
+  color: rgba(var(--white-rgb), 0.5);
 }
 .accueil__matchCardLivePeriod {
   display: inline-block;
@@ -748,7 +820,7 @@
   /* Blanc comme .poster__topbarPeriod (voir son commentaire), et sans le cadre
      "verre dépoli" (fond translucide + bordure + arrondi) qui avait été oublié
      ici lors du nettoyage des autres surfaces. */
-  color: rgba(var(--white-rgb),0.75);
+  color: rgba(var(--white-rgb), 0.75);
   letter-spacing: 0.08em;
   text-transform: uppercase;
 }
@@ -781,7 +853,7 @@
   border-radius: 50%;
   overflow: hidden;
   flex-shrink: 0;
-  filter: drop-shadow(0 1px 5px rgba(var(--black-rgb),0.8));
+  filter: drop-shadow(0 1px 5px rgba(var(--black-rgb), 0.8));
 }
 
 .accueil__matchCardCrest {
@@ -790,7 +862,9 @@
   object-fit: cover;
   object-position: center;
   transform: scale(1.18);
-  transition: opacity 0.2s, filter 0.2s;
+  transition:
+    opacity 0.2s,
+    filter 0.2s;
 }
 
 .accueil__matchCardCrestEmpty {
@@ -803,7 +877,7 @@
 .accueil__matchCardName {
   font-size: 0.78rem;
   font-weight: 700;
-  color: rgba(245,247,250,0.78);
+  color: rgba(245, 247, 250, 0.78);
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
@@ -812,14 +886,14 @@
   line-height: 1;
   transition: color 0.2s;
   /* Garantit la lisibilité maintenant que le fond couleur équipe est plus visible */
-  text-shadow: 0 1px 3px rgba(var(--black-rgb),0.85);
+  text-shadow: 0 1px 3px rgba(var(--black-rgb), 0.85);
 }
 
 /* Winner / loser */
 .accueil__matchCardName--winner {
   color: #ffffff;
   font-weight: 800;
-  text-shadow: 0 0 12px rgba(34,197,94,0.28);
+  text-shadow: 0 0 12px rgba(34, 197, 94, 0.28);
 }
 
 /* Centre : label + score empilés */
@@ -854,7 +928,7 @@
   font-weight: 700;
   /* Retour utilisateur : #4a4a4a trop peu lisible ("Terminé" sur une card de
      match terminé, ou l'heure sur une card à venir). */
-  color: rgba(var(--white-rgb),0.75);
+  color: rgba(var(--white-rgb), 0.75);
   letter-spacing: 0.06em;
   line-height: 1;
 }
@@ -865,15 +939,23 @@
      remplace l'ancien traitement blanc+halo rouge. */
   color: var(--red-light, #ef4444);
   font-weight: 800;
-  text-shadow: 0 1px 6px rgba(var(--black-rgb),0.55), 0 0 12px rgba(var(--red-rgb),0.35);
+  text-shadow:
+    0 1px 6px rgba(var(--black-rgb), 0.55),
+    0 0 12px rgba(var(--red-rgb), 0.35);
 }
 
 /* Desktop : tailles agrandies (demande utilisateur : "mettre plus gros
    l'heure ou le score ou la minute aussi ou le MT... comme on est sur
    ordi") — mobile (posters, composant différent) non concerné. */
 @media (min-width: 1025px) {
-  .accueil__matchCardLabel { font-size: 0.64rem; }
-  .accueil__matchCardValue { font-size: 1.35rem; padding: 0.3rem 1.05rem; min-width: 6rem; }
+  .accueil__matchCardLabel {
+    font-size: 0.64rem;
+  }
+  .accueil__matchCardValue {
+    font-size: 1.35rem;
+    padding: 0.3rem 1.05rem;
+    min-width: 6rem;
+  }
 }
 /* Jaune/or — aligné sur .poster__reprise-label (MatchPoster.jsx), même
    information affichée en gris/blanc discret avant ce fix (constat
@@ -894,8 +976,8 @@
   font-variant-numeric: tabular-nums;
   letter-spacing: 0.04em;
   text-align: center;
-  background: rgba(var(--white-rgb),0.06);
-  border: 1px solid rgba(var(--white-rgb),0.1);
+  background: rgba(var(--white-rgb), 0.06);
+  border: 1px solid rgba(var(--white-rgb), 0.1);
   border-radius: 0.5rem;
   padding: 0.22rem 0.85rem;
   min-width: 5.2rem;
@@ -908,10 +990,12 @@
   font-family: var(--sf-font-ui);
   font-size: 1.3rem;
   color: #ffffff;
-  text-shadow: 0 2px 10px rgba(var(--black-rgb),0.5);
-  background: rgba(var(--red-deep-rgb),0.12);
-  border-color: rgba(var(--red-deep-rgb),0.35);
-  box-shadow: 0 0 16px rgba(var(--red-deep-rgb),0.15), 0 0 4px rgba(var(--red-deep-rgb),0.08);
+  text-shadow: 0 2px 10px rgba(var(--black-rgb), 0.5);
+  background: rgba(var(--red-deep-rgb), 0.12);
+  border-color: rgba(var(--red-deep-rgb), 0.35);
+  box-shadow:
+    0 0 16px rgba(var(--red-deep-rgb), 0.15),
+    0 0 4px rgba(var(--red-deep-rgb), 0.08);
 }
 
 /* Tirs au but : score 120' au-dessus (déjà affiché), puis "T.A.B" + score des
@@ -928,13 +1012,13 @@
   font-size: 0.46rem;
   font-weight: 800;
   letter-spacing: 0.08em;
-  color: rgba(var(--white-rgb),0.4);
+  color: rgba(var(--white-rgb), 0.4);
   text-transform: uppercase;
 }
 .accueil__matchCardPensScore {
   font-size: 0.6rem;
   font-weight: 700;
-  color: rgba(var(--white-rgb),0.55);
+  color: rgba(var(--white-rgb), 0.55);
   letter-spacing: 0.02em;
   font-variant-numeric: tabular-nums;
 }
@@ -944,10 +1028,9 @@
   font-size: 0.46rem;
   font-weight: 700;
   letter-spacing: 0.04em;
-  color: rgba(var(--white-rgb),0.4);
+  color: rgba(var(--white-rgb), 0.4);
   margin-top: 0.15rem;
 }
-
 
 /* ── Navigation par jour dans le panel résultats ── */
 /* Padding haut réduit (0.7rem→0.35rem) : trop d'espace entre le header du
@@ -1004,22 +1087,24 @@
   column-gap: 1.4rem;
   row-gap: 0.15rem;
   padding: 0.55rem 1rem 0.6rem;
-  background: linear-gradient(90deg, rgba(var(--white-rgb),0.025), rgba(var(--white-rgb),0.01));
-  border: 1px solid rgba(var(--white-rgb),0.045);
+  background: linear-gradient(90deg, rgba(var(--white-rgb), 0.025), rgba(var(--white-rgb), 0.01));
+  border: 1px solid rgba(var(--white-rgb), 0.045);
   border-radius: 0.6rem;
-  transition: background 0.12s, border-color 0.12s;
+  transition:
+    background 0.12s,
+    border-color 0.12s;
 }
 
 .accueil__resultCard:last-child {
-  border-bottom: 1px solid rgba(var(--white-rgb),0.045);
+  border-bottom: 1px solid rgba(var(--white-rgb), 0.045);
 }
 
 .accueil__resultCard:hover {
-  background: linear-gradient(90deg, rgba(var(--white-rgb),0.044), rgba(var(--white-rgb),0.018));
-  border-color: rgba(var(--white-rgb),0.075);
+  background: linear-gradient(90deg, rgba(var(--white-rgb), 0.044), rgba(var(--white-rgb), 0.018));
+  border-color: rgba(var(--white-rgb), 0.075);
 }
 .accueil__resultCard:active {
-  background: linear-gradient(90deg, rgba(var(--white-rgb),0.07), rgba(var(--white-rgb),0.03));
+  background: linear-gradient(90deg, rgba(var(--white-rgb), 0.07), rgba(var(--white-rgb), 0.03));
 }
 
 /* Skeleton résultats */
@@ -1079,13 +1164,17 @@
   width: 2.4rem;
   height: 2.4rem;
   border-radius: 50%;
-  border: 1px solid rgba(var(--white-rgb),0.1);
-  background: rgba(10,15,26,0.85);
+  border: 1px solid rgba(var(--white-rgb), 0.1);
+  background: rgba(10, 15, 26, 0.85);
   color: #94a3b8;
   font-size: 1.4rem;
   line-height: 1;
   cursor: pointer;
-  transition: background 0.15s, border-color 0.15s, color 0.15s, opacity 0.15s;
+  transition:
+    background 0.15s,
+    border-color 0.15s,
+    color 0.15s,
+    opacity 0.15s;
   display: flex;
   align-items: center;
   justify-content: center;
@@ -1094,8 +1183,8 @@
 }
 
 .accueil__carouselArrow:hover:not(:disabled) {
-  background: rgba(var(--red-rgb),0.15);
-  border-color: rgba(var(--red-rgb),0.4);
+  background: rgba(var(--red-rgb), 0.15);
+  border-color: rgba(var(--red-rgb), 0.4);
   color: var(--red-light);
 }
 
@@ -1115,7 +1204,9 @@
   overflow: hidden;
   text-decoration: none;
   color: inherit;
-  transition: border-color 0.18s, transform 0.2s;
+  transition:
+    border-color 0.18s,
+    transform 0.2s;
   position: relative;
 }
 
@@ -1144,13 +1235,15 @@
   transition: transform 0.4s ease;
 }
 
-.accueil__card:hover .accueil__cardImg { transform: scale(1.04); }
+.accueil__card:hover .accueil__cardImg {
+  transform: scale(1.04);
+}
 
 .accueil__cardImgWrap::after {
   content: '';
   position: absolute;
   inset: 0;
-  background: linear-gradient(180deg, transparent 40%, rgba(6,6,6,0.6) 100%);
+  background: linear-gradient(180deg, transparent 40%, rgba(6, 6, 6, 0.6) 100%);
 }
 
 .accueil__cardBody {
@@ -1216,7 +1309,9 @@
   transition: color 0.15s;
 }
 
-.accueil__card:hover .accueil__cardLink { color: var(--red-light); }
+.accueil__card:hover .accueil__cardLink {
+  color: var(--red-light);
+}
 
 .accueil__empty {
   grid-column: 1/-1;
@@ -1232,35 +1327,71 @@
 
 /* ── Tablette (< 900px) ── */
 @media (max-width: 900px) {
-  .accueil { padding: 1.75rem 1rem 3rem; }
+  .accueil {
+    padding: 1.75rem 1rem 3rem;
+  }
 }
 
 /* ── Mobile L (< 640px) ── */
 @media (max-width: 640px) {
-  .accueil { padding: 1.25rem 0.75rem 2.5rem; }
-  .accueil__inner { overflow-x: hidden; }
-  .accueil__resultTabs { overflow-x: auto; flex-wrap: nowrap; scrollbar-width: none; }
-  .accueil__resultTabs::-webkit-scrollbar { display: none; }
+  .accueil {
+    padding: 1.25rem 0.75rem 2.5rem;
+  }
+  .accueil__inner {
+    overflow-x: hidden;
+  }
+  .accueil__resultTabs {
+    overflow-x: auto;
+    flex-wrap: nowrap;
+    scrollbar-width: none;
+  }
+  .accueil__resultTabs::-webkit-scrollbar {
+    display: none;
+  }
 
   /* Match cards */
-  .accueil__matchCard { padding: 0.55rem 0.3rem; column-gap: 0.6rem; }
-  .accueil__matchCardCrestWrap { width: 2rem; height: 2rem; }
-  .accueil__matchCardName { font-size: 0.7rem; }
-  .accueil__matchCardValue { font-size: 1rem; padding: 0.18rem 0.6rem; min-width: 4rem; }
-  .accueil__matchCardValue--live { font-size: 1.15rem; }
+  .accueil__matchCard {
+    padding: 0.55rem 0.3rem;
+    column-gap: 0.6rem;
+  }
+  .accueil__matchCardCrestWrap {
+    width: 2rem;
+    height: 2rem;
+  }
+  .accueil__matchCardName {
+    font-size: 0.7rem;
+  }
+  .accueil__matchCardValue {
+    font-size: 1rem;
+    padding: 0.18rem 0.6rem;
+    min-width: 4rem;
+  }
+  .accueil__matchCardValue--live {
+    font-size: 1.15rem;
+  }
 
   /* Carousel arrows taille touch */
-  .accueil__carouselArrow { width: 2rem; height: 2rem; font-size: 1.2rem; }
+  .accueil__carouselArrow {
+    width: 2rem;
+    height: 2rem;
+    font-size: 1.2rem;
+  }
 
   /* Section header */
-  .accueil__sectionHeader { margin-bottom: 0.85rem; }
+  .accueil__sectionHeader {
+    margin-bottom: 0.85rem;
+  }
 }
 
 /* ── Mobile S (< 400px) ── */
 @media (max-width: 400px) {
-  .accueil { padding: 1rem 0.6rem 2rem; }
+  .accueil {
+    padding: 1rem 0.6rem 2rem;
+  }
 
-  .accueil__dashPanelHeader { padding: 0.85rem 1rem; }
+  .accueil__dashPanelHeader {
+    padding: 0.85rem 1rem;
+  }
 }
 
 /* Wrapper clic pour matchs à venir dans MatchPanel */
@@ -1270,12 +1401,12 @@
   transition: background 0.15s;
 }
 .accueil__matchCardClickable:hover {
-  background: rgba(var(--red-rgb),0.06);
+  background: rgba(var(--red-rgb), 0.06);
 }
 /* Le hover ci-dessus ne se déclenche jamais sur mobile (pas de souris) —
    sans :active, un tap ne donnait aucun retour visuel avant la navigation. */
 .accueil__matchCardClickable:active {
-  background: rgba(var(--red-rgb),0.1);
+  background: rgba(var(--red-rgb), 0.1);
 }
 .accueil__matchCardClickable:hover .accueil__matchCard {
   background: transparent;
@@ -1288,8 +1419,8 @@
 .accueil__resultTabs {
   display: flex;
   gap: 0.3rem;
-  background: rgba(var(--white-rgb),0.04);
-  border: 1px solid rgba(var(--white-rgb),0.07);
+  background: rgba(var(--white-rgb), 0.04);
+  border: 1px solid rgba(var(--white-rgb), 0.07);
   border-radius: 0.75rem;
   padding: 0.22rem;
 }
@@ -1308,13 +1439,13 @@
 }
 .accueil__resultTab:hover:not(.accueil__resultTab--active) {
   color: #94a3b8;
-  background: rgba(var(--white-rgb),0.04);
+  background: rgba(var(--white-rgb), 0.04);
 }
 .accueil__resultTab--active {
-  background: rgba(var(--red-rgb),0.14);
-  border-color: rgba(var(--red-rgb),0.3);
+  background: rgba(var(--red-rgb), 0.14);
+  border-color: rgba(var(--red-rgb), 0.3);
   color: #f9fafb;
-  box-shadow: 0 2px 8px rgba(var(--red-rgb),0.12);
+  box-shadow: 0 2px 8px rgba(var(--red-rgb), 0.12);
 }
 
 /* ── Groupes par compétition ── */
@@ -1324,16 +1455,18 @@
   gap: 0.6rem;
 }
 .accueil__compGroup {
-  border-bottom: 1px solid rgba(var(--white-rgb),0.04);
+  border-bottom: 1px solid rgba(var(--white-rgb), 0.04);
   padding-bottom: 0.4rem;
 }
-.accueil__compGroup:last-child { border-bottom: none; }
+.accueil__compGroup:last-child {
+  border-bottom: none;
+}
 .accueil__compGroupTitle {
   font-size: 0.58rem;
   font-weight: 800;
   letter-spacing: 0.12em;
   text-transform: uppercase;
-  color: rgba(var(--red-rgb),0.6);
+  color: rgba(var(--red-rgb), 0.6);
   padding: 0.3rem 0.4rem 0.2rem;
   margin: 0;
 }
@@ -1416,7 +1549,10 @@
   flex-direction: column;
   gap: 10px;
 }
-.poster--sk .poster__middle { position: relative; z-index: 1; }
+.poster--sk .poster__middle {
+  position: relative;
+  z-index: 1;
+}
 /* ⚠️ AJOUTÉ (27/10, même jour, 9e tentative sur le flash noir au scroll) :
    sans ceci, `.poster--sk` retombe sur le fond brut `#0e0e0e` de `.poster`
    (quasi noir) — exactement ce que l'utilisateur perçoit comme "noir" dans
@@ -1431,10 +1567,12 @@
    froid→chaud quasi invisible même si elle n'est techniquement pas
    instantanée. */
 .poster--sk {
-  background: linear-gradient(158deg,
+  background: linear-gradient(
+    158deg,
     color-mix(in srgb, var(--poster-comp, #16171f) 85%, #0a0b10) 0%,
     color-mix(in srgb, var(--poster-comp, #0e0f14) 68%, #08090d) 62%,
-    color-mix(in srgb, var(--poster-comp, #0b0c10) 48%, #07080b) 100%);
+    color-mix(in srgb, var(--poster-comp, #0b0c10) 48%, #07080b) 100%
+  );
 }
 
 @media (max-width: 640px) {
@@ -1479,10 +1617,12 @@
 .poster__frame {
   border-radius: 17px;
   padding: 1.5px;
-  background: linear-gradient(135deg,
+  background: linear-gradient(
+    135deg,
     color-mix(in srgb, var(--poster-comp, #232a35) 75%, #0a0b10) 0%,
-    color-mix(in srgb, var(--poster-comp, #171b22) 45%, #08090d) 100%);
-  box-shadow: 0 4px 24px rgba(var(--black-rgb),0.5);
+    color-mix(in srgb, var(--poster-comp, #171b22) 45%, #08090d) 100%
+  );
+  box-shadow: 0 4px 24px rgba(var(--black-rgb), 0.5);
   width: 100%;
   /* ⚠️ `content-visibility: auto` + `contain-intrinsic-size` (posés le 10/10,
      tentative de virtualisation "gratuite" pour le flash noir au scroll
@@ -1570,10 +1710,12 @@
   --poster-comp2-auto: color-mix(in srgb, var(--poster-comp, #2a2d38) 58%, white 42%);
 }
 .poster__bg--gradient {
-  background: linear-gradient(158deg,
+  background: linear-gradient(
+    158deg,
     color-mix(in srgb, var(--poster-comp, #16171f) 85%, #0a0b10) 0%,
     color-mix(in srgb, var(--poster-comp, #0e0f14) 68%, #08090d) 62%,
-    color-mix(in srgb, var(--poster-comp, #0b0c10) 48%, #07080b) 100%);
+    color-mix(in srgb, var(--poster-comp, #0b0c10) 48%, #07080b) 100%
+  );
   /* ⚠️ `animation: posterDrift ...` RETIRÉE (10/10, demande explicite de
      l'utilisateur après le 4e bug de scroll de la journée : "fige les
      dégradés") — root cause réelle du flash noir/contenu en retard au
@@ -1615,20 +1757,44 @@
 /* ⚠️ Aucun arrêt `transparent` au milieu — voir le commentaire détaillé dans
    LiveMatchPage.css (c'est ce qui produisait une bande noire en diagonale). */
 .poster__bg--gradientAlt {
-  background: linear-gradient(135deg,
+  background: linear-gradient(
+    135deg,
     var(--poster-comp2, var(--poster-comp2-auto)) 0%,
-    color-mix(in srgb, var(--poster-comp2, var(--poster-comp2-auto)) 55%, var(--poster-comp3, var(--poster-comp2, var(--poster-comp2-auto)))) 30%,
+    color-mix(
+        in srgb,
+        var(--poster-comp2, var(--poster-comp2-auto)) 55%,
+        var(--poster-comp3, var(--poster-comp2, var(--poster-comp2-auto)))
+      )
+      30%,
     var(--poster-comp3, var(--poster-comp2, var(--poster-comp2-auto))) 54%,
-    color-mix(in srgb, var(--poster-comp3, var(--poster-comp2, var(--poster-comp2-auto))) 55%, var(--poster-comp2, var(--poster-comp2-auto))) 78%,
-    var(--poster-comp2, var(--poster-comp2-auto)) 100%);
+    color-mix(
+        in srgb,
+        var(--poster-comp3, var(--poster-comp2, var(--poster-comp2-auto))) 55%,
+        var(--poster-comp2, var(--poster-comp2-auto))
+      )
+      78%,
+    var(--poster-comp2, var(--poster-comp2-auto)) 100%
+  );
 }
 .poster__bg--gradientTri {
-  background: linear-gradient(135deg,
+  background: linear-gradient(
+    135deg,
     var(--poster-comp3, var(--poster-comp2, var(--poster-comp2-auto))) 0%,
-    color-mix(in srgb, var(--poster-comp3, var(--poster-comp2, var(--poster-comp2-auto))) 55%, var(--poster-comp2, var(--poster-comp2-auto))) 30%,
+    color-mix(
+        in srgb,
+        var(--poster-comp3, var(--poster-comp2, var(--poster-comp2-auto))) 55%,
+        var(--poster-comp2, var(--poster-comp2-auto))
+      )
+      30%,
     var(--poster-comp2, var(--poster-comp2-auto)) 54%,
-    color-mix(in srgb, var(--poster-comp2, var(--poster-comp2-auto)) 55%, var(--poster-comp3, var(--poster-comp2, var(--poster-comp2-auto)))) 78%,
-    var(--poster-comp3, var(--poster-comp2, var(--poster-comp2-auto))) 100%);
+    color-mix(
+        in srgb,
+        var(--poster-comp2, var(--poster-comp2-auto)) 55%,
+        var(--poster-comp3, var(--poster-comp2, var(--poster-comp2-auto)))
+      )
+      78%,
+    var(--poster-comp3, var(--poster-comp2, var(--poster-comp2-auto))) 100%
+  );
 }
 .poster--tinted .poster__bg--gradientAlt {
   /* ⚠️ `animation: posterDrift ...` RETIRÉE (10/10) — même root cause/décision
@@ -1654,12 +1820,15 @@
 /* Arrêts paramétrables par compétition (`tintStops`) — voir LiveMatchPage.css. */
 .poster--softTint .poster__bg--gradientAlt {
   mix-blend-mode: normal;
-  background: linear-gradient(135deg,
+  background: linear-gradient(
+    135deg,
     transparent 0%,
     transparent var(--poster-stop-base, 48%),
     color-mix(in srgb, var(--poster-comp2, var(--poster-comp2-auto)) 85%, transparent) var(--poster-stop-c2, 77%),
-    color-mix(in srgb, var(--poster-comp3, var(--poster-comp2, var(--poster-comp2-auto))) 70%, transparent) var(--poster-stop-c3, 100%),
-    color-mix(in srgb, var(--poster-comp3, var(--poster-comp2, var(--poster-comp2-auto))) 90%, transparent) 100%);
+    color-mix(in srgb, var(--poster-comp3, var(--poster-comp2, var(--poster-comp2-auto))) 70%, transparent)
+      var(--poster-stop-c3, 100%),
+    color-mix(in srgb, var(--poster-comp3, var(--poster-comp2, var(--poster-comp2-auto))) 90%, transparent) 100%
+  );
 }
 .poster--softTint.poster--tinted .poster__bg--gradientAlt {
   /* ⚠️ `animation: posterDriftLeger ...` RETIRÉE (10/10) — même root cause/
@@ -1686,10 +1855,10 @@
   mix-blend-mode: normal;
   inset: 0;
   background:
-    radial-gradient(120% 85% at 18% 10%, rgba(var(--white-rgb),0.15) 0%, transparent 60%),
-    radial-gradient(105% 75% at 84% 28%, rgba(var(--white-rgb),0.11) 0%, transparent 62%),
-    radial-gradient(115% 80% at 42% 92%, rgba(var(--white-rgb),0.10) 0%, transparent 58%),
-    radial-gradient(90%  60% at 65% 62%, rgba(var(--white-rgb),0.07) 0%, transparent 55%);
+    radial-gradient(120% 85% at 18% 10%, rgba(var(--white-rgb), 0.15) 0%, transparent 60%),
+    radial-gradient(105% 75% at 84% 28%, rgba(var(--white-rgb), 0.11) 0%, transparent 62%),
+    radial-gradient(115% 80% at 42% 92%, rgba(var(--white-rgb), 0.1) 0%, transparent 58%),
+    radial-gradient(90% 60% at 65% 62%, rgba(var(--white-rgb), 0.07) 0%, transparent 55%);
 }
 /* ⚠️ VOILE NACRÉ APPUYÉ (06/09, demande : "j'aimerais que le blanc soit un peu
    partout, qu'il rajoute vraiment du brillant, en mode perle anodisée") —
@@ -1709,11 +1878,11 @@
      blanc, le bleu est pas assez prononcé"). */
   opacity: var(--poster-pearl, 1);
   background:
-    radial-gradient(140% 90% at 15% 8%,  rgba(255,255,255,0.30) 0%, transparent 55%),
-    radial-gradient(120% 80% at 88% 22%, rgba(226,240,255,0.24) 0%, transparent 58%),
-    radial-gradient(130% 85% at 35% 95%, rgba(255,250,240,0.20) 0%, transparent 55%),
-    radial-gradient(110% 70% at 72% 70%, rgba(240,235,255,0.18) 0%, transparent 52%),
-    radial-gradient(90%  60% at 50% 40%, rgba(255,255,255,0.12) 0%, transparent 60%);
+    radial-gradient(140% 90% at 15% 8%, rgba(255, 255, 255, 0.3) 0%, transparent 55%),
+    radial-gradient(120% 80% at 88% 22%, rgba(226, 240, 255, 0.24) 0%, transparent 58%),
+    radial-gradient(130% 85% at 35% 95%, rgba(255, 250, 240, 0.2) 0%, transparent 55%),
+    radial-gradient(110% 70% at 72% 70%, rgba(240, 235, 255, 0.18) 0%, transparent 52%),
+    radial-gradient(90% 60% at 50% 40%, rgba(255, 255, 255, 0.12) 0%, transparent 60%);
 }
 
 /* ⚠️ `@keyframes posterMorph`/`posterDriftLeger` SUPPRIMÉES (10/10) : plus
@@ -1749,7 +1918,7 @@
    l'utilisateur, validées à l'œil sur la card, pas garanties "officielles". */
 .poster--theme-ucl .poster__bg--gradient {
   background:
-    radial-gradient(50% 70% at 70% 30%, #0232FF 0%, transparent 42%),
+    radial-gradient(50% 70% at 70% 30%, #0232ff 0%, transparent 42%),
     radial-gradient(45% 60% at 92% 92%, #6a1fb0 0%, transparent 55%),
     radial-gradient(45% 65% at 15% 85%, #010056 0%, transparent 60%),
     linear-gradient(160deg, #040a2e 0%, #05103f 45%, #010056 100%);
@@ -1764,17 +1933,19 @@
   animation: none;
   mix-blend-mode: screen;
   background-image:
-    radial-gradient(140% 90% at 15% 8%,  rgba(255,255,255,0.30) 0%, transparent 55%),
-    radial-gradient(120% 80% at 88% 22%, rgba(226,240,255,0.24) 0%, transparent 58%),
-    radial-gradient(130% 85% at 35% 95%, rgba(255,250,240,0.20) 0%, transparent 55%),
-    radial-gradient(110% 70% at 72% 70%, rgba(240,235,255,0.18) 0%, transparent 52%),
-    radial-gradient(90%  60% at 50% 40%, rgba(255,255,255,0.12) 0%, transparent 60%);
+    radial-gradient(140% 90% at 15% 8%, rgba(255, 255, 255, 0.3) 0%, transparent 55%),
+    radial-gradient(120% 80% at 88% 22%, rgba(226, 240, 255, 0.24) 0%, transparent 58%),
+    radial-gradient(130% 85% at 35% 95%, rgba(255, 250, 240, 0.2) 0%, transparent 55%),
+    radial-gradient(110% 70% at 72% 70%, rgba(240, 235, 255, 0.18) 0%, transparent 52%),
+    radial-gradient(90% 60% at 50% 40%, rgba(255, 255, 255, 0.12) 0%, transparent 60%);
 }
 .poster--theme-ucl .poster__overlay {
-  background: linear-gradient(to bottom,
-    rgba(var(--black-rgb),0.32) 0%,
-    rgba(var(--black-rgb),0.10) 45%,
-    rgba(var(--black-rgb),0.48) 100%);
+  background: linear-gradient(
+    to bottom,
+    rgba(var(--black-rgb), 0.32) 0%,
+    rgba(var(--black-rgb), 0.1) 45%,
+    rgba(var(--black-rgb), 0.48) 100%
+  );
 }
 
 /* ⚠️ HABILLAGE LIGUE DES NATIONS (10/09) — voir competitions.js (`tintTheme`).
@@ -1822,10 +1993,12 @@
   opacity: 0;
 }
 .poster--theme-nl .poster__overlay {
-  background: linear-gradient(to bottom,
-    rgba(var(--black-rgb),0.10) 0%,
-    rgba(var(--black-rgb),0.10) 55%,
-    rgba(var(--black-rgb),0.65) 100%);
+  background: linear-gradient(
+    to bottom,
+    rgba(var(--black-rgb), 0.1) 0%,
+    rgba(var(--black-rgb), 0.1) 55%,
+    rgba(var(--black-rgb), 0.65) 100%
+  );
 }
 
 /* ⚠️ HABILLAGE LIGUE 1 "MODE PEINTURE" (12/09, constat utilisateur : "y'a que
@@ -1841,17 +2014,25 @@
 .poster--theme-fl1 .poster__bg--gradient {
   inset: 0;
   background:
-    radial-gradient(55% 45% at 20% 16%, rgba(255,255,255,0.24) 0%, transparent 62%),
+    radial-gradient(55% 45% at 20% 16%, rgba(255, 255, 255, 0.24) 0%, transparent 62%),
     linear-gradient(135deg, #4d94ff 0%, #085dfe 45%, #04225c 100%);
   animation: none;
 }
-.poster--theme-fl1 .poster__bg--gradientAlt { inset: 0; opacity: 0; }
-.poster--theme-fl1 .poster__bg--gradientTri { inset: 0; opacity: 0; }
+.poster--theme-fl1 .poster__bg--gradientAlt {
+  inset: 0;
+  opacity: 0;
+}
+.poster--theme-fl1 .poster__bg--gradientTri {
+  inset: 0;
+  opacity: 0;
+}
 .poster--theme-fl1 .poster__overlay {
-  background: linear-gradient(to bottom,
-    rgba(var(--black-rgb),0.10) 0%,
-    rgba(var(--black-rgb),0.10) 55%,
-    rgba(var(--black-rgb),0.60) 100%);
+  background: linear-gradient(
+    to bottom,
+    rgba(var(--black-rgb), 0.1) 0%,
+    rgba(var(--black-rgb), 0.1) 55%,
+    rgba(var(--black-rgb), 0.6) 100%
+  );
 }
 
 /* ⚠️ HABILLAGE PREMIER LEAGUE "MODE PEINTURE" (12/09, même constat que Ligue
@@ -1881,19 +2062,24 @@
    réutilisation d'une teinte déjà connue plutôt qu'une nouvelle invention. */
 .poster--theme-pl .poster__bg--gradient {
   inset: 0;
-  background: radial-gradient(145% 145% at 50% 50%,
-    #8a1d92 0%, #8a1d92 68%,
-    #b565c4 86%,
-    #ffffff 100%);
+  background: radial-gradient(145% 145% at 50% 50%, #8a1d92 0%, #8a1d92 68%, #b565c4 86%, #ffffff 100%);
   animation: none;
 }
-.poster--theme-pl .poster__bg--gradientAlt { inset: 0; opacity: 0; }
-.poster--theme-pl .poster__bg--gradientTri { inset: 0; opacity: 0; }
+.poster--theme-pl .poster__bg--gradientAlt {
+  inset: 0;
+  opacity: 0;
+}
+.poster--theme-pl .poster__bg--gradientTri {
+  inset: 0;
+  opacity: 0;
+}
 .poster--theme-pl .poster__overlay {
-  background: linear-gradient(to bottom,
-    rgba(var(--black-rgb),0.10) 0%,
-    rgba(var(--black-rgb),0.10) 55%,
-    rgba(var(--black-rgb),0.60) 100%);
+  background: linear-gradient(
+    to bottom,
+    rgba(var(--black-rgb), 0.1) 0%,
+    rgba(var(--black-rgb), 0.1) 55%,
+    rgba(var(--black-rgb), 0.6) 100%
+  );
 }
 
 /* ⚠️ HABILLAGE COUPE DU MONDE "MODE PEINTURE" (10/09) — même famille que
@@ -1941,8 +2127,7 @@
     radial-gradient(48% 30% at 92% 90%, #c1121f 0%, transparent 60%),
     radial-gradient(30% 55% at 100% 72%, #c1121f 0%, transparent 58%),
     radial-gradient(20% 34% at 78% 100%, #e01a2b 0%, transparent 55%),
-    radial-gradient(30% 16% at 62% 96%, #ffe135 0%, transparent 55%),
-    #a87e00;
+    radial-gradient(30% 16% at 62% 96%, #ffe135 0%, transparent 55%), #a87e00;
   filter: saturate(1.3);
   animation: none;
 }
@@ -1955,10 +2140,12 @@
   opacity: 0;
 }
 .poster--theme-wc .poster__overlay {
-  background: linear-gradient(to bottom,
-    rgba(var(--black-rgb),0.10) 0%,
-    rgba(var(--black-rgb),0.10) 55%,
-    rgba(var(--black-rgb),0.65) 100%);
+  background: linear-gradient(
+    to bottom,
+    rgba(var(--black-rgb), 0.1) 0%,
+    rgba(var(--black-rgb), 0.1) 55%,
+    rgba(var(--black-rgb), 0.65) 100%
+  );
 }
 
 /* ⚠️ HABILLAGE LIGUE EUROPA / CONFÉRENCE LEAGUE (10/09) — voir competitions.js
@@ -2000,43 +2187,49 @@
 .poster--theme-uel .poster__bg--gradient {
   inset: 0;
   background:
-    linear-gradient(rgba(0,0,0,0.22), rgba(0,0,0,0.22)),
-    linear-gradient(135deg,
-      #000000 0%, #000000 14%,
-      #8a3c14 36%,
-      #c8551a 54%,
-      #8a3c14 72%,
-      #000000 86%, #000000 100%);
+    linear-gradient(rgba(0, 0, 0, 0.22), rgba(0, 0, 0, 0.22)),
+    linear-gradient(135deg, #000000 0%, #000000 14%, #8a3c14 36%, #c8551a 54%, #8a3c14 72%, #000000 86%, #000000 100%);
   animation: none;
 }
-.poster--theme-uel .poster__bg--gradientAlt { inset: 0; opacity: 0; }
-.poster--theme-uel .poster__bg--gradientTri { inset: 0; opacity: 0; }
+.poster--theme-uel .poster__bg--gradientAlt {
+  inset: 0;
+  opacity: 0;
+}
+.poster--theme-uel .poster__bg--gradientTri {
+  inset: 0;
+  opacity: 0;
+}
 .poster--theme-uel .poster__overlay {
-  background: linear-gradient(to bottom,
-    rgba(var(--black-rgb),0.10) 0%,
-    rgba(var(--black-rgb),0.10) 55%,
-    rgba(var(--black-rgb),0.65) 100%);
+  background: linear-gradient(
+    to bottom,
+    rgba(var(--black-rgb), 0.1) 0%,
+    rgba(var(--black-rgb), 0.1) 55%,
+    rgba(var(--black-rgb), 0.65) 100%
+  );
 }
 
 .poster--theme-uecl .poster__bg--gradient {
   inset: 0;
   background:
-    linear-gradient(rgba(0,0,0,0.22), rgba(0,0,0,0.22)),
-    linear-gradient(135deg,
-      #000000 0%, #000000 14%,
-      #1c4a26 36%,
-      #2f8a3e 54%,
-      #1c4a26 72%,
-      #000000 86%, #000000 100%);
+    linear-gradient(rgba(0, 0, 0, 0.22), rgba(0, 0, 0, 0.22)),
+    linear-gradient(135deg, #000000 0%, #000000 14%, #1c4a26 36%, #2f8a3e 54%, #1c4a26 72%, #000000 86%, #000000 100%);
   animation: none;
 }
-.poster--theme-uecl .poster__bg--gradientAlt { inset: 0; opacity: 0; }
-.poster--theme-uecl .poster__bg--gradientTri { inset: 0; opacity: 0; }
+.poster--theme-uecl .poster__bg--gradientAlt {
+  inset: 0;
+  opacity: 0;
+}
+.poster--theme-uecl .poster__bg--gradientTri {
+  inset: 0;
+  opacity: 0;
+}
 .poster--theme-uecl .poster__overlay {
-  background: linear-gradient(to bottom,
-    rgba(var(--black-rgb),0.10) 0%,
-    rgba(var(--black-rgb),0.10) 55%,
-    rgba(var(--black-rgb),0.65) 100%);
+  background: linear-gradient(
+    to bottom,
+    rgba(var(--black-rgb), 0.1) 0%,
+    rgba(var(--black-rgb), 0.1) 55%,
+    rgba(var(--black-rgb), 0.65) 100%
+  );
 }
 
 /* ⚠️ HABILLAGE LALIGA (12/09, demande explicite : "tu pourrais faire pareil
@@ -2064,20 +2257,24 @@
      (10%→28% puis 28%→46%, contre 18%→30%→42% avant) pour qu'on voie
      vraiment le dégradé passer d'une couleur à l'autre au lieu d'un
      changement perçu comme net. Palier or final inchangé. */
-  background: linear-gradient(135deg,
-    #000000 0%, #000000 10%,
-    #7a1a1f 28%,
-    #b3242b 46%, #b3242b 70%,
-    #c9932e 100%);
+  background: linear-gradient(135deg, #000000 0%, #000000 10%, #7a1a1f 28%, #b3242b 46%, #b3242b 70%, #c9932e 100%);
   animation: none;
 }
-.poster--theme-pd .poster__bg--gradientAlt { inset: 0; opacity: 0; }
-.poster--theme-pd .poster__bg--gradientTri { inset: 0; opacity: 0; }
+.poster--theme-pd .poster__bg--gradientAlt {
+  inset: 0;
+  opacity: 0;
+}
+.poster--theme-pd .poster__bg--gradientTri {
+  inset: 0;
+  opacity: 0;
+}
 .poster--theme-pd .poster__overlay {
-  background: linear-gradient(to bottom,
-    rgba(var(--black-rgb),0.10) 0%,
-    rgba(var(--black-rgb),0.10) 55%,
-    rgba(var(--black-rgb),0.65) 100%);
+  background: linear-gradient(
+    to bottom,
+    rgba(var(--black-rgb), 0.1) 0%,
+    rgba(var(--black-rgb), 0.1) 55%,
+    rgba(var(--black-rgb), 0.65) 100%
+  );
 }
 
 /* ⚠️ HABILLAGE BUNDESLIGA (12/09, même demande que LaLiga ci-dessus) — même
@@ -2125,19 +2322,25 @@
 .poster--theme-bl1 .poster__bg--gradient {
   inset: 0;
   background:
-    radial-gradient(58% 52% at 15% 15%, rgba(255,255,255,0.36) 0%, transparent 62%),
-    linear-gradient(135deg,
-      #8a0410 0%, #e30613 38%, #e30613 64%,
-      #ffffff 100%);
+    radial-gradient(58% 52% at 15% 15%, rgba(255, 255, 255, 0.36) 0%, transparent 62%),
+    linear-gradient(135deg, #8a0410 0%, #e30613 38%, #e30613 64%, #ffffff 100%);
   animation: none;
 }
-.poster--theme-bl1 .poster__bg--gradientAlt { inset: 0; opacity: 0; }
-.poster--theme-bl1 .poster__bg--gradientTri { inset: 0; opacity: 0; }
+.poster--theme-bl1 .poster__bg--gradientAlt {
+  inset: 0;
+  opacity: 0;
+}
+.poster--theme-bl1 .poster__bg--gradientTri {
+  inset: 0;
+  opacity: 0;
+}
 .poster--theme-bl1 .poster__overlay {
-  background: linear-gradient(to bottom,
-    rgba(var(--black-rgb),0.10) 0%,
-    rgba(var(--black-rgb),0.10) 55%,
-    rgba(var(--black-rgb),0.65) 100%);
+  background: linear-gradient(
+    to bottom,
+    rgba(var(--black-rgb), 0.1) 0%,
+    rgba(var(--black-rgb), 0.1) 55%,
+    rgba(var(--black-rgb), 0.65) 100%
+  );
 }
 
 /* ⚠️ HABILLAGE SERIE A (12/09, demande explicite : "fait aussi pour la serie
@@ -2164,19 +2367,27 @@
 .poster--theme-sa .poster__bg--gradient {
   inset: 0;
   background:
-    radial-gradient(45% 40% at 14% 14%, rgba(255,255,255,0.16) 0%, transparent 60%),
-    radial-gradient(55% 50% at 85% 22%, rgba(59,179,199,0.28) 0%, transparent 65%),
-    radial-gradient(50% 45% at 75% 82%, rgba(59,179,199,0.18) 0%, transparent 65%),
+    radial-gradient(45% 40% at 14% 14%, rgba(255, 255, 255, 0.16) 0%, transparent 60%),
+    radial-gradient(55% 50% at 85% 22%, rgba(59, 179, 199, 0.28) 0%, transparent 65%),
+    radial-gradient(50% 45% at 75% 82%, rgba(59, 179, 199, 0.18) 0%, transparent 65%),
     linear-gradient(135deg, #041c2c 0%, #0b3a4d 50%, #0d5a73 100%);
   animation: none;
 }
-.poster--theme-sa .poster__bg--gradientAlt { inset: 0; opacity: 0; }
-.poster--theme-sa .poster__bg--gradientTri { inset: 0; opacity: 0; }
+.poster--theme-sa .poster__bg--gradientAlt {
+  inset: 0;
+  opacity: 0;
+}
+.poster--theme-sa .poster__bg--gradientTri {
+  inset: 0;
+  opacity: 0;
+}
 .poster--theme-sa .poster__overlay {
-  background: linear-gradient(to bottom,
-    rgba(var(--black-rgb),0.10) 0%,
-    rgba(var(--black-rgb),0.10) 55%,
-    rgba(var(--black-rgb),0.65) 100%);
+  background: linear-gradient(
+    to bottom,
+    rgba(var(--black-rgb), 0.1) 0%,
+    rgba(var(--black-rgb), 0.1) 55%,
+    rgba(var(--black-rgb), 0.65) 100%
+  );
 }
 
 /* ⚠️ HABILLAGE CAN (10/09) — voir competitions.js (`tintTheme`). Même
@@ -2198,29 +2409,37 @@
     radial-gradient(26% 38% at 92% 58%, #a88800 0%, transparent 56%),
     radial-gradient(30% 24% at 42% 92%, #d8b400 0%, transparent 55%),
     radial-gradient(22% 34% at 90% 32%, #f0cc20 0%, transparent 52%),
-    radial-gradient(28% 22% at 65% 96%, #00903c 0%, transparent 55%),
-    #0d0d10;
+    radial-gradient(28% 22% at 65% 96%, #00903c 0%, transparent 55%), #0d0d10;
   filter: saturate(1.3);
   animation: none;
 }
-.poster--theme-can .poster__bg--gradientAlt { inset: 0; opacity: 0; }
-.poster--theme-can .poster__bg--gradientTri { inset: 0; opacity: 0; }
+.poster--theme-can .poster__bg--gradientAlt {
+  inset: 0;
+  opacity: 0;
+}
+.poster--theme-can .poster__bg--gradientTri {
+  inset: 0;
+  opacity: 0;
+}
 .poster--theme-can .poster__overlay {
-  background: linear-gradient(to bottom,
-    rgba(var(--black-rgb),0.10) 0%,
-    rgba(var(--black-rgb),0.10) 55%,
-    rgba(var(--black-rgb),0.65) 100%);
+  background: linear-gradient(
+    to bottom,
+    rgba(var(--black-rgb), 0.1) 0%,
+    rgba(var(--black-rgb), 0.1) 55%,
+    rgba(var(--black-rgb), 0.65) 100%
+  );
 }
 
 /* Overlay sombre + dégradé directional */
 .poster__overlay {
   position: absolute;
   inset: 0;
-  background:
-    linear-gradient(to bottom,
-      rgba(var(--black-rgb),0.55) 0%,
-      rgba(var(--black-rgb),0.25) 45%,
-      rgba(var(--black-rgb),0.70) 100%);
+  background: linear-gradient(
+    to bottom,
+    rgba(var(--black-rgb), 0.55) 0%,
+    rgba(var(--black-rgb), 0.25) 45%,
+    rgba(var(--black-rgb), 0.7) 100%
+  );
   z-index: 1;
 }
 /* ⚠️ CAUSE DE L'ÉCART ACCUEIL / PAGE MATCH (05/09, constat utilisateur : "les
@@ -2238,11 +2457,12 @@
    lisible. Les compétitions à teinte claire (Ligue 1, Serie A…) conservent le
    voile d'origine : il ne les gênait pas et il protège leur lisibilité. */
 .poster--softTint .poster__overlay {
-  background:
-    linear-gradient(to bottom,
-      rgba(var(--black-rgb),0.28) 0%,
-      rgba(var(--black-rgb),0.06) 45%,
-      rgba(var(--black-rgb),0.42) 100%);
+  background: linear-gradient(
+    to bottom,
+    rgba(var(--black-rgb), 0.28) 0%,
+    rgba(var(--black-rgb), 0.06) 45%,
+    rgba(var(--black-rgb), 0.42) 100%
+  );
 }
 
 /* Tout le contenu passe au-dessus des calques de fond */
@@ -2321,7 +2541,7 @@
      La page du direct, elle, garde sa minute et son badge de période en rouge :
      bandeau plus grand, plus sombre, le rouge y fonctionne. L'écart est un
      choix assumé, pas un oubli — ne pas "harmoniser" sans redemander. */
-  color: rgba(var(--white-rgb),0.75);
+  color: rgba(var(--white-rgb), 0.75);
   letter-spacing: 0.08em;
   text-transform: uppercase;
 }
@@ -2341,8 +2561,15 @@
   animation: none;
 }
 @keyframes posterLivePulse {
-  0%, 100% { opacity: 1; transform: scale(1); }
-  50%       { opacity: 0.35; transform: scale(0.7); }
+  0%,
+  100% {
+    opacity: 1;
+    transform: scale(1);
+  }
+  50% {
+    opacity: 0.35;
+    transform: scale(0.7);
+  }
 }
 
 /* ── Bloc central 3 colonnes : [équipe] | [temps] | [équipe] ── */
@@ -2372,7 +2599,7 @@
   font-weight: 700;
   letter-spacing: 0.16em;
   text-transform: uppercase;
-  color: rgba(var(--white-rgb),0.5);
+  color: rgba(var(--white-rgb), 0.5);
   line-height: 1;
   /* ⚠️ CORRIGÉ (02/09) : une 1re version mettait `margin-top: -10px`, ce qui
      ne réglait rien — dans une colonne flex, remonter un élément de 10px
@@ -2406,7 +2633,9 @@
   font-weight: 900;
   color: #ffffff;
   letter-spacing: 0.06em;
-  text-shadow: 0 1px 6px rgba(var(--black-rgb),0.55), 0 0 14px rgba(var(--red-rgb),0.4);
+  text-shadow:
+    0 1px 6px rgba(var(--black-rgb), 0.55),
+    0 0 14px rgba(var(--red-rgb), 0.4);
   line-height: 1;
 }
 /* Colonne "MT" + countdown (mi-temps) — reproduit exactement
@@ -2425,9 +2654,9 @@
 .poster__reprise-label {
   font-size: 0.62rem;
   font-weight: 700;
-  color: rgba(255,200,50,0.95);
+  color: rgba(255, 200, 50, 0.95);
   letter-spacing: 0.04em;
-  text-shadow: 0 1px 6px rgba(var(--black-rgb),0.5);
+  text-shadow: 0 1px 6px rgba(var(--black-rgb), 0.5);
   white-space: nowrap;
   line-height: 1;
 }
@@ -2436,7 +2665,7 @@
 .poster__time {
   font-size: 2.6rem;
   font-weight: 900;
-  color: rgba(var(--white-rgb),0.97);
+  color: rgba(var(--white-rgb), 0.97);
   letter-spacing: 0.04em;
   line-height: 1;
   text-align: center;
@@ -2456,13 +2685,15 @@
   color: #fff;
   line-height: 1;
   text-align: center;
-  text-shadow: 0 2px 16px rgba(var(--black-rgb),0.5);
+  text-shadow: 0 2px 16px rgba(var(--black-rgb), 0.5);
 }
 .poster--live .poster__score {
   /* Blanc — même traitement que .mp__hero__score (LiveMatchPage), au lieu
      du rose plein utilisé avant (retour utilisateur). */
   color: #ffffff;
-  text-shadow: 0 2px 12px rgba(var(--black-rgb),0.5), 0 0 18px rgba(var(--red-rgb),0.3);
+  text-shadow:
+    0 2px 12px rgba(var(--black-rgb), 0.5),
+    0 0 18px rgba(var(--red-rgb), 0.3);
 }
 
 /* ── Colonnes équipe (gauche & droite) ── */
@@ -2474,8 +2705,12 @@
   width: 68px;
   flex-shrink: 0;
 }
-.poster__team-col--home { align-items: flex-start; }
-.poster__team-col--away { align-items: flex-end; }
+.poster__team-col--home {
+  align-items: flex-start;
+}
+.poster__team-col--away {
+  align-items: flex-end;
+}
 
 /* Groupe crest + nom + losanges : le nom est aligné vers le bord extérieur
    de la colonne (design "poster" home=gauche/away=droite, cf.
@@ -2505,8 +2740,10 @@
   height: 44px;
   border-radius: 50%;
   overflow: hidden;
-  border: 1.5px solid rgba(200,210,225,0.28);
-  box-shadow: 0 0 0 3px rgba(200,210,225,0.07), 0 3px 10px rgba(var(--black-rgb),0.6);
+  border: 1.5px solid rgba(200, 210, 225, 0.28);
+  box-shadow:
+    0 0 0 3px rgba(200, 210, 225, 0.07),
+    0 3px 10px rgba(var(--black-rgb), 0.6);
   background: rgba(10, 14, 24, 0.88);
   flex-shrink: 0;
 }
@@ -2529,16 +2766,20 @@
 .poster__name {
   font-size: 0.72rem;
   font-weight: 800;
-  color: rgba(var(--white-rgb),0.92);
+  color: rgba(var(--white-rgb), 0.92);
   letter-spacing: 0.01em;
-  text-shadow: 0 1px 6px rgba(var(--black-rgb),0.9);
+  text-shadow: 0 1px 6px rgba(var(--black-rgb), 0.9);
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
   max-width: 68px;
 }
-.poster__name--home { text-align: left; }
-.poster__name--away { text-align: right; }
+.poster__name--home {
+  text-align: left;
+}
+.poster__name--away {
+  text-align: right;
+}
 
 /* ── Footer : pronostic ── */
 .poster__footer {
@@ -2608,7 +2849,9 @@
 }
 
 /* ── Variante live ── */
-.poster--live .poster__env-label { color: rgba(var(--red-rgb),0.6); }
+.poster--live .poster__env-label {
+  color: rgba(var(--red-rgb), 0.6);
+}
 
 /* (anciennes classes poster supprimées — cf. nouveau bloc POSTER ci-dessus) */
 
@@ -2627,7 +2870,9 @@
   padding: 0.1rem 0.05rem 0.3rem;
   scrollbar-width: none;
 }
-.accueil__liveChips::-webkit-scrollbar { display: none; }
+.accueil__liveChips::-webkit-scrollbar {
+  display: none;
+}
 
 .accueil__liveChip {
   flex-shrink: 0;
@@ -2637,16 +2882,19 @@
   gap: 0.15rem;
   padding: 0.5rem 0.7rem;
   min-width: 92px;
-  background: rgba(var(--white-rgb),0.04);
-  border: 1px solid rgba(var(--red-rgb),0.18);
+  background: rgba(var(--white-rgb), 0.04);
+  border: 1px solid rgba(var(--red-rgb), 0.18);
   border-radius: 0.6rem;
   cursor: pointer;
-  transition: background 0.15s, border-color 0.15s, transform 0.15s;
+  transition:
+    background 0.15s,
+    border-color 0.15s,
+    transform 0.15s;
   font-family: inherit;
 }
 .accueil__liveChip:hover {
-  background: rgba(var(--red-rgb),0.08);
-  border-color: rgba(var(--red-rgb),0.35);
+  background: rgba(var(--red-rgb), 0.08);
+  border-color: rgba(var(--red-rgb), 0.35);
 }
 .accueil__liveChip:active {
   transform: scale(0.97);
@@ -2655,11 +2903,11 @@
 
 /* Match terminé : plus d'aspect "en direct" (bordure rouge) */
 .accueil__liveChip--ft {
-  border-color: rgba(var(--white-rgb),0.1);
+  border-color: rgba(var(--white-rgb), 0.1);
 }
 .accueil__liveChip--ft:hover {
-  background: rgba(var(--white-rgb),0.06);
-  border-color: rgba(var(--white-rgb),0.16);
+  background: rgba(var(--white-rgb), 0.06);
+  border-color: rgba(var(--white-rgb), 0.16);
 }
 
 .accueil__liveChipTeams {
@@ -2687,7 +2935,7 @@
   width: 18px;
   height: 18px;
   border-radius: 50%;
-  background: rgba(var(--white-rgb),0.08);
+  background: rgba(var(--white-rgb), 0.08);
   flex-shrink: 0;
 }
 .accueil__liveChipScore {
@@ -2705,7 +2953,7 @@
   letter-spacing: 0.04em;
 }
 .accueil__liveChipMinute--ft {
-  color: rgba(var(--white-rgb),0.4);
+  color: rgba(var(--white-rgb), 0.4);
 }
 
 /* ── Match du jour ──────────────────────────────────────────────────────────
@@ -2715,19 +2963,45 @@
    tremblement permanent est fatigant à l'usage sur une carte toujours
    visible en haut de l'Accueil). */
 @keyframes accueilMdjShake {
-  0%   { transform: translate(0,0) rotate(0deg); }
-  5%   { transform: translate(-8px,2px) rotate(-2deg); }
-  10%  { transform: translate(7px,-3px) rotate(1.8deg); }
-  15%  { transform: translate(-8px,1px) rotate(-2.2deg); }
-  20%  { transform: translate(7px,-2px) rotate(2deg); }
-  28%  { transform: translate(-6px,2px) rotate(-1.6deg); }
-  36%  { transform: translate(5px,-2px) rotate(1.4deg); }
-  44%  { transform: translate(-4px,1px) rotate(-1deg); }
-  52%  { transform: translate(4px,-1px) rotate(1deg); }
-  62%  { transform: translate(-2px,1px) rotate(-0.6deg); }
-  72%  { transform: translate(2px,-1px) rotate(0.5deg); }
-  85%  { transform: translate(-1px,0) rotate(-0.2deg); }
-  100% { transform: translate(0,0) rotate(0deg); }
+  0% {
+    transform: translate(0, 0) rotate(0deg);
+  }
+  5% {
+    transform: translate(-8px, 2px) rotate(-2deg);
+  }
+  10% {
+    transform: translate(7px, -3px) rotate(1.8deg);
+  }
+  15% {
+    transform: translate(-8px, 1px) rotate(-2.2deg);
+  }
+  20% {
+    transform: translate(7px, -2px) rotate(2deg);
+  }
+  28% {
+    transform: translate(-6px, 2px) rotate(-1.6deg);
+  }
+  36% {
+    transform: translate(5px, -2px) rotate(1.4deg);
+  }
+  44% {
+    transform: translate(-4px, 1px) rotate(-1deg);
+  }
+  52% {
+    transform: translate(4px, -1px) rotate(1deg);
+  }
+  62% {
+    transform: translate(-2px, 1px) rotate(-0.6deg);
+  }
+  72% {
+    transform: translate(2px, -1px) rotate(0.5deg);
+  }
+  85% {
+    transform: translate(-1px, 0) rotate(-0.2deg);
+  }
+  100% {
+    transform: translate(0, 0) rotate(0deg);
+  }
 }
 
 /* ══════════════════════════════════════════════════════════════════
@@ -2750,13 +3024,13 @@
   overflow: hidden;
   margin-bottom: 1rem;
   padding: 0;
-  border: 1px solid rgba(var(--white-rgb),0.1);
+  border: 1px solid rgba(var(--white-rgb), 0.1);
   border-radius: 20px;
   background: #08080b;
   cursor: pointer;
   font-family: inherit;
   text-align: left;
-  box-shadow: 0 20px 46px -20px rgba(var(--black-rgb),0.9);
+  box-shadow: 0 20px 46px -20px rgba(var(--black-rgb), 0.9);
   animation: accueilMdjShake 1.3s ease-out 1;
 }
 
@@ -2775,19 +3049,23 @@
 }
 .accueil__mdjCamp--home {
   left: -6%;
-  background: linear-gradient(150deg,
+  background: linear-gradient(
+    150deg,
     color-mix(in srgb, var(--hc, #ef4444) 92%, #000) 0%,
     color-mix(in srgb, var(--hc, #ef4444) 55%, #000) 45%,
-    transparent 78%);
+    transparent 78%
+  );
   clip-path: polygon(0 0, 100% 0, 62% 100%, 0 100%);
   animation: mdjCampHome 14s ease-in-out infinite;
 }
 .accueil__mdjCamp--away {
   right: -6%;
-  background: linear-gradient(210deg,
+  background: linear-gradient(
+    210deg,
     color-mix(in srgb, var(--ac, #3b5bfd) 92%, #000) 0%,
     color-mix(in srgb, var(--ac, #3b5bfd) 55%, #000) 45%,
-    transparent 78%);
+    transparent 78%
+  );
   clip-path: polygon(38% 0, 100% 0, 100% 100%, 0 100%);
   animation: mdjCampAway 14s ease-in-out infinite;
 }
@@ -2799,11 +3077,13 @@
   height: 140%;
   transform-origin: center;
   pointer-events: none;
-  background: linear-gradient(180deg,
+  background: linear-gradient(
+    180deg,
     transparent,
-    rgba(var(--white-rgb),0.5) 35%,
-    rgba(var(--white-rgb),0.5) 65%,
-    transparent);
+    rgba(var(--white-rgb), 0.5) 35%,
+    rgba(var(--white-rgb), 0.5) 65%,
+    transparent
+  );
   animation: mdjClash 7s ease-in-out infinite;
 }
 /* Voile de lisibilité : le haut est plus assombri que dans la v3 — le
@@ -2814,25 +3094,55 @@
   inset: 0;
   pointer-events: none;
   background:
-    linear-gradient(180deg, rgba(var(--black-rgb),0.86) 0%, rgba(var(--black-rgb),0.05) 32%, rgba(var(--black-rgb),0.12) 55%, rgba(var(--black-rgb),0.9) 100%),
-    radial-gradient(ellipse 70% 45% at 50% 46%, rgba(var(--black-rgb),0.55), transparent 72%);
+    linear-gradient(
+      180deg,
+      rgba(var(--black-rgb), 0.86) 0%,
+      rgba(var(--black-rgb), 0.05) 32%,
+      rgba(var(--black-rgb), 0.12) 55%,
+      rgba(var(--black-rgb), 0.9) 100%
+    ),
+    radial-gradient(ellipse 70% 45% at 50% 46%, rgba(var(--black-rgb), 0.55), transparent 72%);
 }
 
 @keyframes mdjCampHome {
-  0%, 100% { transform: translateX(0) scale(1); }
-  50%      { transform: translateX(1.5%) scale(1.05); }
+  0%,
+  100% {
+    transform: translateX(0) scale(1);
+  }
+  50% {
+    transform: translateX(1.5%) scale(1.05);
+  }
 }
 @keyframes mdjCampAway {
-  0%, 100% { transform: translateX(0) scale(1); }
-  50%      { transform: translateX(-1.5%) scale(1.05); }
+  0%,
+  100% {
+    transform: translateX(0) scale(1);
+  }
+  50% {
+    transform: translateX(-1.5%) scale(1.05);
+  }
 }
 @keyframes mdjClash {
-  0%, 100% { opacity: 0.25; transform: rotate(9deg) translateY(-4%); }
-  50%      { opacity: 0.75; transform: rotate(9deg) translateY(4%); }
+  0%,
+  100% {
+    opacity: 0.25;
+    transform: rotate(9deg) translateY(-4%);
+  }
+  50% {
+    opacity: 0.75;
+    transform: rotate(9deg) translateY(4%);
+  }
 }
 @keyframes mdjPulse {
-  0%, 100% { opacity: 1;    transform: scale(1); }
-  50%      { opacity: 0.45; transform: scale(0.82); }
+  0%,
+  100% {
+    opacity: 1;
+    transform: scale(1);
+  }
+  50% {
+    opacity: 0.45;
+    transform: scale(0.82);
+  }
 }
 
 .accueil__mdjContent {
@@ -2902,11 +3212,11 @@
   padding: 2px;
   border-radius: 5px;
   flex-shrink: 0;
-  background: rgba(var(--white-rgb),0.94);
+  background: rgba(var(--white-rgb), 0.94);
   display: flex;
   align-items: center;
   justify-content: center;
-  box-shadow: 0 3px 12px rgba(var(--black-rgb),0.6);
+  box-shadow: 0 3px 12px rgba(var(--black-rgb), 0.6);
 }
 .accueil__mdjLeagueIcon img {
   height: 100%;
@@ -2918,10 +3228,10 @@
    Pas de fond blanc ni de marge — sinon carré de couleur dans un carré
    blanc. Le fond blanc est conservé pour les autres, dont les tracés
    seraient invisibles sur le fond sombre de la carte. */
-.accueil__mdjLeagueIcon[data-opaque="1"] {
+.accueil__mdjLeagueIcon[data-opaque='1'] {
   padding: 0;
   background: none;
-  box-shadow: 0 3px 12px rgba(var(--black-rgb),0.6);
+  box-shadow: 0 3px 12px rgba(var(--black-rgb), 0.6);
   overflow: hidden;
 }
 /* Logo détouré (Premier League) : l'ombre ci-dessus est dessinée autour de la
@@ -2929,7 +3239,7 @@
    fond. La lisibilité sur fond clair est déjà assurée par l'ombre bakée dans
    le fichier lui-même. Doit rester APRÈS la règle ci-dessus (même
    spécificité, c'est l'ordre qui tranche). */
-.accueil__mdjLeagueIcon[data-transparent="1"] {
+.accueil__mdjLeagueIcon[data-transparent='1'] {
   box-shadow: none;
 }
 .accueil__mdjLeagueText {
@@ -2943,7 +3253,7 @@
   font-weight: 800;
   letter-spacing: 0.02em;
   color: #fff;
-  text-shadow: 0 2px 8px rgba(var(--black-rgb),0.95);
+  text-shadow: 0 2px 8px rgba(var(--black-rgb), 0.95);
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
@@ -2953,7 +3263,7 @@
   font-weight: 700;
   letter-spacing: 0.14em;
   text-transform: uppercase;
-  color: rgba(var(--white-rgb),0.45);
+  color: rgba(var(--white-rgb), 0.45);
   margin-top: 1px;
   white-space: nowrap;
 }
@@ -2978,7 +3288,9 @@
   letter-spacing: 0.09em;
   text-transform: uppercase;
   color: #fff;
-  text-shadow: 0 0 14px rgba(var(--white-rgb),0.3), 0 2px 8px rgba(var(--black-rgb),0.95);
+  text-shadow:
+    0 0 14px rgba(var(--white-rgb), 0.3),
+    0 2px 8px rgba(var(--black-rgb), 0.95);
   white-space: nowrap;
 }
 
@@ -3011,8 +3323,10 @@
   align-items: center;
   justify-content: center;
   background: rgba(8, 10, 16, 0.82);
-  border: 2px solid rgba(var(--white-rgb),0.26);
-  box-shadow: 0 0 0 5px rgba(var(--black-rgb),0.28), 0 12px 30px rgba(var(--black-rgb),0.7);
+  border: 2px solid rgba(var(--white-rgb), 0.26);
+  box-shadow:
+    0 0 0 5px rgba(var(--black-rgb), 0.28),
+    0 12px 30px rgba(var(--black-rgb), 0.7);
 }
 .accueil__mdjCrest {
   width: 100%;
@@ -3027,7 +3341,7 @@
   font-family: var(--sf-font-ui);
   font-size: 1.3rem;
   font-weight: 800;
-  color: rgba(235,240,250,0.7);
+  color: rgba(235, 240, 250, 0.7);
 }
 /* ⚠️ AJOUT (26/09, voir le commentaire détaillé dans MatchDuJourCard.jsx) :
    remplace le cercle (84px) quand aucun blason n'est disponible — hauteur
@@ -3044,7 +3358,7 @@
   text-align: center;
   line-height: 1.15;
   letter-spacing: 0.01em;
-  text-shadow: 0 2px 10px rgba(var(--black-rgb),0.95);
+  text-shadow: 0 2px 10px rgba(var(--black-rgb), 0.95);
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
@@ -3073,7 +3387,7 @@
   width: 92px;
   height: 92px;
   border-radius: 50%;
-  background: radial-gradient(circle, rgba(var(--white-rgb),0.2), transparent 68%);
+  background: radial-gradient(circle, rgba(var(--white-rgb), 0.2), transparent 68%);
 }
 .accueil__mdjVsCore,
 .accueil__mdjVsOutline {
@@ -3084,13 +3398,13 @@
 }
 .accueil__mdjVsCore {
   position: absolute;
-  color: rgba(var(--white-rgb),0.14);
+  color: rgba(var(--white-rgb), 0.14);
 }
 .accueil__mdjVsOutline {
   position: relative;
   color: transparent;
-  -webkit-text-stroke: 1.6px rgba(var(--white-rgb),0.95);
-  filter: drop-shadow(0 0 16px rgba(var(--white-rgb),0.4));
+  -webkit-text-stroke: 1.6px rgba(var(--white-rgb), 0.95);
+  filter: drop-shadow(0 0 16px rgba(var(--white-rgb), 0.4));
 }
 
 /* ── Minute / heure / score ── */
@@ -3114,7 +3428,9 @@
   font-weight: 800;
   letter-spacing: 0.1em;
   color: var(--red);
-  text-shadow: 0 0 14px rgba(var(--red-rgb),0.7), 0 1px 5px rgba(var(--black-rgb),0.9);
+  text-shadow:
+    0 0 14px rgba(var(--red-rgb), 0.7),
+    0 1px 5px rgba(var(--black-rgb), 0.9);
   margin-bottom: 11px;
 }
 .accueil__mdjWhenLabel {
@@ -3122,8 +3438,8 @@
   font-weight: 800;
   letter-spacing: 0.18em;
   text-transform: uppercase;
-  color: rgba(var(--white-rgb),0.5);
-  text-shadow: 0 1px 5px rgba(var(--black-rgb),0.9);
+  color: rgba(var(--white-rgb), 0.5);
+  text-shadow: 0 1px 5px rgba(var(--black-rgb), 0.9);
   margin-bottom: 4px;
   white-space: nowrap;
 }
@@ -3133,7 +3449,9 @@
   align-items: center;
   gap: 12px;
 }
-.accueil__mdjClock { gap: 6px; }
+.accueil__mdjClock {
+  gap: 6px;
+}
 /* ⚠️ Police et taille RETIRÉES d'ici (04/09) : elles étaient déclarées à la
    fois dans ce fichier et dans le bloc "police unique des scores et des
    heures" d'index.css, qui l'emportait déjà (sélecteur préfixé #root). Deux
@@ -3150,7 +3468,7 @@
   color: #fff;
 }
 .accueil__mdjScoreSep {
-  color: rgba(var(--white-rgb),0.32);
+  color: rgba(var(--white-rgb), 0.32);
 }
 
 /* ── Cotes : taille IDENTIQUE aux cards de la liste (demande explicite
@@ -3165,8 +3483,13 @@
   .accueil__mdjCamp--home,
   .accueil__mdjCamp--away,
   .accueil__mdjClash,
-  .accueil__mdjLiveDot { animation: none; }
-  .accueil__mdjClash { opacity: 0.5; transform: rotate(9deg); }
+  .accueil__mdjLiveDot {
+    animation: none;
+  }
+  .accueil__mdjClash {
+    opacity: 0.5;
+    transform: rotate(9deg);
+  }
 }
 
 /* ── Forme (5 derniers résultats) — losanges sous le nom d'équipe ──────────
@@ -3191,10 +3514,16 @@
      au-dessus de son propre centre au lieu d'être vraiment centré dans sa
      ligne. Remplacée par un halo symétrique (0 décalage, juste du flou) :
      garde la même profondeur visuelle sans biaiser le centre perçu. */
-  box-shadow: 0 0 0 1px rgba(var(--black-rgb),0.35), 0 0 2px rgba(var(--black-rgb),0.4);
+  box-shadow:
+    0 0 0 1px rgba(var(--black-rgb), 0.35),
+    0 0 2px rgba(var(--black-rgb), 0.4);
 }
-.formDiamonds__item--w { background: #4ade80; }
-.formDiamonds__item--d { background: #facc15; }
+.formDiamonds__item--w {
+  background: #4ade80;
+}
+.formDiamonds__item--d {
+  background: #facc15;
+}
 
 /* =========================================================
    RESULT HERO — carte "score en héros" (panneau Résultats, Accueil)
@@ -3216,9 +3545,12 @@
      plutôt — même teinte déjà utilisée juste plus bas dans ce fichier pour
      .resultHero__crestEmpty, cohérent avec le reste de la card. */
   background: #1a1a1a;
-  border: 1px solid rgba(var(--white-rgb),0.06);
+  border: 1px solid rgba(var(--white-rgb), 0.06);
   cursor: pointer;
-  transition: transform 0.15s, border-color 0.15s, background 0.15s;
+  transition:
+    transform 0.15s,
+    border-color 0.15s,
+    background 0.15s;
 }
 .resultHero > * {
   position: relative;
@@ -3226,7 +3558,7 @@
 }
 
 .resultHero:hover {
-  border-color: rgba(var(--white-rgb),0.12);
+  border-color: rgba(var(--white-rgb), 0.12);
   transform: translateY(-1px);
 }
 .resultHero:active {
@@ -3239,7 +3571,9 @@
    pointe directement vers le résultat sans avoir à lire le score. */
 .resultHero__accentBar {
   position: absolute;
-  top: 0; left: 0; right: 0;
+  top: 0;
+  left: 0;
+  right: 0;
   height: 3px;
   background: var(--result-hero-accent);
   z-index: 1;
@@ -3270,7 +3604,7 @@
   font-weight: 700;
   letter-spacing: 0.05em;
   text-transform: uppercase;
-  color: rgba(var(--white-rgb),0.5);
+  color: rgba(var(--white-rgb), 0.5);
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
@@ -3282,7 +3616,7 @@
   font-size: 0.6rem;
   font-weight: 600;
   letter-spacing: 0.02em;
-  color: rgba(var(--white-rgb),0.4);
+  color: rgba(var(--white-rgb), 0.4);
   white-space: nowrap;
   flex-shrink: 0;
   margin-left: 0.5rem;
@@ -3310,7 +3644,9 @@
   gap: 0.4rem;
   min-width: 0;
 }
-.resultHero__team--away { align-items: center; }
+.resultHero__team--away {
+  align-items: center;
+}
 
 .resultHero__crestWrap {
   width: 2.6rem;
@@ -3318,8 +3654,10 @@
   border-radius: 50%;
   overflow: hidden;
   flex-shrink: 0;
-  filter: drop-shadow(0 2px 8px rgba(var(--black-rgb),0.7));
-  transition: filter 0.2s, opacity 0.2s;
+  filter: drop-shadow(0 2px 8px rgba(var(--black-rgb), 0.7));
+  transition:
+    filter 0.2s,
+    opacity 0.2s;
 }
 .resultHero__crest {
   width: 100%;
@@ -3339,13 +3677,14 @@
    l'équipe perdante moins identifiable au premier coup d'œil). La hiérarchie
    gagnant/perdant reste lisible via le nom (blanc gras vs gris) et le score. */
 .resultHero__team--loser .resultHero__crestWrap {
-  filter: drop-shadow(0 2px 6px rgba(var(--black-rgb),0.5));
+  filter: drop-shadow(0 2px 6px rgba(var(--black-rgb), 0.5));
 }
 .resultHero__team--winner .resultHero__crestWrap {
   /* --result-hero-accent est une couleur hex pleine (calculée en JS), pas un
      triplet RGB comme --white-rgb — color-mix() permet d'en tirer une version
      translucide sans avoir à faire transiter une 2e variable JS juste pour ça. */
-  filter: drop-shadow(0 0 10px color-mix(in srgb, var(--result-hero-accent) 35%, transparent)) drop-shadow(0 2px 8px rgba(var(--black-rgb),0.7));
+  filter: drop-shadow(0 0 10px color-mix(in srgb, var(--result-hero-accent) 35%, transparent))
+    drop-shadow(0 2px 8px rgba(var(--black-rgb), 0.7));
 }
 
 /* ⚠️ AJOUT (retour utilisateur : un match nul grisait les 2 noms d'équipe,
@@ -3400,7 +3739,9 @@
    --lose ne s'applique dans ce cas) : blanc plein par défaut, comme --lose. */
 .resultHero__scoreDigit {
   color: #ffffff;
-  transition: color 0.2s, text-shadow 0.2s;
+  transition:
+    color 0.2s,
+    text-shadow 0.2s;
 }
 .resultHero__scoreDigit--win {
   color: #ffffff;
@@ -3413,7 +3754,7 @@
   color: #ffffff;
 }
 .resultHero__scoreSep {
-  color: rgba(var(--white-rgb),0.25);
+  color: rgba(var(--white-rgb), 0.25);
   font-size: 1.3rem;
   font-weight: 600;
 }
@@ -3422,9 +3763,9 @@
   font-size: 0.58rem;
   font-weight: 700;
   letter-spacing: 0.03em;
-  color: rgba(var(--white-rgb),0.55);
-  background: rgba(var(--white-rgb),0.06);
-  border: 1px solid rgba(var(--white-rgb),0.08);
+  color: rgba(var(--white-rgb), 0.55);
+  background: rgba(var(--white-rgb), 0.06);
+  border: 1px solid rgba(var(--white-rgb), 0.08);
   border-radius: var(--radius-pill);
   padding: 0.14rem 0.55rem;
   white-space: nowrap;
@@ -3439,20 +3780,35 @@
    non plus stp sur deskop") — remplacé par le rouge de marque de l'app.
    Mobile inchangé (accent couleur équipe conservé, jamais mis en cause). */
 @media (min-width: 1025px) {
-  .resultHero__accentBar { background: rgba(var(--red-rgb),0.7); }
-  .resultHero__team--winner .resultHero__crestWrap {
-    filter: drop-shadow(0 0 10px rgba(var(--red-rgb),0.3)) drop-shadow(0 2px 8px rgba(var(--black-rgb),0.7));
+  .resultHero__accentBar {
+    background: rgba(var(--red-rgb), 0.7);
   }
-  .resultHero__scoreDigit--win { text-shadow: 0 0 18px rgba(var(--red-rgb),0.35); }
+  .resultHero__team--winner .resultHero__crestWrap {
+    filter: drop-shadow(0 0 10px rgba(var(--red-rgb), 0.3)) drop-shadow(0 2px 8px rgba(var(--black-rgb), 0.7));
+  }
+  .resultHero__scoreDigit--win {
+    text-shadow: 0 0 18px rgba(var(--red-rgb), 0.35);
+  }
 }
 
 @media (max-width: 480px) {
-  .resultHero { padding: 0.75rem 0.7rem 0.8rem; }
-  .resultHero__crestWrap { width: 2.2rem; height: 2.2rem; }
-  .resultHero__name { font-size: 0.68rem; }
-  .resultHero__score { font-size: 1.5rem; }
+  .resultHero {
+    padding: 0.75rem 0.7rem 0.8rem;
+  }
+  .resultHero__crestWrap {
+    width: 2.2rem;
+    height: 2.2rem;
+  }
+  .resultHero__name {
+    font-size: 0.68rem;
+  }
+  .resultHero__score {
+    font-size: 1.5rem;
+  }
 }
-.formDiamonds__item--l { background: var(--red); }
+.formDiamonds__item--l {
+  background: var(--red);
+}
 
 /* Voir main.jsx (sf-settled, 16/11) : plus de fondu d'entrée après le premier affichage — la mise à
    jour des données remplace le contenu sans effet visible. */
@@ -3484,17 +3840,34 @@
   font-weight: 700;
   cursor: pointer;
 }
-.accueil__resultSeeAll:active { background: rgba(255, 255, 255, 0.1); }
-.accueil__resultSeeAllCount { color: var(--sf-muted, #9aa0ab); font-weight: 600; }
+.accueil__resultSeeAll:active {
+  background: rgba(255, 255, 255, 0.1);
+}
+.accueil__resultSeeAllCount {
+  color: var(--sf-muted, #9aa0ab);
+  font-weight: 600;
+}
 
 /* Logo du championnat devant son nom (vue « Par compétition », 17/11) */
-.accueil__compGroupTitle { display: flex; align-items: center; gap: 0.45rem; }
-.accueil__compGroupLogo { width: 1.1rem; height: 1.1rem; object-fit: contain; flex-shrink: 0; }
+.accueil__compGroupTitle {
+  display: flex;
+  align-items: center;
+  gap: 0.45rem;
+}
+.accueil__compGroupLogo {
+  width: 1.1rem;
+  height: 1.1rem;
+  object-fit: contain;
+  flex-shrink: 0;
+}
 
 /* ═══ Cotes des CARTES (Accueil, page Match, Match du jour) : même forme « Penché » que les pages
    de match (18/11, demande utilisateur — voir matchModal.css). Nom en entier, chiffres italiques
    avec virgule ; favorite remplie en bordeaux (sauf thème Jaune : tout en jaune, texte noir). ═══ */
-#root .poster__prono-row { gap: 8px; padding: 0 4px; }
+#root .poster__prono-row {
+  gap: 8px;
+  padding: 0 4px;
+}
 #root .poster__prono-pill {
   height: 47px; /* 19/11 : 52 jugé trop haut → 47 ; plus larges (max 102 → 118 px), demandes utilisateur */
   max-width: 118px;
@@ -3507,44 +3880,87 @@
   padding: 1px 6px 0;
   overflow: hidden;
 }
-#root .hubPosters .poster__prono-pill { height: 47px; max-width: 118px; } /* 19/11 : les cartes de l'Accueil sont des hubPosters — même taille que les autres */
-#root .poster__prono-pill > * { transform: skewX(9deg); display: block; max-width: 100%; }
+#root .hubPosters .poster__prono-pill {
+  height: 47px;
+  max-width: 118px;
+} /* 19/11 : les cartes de l'Accueil sont des hubPosters — même taille que les autres */
+#root .poster__prono-pill > * {
+  transform: skewX(9deg);
+  display: block;
+  max-width: 100%;
+}
 /* Favorite (18/11, 2e version) : plus remplie ni écrite en blanc — liseré bordeaux, texte comme les autres. */
-#root .poster__prono-pill[style*="box-shadow"] { box-shadow: inset 0 0 0 2px #9f1e34 !important; }
+#root .poster__prono-pill[style*='box-shadow'] {
+  box-shadow: inset 0 0 0 2px #9f1e34 !important;
+}
 #root .poster__prono-pillLabel[data-long] {
-  font-size: 0; letter-spacing: 0; line-height: 1;
-  white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+  font-size: 0;
+  letter-spacing: 0;
+  line-height: 1;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
   margin-top: -2px;
 }
 #root .poster__prono-pillLabel[data-long]::after {
   content: attr(data-long);
   font-family: 'Inter', system-ui, sans-serif;
-  font-size: 10px; font-weight: 500; text-transform: none; color: #111;
+  font-size: 10px;
+  font-weight: 500;
+  text-transform: none;
+  color: #111;
 }
-#root .poster__prono-pillVal[data-comma] { font-size: 0; line-height: 1; }
+#root .poster__prono-pillVal[data-comma] {
+  font-size: 0;
+  line-height: 1;
+}
 #root .poster__prono-pillVal[data-comma]::after {
   content: attr(data-comma);
   font-family: 'Inter', system-ui, sans-serif;
-  font-size: 18px; font-weight: 900; font-style: italic; letter-spacing: -0.01em;
+  font-size: 18px;
+  font-weight: 900;
+  font-style: italic;
+  letter-spacing: -0.01em;
   color: #9f1e34;
 }
-#root .hubPosters .poster__prono-pillVal[data-comma]::after { font-size: 16px; }
-
+#root .hubPosters .poster__prono-pillVal[data-comma]::after {
+  font-size: 16px;
+}
 
 /* Cartes à venir (Accueil, Match) : heure du match un peu plus bas (19/11, demande utilisateur).
    Mesuré : l'heure seule était déjà à ~2 px du centre de la zone, mais « COUP D'ENVOI » posé au-dessus
    rendait le bloc lourd en haut — l'heure paraissait trop haute. +6 px : l'heure tombe pile entre le haut
    des écussons et les pastilles de forme. Cartes en direct / terminées inchangées. */
-#root .poster:not(.poster--live):not(.poster--ft) .poster__center { transform: translateY(6px); }
+#root .poster:not(.poster--live):not(.poster--ft) .poster__center {
+  transform: translateY(6px);
+}
 
 /* Bandeau « Mon équipe » : bouton « Ajouter au calendrier » (22/11), posé en haut à droite. */
-.myTeamBannerWrap { position: relative; }
-.myTeamBanner__cal {
-  position: absolute; top: 0.55rem; right: 0.75rem; z-index: 1;
-  padding: 4px 10px; border-radius: 999px;
-  background: rgba(var(--white-rgb, 255,255,255), 0.08); border: 1px solid rgba(var(--white-rgb, 255,255,255), 0.16);
-  color: var(--fg, #fff); font: inherit; font-size: 0.68rem; font-weight: 700; cursor: pointer;
-  -webkit-tap-highlight-color: transparent;
-  display: inline-flex; align-items: center; gap: 5px;
+.myTeamBannerWrap {
+  position: relative;
 }
-.myTeamBanner__cal--done { cursor: default; color: #22c55e; border-color: rgba(34,197,94,0.35); background: rgba(34,197,94,0.08); }
+.myTeamBanner__cal {
+  position: absolute;
+  top: 0.55rem;
+  right: 0.75rem;
+  z-index: 1;
+  padding: 4px 10px;
+  border-radius: 999px;
+  background: rgba(var(--white-rgb, 255, 255, 255), 0.08);
+  border: 1px solid rgba(var(--white-rgb, 255, 255, 255), 0.16);
+  color: var(--fg, #fff);
+  font: inherit;
+  font-size: 0.68rem;
+  font-weight: 700;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+}
+.myTeamBanner__cal--done {
+  cursor: default;
+  color: #22c55e;
+  border-color: rgba(34, 197, 94, 0.35);
+  background: rgba(34, 197, 94, 0.08);
+}

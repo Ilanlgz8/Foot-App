@@ -35,15 +35,22 @@ import { gzipSync, gunzipSync } from 'node:zlib'
 // CPU : compression seulement à l'écriture (rare), décompression ~1-2 ms à la lecture.
 const GZ_PREFIX = 'gz:'
 function packBody(body) {
-  try { return GZ_PREFIX + gzipSync(Buffer.from(body, 'utf8'), { level: 6 }).toString('base64') } catch { return body }
+  try {
+    return GZ_PREFIX + gzipSync(Buffer.from(body, 'utf8'), { level: 6 }).toString('base64')
+  } catch {
+    return body
+  }
 }
 function unpackBody(v) {
   if (v == null) return v
   const str = typeof v === 'string' ? v : JSON.stringify(v)
   if (!str.startsWith(GZ_PREFIX)) return str
-  try { return gunzipSync(Buffer.from(str.slice(GZ_PREFIX.length), 'base64')).toString('utf8') } catch { return null }
+  try {
+    return gunzipSync(Buffer.from(str.slice(GZ_PREFIX.length), 'base64')).toString('utf8')
+  } catch {
+    return null
+  }
 }
-
 
 let kv = null
 function getKv() {
@@ -51,7 +58,11 @@ function getKv() {
     // 19/11 (CPU Vercel) : automaticDeserialization désactivé — sinon chaque lecture du cache (réponses
     // football-data.org de plusieurs centaines de Ko) était relue en objet puis réécrite en texte avant
     // d'être renvoyée : deux passes inutiles (67 ms de CPU par appel mesurés). Le texte part tel quel.
-    kv = new Redis({ url: process.env.KV_REST_API_URL, token: process.env.KV_REST_API_TOKEN, automaticDeserialization: false })
+    kv = new Redis({
+      url: process.env.KV_REST_API_URL,
+      token: process.env.KV_REST_API_TOKEN,
+      automaticDeserialization: false,
+    })
   }
   return kv
 }
@@ -107,8 +118,8 @@ function getKv() {
 // budget disponible plutôt que d'en laisser 20% inutilisé. SPACING_MS suit
 // automatiquement (6s au lieu de 7,5s, dérivé juste en dessous).
 const MINUTE_CAP = 10
-const STALE_TTL  = 24 * 3600  // copie de secours longue durée, servie si budget épuisé ou 429 réel
-const DOWN_TTL   = 70  // un peu plus d'1min : si FD.org renvoie un vrai 429, on arrête d'insister le temps que sa propre fenêtre se réinitialise
+const STALE_TTL = 24 * 3600 // copie de secours longue durée, servie si budget épuisé ou 429 réel
+const DOWN_TTL = 70 // un peu plus d'1min : si FD.org renvoie un vrai 429, on arrête d'insister le temps que sa propre fenêtre se réinitialise
 // ⚠️ AJOUT (incident réel du 20/07 : rafale de 403 Forbidden sur TOUS les
 // endpoints FD.org, des dizaines d'affilée) : le circuit breaker ci-dessous
 // ne se déclenchait QUE sur 429 — un 403 (souvent un blocage anti-abus plus
@@ -146,18 +157,24 @@ const SPACING_MS = Math.floor(60_000 / MINUTE_CAP)
 // Le verrou d'espacement (SET NX PX) ci-dessous lisse mécaniquement ce cas,
 // peu importe le nombre de requêtes qui arrivent au même instant.
 async function reserveQuota(redis) {
-  if (!redis) return true  // Redis down → impossible de compter, on laisse passer plutôt que tout bloquer
+  if (!redis) return true // Redis down → impossible de compter, on laisse passer plutôt que tout bloquer
   try {
-    const now       = new Date()
+    const now = new Date()
     const minuteKey = `fd:quota:${now.toISOString().slice(0, 16)}`
-    const spaceKey  = 'fd:quota:spacing'
+    const spaceKey = 'fd:quota:spacing'
     const [count, spacingOk] = await Promise.all([
       redis.incr(minuteKey),
       redis.set(spaceKey, '1', { nx: true, px: SPACING_MS }),
     ])
-    if (count === 1) { try { await redis.expire(minuteKey, 70) } catch {} }
+    if (count === 1) {
+      try {
+        await redis.expire(minuteKey, 70)
+      } catch {}
+    }
     return count <= MINUTE_CAP && !!spacingOk
-  } catch { return true }
+  } catch {
+    return true
+  }
 }
 
 // ⚠️ AJOUT (02/11, constat utilisateur : "90 à 110 secondes c'est hyper lent
@@ -180,12 +197,9 @@ async function computeRetryAfterSeconds(redis, downBlocked, downKey) {
       const ttl = await redis.ttl(downKey)
       return Number.isFinite(ttl) && ttl > 0 ? ttl : 15
     }
-    const now       = new Date()
+    const now = new Date()
     const minuteKey = `fd:quota:${now.toISOString().slice(0, 16)}`
-    const [countRaw, spacingPttl] = await Promise.all([
-      redis.get(minuteKey),
-      redis.pttl('fd:quota:spacing'),
-    ])
+    const [countRaw, spacingPttl] = await Promise.all([redis.get(minuteKey), redis.pttl('fd:quota:spacing')])
     const count = Number(countRaw) || 0
     // Plafond/minute atteint : le vrai temps d'attente est jusqu'au début de
     // la minute SUIVANTE (le compteur repart à 0), peu importe l'état du
@@ -194,18 +208,20 @@ async function computeRetryAfterSeconds(redis, downBlocked, downKey) {
     // Sinon, seul le verrou d'espacement bloque — son vrai temps restant
     // (quelques secondes au plus).
     if (Number.isFinite(spacingPttl) && spacingPttl > 0) return Math.max(1, Math.ceil(spacingPttl / 1000))
-    return 2  // aucun des 2 compteurs ne semble réellement bloquer (race) → court repli
-  } catch { return 15 }
+    return 2 // aucun des 2 compteurs ne semble réellement bloquer (race) → court repli
+  } catch {
+    return 15
+  }
 }
 
 function getTtl(fdPath, qs) {
   if (qs.includes('status=IN_PLAY') || qs.includes('status=PAUSED')) return 0
-  if (/^\/v4\/matches\/\d+$/.test(fdPath) && !qs) return 3600         // détail FT — 1h
-  if (fdPath.includes('/head2head'))             return 86400          // H2H stable, change pas avant le match — 24h (relevé 26/07)
-  if (qs.includes('status=FINISHED'))              return 120           // résultats — 2min
+  if (/^\/v4\/matches\/\d+$/.test(fdPath) && !qs) return 3600 // détail FT — 1h
+  if (fdPath.includes('/head2head')) return 86400 // H2H stable, change pas avant le match — 24h (relevé 26/07)
+  if (qs.includes('status=FINISHED')) return 120 // résultats — 2min
   // 09/11 : 5 min (avant 2) — le Worker la rafraîchit toutes les 4 min pendant les matchs du
   // championnat (warmLiveCompetitions, cf-worker) : la copie est toujours prête, jamais périmée.
-  if (fdPath.includes('/standings'))               return 300           // classements — 5min
+  if (fdPath.includes('/standings')) return 300 // classements — 5min
   // ⚠️ `live=0` AJOUTÉ (02/11, constat utilisateur : "le classement des
   // buteurs met 24s à s'afficher") : un TTL de 2min FIXE, même les jours
   // SANS AUCUN match pour cette compétition, forçait un cache-miss serveur
@@ -233,7 +249,7 @@ function getTtl(fdPath, qs) {
   // (TTL 5min) quand une mise à jour est due, y compris au premier lancement.
   if (fdPath.includes('/scorers') && qs.includes('live=0')) return 21600
   // 09/11 : 10 min (avant 5) — rafraîchie par le Worker toutes les 8 min pendant les matchs.
-  if (fdPath.includes('/scorers'))                 return 600           // buteurs — 10min
+  if (fdPath.includes('/scorers')) return 600 // buteurs — 10min
   // ⚠️ AJOUT (24/07, question utilisateur directe : "ça va pas bouger dans
   // Résultats récents, pourquoi pas le garder en cache 7 jours ?" — repéré
   // en creusant la rafale de 429 au lancement de l'Accueil). Un jour
@@ -249,8 +265,8 @@ function getTtl(fdPath, qs) {
   if (qs.includes('dateFrom=') && qs.includes('dateTo=')) {
     const dateToMatch = qs.match(/dateTo=(\d{4}-\d{2}-\d{2})/)
     const todayUtc = new Date().toISOString().slice(0, 10)
-    if (dateToMatch && dateToMatch[1] < todayUtc) return 7 * 24 * 3600   // jour passé — 7j
-    return 120                                                          // matchs du jour — 2min
+    if (dateToMatch && dateToMatch[1] < todayUtc) return 7 * 24 * 3600 // jour passé — 7j
+    return 120 // matchs du jour — 2min
   }
   if (qs.includes('status=SCHEDULED') || qs.includes('status=TIMED')) return 300 // calendrier — 5min
   // ⚠️ TROU TROUVÉ (24/07, suite au constat utilisateur "veuillez patienter"
@@ -269,7 +285,7 @@ function getTtl(fdPath, qs) {
   // déclenche "Veuillez patienter" pour des utilisateurs qui, avant la
   // fusion, n'auraient tapé qu'un cache encore valide.
   if (/^\/v4\/competitions\/[A-Z0-9]+\/matches$/.test(fdPath) && !qs.includes('status=')) return 300
-  return 120  // défaut — 2min
+  return 120 // défaut — 2min
 }
 
 // ⚠️ SIMPLIFIÉ (24/07, capture Network utilisateur : les requêtes
@@ -330,11 +346,11 @@ async function handler(req, res) {
       .filter(p => p && !p.startsWith('apiPath='))
       .join('&')
 
-    const ttl      = getTtl(fdPath, qs)
+    const ttl = getTtl(fdPath, qs)
     const cacheKey = `fd:${fdPath}${qs ? '?' + qs : ''}`
     const staleKey = `fd:stale:${fdPath}${qs ? '?' + qs : ''}`
-    const downKey  = 'fd:down'
-    const redis    = getKv()
+    const downKey = 'fd:down'
+    const redis = getKv()
 
     // ⚠️ AJOUT (audit sécurité demandé par l'utilisateur) : ce endpoint est
     // PUBLIC et SANS AUTH (contrairement à cron-goals/debug-push/apifootball,
@@ -352,7 +368,7 @@ async function handler(req, res) {
     // pattern (compteur Redis par IP, fenêtre glissante 60s) que les autres
     // endpoints déjà protégés.
     if (redis) {
-      const ip    = (req.headers['x-forwarded-for'] ?? '').split(',')[0].trim() || 'unknown'
+      const ip = (req.headers['x-forwarded-for'] ?? '').split(',')[0].trim() || 'unknown'
       const rlKey = `ratelimit:football:${ip}`
       try {
         const count = await redis.incr(rlKey)
@@ -373,7 +389,9 @@ async function handler(req, res) {
             .setHeader('X-Cache', 'HIT')
             .send(cached)
         }
-      } catch { /* Redis indisponible → on continue vers FD.org */ }
+      } catch {
+        /* Redis indisponible → on continue vers FD.org */
+      }
     }
 
     // ── Repli sur la variante sans `live=0` (uniquement /scorers) ────────────
@@ -397,7 +415,10 @@ async function handler(req, res) {
     // flag (vérifié par grep), donc aucun risque de changer le comportement
     // d'une autre route.
     if (ttl > 0 && redis && fdPath.includes('/scorers') && qs.includes('live=0')) {
-      const altQs  = qs.split('&').filter(p => p !== 'live=0').join('&')
+      const altQs = qs
+        .split('&')
+        .filter(p => p !== 'live=0')
+        .join('&')
       const altKey = `fd:${fdPath}${altQs ? '?' + altQs : ''}`
       try {
         const cached = unpackBody(await redis.get(altKey))
@@ -409,7 +430,9 @@ async function handler(req, res) {
             .setHeader('X-Cache', 'HIT')
             .send(cached)
         }
-      } catch { /* Redis indisponible → on continue */ }
+      } catch {
+        /* Redis indisponible → on continue */
+      }
       try {
         const altStaleKey = `fd:stale:${fdPath}${altQs ? '?' + altQs : ''}`
         const stale = unpackBody(await redis.get(altStaleKey))
@@ -421,7 +444,9 @@ async function handler(req, res) {
             .setHeader('X-Cache', 'STALE')
             .send(stale)
         }
-      } catch { /* Redis indisponible → on continue */ }
+      } catch {
+        /* Redis indisponible → on continue */
+      }
     }
 
     // ── Garde-fous avant d'attaquer FD.org : budget/minute + circuit breaker ──
@@ -438,7 +463,10 @@ async function handler(req, res) {
     if (redis) {
       let blocked = false
       let downBlocked = false
-      try { downBlocked = !!(await redis.get(downKey)); blocked = downBlocked } catch {}
+      try {
+        downBlocked = !!(await redis.get(downKey))
+        blocked = downBlocked
+      } catch {}
       if (!blocked) blocked = !(await reserveQuota(redis))
       if (blocked) {
         try {
@@ -463,9 +491,14 @@ async function handler(req, res) {
         // faire attendre ~2 min. Marquée STALE : le client ne la prend pas pour
         // une donnée à jour (voir useScorers.js). Uniquement /scorers.
         if (fdPath.includes('/scorers')) {
-          const twinQs  = qs.includes('live=0')
-            ? qs.split('&').filter(p => p !== 'live=0').join('&')
-            : (qs ? `${qs}&live=0` : 'live=0')
+          const twinQs = qs.includes('live=0')
+            ? qs
+                .split('&')
+                .filter(p => p !== 'live=0')
+                .join('&')
+            : qs
+              ? `${qs}&live=0`
+              : 'live=0'
           const twinPath = `${fdPath}${twinQs ? '?' + twinQs : ''}`
           for (const k of [`fd:${twinPath}`, `fd:stale:${twinPath}`]) {
             try {
@@ -520,14 +553,18 @@ async function handler(req, res) {
         const packed = packBody(body)
         if (ttl > 0) await redis.set(cacheKey, packed, { ex: ttl })
         await redis.set(staleKey, packed, { ex: STALE_TTL })
-      } catch { /* silently ignore — pas critique */ }
+      } catch {
+        /* silently ignore — pas critique */
+      }
     } else if ((response.status === 429 || response.status === 403) && redis) {
       // Vrai 429 (malgré notre propre budget) OU 403 (blocage anti-abus,
       // voir commentaire sur DOWN_TTL_FORBIDDEN plus haut) → circuit breaker :
       // on arrête d'insister pendant un moment plutôt que d'aggraver un
       // blocage en cours avec de nouvelles tentatives.
       const downTtl = response.status === 403 ? DOWN_TTL_FORBIDDEN : DOWN_TTL
-      try { await redis.set(downKey, '1', { ex: downTtl }) } catch {}
+      try {
+        await redis.set(downKey, '1', { ex: downTtl })
+      } catch {}
       try {
         const stale = unpackBody(await redis.get(staleKey))
         if (stale) {
@@ -559,11 +596,21 @@ async function handler(req, res) {
       .setHeader('Cache-Control', getCacheControl())
       .setHeader('X-Cache', 'MISS')
       .send(body)
-
   } catch (err) {
     res.status(500).json({ error: err.message })
   }
 }
 
 // Compteur de CPU par fonction (19/11, voir api/_cpuMeter.js)
-export default withCpuMeter('football', handler, req => { const p = String((req.query || {}).apiPath || ''); return /standings/.test(p) ? 'standings' : /scorers/.test(p) ? 'scorers' : /matches/.test(p) ? 'matches' : /teams/.test(p) ? 'teams' : 'other' })
+export default withCpuMeter('football', handler, req => {
+  const p = String((req.query || {}).apiPath || '')
+  return /standings/.test(p)
+    ? 'standings'
+    : /scorers/.test(p)
+      ? 'scorers'
+      : /matches/.test(p)
+        ? 'matches'
+        : /teams/.test(p)
+          ? 'teams'
+          : 'other'
+})

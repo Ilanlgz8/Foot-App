@@ -59,10 +59,14 @@ function aggregateTeamGoals(matches) {
     if (!map.has(away.id)) map.set(away.id, { team: away, goalsFor: 0, goalsAgainst: 0, played: 0 })
 
     const h = map.get(home.id)
-    h.goalsFor += hs; h.goalsAgainst += as; h.played += 1
+    h.goalsFor += hs
+    h.goalsAgainst += as
+    h.played += 1
 
     const a = map.get(away.id)
-    a.goalsFor += as; a.goalsAgainst += hs; a.played += 1
+    a.goalsFor += as
+    a.goalsAgainst += hs
+    a.played += 1
   }
   return [...map.values()]
 }
@@ -73,20 +77,22 @@ function aggregateTeamGoals(matches) {
 // dépendance ESPN). Pour un match allé en prolongations, le 2e bloc inclut
 // les buts des prolongations : le libellé le précise pour rester honnête.
 function halfSplit(matches) {
-  let firstHalf = 0, secondHalfPlus = 0
+  let firstHalf = 0,
+    secondHalfPlus = 0
   for (const m of matches) {
     const ht = m.score?.halfTime
     const ft = finalScore(m.score)
     if (ht?.home == null || ht?.away == null || ft.home == null || ft.away == null) continue
     firstHalf += ht.home + ht.away
-    secondHalfPlus += Math.max(0, (ft.home - ht.home) + (ft.away - ht.away))
+    secondHalfPlus += Math.max(0, ft.home - ht.home + (ft.away - ht.away))
   }
   return { firstHalf, secondHalfPlus }
 }
 
 // Buts marqués à domicile vs à l'extérieur — même source, aucun appel en plus.
 function homeAwaySplit(matches) {
-  let home = 0, away = 0
+  let home = 0,
+    away = 0
   for (const m of matches) {
     const ft = finalScore(m.score)
     if (ft.home == null || ft.away == null) continue
@@ -116,7 +122,9 @@ function TeamRankRow({ rank, team, value, isCountry }) {
             src={team.crest}
             alt=""
             data-team={team.name}
-            onError={e => { e.currentTarget.style.display = 'none' }}
+            onError={e => {
+              e.currentTarget.style.display = 'none'
+            }}
           />
         </div>
       )}
@@ -133,7 +141,9 @@ function TwoBarChart({ bars }) {
       {bars.map(b => (
         <div key={b.key} className="trends__bar" title={`${b.label} — ${b.goals} but${b.goals > 1 ? 's' : ''}`}>
           <div className="trends__barFill" style={{ '--bar-h': `${Math.max(4, (b.goals / maxGoals) * 100)}%` }} />
-          <span className="trends__barLabel">{b.label} ({b.goals})</span>
+          <span className="trends__barLabel">
+            {b.label} ({b.goals})
+          </span>
         </div>
       ))}
     </div>
@@ -141,18 +151,16 @@ function TwoBarChart({ bars }) {
 }
 
 export function TendancesView({ matches, loading, isCountry }) {
-  const finished = useMemo(
-    () => (matches ?? []).filter(m => m.status === 'FINISHED'),
-    [matches]
-  )
+  const finished = useMemo(() => (matches ?? []).filter(m => m.status === 'FINISHED'), [matches])
 
   const totalGoals = useMemo(() => sumGoals(finished), [finished])
   const playedCount = useMemo(
-    () => finished.filter(m => {
-      const fs = finalScore(m.score)
-      return fs.home != null && fs.away != null
-    }).length,
-    [finished]
+    () =>
+      finished.filter(m => {
+        const fs = finalScore(m.score)
+        return fs.home != null && fs.away != null
+      }).length,
+    [finished],
   )
   const avgGoals = playedCount > 0 ? totalGoals / playedCount : 0
 
@@ -165,11 +173,15 @@ export function TendancesView({ matches, loading, isCountry }) {
   const topMatches = useMemo(() => topScoringMatches(finished, 3), [finished])
 
   const teamGoals = useMemo(() => aggregateTeamGoals(finished), [finished])
-  const bestAttacks  = [...teamGoals].sort((a, b) => (b.goalsFor ?? 0) - (a.goalsFor ?? 0)).slice(0, 5)
+  const bestAttacks = [...teamGoals].sort((a, b) => (b.goalsFor ?? 0) - (a.goalsFor ?? 0)).slice(0, 5)
   const bestDefenses = [...teamGoals].sort((a, b) => (a.goalsAgainst ?? 0) - (b.goalsAgainst ?? 0)).slice(0, 5)
 
   if (loading) {
-    return <div className="trends"><p className="trends__hint">Calcul des tendances…</p></div>
+    return (
+      <div className="trends">
+        <p className="trends__hint">Calcul des tendances…</p>
+      </div>
+    )
   }
 
   if (playedCount === 0 && teamGoals.length === 0) {
@@ -201,19 +213,23 @@ export function TendancesView({ matches, loading, isCountry }) {
         {hasHalfData && (
           <div className="trends__panel">
             <p className="trends__panelTitle">Buts par période</p>
-            <TwoBarChart bars={[
-              { key: '1h', label: '1ère MT',            goals: firstHalf },
-              { key: '2h', label: '2e MT (+ prolong.)', goals: secondHalfPlus },
-            ]} />
+            <TwoBarChart
+              bars={[
+                { key: '1h', label: '1ère MT', goals: firstHalf },
+                { key: '2h', label: '2e MT (+ prolong.)', goals: secondHalfPlus },
+              ]}
+            />
           </div>
         )}
         {hasHomeAwayData && (
           <div className="trends__panel">
             <p className="trends__panelTitle">Domicile vs extérieur</p>
-            <TwoBarChart bars={[
-              { key: 'h', label: 'Domicile',  goals: homeGoals },
-              { key: 'a', label: 'Extérieur', goals: awayGoals },
-            ]} />
+            <TwoBarChart
+              bars={[
+                { key: 'h', label: 'Domicile', goals: homeGoals },
+                { key: 'a', label: 'Extérieur', goals: awayGoals },
+              ]}
+            />
           </div>
         )}
       </div>
@@ -226,7 +242,8 @@ export function TendancesView({ matches, loading, isCountry }) {
               <div key={match.id} className="trends__rankRow">
                 <span className="trends__rankPos">{i + 1}</span>
                 <span className="trends__rankName">
-                  {translateTeam(match.homeTeam?.shortName || match.homeTeam?.name)} {fs.home}-{fs.away} {translateTeam(match.awayTeam?.shortName || match.awayTeam?.name)}
+                  {translateTeam(match.homeTeam?.shortName || match.homeTeam?.name)} {fs.home}-{fs.away}{' '}
+                  {translateTeam(match.awayTeam?.shortName || match.awayTeam?.name)}
                 </span>
                 <span className="trends__rankValue">{total}</span>
               </div>
@@ -252,7 +269,13 @@ export function TendancesView({ matches, loading, isCountry }) {
               <p className="trends__panelTitle">Meilleures défenses</p>
               <div className="trends__rankList">
                 {bestDefenses.map((t, i) => (
-                  <TeamRankRow key={t.team.id} rank={i + 1} team={t.team} value={t.goalsAgainst} isCountry={isCountry} />
+                  <TeamRankRow
+                    key={t.team.id}
+                    rank={i + 1}
+                    team={t.team}
+                    value={t.goalsAgainst}
+                    isCountry={isCountry}
+                  />
                 ))}
               </div>
             </div>

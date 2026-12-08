@@ -53,11 +53,21 @@ import { translateTeam } from '../data/teamNames'
 // l'ajuste.
 const COMP_PRIORITY = {
   WC: 0,
-  EC: 1, CL: 1,
-  USC: 2, COPA: 2,
-  PL: 3, PD: 3, BL1: 3, SA: 3, FL1: 3,
-  UEL: 4, CAN: 4,
-  NL: 5, UECL: 5, TDC: 5, CS: 5,
+  EC: 1,
+  CL: 1,
+  USC: 2,
+  COPA: 2,
+  PL: 3,
+  PD: 3,
+  BL1: 3,
+  SA: 3,
+  FL1: 3,
+  UEL: 4,
+  CAN: 4,
+  NL: 5,
+  UECL: 5,
+  TDC: 5,
+  CS: 5,
 }
 
 // ⚠️ AJOUT (26/09, constat utilisateur : "c clairement espagne angleterre
@@ -136,15 +146,31 @@ function compPriority(match) {
 // Marseille (1+2=3) devance désormais clairement Valence-Séville (1+1=2).
 const BIG_TEAMS = new Set([
   // Ligue 1
-  'Paris SG', 'Marseille', 'Lyon', 'Monaco',
+  'Paris SG',
+  'Marseille',
+  'Lyon',
+  'Monaco',
   // Premier League
-  'Man. City', 'Man. United', 'Liverpool', 'Arsenal', 'Chelsea', 'Tottenham',
+  'Man. City',
+  'Man. United',
+  'Liverpool',
+  'Arsenal',
+  'Chelsea',
+  'Tottenham',
   // La Liga
-  'Real Madrid', 'Barcelone', 'Atlético Madrid',
+  'Real Madrid',
+  'Barcelone',
+  'Atlético Madrid',
   // Bundesliga
-  'Bayern Munich', 'Dortmund', 'RB Leipzig', 'Leverkusen',
+  'Bayern Munich',
+  'Dortmund',
+  'RB Leipzig',
+  'Leverkusen',
   // Serie A
-  'Juventus', 'Inter Milan', 'Milan AC', 'Naples',
+  'Juventus',
+  'Inter Milan',
+  'Milan AC',
+  'Naples',
   // Autres clubs européens historiques (Ligue Europa/Ligue des Champions) —
   // plusieurs Coupes d'Europe/Ligues des Champions chacun, palmarès objectif.
   // Porto/PSV Eindhoven/Feyenoord ajoutés le 26/09 (demande utilisateur :
@@ -159,21 +185,47 @@ const BIG_TEAMS = new Set([
   // clubs n'ont jamais encore été rencontrés par l'app — libellé choisi par
   // cohérence avec teamNames.js, à corriger si un vrai match révèle une autre
   // forme de nom.
-  'Ajax', 'Benfica', 'Porto', 'PSV Eindhoven', 'Feyenoord',
+  'Ajax',
+  'Benfica',
+  'Porto',
+  'PSV Eindhoven',
+  'Feyenoord',
   // Coupe du monde / Euro / Ligue des Nations — vainqueurs et finalistes
   // récents, plus historiquement dominants
-  'France', 'Brésil', 'Argentine', 'Angleterre', 'Espagne', 'Allemagne',
-  'Portugal', 'Italie', 'Pays-Bas', 'Belgique', 'Croatie',
+  'France',
+  'Brésil',
+  'Argentine',
+  'Angleterre',
+  'Espagne',
+  'Allemagne',
+  'Portugal',
+  'Italie',
+  'Pays-Bas',
+  'Belgique',
+  'Croatie',
   // Copa America — grandes nations CONMEBOL. Paraguay/Pérou ajoutés le 26/09
   // (même demande que ci-dessus) : sur les 10 membres CONMEBOL, seuls 4
   // étaient listés (hors Brésil/Argentine déjà dans le groupe Mondial/Euro
   // au-dessus). Pérou (vainqueur 1975, finaliste 2011) et Paraguay (finaliste
   // à 6 reprises dont 2011) ont un palmarès continental comparable à
   // Chili/Équateur déjà présents.
-  'Uruguay', 'Colombie', 'Chili', 'Équateur', 'Paraguay', 'Pérou',
+  'Uruguay',
+  'Colombie',
+  'Chili',
+  'Équateur',
+  'Paraguay',
+  'Pérou',
   // CAN — vainqueurs/finalistes récents, meilleures nations africaines
-  'Maroc', 'Sénégal', 'Nigeria', 'Égypte', 'Algérie', 'Côte d\'Ivoire',
-  'Cameroun', 'Ghana', 'Tunisie', 'Afrique du Sud',
+  'Maroc',
+  'Sénégal',
+  'Nigeria',
+  'Égypte',
+  'Algérie',
+  "Côte d'Ivoire",
+  'Cameroun',
+  'Ghana',
+  'Tunisie',
+  'Afrique du Sud',
 ])
 
 // ⚠️ AJOUT 2e NIVEAU (constat utilisateur, 02/09 : "Toulouse et Lille sont
@@ -214,16 +266,39 @@ const BIG_TEAMS = new Set([
 // 2024-25, 1re campagne européenne depuis des décennies).
 const NOTABLE_TEAMS = new Set([
   // Ligue 1
-  'Lille', 'Lens', 'Nice', 'Rennes', 'Toulouse', 'Strasbourg', 'Brest',
+  'Lille',
+  'Lens',
+  'Nice',
+  'Rennes',
+  'Toulouse',
+  'Strasbourg',
+  'Brest',
   // Premier League
-  'Newcastle', 'Aston Villa', 'West Ham', 'Everton', 'Brighton',
+  'Newcastle',
+  'Aston Villa',
+  'West Ham',
+  'Everton',
+  'Brighton',
   // La Liga
-  'Villarreal', 'Betis', 'Athletic Bilbao', 'Valence', 'Séville',
-  'Real Sociedad', 'Girona',
+  'Villarreal',
+  'Betis',
+  'Athletic Bilbao',
+  'Valence',
+  'Séville',
+  'Real Sociedad',
+  'Girona',
   // Bundesliga
-  'Francfort', 'Stuttgart', "M'gladbach", 'Wolfsburg', 'Union Berlin',
+  'Francfort',
+  'Stuttgart',
+  "M'gladbach",
+  'Wolfsburg',
+  'Union Berlin',
   // Serie A
-  'Rome', 'Lazio', 'Atalanta', 'Fiorentina', 'Bologne',
+  'Rome',
+  'Lazio',
+  'Atalanta',
+  'Fiorentina',
+  'Bologne',
 ])
 
 // ⚠️ Teste `shortName` ET `name` (bug évité de justesse en vérifiant sur les
@@ -235,7 +310,7 @@ const NOTABLE_TEAMS = new Set([
 // de la liste selon la compétition, sans que rien ne le signale.
 function teamMatchesSet(team, set) {
   const short = translateTeam(team?.shortName || '')
-  const full  = translateTeam(team?.name || '')
+  const full = translateTeam(team?.name || '')
   return set.has(short) || set.has(full)
 }
 
@@ -252,8 +327,14 @@ function teamMatchesSet(team, set) {
 // jugement : il n'existe aucune donnée dans l'app pour mesurer ça (voir le
 // commentaire de NOTABLE_TEAMS). Tout le reste de BIG_TEAMS reste à 2.
 const ELITE_TEAMS = new Set([
-  'Real Madrid', 'Barcelone', 'Bayern Munich', 'Paris SG',
-  'Man. City', 'Liverpool', 'Arsenal', 'Chelsea',
+  'Real Madrid',
+  'Barcelone',
+  'Bayern Munich',
+  'Paris SG',
+  'Man. City',
+  'Liverpool',
+  'Arsenal',
+  'Chelsea',
 ])
 
 // Score d'affiche : 3 points par club "élite", 2 par club du 1er niveau,
@@ -267,16 +348,19 @@ const ELITE_TEAMS = new Set([
 // maintenant EN PREMIER, COMP_PRIORITY ne sert plus qu'à départager une
 // égalité de score d'affiche.
 export function bigTeamScore(match) {
-  const rank = (team) =>
-    teamMatchesSet(team, ELITE_TEAMS) ? 3
-      : teamMatchesSet(team, BIG_TEAMS) ? 2
-      : teamMatchesSet(team, NOTABLE_TEAMS) ? 1
-      : 0
+  const rank = team =>
+    teamMatchesSet(team, ELITE_TEAMS)
+      ? 3
+      : teamMatchesSet(team, BIG_TEAMS)
+        ? 2
+        : teamMatchesSet(team, NOTABLE_TEAMS)
+          ? 1
+          : 0
   return rank(match.homeTeam) + rank(match.awayTeam)
 }
 
 const UPCOMING_STATUSES = new Set(['SCHEDULED', 'TIMED'])
-const ONGOING_STATUSES  = new Set(['IN_PLAY', 'PAUSED', 'SUSPENDED'])
+const ONGOING_STATUSES = new Set(['IN_PLAY', 'PAUSED', 'SUSPENDED'])
 // Un match REPORTÉ/ANNULÉ ne doit jamais pouvoir être élu match du jour : il
 // n'aura pas lieu, la carte resterait bloquée dessus toute la journée.
 const DEAD_STATUSES = new Set(['POSTPONED', 'CANCELLED', 'SUSPENDED_INDEFINITELY'])

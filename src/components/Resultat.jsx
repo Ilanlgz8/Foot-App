@@ -8,7 +8,13 @@ import './../compHeader.css'
 // Resultat.jsx ne l'importait pas lui-même, ces classes restaient sans style
 // tant qu'on n'avait pas visité Programme au moins une fois dans la session.
 import './../match.css'
-import { COMPETITIONS, TOP_COMPETITIONS, SINGLE_MATCH_COMPS, DOMESTIC_CUPS, resolveCompFamily } from '../data/competitions'
+import {
+  COMPETITIONS,
+  TOP_COMPETITIONS,
+  SINGLE_MATCH_COMPS,
+  DOMESTIC_CUPS,
+  resolveCompFamily,
+} from '../data/competitions'
 import CompFamilyMenu from './CompFamilyMenu'
 import { formatGroupName } from '../utils/groupName'
 import { lockBodyScroll } from '../utils/scrollLock'
@@ -27,8 +33,8 @@ import { useRecentDaysMatches } from '../hooks/useTodayMatches'
 // voir accueil/ResultPanel.jsx) — alias conservé ici pour ne pas renommer
 // tous les points d'appel de ce fichier (journée/poule/GroupModal/Tous).
 import { ResultCard as MatchCard } from './ResultCard'
-import { GroupModal }    from './GroupModal'
-import { useLiveData }   from '../context/LiveProvider'
+import { GroupModal } from './GroupModal'
+import { useLiveData } from '../context/LiveProvider'
 import { getMatchState, getRecentlyFinishedMatches, clearRecentlyFinished } from '../utils/matchStateTracker'
 import { mergeScore } from '../utils/matchUtils'
 import { usePersistedState, NAV_POSITION_TTL } from '../hooks/usePersistedState'
@@ -69,9 +75,11 @@ function isSameRealMatch(m, existingMatches) {
   })
 }
 
-const fmtDate = (d) => {
-  const today = new Date(); today.setHours(0,0,0,0)
-  const date  = new Date(d); date.setHours(0,0,0,0)
+const fmtDate = d => {
+  const today = new Date()
+  today.setHours(0, 0, 0, 0)
+  const date = new Date(d)
+  date.setHours(0, 0, 0, 0)
   if (date.getTime() === today.getTime()) return `Aujourd'hui`
   return new Date(d).toLocaleDateString('fr-FR', { weekday: 'short', day: '2-digit', month: 'short' })
 }
@@ -104,7 +112,7 @@ function groupByDayAll(matches) {
 function groupByCompAll(matches) {
   const groups = {}
   matches.forEach(m => {
-    const key  = m.competition?.id ?? 'other'
+    const key = m.competition?.id ?? 'other'
     const name = m.competition?.name ?? 'Autre'
     if (!groups[key]) groups[key] = { name, matches: [] }
     groups[key].matches.push(m)
@@ -112,9 +120,9 @@ function groupByCompAll(matches) {
   return Object.values(groups).sort((a, b) => a.name.localeCompare(b.name))
 }
 function formatAllDayLabel(dateStr) {
-  const today     = new Date().toISOString().slice(0, 10)
+  const today = new Date().toISOString().slice(0, 10)
   const yesterday = new Date(Date.now() - 864e5).toISOString().slice(0, 10)
-  if (dateStr === today)     return "Aujourd'hui"
+  if (dateStr === today) return "Aujourd'hui"
   if (dateStr === yesterday) return 'Hier'
   return new Date(dateStr).toLocaleDateString('fr-FR', { weekday: 'long', day: 'numeric', month: 'long' })
 }
@@ -144,14 +152,14 @@ function TousResultsView() {
   // TTL : un JOUR mémorisé vieillit encore plus mal qu'une journée de
   // championnat — au bout de 24h il désigne forcément une date passée.
   const [currentDayStr, setCurrentDayStr] = usePersistedState('resultats_allDay', null, NAV_POSITION_TTL)
-  const foundIdx  = currentDayStr != null ? dayGroups.findIndex(([day]) => day === currentDayStr) : -1
-  const dayIndex  = foundIdx >= 0 ? foundIdx : 0
-  const dayGroup  = dayGroups[dayIndex]
-  const dayLabel  = dayGroup ? formatAllDayLabel(dayGroup[0]) : null
-  const dayMatches = useMemo(() => dayGroup ? dayGroup[1] : [], [dayGroup])
+  const foundIdx = currentDayStr != null ? dayGroups.findIndex(([day]) => day === currentDayStr) : -1
+  const dayIndex = foundIdx >= 0 ? foundIdx : 0
+  const dayGroup = dayGroups[dayIndex]
+  const dayLabel = dayGroup ? formatAllDayLabel(dayGroup[0]) : null
+  const dayMatches = useMemo(() => (dayGroup ? dayGroup[1] : []), [dayGroup])
   const canGoOlder = dayIndex < dayGroups.length - 1
   const canGoNewer = dayIndex > 0
-  const goToDayIndex = (i) => {
+  const goToDayIndex = i => {
     const g = dayGroups[i]
     if (g) setCurrentDayStr(g[0])
   }
@@ -160,22 +168,44 @@ function TousResultsView() {
   return (
     <div className="resultats__allPanel">
       <div className="resultats__nav">
-        <button className="resultats__navBtn" onClick={() => goToDayIndex(dayIndex + 1)} disabled={!canGoOlder} aria-label="Jour précédent">←</button>
+        <button
+          className="resultats__navBtn"
+          onClick={() => goToDayIndex(dayIndex + 1)}
+          disabled={!canGoOlder}
+          aria-label="Jour précédent"
+        >
+          ←
+        </button>
         <span className="resultats__navLabel">{dayLabel ?? '—'}</span>
-        <button className="resultats__navBtn" onClick={() => goToDayIndex(dayIndex - 1)} disabled={!canGoNewer} aria-label="Jour suivant">→</button>
+        <button
+          className="resultats__navBtn"
+          onClick={() => goToDayIndex(dayIndex - 1)}
+          disabled={!canGoNewer}
+          aria-label="Jour suivant"
+        >
+          →
+        </button>
       </div>
 
       <div className="resultats__titleRow">
         <div className="resultats__viewTabs">
-          <button className={'resultats__viewTab' + (view === 'chrono' ? ' resultats__viewTab--active' : '')} onClick={() => setView('chrono')}>Tous</button>
-          <button className={'resultats__viewTab' + (view === 'comp' ? ' resultats__viewTab--active' : '')} onClick={() => setView('comp')}>Par compétition</button>
+          <button
+            className={'resultats__viewTab' + (view === 'chrono' ? ' resultats__viewTab--active' : '')}
+            onClick={() => setView('chrono')}
+          >
+            Tous
+          </button>
+          <button
+            className={'resultats__viewTab' + (view === 'comp' ? ' resultats__viewTab--active' : '')}
+            onClick={() => setView('comp')}
+          >
+            Par compétition
+          </button>
         </div>
       </div>
 
       {loading && <p className="resultats__state">Chargement…</p>}
-      {!loading && dayMatches.length === 0 && (
-        <p className="resultats__state">Aucun résultat ce jour-là.</p>
-      )}
+      {!loading && dayMatches.length === 0 && <p className="resultats__state">Aucun résultat ce jour-là.</p>}
 
       {/* ⚠️ REVU (retour utilisateur : mêmes cards que le reste de la page
           Résultats, MatchCard — pas ResultHeroCard/accueil.css) : MatchCard
@@ -187,18 +217,24 @@ function TousResultsView() {
           fichier. */}
       {!loading && view === 'chrono' && dayMatches.length > 0 && (
         <div className="resultats__list">
-          {dayMatches.map(m => <MatchCard key={m.id} match={m} showComp />)}
+          {dayMatches.map(m => (
+            <MatchCard key={m.id} match={m} showComp />
+          ))}
         </div>
       )}
 
-      {!loading && view === 'comp' && compGroupsForDay.map(({ name, matches: ms }) => (
-        <div key={name} className="resultats__allGroup">
-          <p className="resultats__allGroupLabel">{name}</p>
-          <div className="resultats__list">
-            {ms.map(m => <MatchCard key={m.id} match={m} showComp />)}
+      {!loading &&
+        view === 'comp' &&
+        compGroupsForDay.map(({ name, matches: ms }) => (
+          <div key={name} className="resultats__allGroup">
+            <p className="resultats__allGroupLabel">{name}</p>
+            <div className="resultats__list">
+              {ms.map(m => (
+                <MatchCard key={m.id} match={m} showComp />
+              ))}
+            </div>
           </div>
-        </div>
-      ))}
+        ))}
     </div>
   )
 }
@@ -217,12 +253,20 @@ function Resultats() {
   // défaut jusqu'à la reprise des championnats de club fin août.
   const [pickedComp, setPickedComp] = usePersistedState('shared_selectedComp', 'FL1')
   // Migration : la Ligue 3 a été un choix du sélecteur pendant quelques minutes le 12/11 → Ligue 1.
-  useEffect(() => { if (pickedComp === 'L3' || pickedComp === 'FL2') setPickedComp('FL1') }, [pickedComp, setPickedComp])
+  useEffect(() => {
+    if (pickedComp === 'L3' || pickedComp === 'FL2') setPickedComp('FL1')
+  }, [pickedComp, setPickedComp])
   // Menu déroulant du nom (12/11) : `pickedComp` = compétition du sélecteur, `selectedComp` =
   // celle dont on affiche les résultats (Ligue 2/Ligue 3 choisies dans le menu, sinon la même).
   const [subComp, setSubComp] = usePersistedState('shared_subComp', null)
   const { family, active: famActive, dataComp: selectedComp, showingCup } = resolveCompFamily(pickedComp, subComp)
-  const setSelectedComp = useCallback(id => { setSubComp(null); setPickedComp(id) }, [setSubComp, setPickedComp])
+  const setSelectedComp = useCallback(
+    id => {
+      setSubComp(null)
+      setPickedComp(id)
+    },
+    [setSubComp, setPickedComp],
+  )
   // ⚠️ BUG CORRIGÉ (constat utilisateur : après avoir navigué sur une journée
   // passée puis cliqué sur un match puis "retour", on retombait sur la
   // journée la plus récente au lieu de celle consultée) : l'ancien
@@ -240,7 +284,7 @@ function Resultats() {
   // affichée reste la bonne.
   // TTL : voir usePersistedState.js (même raison que Match.jsx).
   const [currentRoundKey, setCurrentRoundKey] = usePersistedState('resultats_currentRoundKey', null, NAV_POSITION_TTL)
-  const [viewMode, setViewMode]         = usePersistedState('resultats_viewMode', 'journee') // 'journee' | 'poule'
+  const [viewMode, setViewMode] = usePersistedState('resultats_viewMode', 'journee') // 'journee' | 'poule'
   // ⚠️ AJOUT (demande utilisateur : onglet "Tous" — tous les résultats,
   // toutes compétitions confondues, voir TousResultsView plus haut) : 'comp'
   // = comportement actuel inchangé (parcourt UNE compétition à la fois,
@@ -249,9 +293,9 @@ function Resultats() {
   // chaque retour depuis /match/:id) pour ne pas retomber sur 'comp' à
   // chaque clic sur un résultat depuis l'onglet "Tous".
   const [mainView, setMainView] = usePersistedState('resultats_mainView', 'comp') // 'comp' | 'tous'
-  const [openedGroup, setOpenedGroup]   = useState(null)
-  const [compOpen, setCompOpen]         = useState(false)
-  const [search, setSearch]             = useState('')
+  const [openedGroup, setOpenedGroup] = useState(null)
+  const [compOpen, setCompOpen] = useState(false)
+  const [search, setSearch] = useState('')
   const searchNorm = search.trim().toLowerCase()
   // Dropdown façon cloche notifs : rendu via portail dans <body> pour échapper
   // à l'overflow:hidden de .compHeader (voir NotificationBell.jsx / Match.jsx).
@@ -267,7 +311,7 @@ function Resultats() {
   }, [compOpen])
   useEffect(() => {
     if (!compOpen) return
-    const onDown = (e) => {
+    const onDown = e => {
       if (compHeroRef.current?.contains(e.target)) return
       if (e.target.closest?.('.compHeader__pickerWrap')) return
       setCompOpen(false)
@@ -296,7 +340,11 @@ function Resultats() {
   // reste actif quel que soit le staleTime FD.org. On peut donc aligner le
   // cache FD.org sur celui de Programme sans rien perdre en réactivité.
   // Ligue 3 : onglet dans la Ligue 1 (12/11), voir Match.jsx.
-  const { matches: fdMatches, loading, error } = useMatches(selectedComp, 'FINISHED', 'desc', {
+  const {
+    matches: fdMatches,
+    loading,
+    error,
+  } = useMatches(selectedComp, 'FINISHED', 'desc', {
     staleTime: TTL.SCHEDULED,
   })
 
@@ -363,14 +411,13 @@ function Resultats() {
     const recentlyFinished = getRecentlyFinishedMatches(selectedComp)
     const recentIds = new Set(recentlyFinished.map(m => m.id))
     const bridgeSeen = new Set()
-    const bridgeSource = [
-      ...liveMatches.filter(m => m.competition?.code === selectedComp),
-      ...recentlyFinished,
-    ].filter(m => {
-      if (bridgeSeen.has(m.id)) return false
-      bridgeSeen.add(m.id)
-      return true
-    })
+    const bridgeSource = [...liveMatches.filter(m => m.competition?.code === selectedComp), ...recentlyFinished].filter(
+      m => {
+        if (bridgeSeen.has(m.id)) return false
+        bridgeSeen.add(m.id)
+        return true
+      },
+    )
     // Le match est bien repris par FD.org : plus besoin du pont longue durée.
     for (const m of fdMatches) clearRecentlyFinished(m.id)
     // ⚠️ AJOUT (constat utilisateur, 16/08 : "faut que dans résultat tu mette
@@ -390,15 +437,19 @@ function Resultats() {
     // — fenêtre de 5 jours, large mais raisonnable pour couvrir une journée
     // qui s'étale du vendredi au lundi avec un peu de marge, sans risquer de
     // capturer la journée précédente ou suivante par erreur.
-    const inferMatchday = (m) => {
+    const inferMatchday = m => {
       if (m.matchday != null) return m.matchday
       if (!m.utcDate) return null
       const mTime = new Date(m.utcDate).getTime()
-      let best = null, bestDiff = Infinity
+      let best = null,
+        bestDiff = Infinity
       for (const f of fdMatches) {
         if (f.matchday == null || !f.utcDate) continue
         const diff = Math.abs(new Date(f.utcDate).getTime() - mTime)
-        if (diff < bestDiff) { bestDiff = diff; best = f.matchday }
+        if (diff < bestDiff) {
+          bestDiff = diff
+          best = f.matchday
+        }
       }
       return bestDiff <= 5 * 24 * 60 * 60 * 1000 ? best : null
     }
@@ -411,10 +462,14 @@ function Resultats() {
       .filter(m => !isSameRealMatch(m, fdMatches))
       .filter(m => recentIds.has(m.id) || getMatchState(m.id).ft === true)
       .map(m => {
-        let lsHome = null, lsAway = null
+        let lsHome = null,
+          lsAway = null
         try {
           const ls = JSON.parse(localStorage.getItem(`foot_espn_${m.id}`) ?? 'null')
-          if (ls && ls.home != null) { lsHome = ls.home; lsAway = ls.away }
+          if (ls && ls.home != null) {
+            lsHome = ls.home
+            lsAway = ls.away
+          }
         } catch {}
         const es = espnScores[m.id]
         // Tirs au but : pour un match qu'ESPN détecte terminé AVANT que
@@ -430,20 +485,24 @@ function Resultats() {
         // direct pendant la séance de tirs au but pouvait avoir compté les tab dans le
         // score → « score 120 min + tab » cumulés (constat utilisateur, FA Cup).
         const listFinal = m.status === 'FINISHED' && m.score?.fullTime?.home != null && m.score?.fullTime?.away != null
-        const listPens  = m.score?.duration === 'PENALTY_SHOOTOUT' && m.score?.penalties?.home != null
+        const listPens = m.score?.duration === 'PENALTY_SHOOTOUT' && m.score?.penalties?.home != null
         return {
           ...m,
           matchday: inferMatchday(m),
           score: {
             ...m.score,
-            fullTime: listFinal ? m.score.fullTime : {
-              home: mergeScore(es?.home, lsHome ?? m.score?.fullTime?.home),
-              away: mergeScore(es?.away, lsAway ?? m.score?.fullTime?.away),
-            },
-            ...(wentToPens && !listPens ? {
-              duration: 'PENALTY_SHOOTOUT',
-              penalties: { home: es.homeShootout, away: es.awayShootout },
-            } : {}),
+            fullTime: listFinal
+              ? m.score.fullTime
+              : {
+                  home: mergeScore(es?.home, lsHome ?? m.score?.fullTime?.home),
+                  away: mergeScore(es?.away, lsAway ?? m.score?.fullTime?.away),
+                },
+            ...(wentToPens && !listPens
+              ? {
+                  duration: 'PENALTY_SHOOTOUT',
+                  penalties: { home: es.homeShootout, away: es.awayShootout },
+                }
+              : {}),
           },
           status: 'FINISHED',
         }
@@ -460,8 +519,8 @@ function Resultats() {
   // le championnat, et un nouvel onglet dédié (viewMode==='cup') montre la
   // coupe avec la même présentation (liste par journée/tour).
   const hasCup = !!DOMESTIC_CUPS[selectedComp]
-  const leagueOnlyMatches = useMemo(() => hasCup ? matches.filter(m => !m.isCup) : matches, [matches, hasCup])
-  const cupOnlyMatches    = useMemo(() => hasCup ? matches.filter(m => m.isCup) : [], [matches, hasCup])
+  const leagueOnlyMatches = useMemo(() => (hasCup ? matches.filter(m => !m.isCup) : matches), [matches, hasCup])
+  const cupOnlyMatches = useMemo(() => (hasCup ? matches.filter(m => m.isCup) : []), [matches, hasCup])
   const showingCupList = hasCup && showingCup
   // 'poule' reste exclusif à isWC (WC/EC n'ont jamais de coupe nationale,
   // voir DOMESTIC_CUPS) — 'journee' et 'cup' partagent le même rendu liste
@@ -469,22 +528,26 @@ function Resultats() {
   // matchs différents.
   // Liste par journée partout, sauf la vue « Par poule » de la CdM/Euro (les anciens choix
   // 'cup'/'l3' mémorisés avant le menu du nom ne doivent plus rien masquer).
-  const inListView    = !((selectedComp === 'WC' || selectedComp === 'EC') && viewMode === 'poule')
+  const inListView = !((selectedComp === 'WC' || selectedComp === 'EC') && viewMode === 'poule')
   const activeMatches = showingCupList ? cupOnlyMatches : leagueOnlyMatches
 
   const grouped = useMemo(() => groupRounds(activeMatches, 'desc'), [activeMatches])
 
   const currentComp = COMPETITIONS.find(c => c.id === pickedComp)
   // WC ET Euro : même vue "poules" par groupes (voir même commentaire dans Match.jsx)
-  const isWC        = selectedComp === 'WC' || selectedComp === 'EC'
+  const isWC = selectedComp === 'WC' || selectedComp === 'EC'
 
   // Groupes WC détectés
   const wcGroups = useMemo(() => {
     if (!isWC) return []
-    const seen = new Set(); const groups = []
+    const seen = new Set()
+    const groups = []
     for (const m of matches) {
       const g = m.group ?? null
-      if (g && g.startsWith('GROUP_') && !seen.has(g)) { seen.add(g); groups.push(g) }
+      if (g && g.startsWith('GROUP_') && !seen.has(g)) {
+        seen.add(g)
+        groups.push(g)
+      }
     }
     return groups.sort()
   }, [matches, isWC])
@@ -501,11 +564,18 @@ function Resultats() {
   }, [matches, wcGroups])
 
   // Équipes d'un groupe
-  const groupTeams = (gMatches) => {
-    const seen = new Set(); const teams = []
+  const groupTeams = gMatches => {
+    const seen = new Set()
+    const teams = []
     for (const m of gMatches) {
-      if (!seen.has(m.homeTeam.id)) { seen.add(m.homeTeam.id); teams.push(m.homeTeam) }
-      if (!seen.has(m.awayTeam.id)) { seen.add(m.awayTeam.id); teams.push(m.awayTeam) }
+      if (!seen.has(m.homeTeam.id)) {
+        seen.add(m.homeTeam.id)
+        teams.push(m.homeTeam)
+      }
+      if (!seen.has(m.awayTeam.id)) {
+        seen.add(m.awayTeam.id)
+        teams.push(m.awayTeam)
+      }
     }
     return teams
   }
@@ -518,9 +588,9 @@ function Resultats() {
   // disparu, changement de compétition) → 0, la journée la plus récente.
   const foundIndex = currentRoundKey != null ? grouped.findIndex(g => g.key === currentRoundKey) : -1
   const currentIndex = foundIndex >= 0 ? foundIndex : 0
-  const currentGroup    = grouped[currentIndex]
+  const currentGroup = grouped[currentIndex]
   const currentRoundLabel = currentGroup?.label ?? ''
-  const currentMatches  = currentGroup?.matches ?? []
+  const currentMatches = currentGroup?.matches ?? []
   // ⚠️ AJOUT (demande utilisateur : la date par match a été retirée des
   // cards — "Terminé" prend sa place, voir MatchCard plus bas — donc plus
   // aucune date visible nulle part). Affichée à côté du libellé du round à
@@ -532,15 +602,13 @@ function Resultats() {
   // pas afficher deux fois la même info.
   const currentRoundDate = useMemo(() => {
     if (!currentGroup || currentGroup.key?.startsWith('day-')) return null
-    const times = currentGroup.matches
-      .map(m => new Date(m.utcDate).getTime())
-      .filter(t => !Number.isNaN(t))
+    const times = currentGroup.matches.map(m => new Date(m.utcDate).getTime()).filter(t => !Number.isNaN(t))
     if (times.length === 0) return null
     return fmtDate(Math.min(...times))
   }, [currentGroup])
   // Navigue vers un index donné en persistant la CLÉ du round visé (pas
   // l'index lui-même — voir commentaire plus haut).
-  const goToRoundIndex = (i) => {
+  const goToRoundIndex = i => {
     const g = grouped[i]
     if (g) setCurrentRoundKey(g.key)
   }
@@ -549,18 +617,21 @@ function Resultats() {
   // useCallback avec [searchNorm] : référence stable tant que la recherche ne
   // change pas (la fonction ne dépend réellement que de ça), utilisable sans
   // risque dans les deux useMemo ci-dessous (pas d'invalidation à chaque render).
-  const matchesTeamSearch = useCallback((team) => {
-    if (!searchNorm) return true
-    const translated = translateTeam(team?.shortName || team?.name || '').toLowerCase()
-    const raw         = (team?.name ?? '').toLowerCase()
-    return translated.includes(searchNorm) || raw.includes(searchNorm)
-  }, [searchNorm])
+  const matchesTeamSearch = useCallback(
+    team => {
+      if (!searchNorm) return true
+      const translated = translateTeam(team?.shortName || team?.name || '').toLowerCase()
+      const raw = (team?.name ?? '').toLowerCase()
+      return translated.includes(searchNorm) || raw.includes(searchNorm)
+    },
+    [searchNorm],
+  )
   // En recherche, on ignore le découpage par journée : on cherche sur
   // TOUS les résultats de la compétition (sinon une équipe absente de la
   // journée affichée semblerait n'avoir aucun résultat).
   const filteredMatches = useMemo(
     () => activeMatches.filter(m => matchesTeamSearch(m.homeTeam) || matchesTeamSearch(m.awayTeam)),
-    [activeMatches, matchesTeamSearch]
+    [activeMatches, matchesTeamSearch],
   )
   const filteredWcGroups = useMemo(() => {
     if (!searchNorm) return wcGroups
@@ -573,18 +644,31 @@ function Resultats() {
       <div className="resultats__backdrop resultats__backdrop--two" />
 
       <div className="resultats__layout">
-
         {/* ── Mobile : header compétition vedette (Option B) ── */}
         <div className={`compHeader${compOpen ? ' compHeader--open' : ''}`}>
           <div className="compHeader__hero" ref={compHeroRef} onClick={() => setCompOpen(o => !o)}>
             {(famActive?.emblem ?? currentComp?.emblem) && (
-              <img src={famActive?.emblem ?? currentComp.emblem} alt="" className="compHeader__logo"
-                onError={e => e.currentTarget.style.display = 'none'} />
+              <img
+                src={famActive?.emblem ?? currentComp.emblem}
+                alt=""
+                className="compHeader__logo"
+                onError={e => (e.currentTarget.style.display = 'none')}
+              />
             )}
             <div className="compHeader__info">
-              {family.length > 0
-                ? <CompFamilyMenu family={family} active={famActive} onPick={k => { setSubComp(k); setCurrentRoundKey(null) }} fallbackName={currentComp?.name} />
-                : <span className="compHeader__name">{currentComp?.name}</span>}
+              {family.length > 0 ? (
+                <CompFamilyMenu
+                  family={family}
+                  active={famActive}
+                  onPick={k => {
+                    setSubComp(k)
+                    setCurrentRoundKey(null)
+                  }}
+                  fallbackName={currentComp?.name}
+                />
+              ) : (
+                <span className="compHeader__name">{currentComp?.name}</span>
+              )}
             </div>
             <div className="compHeader__btnGroup">
               {/* ⚠️ AJOUT (demande utilisateur : bouton "Tous" collé au
@@ -594,7 +678,10 @@ function Resultats() {
                   clic ouvrirait AUSSI le picker en plus de basculer la vue. */}
               <button
                 className={'compHeader__btn' + (mainView === 'tous' ? ' compHeader__btn--active' : '')}
-                onClick={e => { e.stopPropagation(); setMainView(v => v === 'tous' ? 'comp' : 'tous') }}
+                onClick={e => {
+                  e.stopPropagation()
+                  setMainView(v => (v === 'tous' ? 'comp' : 'tous'))
+                }}
               >
                 Tous
               </button>
@@ -608,27 +695,39 @@ function Resultats() {
               <span key={c.id} className={`compHeader__dot${c.id === pickedComp ? ' compHeader__dot--active' : ''}`} />
             ))}
           </div>
-          {compAnchor && createPortal(
-            <div
-              className={`compHeader__pickerWrap${compOpen ? ' compHeader__pickerWrap--open' : ''}`}
-              style={{ top: compAnchor.top, left: compAnchor.left, width: compAnchor.width }}
-            >
-              <div className="compHeader__picker">
-                {SWITCHER_COMPETITIONS.map(comp => (
-                  <button
-                    key={comp.id}
-                    className={`compHeader__item${comp.id === pickedComp ? ' compHeader__item--active' : ''}`}
-                    onClick={() => { setSelectedComp(comp.id); setCurrentRoundKey(null); setViewMode('journee'); setOpenedGroup(null); setCompOpen(false); setMainView('comp') }}
-                  >
-                    <img src={comp.emblem} alt="" className="compHeader__itemLogo"
-                      onError={e => e.currentTarget.style.display = 'none'} />
-                    <span className="compHeader__itemName">{comp.name}</span>
-                  </button>
-                ))}
-              </div>
-            </div>,
-            document.body
-          )}
+          {compAnchor &&
+            createPortal(
+              <div
+                className={`compHeader__pickerWrap${compOpen ? ' compHeader__pickerWrap--open' : ''}`}
+                style={{ top: compAnchor.top, left: compAnchor.left, width: compAnchor.width }}
+              >
+                <div className="compHeader__picker">
+                  {SWITCHER_COMPETITIONS.map(comp => (
+                    <button
+                      key={comp.id}
+                      className={`compHeader__item${comp.id === pickedComp ? ' compHeader__item--active' : ''}`}
+                      onClick={() => {
+                        setSelectedComp(comp.id)
+                        setCurrentRoundKey(null)
+                        setViewMode('journee')
+                        setOpenedGroup(null)
+                        setCompOpen(false)
+                        setMainView('comp')
+                      }}
+                    >
+                      <img
+                        src={comp.emblem}
+                        alt=""
+                        className="compHeader__itemLogo"
+                        onError={e => (e.currentTarget.style.display = 'none')}
+                      />
+                      <span className="compHeader__itemName">{comp.name}</span>
+                    </button>
+                  ))}
+                </div>
+              </div>,
+              document.body,
+            )}
         </div>
 
         {/* ── Desktop : sidebar liste ── */}
@@ -643,22 +742,34 @@ function Resultats() {
                 championnat revient à la navigation habituelle. */}
             <button
               className={'resultats__allBtn' + (mainView === 'tous' ? ' resultats__allBtn--active' : '')}
-              onClick={() => setMainView(v => v === 'tous' ? 'comp' : 'tous')}
+              onClick={() => setMainView(v => (v === 'tous' ? 'comp' : 'tous'))}
             >
               Tous
             </button>
           </div>
           <nav className="resultats__sidebarNav">
             {SWITCHER_COMPETITIONS.map(comp => (
-              <button key={comp.id}
-                onClick={() => { setSelectedComp(comp.id); setCurrentRoundKey(null); setViewMode('journee'); setOpenedGroup(null); setMainView('comp') }}
+              <button
+                key={comp.id}
+                onClick={() => {
+                  setSelectedComp(comp.id)
+                  setCurrentRoundKey(null)
+                  setViewMode('journee')
+                  setOpenedGroup(null)
+                  setMainView('comp')
+                }}
                 className={`resultats__sidebarItem ${pickedComp === comp.id ? 'resultats__sidebarItem--active' : ''}`}
               >
-                <img src={comp.emblem} alt=""
+                <img
+                  src={comp.emblem}
+                  alt=""
                   className="resultats__competitionLogo resultats__competitionLogo--sidebar"
-                  onError={e => e.currentTarget.style.display = 'none'} />
+                  onError={e => (e.currentTarget.style.display = 'none')}
+                />
                 <span className="resultats__sidebarName resultats__sidebarName--full">{comp.name}</span>
-                <span className="resultats__sidebarName resultats__sidebarName--short">{comp.shortName ?? comp.name}</span>
+                <span className="resultats__sidebarName resultats__sidebarName--short">
+                  {comp.shortName ?? comp.name}
+                </span>
                 {pickedComp === comp.id && <span className="resultats__sidebarDot" />}
               </button>
             ))}
@@ -667,11 +778,19 @@ function Resultats() {
 
         {/* Contenu */}
         <main className="resultats__main">
-
           <div className="resultats__header">
             {family.length > 0 && mainView === 'comp' && (
               <div className="compFamily__desktopOnly">
-                <CompFamilyMenu family={family} active={famActive} onPick={k => { setSubComp(k); setCurrentRoundKey(null) }} fallbackName={currentComp?.name} variant="desktop" />
+                <CompFamilyMenu
+                  family={family}
+                  active={famActive}
+                  onPick={k => {
+                    setSubComp(k)
+                    setCurrentRoundKey(null)
+                  }}
+                  fallbackName={currentComp?.name}
+                  variant="desktop"
+                />
               </div>
             )}
             <h1 className="resultats__kicker">{showingCupList ? DOMESTIC_CUPS[selectedComp]?.name : 'Résultats'}</h1>
@@ -679,8 +798,18 @@ function Resultats() {
               <div className="resultats__titleRow">
                 {isWC && wcGroups.length > 0 && (
                   <div className="resultats__viewTabs">
-                    <button className={'resultats__viewTab' + (viewMode === 'journee' ? ' resultats__viewTab--active' : '')} onClick={() => setViewMode('journee')}>Par journée</button>
-                    <button className={'resultats__viewTab' + (viewMode === 'poule' ? ' resultats__viewTab--active' : '')} onClick={() => setViewMode('poule')}>Par poule</button>
+                    <button
+                      className={'resultats__viewTab' + (viewMode === 'journee' ? ' resultats__viewTab--active' : '')}
+                      onClick={() => setViewMode('journee')}
+                    >
+                      Par journée
+                    </button>
+                    <button
+                      className={'resultats__viewTab' + (viewMode === 'poule' ? ' resultats__viewTab--active' : '')}
+                      onClick={() => setViewMode('poule')}
+                    >
+                      Par poule
+                    </button>
                   </div>
                 )}
               </div>
@@ -693,126 +822,178 @@ function Resultats() {
           {mainView === 'tous' && <TousResultsView />}
 
           {mainView === 'comp' && (
-          <>
-          {/* Recherche équipe — filtre côté client */}
-          <div className="resultats__searchWrap">
-            <input
-              type="text"
-              className="resultats__searchInput"
-              placeholder="Rechercher une équipe…"
-              value={search}
-              onChange={e => setSearch(e.target.value)}
-            />
-            {search && (
-              <button className="resultats__searchClear" onClick={() => setSearch('')} aria-label="Effacer la recherche">✕</button>
-            )}
-          </div>
+            <>
+              {/* Recherche équipe — filtre côté client */}
+              <div className="resultats__searchWrap">
+                <input
+                  type="text"
+                  className="resultats__searchInput"
+                  placeholder="Rechercher une équipe…"
+                  value={search}
+                  onChange={e => setSearch(e.target.value)}
+                />
+                {search && (
+                  <button
+                    className="resultats__searchClear"
+                    onClick={() => setSearch('')}
+                    aria-label="Effacer la recherche"
+                  >
+                    ✕
+                  </button>
+                )}
+              </div>
 
-          {loading && (
-            <div className="resultats__list">
-              {Array.from({ length: 6 }).map((_, i) => (
-                <div key={i} className="resultats__card" style={{ pointerEvents: 'none' }}>
-                  <div style={{ display:'flex', alignItems:'center', gap:'0.7rem', justifyContent:'flex-end' }}>
-                    <div className="sk" style={{ width:'5rem', height:'0.85rem' }} />
-                    <div className="sk" style={{ width:'2.6rem', height:'2.6rem', borderRadius:'50%' }} />
-                  </div>
-                  <div style={{ display:'flex', flexDirection:'column', alignItems:'center', gap:'0.35rem' }}>
-                    <div className="sk" style={{ width:'1rem', height:'0.6rem' }} />
-                    <div className="sk" style={{ width:'3.5rem', height:'1.4rem' }} />
-                    <div className="sk" style={{ width:'1.2rem', height:'0.5rem' }} />
-                  </div>
-                  <div style={{ display:'flex', alignItems:'center', gap:'0.7rem' }}>
-                    <div className="sk" style={{ width:'2.6rem', height:'2.6rem', borderRadius:'50%' }} />
-                    <div className="sk" style={{ width:'5rem', height:'0.85rem' }} />
-                  </div>
+              {loading && (
+                <div className="resultats__list">
+                  {Array.from({ length: 6 }).map((_, i) => (
+                    <div key={i} className="resultats__card" style={{ pointerEvents: 'none' }}>
+                      <div style={{ display: 'flex', alignItems: 'center', gap: '0.7rem', justifyContent: 'flex-end' }}>
+                        <div className="sk" style={{ width: '5rem', height: '0.85rem' }} />
+                        <div className="sk" style={{ width: '2.6rem', height: '2.6rem', borderRadius: '50%' }} />
+                      </div>
+                      <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: '0.35rem' }}>
+                        <div className="sk" style={{ width: '1rem', height: '0.6rem' }} />
+                        <div className="sk" style={{ width: '3.5rem', height: '1.4rem' }} />
+                        <div className="sk" style={{ width: '1.2rem', height: '0.5rem' }} />
+                      </div>
+                      <div style={{ display: 'flex', alignItems: 'center', gap: '0.7rem' }}>
+                        <div className="sk" style={{ width: '2.6rem', height: '2.6rem', borderRadius: '50%' }} />
+                        <div className="sk" style={{ width: '5rem', height: '0.85rem' }} />
+                      </div>
+                    </div>
+                  ))}
                 </div>
-              ))}
-            </div>
-          )}
+              )}
 
-          {/* ⚠️ AJOUT `matches.length === 0` (25/07, même bug que Programme —
+              {/* ⚠️ AJOUT `matches.length === 0` (25/07, même bug que Programme —
               Match.jsx — voir son commentaire détaillé) : une revalidation en
               arrière-plan peut échouer (429 transitoire, budget global) alors
               qu'on a déjà des résultats valides à l'écran — ne plus jamais
               remplacer un affichage valide par une erreur. */}
-          {error && matches.length === 0 && <p className="resultats__state resultats__state--error">{error}</p>}
+              {error && matches.length === 0 && <p className="resultats__state resultats__state--error">{error}</p>}
 
-          {/* Vue par journée (championnat OU coupe nationale, voir inListView) */}
-          {!loading && inListView && grouped.length > 0 && (
-            searchNorm ? (
-              filteredMatches.length === 0 ? (
-                <p className="resultats__state">Aucun résultat ne correspond à « {search} ».</p>
-              ) : (
-                <div className="resultats__list">
-                  {filteredMatches.map(match => <MatchCard key={match.id} match={match} />)}
-                </div>
-              )
-            ) : (
-              <>
-                <div className="resultats__nav">
-                  <button className="resultats__navBtn" onClick={() => goToRoundIndex(currentIndex + 1)} disabled={currentIndex >= total - 1}>←</button>
-                  <span className="resultats__navLabel">
-                    {currentRoundLabel}
-                    {currentRoundDate && <span className="resultats__navLabelDate"> · {currentRoundDate}</span>}
-                  </span>
-                  <button className="resultats__navBtn" onClick={() => goToRoundIndex(currentIndex - 1)} disabled={currentIndex <= 0}>→</button>
-                </div>
-                <div className="resultats__list">
-                  {currentMatches.map(match => <MatchCard key={match.id} match={match} />)}
-                </div>
-              </>
-            )
-          )}
-
-          {/* Vue par poule — board de cartes comme dans Programme */}
-          {!loading && !error && viewMode === 'poule' && wcGroups.length > 0 && searchNorm && filteredWcGroups.length === 0 && (
-            <p className="resultats__state">Aucune équipe ne correspond à « {search} ».</p>
-          )}
-          {!loading && viewMode === 'poule' && wcGroups.length > 0 && (
-            <div className="matchs__wcBoard">
-              {filteredWcGroups.map(g => {
-                const gMatches = matchesByGroup.get(g) ?? []
-                const teams    = groupTeams(gMatches)
-                const letter   = g.replace('GROUP_', '')
-                return (
-                  <button key={g} className="matchs__wcGroupCard" onClick={() => setOpenedGroup(g)}>
-                    <div className="matchs__wcGroupCard__top">
-                      <span className="matchs__wcGroupCard__label">Groupe</span>
-                      <span className="matchs__wcGroupCard__name">{letter}</span>
-                    </div>
-                    <ul className="matchs__wcGroupCard__teams">
-                      {teams.map(t => (
-                        <li key={t.id} className="matchs__wcGroupCard__team">
-                          {t.crest
-                            ? <div className="matchs__wcGroupCard__crestWrap" data-crest="country"><img src={t.crest} alt="" className="matchs__wcGroupCard__crest" data-team={t.name} onError={e => e.currentTarget.style.display='none'} /></div>
-                            : <span className="matchs__wcGroupCard__crestFallback">{(t.shortName || t.name)?.[0]}</span>}
-                          <span className="matchs__wcGroupCard__teamName">{translateTeam(t.shortName || t.name)}</span>
-                        </li>
+              {/* Vue par journée (championnat OU coupe nationale, voir inListView) */}
+              {!loading &&
+                inListView &&
+                grouped.length > 0 &&
+                (searchNorm ? (
+                  filteredMatches.length === 0 ? (
+                    <p className="resultats__state">Aucun résultat ne correspond à « {search} ».</p>
+                  ) : (
+                    <div className="resultats__list">
+                      {filteredMatches.map(match => (
+                        <MatchCard key={match.id} match={match} />
                       ))}
-                    </ul>
-                    <div className="matchs__wcGroupCard__footer">
-                      <span>{gMatches.length} résultat{gMatches.length !== 1 ? 's' : ''}</span>
-                      <span className="matchs__wcGroupCard__cta">Voir →</span>
                     </div>
-                  </button>
-                )
-              })}
-            </div>
-          )}
+                  )
+                ) : (
+                  <>
+                    <div className="resultats__nav">
+                      <button
+                        className="resultats__navBtn"
+                        onClick={() => goToRoundIndex(currentIndex + 1)}
+                        disabled={currentIndex >= total - 1}
+                      >
+                        ←
+                      </button>
+                      <span className="resultats__navLabel">
+                        {currentRoundLabel}
+                        {currentRoundDate && <span className="resultats__navLabelDate"> · {currentRoundDate}</span>}
+                      </span>
+                      <button
+                        className="resultats__navBtn"
+                        onClick={() => goToRoundIndex(currentIndex - 1)}
+                        disabled={currentIndex <= 0}
+                      >
+                        →
+                      </button>
+                    </div>
+                    <div className="resultats__list">
+                      {currentMatches.map(match => (
+                        <MatchCard key={match.id} match={match} />
+                      ))}
+                    </div>
+                  </>
+                ))}
 
-          {!loading && !error && activeMatches.length === 0 && (
-            <p className="resultats__state">
-              {famActive && famActive.kind === 'comp' && famActive.id !== pickedComp ? `Aucun résultat de ${famActive.name} pour le moment.` : showingCupList ? `Aucun résultat de ${DOMESTIC_CUPS[selectedComp]?.name} pour le moment.` : 'Aucun résultat disponible.'}
-              {/* 12/11 (constat utilisateur : aucun résultat de Coupe de France alors que des matchs
+              {/* Vue par poule — board de cartes comme dans Programme */}
+              {!loading &&
+                !error &&
+                viewMode === 'poule' &&
+                wcGroups.length > 0 &&
+                searchNorm &&
+                filteredWcGroups.length === 0 && (
+                  <p className="resultats__state">Aucune équipe ne correspond à « {search} ».</p>
+                )}
+              {!loading && viewMode === 'poule' && wcGroups.length > 0 && (
+                <div className="matchs__wcBoard">
+                  {filteredWcGroups.map(g => {
+                    const gMatches = matchesByGroup.get(g) ?? []
+                    const teams = groupTeams(gMatches)
+                    const letter = g.replace('GROUP_', '')
+                    return (
+                      <button key={g} className="matchs__wcGroupCard" onClick={() => setOpenedGroup(g)}>
+                        <div className="matchs__wcGroupCard__top">
+                          <span className="matchs__wcGroupCard__label">Groupe</span>
+                          <span className="matchs__wcGroupCard__name">{letter}</span>
+                        </div>
+                        <ul className="matchs__wcGroupCard__teams">
+                          {teams.map(t => (
+                            <li key={t.id} className="matchs__wcGroupCard__team">
+                              {t.crest ? (
+                                <div className="matchs__wcGroupCard__crestWrap" data-crest="country">
+                                  <img
+                                    src={t.crest}
+                                    alt=""
+                                    className="matchs__wcGroupCard__crest"
+                                    data-team={t.name}
+                                    onError={e => (e.currentTarget.style.display = 'none')}
+                                  />
+                                </div>
+                              ) : (
+                                <span className="matchs__wcGroupCard__crestFallback">
+                                  {(t.shortName || t.name)?.[0]}
+                                </span>
+                              )}
+                              <span className="matchs__wcGroupCard__teamName">
+                                {translateTeam(t.shortName || t.name)}
+                              </span>
+                            </li>
+                          ))}
+                        </ul>
+                        <div className="matchs__wcGroupCard__footer">
+                          <span>
+                            {gMatches.length} résultat{gMatches.length !== 1 ? 's' : ''}
+                          </span>
+                          <span className="matchs__wcGroupCard__cta">Voir →</span>
+                        </div>
+                      </button>
+                    )
+                  })}
+                </div>
+              )}
+
+              {!loading && !error && activeMatches.length === 0 && (
+                <p className="resultats__state">
+                  {famActive && famActive.kind === 'comp' && famActive.id !== pickedComp
+                    ? `Aucun résultat de ${famActive.name} pour le moment.`
+                    : showingCupList
+                      ? `Aucun résultat de ${DOMESTIC_CUPS[selectedComp]?.name} pour le moment.`
+                      : 'Aucun résultat disponible.'}
+                  {/* 12/11 (constat utilisateur : aucun résultat de Coupe de France alors que des matchs
                   ont eu lieu) : vérifié, ESPN publie le calendrier des tours régionaux (7e tour) mais
                   JAMAIS leurs scores (matchs restés « à venir ») ; les scores n'arrivent qu'à partir
                   des 32es de finale (décembre), comme la saison dernière. */}
-              {showingCupList && selectedComp === 'FL1' && (
-                <span style={{ display: 'block', marginTop: 6 }} className="resultats__stateNote"> Les scores des premiers tours ne sont pas publiés par notre source : ils apparaîtront à partir des 32es de finale.</span>
+                  {showingCupList && selectedComp === 'FL1' && (
+                    <span style={{ display: 'block', marginTop: 6 }} className="resultats__stateNote">
+                      {' '}
+                      Les scores des premiers tours ne sont pas publiés par notre source : ils apparaîtront à partir des
+                      32es de finale.
+                    </span>
+                  )}
+                </p>
               )}
-            </p>
-          )}
-          </>
+            </>
           )}
         </main>
       </div>
@@ -821,14 +1002,12 @@ function Resultats() {
       {openedGroup && (
         <GroupModal
           title={formatGroupName(openedGroup)}
-          matches={(matchesByGroup.get(openedGroup) ?? [])
-            .sort((a, b) => new Date(b.utcDate) - new Date(a.utcDate))}
+          matches={(matchesByGroup.get(openedGroup) ?? []).sort((a, b) => new Date(b.utcDate) - new Date(a.utcDate))}
           renderMatch={m => <MatchCard key={m.id} match={m} />}
           emptyMessage="Aucun résultat."
           onClose={() => setOpenedGroup(null)}
         />
       )}
-
     </section>
   )
 }

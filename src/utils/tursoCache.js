@@ -72,7 +72,6 @@ export function isTursoConfigured() {
   return Boolean(process.env.TURSO_DATABASE_URL && process.env.TURSO_AUTH_TOKEN)
 }
 
-
 // ── Lecture de l'état du Worker Cloudflare (01/10) ──────────────────────────
 // cf-worker/src/tursoKv.js (migration du cron Cloudflare vers Turso, voir son
 // commentaire d'en-tête) écrit dans worker_kv/worker_queue — MÊME base Turso

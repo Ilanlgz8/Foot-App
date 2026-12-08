@@ -9,7 +9,7 @@
 export async function requestNotificationPermission() {
   if (typeof Notification === 'undefined') return false
   if (Notification.permission === 'granted') return true
-  if (Notification.permission === 'denied')  return false
+  if (Notification.permission === 'denied') return false
   try {
     const result = await Notification.requestPermission()
     return result === 'granted'

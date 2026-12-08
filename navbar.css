@@ -26,7 +26,7 @@
 
 .sfHeader__inner {
   display: grid;
-  grid-template-columns: 1fr auto 1fr;   /* date | brand centré | cloche */
+  grid-template-columns: 1fr auto 1fr; /* date | brand centré | cloche */
   align-items: center;
   gap: 12px;
   max-width: 1100px;
@@ -90,9 +90,13 @@
   line-height: 1;
 }
 /* Retour utilisateur : rouge plus vif que --sf-red-light (trop pâle/rosé) */
-.sfHeader__brand span { color: var(--sf-red); }
+.sfHeader__brand span {
+  color: var(--sf-red);
+}
 
-.sfHeader__nav { display: none; }   /* liens desktop uniquement */
+.sfHeader__nav {
+  display: none;
+} /* liens desktop uniquement */
 
 .sfHeader__right {
   display: flex;
@@ -102,7 +106,9 @@
 }
 
 /* Bouton DIRECT — desktop uniquement */
-.sfLiveBtn { display: none; }
+.sfLiveBtn {
+  display: none;
+}
 
 /* Bouton "Fiche équipe" (/equipe, 28/10) — même gabarit que .notif-bell
    (notificationBell.css) pour rester visuellement cohérent dans le même
@@ -122,7 +128,10 @@
   border-radius: 50%;
   color: rgba(255, 255, 255, 0.6);
   text-decoration: none;
-  transition: color 0.2s ease, background 0.2s ease, transform 0.15s ease;
+  transition:
+    color 0.2s ease,
+    background 0.2s ease,
+    transform 0.15s ease;
   flex-shrink: 0;
 }
 /* 28/10 — "trop petit, on voit à peine" (round 2) puis "soit un peu plus
@@ -130,14 +139,21 @@
    passage à 2.4rem/1.5rem) : bouton + icône agrandis une 2e fois (2.4rem→
    2.7rem / 1.5rem→1.8rem) et opacité par défaut remontée (0.55→0.6, voir
    TeamSearchIcon pour l'épaississement du tracé lui-même). */
-.teamSearchBtn svg { width: 1.8rem; height: 1.8rem; }
+.teamSearchBtn svg {
+  width: 1.8rem;
+  height: 1.8rem;
+}
 .teamSearchBtn:hover {
   color: rgba(255, 255, 255, 0.85);
   background: rgba(255, 255, 255, 0.08);
   transform: scale(1.1);
 }
-.teamSearchBtn:active { transform: scale(0.95); }
-.teamSearchBtn--active { color: var(--sf-red); }
+.teamSearchBtn:active {
+  transform: scale(0.95);
+}
+.teamSearchBtn--active {
+  color: var(--sf-red);
+}
 
 /* ───────────────────── BOTTOM TAB BAR (mobile) ───────────────── */
 /* ⚠️ `position: fixed` ABANDONNÉ ENTIÈREMENT (14/09, 14e signalement de la
@@ -310,9 +326,13 @@
      `position: fixed` sur le viewport, abandonné le 14/09 — voir plus haut).
      `transition` uniquement sur transform/opacity (pas sur `background`/
      `backdrop-filter`, jamais retouchés ici). */
-  transition: transform 0.22s ease, opacity 0.22s ease;
+  transition:
+    transform 0.22s ease,
+    opacity 0.22s ease;
 }
-.sfTabbar > * { pointer-events: auto; }
+.sfTabbar > * {
+  pointer-events: auto;
+}
 
 .sfTabbar--hidden {
   /* 130% plutôt que 100% : couvre aussi la marge basse + l'ombre portée, qui
@@ -339,11 +359,20 @@
   transition: color 0.2s;
   -webkit-tap-highlight-color: transparent;
 }
-.sfTab svg { width: 22px; height: 22px; }
-.sfTab__icFill { display: none; }
+.sfTab svg {
+  width: 22px;
+  height: 22px;
+}
+.sfTab__icFill {
+  display: none;
+}
 
-.sfTab--active { color: var(--sf-text); }
-.sfTab--active .sfTab__icLine { display: none; }
+.sfTab--active {
+  color: var(--sf-text);
+}
+.sfTab--active .sfTab__icLine {
+  display: none;
+}
 .sfTab--active .sfTab__icFill {
   display: block;
   color: var(--sf-red);
@@ -359,7 +388,9 @@
   background: var(--sf-red);
 }
 
-.sfTab__label { line-height: 1; }
+.sfTab__label {
+  line-height: 1;
+}
 
 /* ── Orb LIVE central ── */
 .sfTabLive {
@@ -376,7 +407,9 @@
   text-decoration: none;
   -webkit-tap-highlight-color: transparent;
 }
-.sfTabLive--active { color: var(--sf-text); }
+.sfTabLive--active {
+  color: var(--sf-text);
+}
 
 .sfTabLive__orb {
   width: 56px;
@@ -389,7 +422,9 @@
   background: radial-gradient(circle at 50% 35%, #2a0e13, #120406);
   transition: transform 0.2s;
 }
-.sfTabLive:active .sfTabLive__orb { transform: scale(0.94); }
+.sfTabLive:active .sfTabLive__orb {
+  transform: scale(0.94);
+}
 
 /* Emoji ballon */
 .sfTabLive__ball {
@@ -403,7 +438,11 @@
 .sfTabLive--hasLive .sfTabLive__ball {
   animation: sfBallRoll 4s linear infinite;
 }
-@keyframes sfBallRoll { to { transform: rotate(360deg); } }
+@keyframes sfBallRoll {
+  to {
+    transform: rotate(360deg);
+  }
+}
 
 /* Anneau néon — gris discret au repos */
 .sfTabLive__orb::before {
@@ -432,7 +471,8 @@
   animation: sfNeonHalo 3s ease-out infinite;
 }
 @keyframes sfNeonBreath {
-  0%, 100% {
+  0%,
+  100% {
     box-shadow:
       0 0 8px var(--sf-live),
       0 0 16px rgba(var(--sf-live-rgb), 0.6),
@@ -446,8 +486,12 @@
   }
 }
 @keyframes sfNeonHalo {
-  0%   { box-shadow: 0 0 0 0 rgba(var(--sf-live-rgb), 0.7); }
-  100% { box-shadow: 0 0 0 14px rgba(var(--sf-live-rgb), 0); }
+  0% {
+    box-shadow: 0 0 0 0 rgba(var(--sf-live-rgb), 0.7);
+  }
+  100% {
+    box-shadow: 0 0 0 14px rgba(var(--sf-live-rgb), 0);
+  }
 }
 
 /* Badge nombre de matchs live — blanc/rouge vif (lisible sur l'orb rouge).
@@ -493,15 +537,22 @@
 
 /* ─────────────────────────── DESKTOP ─────────────────────────── */
 @media (min-width: 640px) {
-  .sfTabbar { display: none; }
+  .sfTabbar {
+    display: none;
+  }
 
   .sfHeader__inner {
-    grid-template-columns: auto 1fr auto;  /* brand | liens | DIRECT + cloche */
+    grid-template-columns: auto 1fr auto; /* brand | liens | DIRECT + cloche */
     padding: 14px 24px;
   }
 
-  .sfHeader__leftGroup { display: none; }
-  .sfHeader__brand { text-align: left; font-size: 22px; }
+  .sfHeader__leftGroup {
+    display: none;
+  }
+  .sfHeader__brand {
+    text-align: left;
+    font-size: 22px;
+  }
 
   .sfHeader__nav {
     display: flex;
@@ -516,9 +567,13 @@
     font-weight: 600;
     color: var(--sf-muted);
     text-decoration: none;
-    transition: color 0.2s, background 0.2s;
+    transition:
+      color 0.2s,
+      background 0.2s;
   }
-  .sfNavLink:hover { color: var(--sf-text); }
+  .sfNavLink:hover {
+    color: var(--sf-text);
+  }
   .sfNavLink--active {
     color: #fff;
     background: rgba(var(--sf-red-rgb), 0.14);
@@ -541,9 +596,14 @@
     font-weight: 800;
     letter-spacing: 0.06em;
     text-decoration: none;
-    transition: color 0.2s, background 0.2s;
+    transition:
+      color 0.2s,
+      background 0.2s;
   }
-  .sfLiveBtn:hover { color: var(--sf-text); background: rgba(255, 255, 255, 0.1); }
+  .sfLiveBtn:hover {
+    color: var(--sf-text);
+    background: rgba(255, 255, 255, 0.1);
+  }
   .sfLiveBtn--active:not(.sfLiveBtn--live) {
     color: #fff;
     background: rgba(255, 255, 255, 0.14);
@@ -553,7 +613,9 @@
     color: #fff;
     box-shadow: 0 4px 16px rgba(var(--sf-red-rgb), 0.32);
   }
-  .sfLiveBtn--live:hover { color: #fff; }
+  .sfLiveBtn--live:hover {
+    color: #fff;
+  }
   .sfLiveBtn__dot {
     width: 7px;
     height: 7px;
@@ -562,8 +624,13 @@
     animation: sfDotPulse 1.6s ease-in-out infinite;
   }
   @keyframes sfDotPulse {
-    0%, 100% { box-shadow: 0 0 0 0 rgba(255, 255, 255, 0.5); }
-    50%      { box-shadow: 0 0 0 5px rgba(255, 255, 255, 0); }
+    0%,
+    100% {
+      box-shadow: 0 0 0 0 rgba(255, 255, 255, 0.5);
+    }
+    50% {
+      box-shadow: 0 0 0 5px rgba(255, 255, 255, 0);
+    }
   }
   .sfLiveBtn__count {
     background: rgba(255, 255, 255, 0.22);
@@ -589,6 +656,8 @@
   }
   /* Sans animation, on garde quand même un anneau rouge visible en live */
   .sfTabLive--hasLive .sfTabLive__orb::before {
-    box-shadow: 0 0 12px var(--sf-live), inset 0 0 8px rgba(var(--sf-live-rgb), 0.6);
+    box-shadow:
+      0 0 12px var(--sf-live),
+      inset 0 0 8px rgba(var(--sf-live-rgb), 0.6);
   }
 }

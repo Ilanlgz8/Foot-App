@@ -2,18 +2,25 @@ import { useState, useMemo } from 'react'
 import { oddsLabel } from '../utils/oddsLabel'
 import { formatGroupName } from '../utils/groupName'
 import { fdFetch, fdUrl } from '../utils/fdFetch'
-import { useQuery }                from '@tanstack/react-query'
-import { useLineups, useFifaStats, useH2H, useEspnMatchStats, useProbableLineups, useFdLineups } from '../hooks/useMatchDetail'
+import { useQuery } from '@tanstack/react-query'
+import {
+  useLineups,
+  useFifaStats,
+  useH2H,
+  useEspnMatchStats,
+  useProbableLineups,
+  useFdLineups,
+} from '../hooks/useMatchDetail'
 import { useTeamForm } from '../hooks/useTeamForm'
 import { useAflLiveStats, useAflLineups, useAflMatchStats, useAflProbableLineups } from '../hooks/useApiFootball'
-import LineupPitch             from './LineupPitch'
-import { StandingsTable }     from './StandingsTable'
+import LineupPitch from './LineupPitch'
+import { StandingsTable } from './StandingsTable'
 import { getStandingsRules } from '../data/standingsRules'
-import { useStandings }       from '../hooks/useStandings'
-import { useMatches }         from '../hooks/useMatchs'
+import { useStandings } from '../hooks/useStandings'
+import { useMatches } from '../hooks/useMatchs'
 import { reconcileStandings, catchUpStandings, withServerResults } from '../utils/standingsLive'
 import { useTodayMatches } from '../hooks/useTodayMatches'
-import { translateTeam }       from '../data/teamNames'
+import { translateTeam } from '../data/teamNames'
 import { getLiveState, getMatchState } from '../utils/matchStateTracker'
 import { finalScore, outcomeForTeam, isNationalTeamComp, resolveFdMatchId, resolveFdTeamId } from '../utils/matchUtils'
 import { pronoToOdds, pronoIntensity, pronoGlowShadow, pronoFavoriteKey, qualificationOdds } from '../utils/calcProno'
@@ -33,7 +40,9 @@ export function getEspnData(matchId) {
   try {
     const raw = localStorage.getItem(`foot_espn_${matchId}`)
     return raw ? JSON.parse(raw) : null
-  } catch { return null }
+  } catch {
+    return null
+  }
 }
 
 // ── Buteurs ESPN (format espnScoresCache.scorers) ────────────────────────────
@@ -46,8 +55,11 @@ export function ESPNScorers({ scorers: allScorers = [] }) {
   const awayGoals = groupScorers(scorers.filter(s => s.team === 'away'))
   if (homeGoals.length === 0 && awayGoals.length === 0) return null
 
-  const fmtMin  = (m) => { const base = (m ?? '').split(':')[0]; return base ? `${base}'` : '' }
-  const fmtType = (s) => s.ownGoal ? ' (csc)' : s.penaltyKick ? ' (pen)' : ''
+  const fmtMin = m => {
+    const base = (m ?? '').split(':')[0]
+    return base ? `${base}'` : ''
+  }
+  const fmtType = s => (s.ownGoal ? ' (csc)' : s.penaltyKick ? ' (pen)' : '')
   // Doublé/triplé : une seule ligne, minutes séparées par une virgule
   // (demande utilisateur 09/09) — au lieu de répéter le nom du buteur.
   const fmtMinutes = g => g.entries.map(s => `${fmtMin(s.minute)}${fmtType(s)}`).join(', ')
@@ -59,7 +71,9 @@ export function ESPNScorers({ scorers: allScorers = [] }) {
           <div key={i} className="modal__goalRow">
             <span className="modal__goalName">{g.name}</span>
             <span className="modal__goalMeta">{fmtMinutes(g)}</span>
-            <span className="modal__goalIcon" aria-hidden="true">⚽</span>
+            <span className="modal__goalIcon" aria-hidden="true">
+              ⚽
+            </span>
           </div>
         ))}
       </div>
@@ -67,7 +81,9 @@ export function ESPNScorers({ scorers: allScorers = [] }) {
       <div className="modal__statsCol modal__statsCol--away">
         {awayGoals.map((g, i) => (
           <div key={i} className="modal__goalRow modal__goalRow--away">
-            <span className="modal__goalIcon" aria-hidden="true">⚽</span>
+            <span className="modal__goalIcon" aria-hidden="true">
+              ⚽
+            </span>
             <span className="modal__goalMeta">{fmtMinutes(g)}</span>
             <span className="modal__goalName">{g.name}</span>
           </div>
@@ -126,15 +142,25 @@ export function StatTrack({ homeVal, awayVal, noCompare = false }) {
 function StatBar({ homeVal, awayVal, label, noCompare = false, homeColor = null, awayColor = null }) {
   const hNum = parseFloat(homeVal)
   const aNum = parseFloat(awayVal)
-  const hasNums   = !noCompare && !Number.isNaN(hNum) && !Number.isNaN(aNum)
+  const hasNums = !noCompare && !Number.isNaN(hNum) && !Number.isNaN(aNum)
   const homeLeads = hasNums && hNum > aNum
   const awayLeads = hasNums && aNum > hNum
   return (
     <div className="statBar__wrap">
       <div className="modal__statTableRow">
-        <span className={`modal__statTableVal${homeLeads ? ' modal__statTableVal--home' : ''}`} style={homeColor ? { color: homeColor } : undefined}>{frNum(homeVal) ?? '–'}</span>
+        <span
+          className={`modal__statTableVal${homeLeads ? ' modal__statTableVal--home' : ''}`}
+          style={homeColor ? { color: homeColor } : undefined}
+        >
+          {frNum(homeVal) ?? '–'}
+        </span>
         <span className="modal__statTableLabel">{label}</span>
-        <span className={`modal__statTableVal modal__statTableVal--right${awayLeads ? ' modal__statTableVal--away' : ''}`} style={awayColor ? { color: awayColor } : undefined}>{frNum(awayVal) ?? '–'}</span>
+        <span
+          className={`modal__statTableVal modal__statTableVal--right${awayLeads ? ' modal__statTableVal--away' : ''}`}
+          style={awayColor ? { color: awayColor } : undefined}
+        >
+          {frNum(awayVal) ?? '–'}
+        </span>
       </div>
       <StatTrack homeVal={homeVal} awayVal={awayVal} noCompare={noCompare} />
     </div>
@@ -145,25 +171,69 @@ function ESPNStats({ stats }) {
   if (!stats) return null
   const { home: h, away: a } = stats
   const rows = [
-    { label: 'Possession',    hv: h.poss          != null ? `${h.poss}%`         : null, av: a.poss          != null ? `${a.poss}%`         : null },
-    { label: 'Tirs',          hv: h.shots         != null ? `${h.shots}`         : null, av: a.shots         != null ? `${a.shots}`         : null },
-    { label: 'Tirs cadrés',   hv: h.shotsOnTarget != null ? `${h.shotsOnTarget}` : null, av: a.shotsOnTarget != null ? `${a.shotsOnTarget}` : null },
-    { label: 'Corners',       hv: h.corners       != null ? `${h.corners}`       : null, av: a.corners       != null ? `${a.corners}`       : null },
-    { label: 'Passes',        hv: h.passes        != null ? `${h.passes}`        : null, av: a.passes        != null ? `${a.passes}`        : null },
-    { label: 'Précision passes', hv: h.passPct    != null ? `${h.passPct}%`      : null, av: a.passPct       != null ? `${a.passPct}%`       : null },
-    { label: 'Tacles',        hv: h.tackles       != null ? `${h.tackles}`       : null, av: a.tackles       != null ? `${a.tackles}`        : null },
-    { label: '% Tacles réussis', hv: h.tacklePct  != null ? `${h.tacklePct}%`    : null, av: a.tacklePct     != null ? `${a.tacklePct}%`     : null },
-    { label: 'Interceptions', hv: h.interceptions != null ? `${h.interceptions}` : null, av: a.interceptions != null ? `${a.interceptions}`  : null },
-    { label: 'Centres',       hv: h.crosses       != null ? `${h.crosses}`       : null, av: a.crosses       != null ? `${a.crosses}`        : null },
-    { label: '% Centres réussis', hv: h.crossPct  != null ? `${h.crossPct}%`     : null, av: a.crossPct      != null ? `${a.crossPct}%`      : null },
-    { label: 'Longs ballons', hv: h.longBalls     != null ? `${h.longBalls}`     : null, av: a.longBalls     != null ? `${a.longBalls}`      : null },
-    { label: '% Longs ballons réussis', hv: h.longBallPct != null ? `${h.longBallPct}%` : null, av: a.longBallPct != null ? `${a.longBallPct}%` : null },
-    { label: 'Dégagements',   hv: h.clearances    != null ? `${h.clearances}`    : null, av: a.clearances    != null ? `${a.clearances}`     : null },
-    { label: 'Tirs contrés',  hv: h.blockedShots  != null ? `${h.blockedShots}`  : null, av: a.blockedShots  != null ? `${a.blockedShots}`   : null },
-    { label: 'Arrêts',        hv: h.saves         != null ? `${h.saves}`         : null, av: a.saves         != null ? `${a.saves}`          : null },
-    { label: 'Fautes',        hv: h.fouls         != null ? `${h.fouls}`         : null, av: a.fouls         != null ? `${a.fouls}`         : null },
-    { label: 'Hors-jeu',      hv: h.offsides      != null ? `${h.offsides}`      : null, av: a.offsides      != null ? `${a.offsides}`      : null },
-    { label: 'Cartons rouges',hv: h.redCards      != null ? `${h.redCards}`      : null, av: a.redCards      != null ? `${a.redCards}`       : null },
+    { label: 'Possession', hv: h.poss != null ? `${h.poss}%` : null, av: a.poss != null ? `${a.poss}%` : null },
+    { label: 'Tirs', hv: h.shots != null ? `${h.shots}` : null, av: a.shots != null ? `${a.shots}` : null },
+    {
+      label: 'Tirs cadrés',
+      hv: h.shotsOnTarget != null ? `${h.shotsOnTarget}` : null,
+      av: a.shotsOnTarget != null ? `${a.shotsOnTarget}` : null,
+    },
+    { label: 'Corners', hv: h.corners != null ? `${h.corners}` : null, av: a.corners != null ? `${a.corners}` : null },
+    { label: 'Passes', hv: h.passes != null ? `${h.passes}` : null, av: a.passes != null ? `${a.passes}` : null },
+    {
+      label: 'Précision passes',
+      hv: h.passPct != null ? `${h.passPct}%` : null,
+      av: a.passPct != null ? `${a.passPct}%` : null,
+    },
+    { label: 'Tacles', hv: h.tackles != null ? `${h.tackles}` : null, av: a.tackles != null ? `${a.tackles}` : null },
+    {
+      label: '% Tacles réussis',
+      hv: h.tacklePct != null ? `${h.tacklePct}%` : null,
+      av: a.tacklePct != null ? `${a.tacklePct}%` : null,
+    },
+    {
+      label: 'Interceptions',
+      hv: h.interceptions != null ? `${h.interceptions}` : null,
+      av: a.interceptions != null ? `${a.interceptions}` : null,
+    },
+    { label: 'Centres', hv: h.crosses != null ? `${h.crosses}` : null, av: a.crosses != null ? `${a.crosses}` : null },
+    {
+      label: '% Centres réussis',
+      hv: h.crossPct != null ? `${h.crossPct}%` : null,
+      av: a.crossPct != null ? `${a.crossPct}%` : null,
+    },
+    {
+      label: 'Longs ballons',
+      hv: h.longBalls != null ? `${h.longBalls}` : null,
+      av: a.longBalls != null ? `${a.longBalls}` : null,
+    },
+    {
+      label: '% Longs ballons réussis',
+      hv: h.longBallPct != null ? `${h.longBallPct}%` : null,
+      av: a.longBallPct != null ? `${a.longBallPct}%` : null,
+    },
+    {
+      label: 'Dégagements',
+      hv: h.clearances != null ? `${h.clearances}` : null,
+      av: a.clearances != null ? `${a.clearances}` : null,
+    },
+    {
+      label: 'Tirs contrés',
+      hv: h.blockedShots != null ? `${h.blockedShots}` : null,
+      av: a.blockedShots != null ? `${a.blockedShots}` : null,
+    },
+    { label: 'Arrêts', hv: h.saves != null ? `${h.saves}` : null, av: a.saves != null ? `${a.saves}` : null },
+    { label: 'Fautes', hv: h.fouls != null ? `${h.fouls}` : null, av: a.fouls != null ? `${a.fouls}` : null },
+    {
+      label: 'Hors-jeu',
+      hv: h.offsides != null ? `${h.offsides}` : null,
+      av: a.offsides != null ? `${a.offsides}` : null,
+    },
+    {
+      label: 'Cartons rouges',
+      hv: h.redCards != null ? `${h.redCards}` : null,
+      av: a.redCards != null ? `${a.redCards}` : null,
+    },
   ].filter(r => r.hv != null || r.av != null)
 
   if (rows.length === 0) return null
@@ -221,27 +291,46 @@ function ClassementSkeleton({ rows = 6 }) {
       <table className="classement__table">
         <thead>
           <tr>
-            <th>Pos</th><th>Équipe</th><th>MJ</th><th>Pts</th>
-            <th>V</th><th>N</th><th>D</th><th>Diff</th><th>BM</th><th>Forme</th>
+            <th>Pos</th>
+            <th>Équipe</th>
+            <th>MJ</th>
+            <th>Pts</th>
+            <th>V</th>
+            <th>N</th>
+            <th>D</th>
+            <th>Diff</th>
+            <th>BM</th>
+            <th>Forme</th>
           </tr>
         </thead>
         <tbody>
           {Array.from({ length: rows }).map((_, i) => (
             <tr key={i} className="classement__row">
-              <td><div className="sk" style={{ width: '1.2rem', height: '0.8rem' }} /></td>
+              <td>
+                <div className="sk" style={{ width: '1.2rem', height: '0.8rem' }} />
+              </td>
               <td>
                 <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem' }}>
-                  <div className="sk" style={{ width: '1.5rem', height: '1.5rem', borderRadius: '50%', flexShrink: 0 }} />
+                  <div
+                    className="sk"
+                    style={{ width: '1.5rem', height: '1.5rem', borderRadius: '50%', flexShrink: 0 }}
+                  />
                   <div className="sk" style={{ width: `${5 + (i % 3)}rem`, height: '0.8rem' }} />
                 </div>
               </td>
               {Array.from({ length: 7 }).map((_, j) => (
-                <td key={j}><div className="sk" style={{ width: '1.5rem', height: '0.8rem', margin: '0 auto' }} /></td>
+                <td key={j}>
+                  <div className="sk" style={{ width: '1.5rem', height: '0.8rem', margin: '0 auto' }} />
+                </td>
               ))}
               <td>
                 <div style={{ display: 'flex', gap: '0.2rem' }}>
                   {Array.from({ length: 5 }).map((_, k) => (
-                    <div key={k} className="sk" style={{ width: '1.35rem', height: '1.35rem', borderRadius: '0.3rem' }} />
+                    <div
+                      key={k}
+                      className="sk"
+                      style={{ width: '1.35rem', height: '1.35rem', borderRadius: '0.3rem' }}
+                    />
                   ))}
                 </div>
               </td>
@@ -252,7 +341,6 @@ function ClassementSkeleton({ rows = 6 }) {
     </div>
   )
 }
-
 
 function PmStatsSkeleton() {
   const widths = [40, 65, 30, 50, 35]
@@ -303,7 +391,7 @@ export function GoalTimeline({ goals = [], homeId }) {
   const awayGoals = groupScorers(goals.filter(g => g.team?.id !== homeId).map(toEntry))
   if (Math.max(homeGoals.length, awayGoals.length) === 0) return null
 
-  const suffix = s => s.ownGoal ? ' (csc)' : s.penaltyKick ? ' (pen)' : ''
+  const suffix = s => (s.ownGoal ? ' (csc)' : s.penaltyKick ? ' (pen)' : '')
   // Doublé/triplé : une seule ligne, minutes séparées par une virgule
   // (demande utilisateur 09/09) — au lieu de répéter le nom du buteur.
   const minutesLabel = g => g.entries.map(s => `${s.minute}${suffix(s)}`).join(', ')
@@ -315,7 +403,9 @@ export function GoalTimeline({ goals = [], homeId }) {
           <div key={i} className="modal__goalRow">
             <span className="modal__goalName">{g.name}</span>
             <span className="modal__goalMeta">{minutesLabel(g)}</span>
-            <span className="modal__goalIcon" aria-hidden="true">⚽</span>
+            <span className="modal__goalIcon" aria-hidden="true">
+              ⚽
+            </span>
           </div>
         ))}
       </div>
@@ -323,7 +413,9 @@ export function GoalTimeline({ goals = [], homeId }) {
       <div className="modal__statsCol modal__statsCol--away">
         {awayGoals.map((g, i) => (
           <div key={i} className="modal__goalRow modal__goalRow--away">
-            <span className="modal__goalIcon" aria-hidden="true">⚽</span>
+            <span className="modal__goalIcon" aria-hidden="true">
+              ⚽
+            </span>
             <span className="modal__goalMeta">{minutesLabel(g)}</span>
             <span className="modal__goalName">{g.name}</span>
           </div>
@@ -356,15 +448,21 @@ function espnMinuteLabel(raw) {
   return base.endsWith(`'`) ? base : `${base}'`
 }
 
-
-
 // Exportée : réutilisée par MatchPage.jsx pour fusionner buts + cartons dans
 // le hero (au lieu de n'y afficher que les buts), triés par minute — même
 // logique que le Fil du match, sans dupliquer le parsing des minutes.
 // Remplacements ESPN (20/11) : tirés des compos (lineups.home/away.changes, voir espnSummaryParse.js).
 export { substitutionsFromLineups }
 
-export function buildMatchEvents({ espnScorers = [], espnCards = [], fdGoals = [], fdBookings = [], fdSubs = [], espnSubs = [], homeId }) {
+export function buildMatchEvents({
+  espnScorers = [],
+  espnCards = [],
+  fdGoals = [],
+  fdBookings = [],
+  fdSubs = [],
+  espnSubs = [],
+  homeId,
+}) {
   const events = { home: [], away: [] }
   let k = 0
 
@@ -374,7 +472,7 @@ export function buildMatchEvents({ espnScorers = [], espnCards = [], fdGoals = [
   // leur propre évènement, seuls les buts d'un même joueur sont fusionnés).
   const pushGroupedGoals = (list, side) => {
     groupScorers(list).forEach(g => {
-      const suffix = s => s.ownGoal ? ' (csc)' : s.penaltyKick ? ' (pen)' : ''
+      const suffix = s => (s.ownGoal ? ' (csc)' : s.penaltyKick ? ' (pen)' : '')
       const minuteLabel = g.entries.map(s => `${s._label}${suffix(s)}`).join(', ')
       const sort = Math.min(...g.entries.map(s => s._sort))
       events[side].push({ key: `e${k++}`, sort, minute: minuteLabel, icon: '⚽', name: g.name })
@@ -387,8 +485,14 @@ export function buildMatchEvents({ espnScorers = [], espnCards = [], fdGoals = [
   espnScorers = espnScorers.filter(s => !s.shootout)
   if (espnScorers.length > 0) {
     const withMeta = espnScorers.map(s => ({ ...s, _sort: minuteSort(s.minute), _label: espnMinuteLabel(s.minute) }))
-    pushGroupedGoals(withMeta.filter(s => s.team === 'home'), 'home')
-    pushGroupedGoals(withMeta.filter(s => s.team !== 'home'), 'away')
+    pushGroupedGoals(
+      withMeta.filter(s => s.team === 'home'),
+      'home',
+    )
+    pushGroupedGoals(
+      withMeta.filter(s => s.team !== 'home'),
+      'away',
+    )
   } else {
     const withMeta = fdGoals.map(g => ({
       name: g.scorer?.shortName ?? g.scorer?.name ?? '?',
@@ -398,24 +502,36 @@ export function buildMatchEvents({ espnScorers = [], espnCards = [], fdGoals = [
       _sort: minuteSort(g.minute),
       _label: g.minute ? `${g.minute}'` : '',
     }))
-    pushGroupedGoals(withMeta.filter(g => g.isHome), 'home')
-    pushGroupedGoals(withMeta.filter(g => !g.isHome), 'away')
+    pushGroupedGoals(
+      withMeta.filter(g => g.isHome),
+      'home',
+    )
+    pushGroupedGoals(
+      withMeta.filter(g => !g.isHome),
+      'away',
+    )
   }
 
   if (espnCards.length > 0) {
     espnCards.forEach(c => {
       events[c.team === 'home' ? 'home' : 'away'].push({
-        key: `e${k++}`, sort: minuteSort(c.minute), minute: espnMinuteLabel(c.minute),
-        icon: c.red ? '🟥' : '🟨', name: c.name,
+        key: `e${k++}`,
+        sort: minuteSort(c.minute),
+        minute: espnMinuteLabel(c.minute),
+        icon: c.red ? '🟥' : '🟨',
+        name: c.name,
       })
     })
   } else {
     fdBookings.forEach(b => {
       const isHome = b.team?.id === homeId
-      const isRed  = b.card === 'RED_CARD' || b.card === 'YELLOW_RED_CARD'
+      const isRed = b.card === 'RED_CARD' || b.card === 'YELLOW_RED_CARD'
       events[isHome ? 'home' : 'away'].push({
-        key: `e${k++}`, sort: minuteSort(b.minute), minute: b.minute ? `${b.minute}'` : '',
-        icon: isRed ? '🟥' : '🟨', name: b.player?.shortName ?? b.player?.name ?? '?',
+        key: `e${k++}`,
+        sort: minuteSort(b.minute),
+        minute: b.minute ? `${b.minute}'` : '',
+        icon: isRed ? '🟥' : '🟨',
+        name: b.player?.shortName ?? b.player?.name ?? '?',
       })
     })
   }
@@ -425,9 +541,14 @@ export function buildMatchEvents({ espnScorers = [], espnCards = [], fdGoals = [
   if (espnSubs.length > 0) {
     espnSubs.forEach(s => {
       events[s.side === 'home' ? 'home' : 'away'].push({
-        key: `e${k++}`, sort: minuteSort(s.minute), minute: espnMinuteLabel(s.minute), icon: '🔁', kind: 'sub',
+        key: `e${k++}`,
+        sort: minuteSort(s.minute),
+        minute: espnMinuteLabel(s.minute),
+        icon: '🔁',
+        kind: 'sub',
         name: `${s.in?.shortName ?? '?'} ↔ ${s.out?.shortName ?? '?'}`,
-        inName: s.in?.shortName ?? s.in?.name ?? '?', outName: s.out?.shortName ?? s.out?.name ?? '?',
+        inName: s.in?.shortName ?? s.in?.name ?? '?',
+        outName: s.out?.shortName ?? s.out?.name ?? '?',
       })
     })
   } else {
@@ -436,8 +557,14 @@ export function buildMatchEvents({ espnScorers = [], espnCards = [], fdGoals = [
       const inName = s.playerIn?.shortName ?? s.playerIn?.name ?? '?'
       const outName = s.playerOut?.shortName ?? s.playerOut?.name ?? '?'
       events[isHome ? 'home' : 'away'].push({
-        key: `e${k++}`, sort: minuteSort(s.minute), minute: s.minute ? `${s.minute}'` : '',
-        icon: '🔁', kind: 'sub', name: `${inName} ↔ ${outName}`, inName, outName,
+        key: `e${k++}`,
+        sort: minuteSort(s.minute),
+        minute: s.minute ? `${s.minute}'` : '',
+        icon: '🔁',
+        kind: 'sub',
+        name: `${inName} ↔ ${outName}`,
+        inName,
+        outName,
       })
     })
   }
@@ -452,7 +579,12 @@ export function buildMatchEvents({ espnScorers = [], espnCards = [], fdGoals = [
   // ici) mais avec la mention « t.a.b. » pour qu'on ne les prenne jamais pour des buts du match.
   shootoutKicks.forEach(s => {
     events[s.team === 'home' ? 'home' : 'away'].push({
-      key: `e${k++}`, sort: 999, minute: 't.a.b.', icon: '⚽', name: s.name, kind: 'tab',
+      key: `e${k++}`,
+      sort: 999,
+      minute: 't.a.b.',
+      icon: '⚽',
+      name: s.name,
+      kind: 'tab',
     })
   })
   return events
@@ -462,8 +594,22 @@ export function buildMatchEvents({ espnScorers = [], espnCards = [], fdGoals = [
 export function SubIcon({ size = 16 }) {
   return (
     <svg width={size} height={size} viewBox="0 0 20 20" aria-hidden="true" style={{ flexShrink: 0, display: 'block' }}>
-      <path d="M6 16V5M6 5 2.8 8.2M6 5l3.2 3.2" fill="none" stroke="#22c55e" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" />
-      <path d="M14 4v11m0 0-3.2-3.2M14 15l3.2-3.2" fill="none" stroke="#ef4444" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" />
+      <path
+        d="M6 16V5M6 5 2.8 8.2M6 5l3.2 3.2"
+        fill="none"
+        stroke="#22c55e"
+        strokeWidth="2.4"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+      />
+      <path
+        d="M14 4v11m0 0-3.2-3.2M14 15l3.2-3.2"
+        fill="none"
+        stroke="#ef4444"
+        strokeWidth="2.4"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+      />
     </svg>
   )
 }
@@ -471,8 +617,32 @@ export function SubIcon({ size = 16 }) {
 function SubNames({ e, home }) {
   return (
     <span className={`modal__subNames${home ? ' modal__subNames--home' : ''}`}>
-      <span className="modal__subIn">{home ? <>{e.inName}<i>↑</i></> : <><i>↑</i>{e.inName}</>}</span>
-      <span className="modal__subOut">{home ? <>{e.outName}<i>↓</i></> : <><i>↓</i>{e.outName}</>}</span>
+      <span className="modal__subIn">
+        {home ? (
+          <>
+            {e.inName}
+            <i>↑</i>
+          </>
+        ) : (
+          <>
+            <i>↑</i>
+            {e.inName}
+          </>
+        )}
+      </span>
+      <span className="modal__subOut">
+        {home ? (
+          <>
+            {e.outName}
+            <i>↓</i>
+          </>
+        ) : (
+          <>
+            <i>↓</i>
+            {e.outName}
+          </>
+        )}
+      </span>
     </span>
   )
 }
@@ -487,11 +657,13 @@ const openSubsMatches = new Set()
 export function useShowSubs(matchId) {
   const key = String(matchId ?? '')
   const [open, setOpen] = useState(() => openSubsMatches.has(key))
-  const toggle = () => setOpen(o => {
-    const n = !o
-    if (n) openSubsMatches.add(key); else openSubsMatches.delete(key)
-    return n
-  })
+  const toggle = () =>
+    setOpen(o => {
+      const n = !o
+      if (n) openSubsMatches.add(key)
+      else openSubsMatches.delete(key)
+      return n
+    })
   return [open, toggle]
 }
 
@@ -503,7 +675,9 @@ export function SubsToggle({ subs, open, onToggle }) {
     <button type="button" className="lmp__subsToggle" onClick={onToggle} aria-expanded={open}>
       <SubIcon size={14} />
       <span>{open ? 'Masquer les remplacements' : `Remplacements (${nh} · ${na})`}</span>
-      <span className="lmp__subsToggleChev" aria-hidden="true">{open ? '▴' : '▾'}</span>
+      <span className="lmp__subsToggleChev" aria-hidden="true">
+        {open ? '▴' : '▾'}
+      </span>
     </button>
   )
 }
@@ -527,7 +701,9 @@ export function MatchTimeline({ espnScorers, espnCards, fdGoals, fdBookings, fdS
           <div key={e.key} className="modal__goalRow">
             {e.kind === 'sub' ? <SubNames e={e} home /> : <span className="modal__goalName">{e.name}</span>}
             <span className="modal__goalMeta">{e.minute}</span>
-            <span className="modal__goalIcon" aria-hidden="true">{e.kind === 'sub' ? <SubIcon /> : e.icon}</span>
+            <span className="modal__goalIcon" aria-hidden="true">
+              {e.kind === 'sub' ? <SubIcon /> : e.icon}
+            </span>
           </div>
         ))}
       </div>
@@ -535,7 +711,9 @@ export function MatchTimeline({ espnScorers, espnCards, fdGoals, fdBookings, fdS
       <div className="modal__statsCol modal__statsCol--away">
         {away.map(e => (
           <div key={e.key} className="modal__goalRow modal__goalRow--away">
-            <span className="modal__goalIcon" aria-hidden="true">{e.kind === 'sub' ? <SubIcon /> : e.icon}</span>
+            <span className="modal__goalIcon" aria-hidden="true">
+              {e.kind === 'sub' ? <SubIcon /> : e.icon}
+            </span>
             <span className="modal__goalMeta">{e.minute}</span>
             {e.kind === 'sub' ? <SubNames e={e} /> : <span className="modal__goalName">{e.name}</span>}
           </div>
@@ -565,38 +743,32 @@ function useEspnSummaryStats(espnEventId, espnSlug, enabled, select = d => d?.st
       // Retour d'arrière-plan récent (voir useLiveMinute.js onVisible) : on
       // contourne le cache Redis serveur du summary ESPN pour ne pas
       // resservir les mêmes stats périmées qu'avant la mise en arrière-plan.
-      const forceFresh = typeof window !== 'undefined'
-        && window.__liveStatsForceFreshUntil
-        && Date.now() < window.__liveStatsForceFreshUntil
-      const url = `/espn?slug=${espnSlug}&eventId=${espnEventId}`
-        + (forceFresh ? '&forceFresh=1' : '')
+      const forceFresh =
+        typeof window !== 'undefined' &&
+        window.__liveStatsForceFreshUntil &&
+        Date.now() < window.__liveStatsForceFreshUntil
+      const url = `/espn?slug=${espnSlug}&eventId=${espnEventId}` + (forceFresh ? '&forceFresh=1' : '')
       const res = await fetch(url)
       if (!res.ok) return null
       const json = await res.json()
       return json ? { stats: json.stats ?? null, lineups: json.lineups ?? null } : null
     },
-    enabled:         enabled && !!espnEventId && !!espnSlug,
-    staleTime:       30_000,
+    enabled: enabled && !!espnEventId && !!espnSlug,
+    staleTime: 30_000,
     refetchInterval: enabled ? 60_000 : false,
-    retry:           false,
+    retry: false,
   })
 }
 
 // ── Onglet Stats Live ─────────────────────────────────────────────────────────
 // Priorité : ESPN (déjà fetché par LiveProvider, 0 quota) → api-football fallback
-const STAT_KEYS = [
-  'Ball possession',
-  'Total shots',
-  'Shots on target',
-  'Corner kicks',
-  'Fouls',
-]
+const STAT_KEYS = ['Ball possession', 'Total shots', 'Shots on target', 'Corner kicks', 'Fouls']
 const STAT_FR = {
   'Ball possession': 'Possession',
-  'Total shots':     'Tirs',
+  'Total shots': 'Tirs',
   'Shots on target': 'Tirs cadrés',
-  'Corner kicks':    'Corners',
-  'Fouls':           'Fautes',
+  'Corner kicks': 'Corners',
+  Fouls: 'Fautes',
 }
 
 // compMatches, hForm, aForm : ré-utilisés depuis le 15/07 (retour utilisateur)
@@ -617,21 +789,18 @@ const STAT_FR = {
 export function LiveStatsTab({ match, espnScore }) {
   // isLive : vrai si FD.org dit IN_PLAY/PAUSED OU si le tracker local sait que c'est live
   // (cas où FD.org est temporairement en retard ou rapporte un statut différent)
-  const isLive      = match.status === 'IN_PLAY' || match.status === 'PAUSED'
-    || getLiveState(match.id).state === 'live'
+  const isLive = match.status === 'IN_PLAY' || match.status === 'PAUSED' || getLiveState(match.id).state === 'live'
   // WC 2026 = competition.id 2000 → toujours traiter comme FIFA même si espnSlug
   // pas encore rempli (cas FD.org fallback avant le premier poll FIFA réussi)
   const isFifaMatch = espnScore?.espnSlug === 'fifa' || match.competition?.id === 2000
-  const hasEspn     = !!(espnScore?.stats)
+  const hasEspn = !!espnScore?.stats
   // Pour les matchs FIFA, espnEventId est un FIFA IdMatch (pas un event ESPN) →
   // ne pas appeler useEspnSummaryStats qui ferait une req ESPN inutile
-  const hasEspnId   = !isFifaMatch && !!(espnScore?.espnEventId && espnScore?.espnSlug)
+  const hasEspnId = !isFifaMatch && !!(espnScore?.espnEventId && espnScore?.espnSlug)
 
   // ── Stats FIFA (WC 2026 uniquement) ──
   // Fetché depuis /api/fifa-lineups qui lit le cache Redis du match FIFA live.
-  const { data: fifaStats, isLoading: fifaStatsLoading } = useFifaStats(
-    match, isFifaMatch && isLive
-  )
+  const { data: fifaStats, isLoading: fifaStatsLoading } = useFifaStats(match, isFifaMatch && isLive)
 
   // BUG CORRIGÉ (constat utilisateur : "même sur LiveMatchPage j'avais que
   // possession/tirs/tirs cadrés/fautes/corners") : cette requête n'était
@@ -649,13 +818,14 @@ export function LiveStatsTab({ match, espnScore }) {
   const { data: summaryStats, isLoading: summaryLoading } = useEspnSummaryStats(
     espnScore?.espnEventId,
     espnScore?.espnSlug,
-    isLive && hasEspnId
+    isLive && hasEspnId,
   )
 
   // Fallback api-football — si ESPN n'a rien (ni scoreboard ni summary) et pas FIFA
   const espnSummaryFailed = !summaryLoading && !summaryStats
   const { data: statsData, isLoading: aflLoading } = useAflLiveStats(
-    match, isLive && !isFifaMatch && !hasEspn && (!hasEspnId || espnSummaryFailed)
+    match,
+    isLive && !isFifaMatch && !hasEspn && (!hasEspnId || espnSummaryFailed),
   )
 
   // ── Pronostic live façon "côtes bookmaker" (retour utilisateur : afficher
@@ -735,10 +905,13 @@ export function LiveStatsTab({ match, espnScore }) {
   // sources peuvent techniquement dater de quelques secondes d'écart l'un de
   // l'autre en live — invisible en pratique (déjà le cas de base pour
   // n'importe quelle stat live qui a plusieurs secondes de retard). ──
-  const mergedStats = (summaryStats || hasEspn) ? {
-    home: mergeSide(summaryStats?.home, espnScore?.stats?.home),
-    away: mergeSide(summaryStats?.away, espnScore?.stats?.away),
-  } : null
+  const mergedStats =
+    summaryStats || hasEspn
+      ? {
+          home: mergeSide(summaryStats?.home, espnScore?.stats?.home),
+          away: mergeSide(summaryStats?.away, espnScore?.stats?.away),
+        }
+      : null
 
   // Corps de l'onglet (stats détaillées) — 4 priorités, une seule return à
   // la fin de LiveStatsTab désormais (voir plus bas) pour pouvoir afficher
@@ -795,10 +968,8 @@ export function LiveStatsTab({ match, espnScore }) {
 
     // ── Priorité 4 : Fallback api-football ──
     const allPeriod = statsData?.statistics?.find(s => s.period === 'ALL')
-    const items     = allPeriod?.groups?.flatMap(g => g.statisticsItems ?? []) ?? []
-    const rows      = STAT_KEYS
-      .map(k => items.find(item => item.name === k))
-      .filter(Boolean)
+    const items = allPeriod?.groups?.flatMap(g => g.statisticsItems ?? []) ?? []
+    const rows = STAT_KEYS.map(k => items.find(item => item.name === k)).filter(Boolean)
 
     if (aflLoading && rows.length === 0) return <StatsSkeleton />
 
@@ -822,11 +993,7 @@ export function LiveStatsTab({ match, espnScore }) {
     )
   })()
 
-  return (
-    <div>
-      {statsBody}
-    </div>
-  )
+  return <div>{statsBody}</div>
 }
 
 // Cotes du direct (22/11, demande utilisateur) : sorties des stats live pour être affichées AU-DESSUS
@@ -837,7 +1004,7 @@ export function LiveOddsBlock({ match }) {
   const liveProno = matchOdds && !matchOdds.isFinished ? matchOdds.displayPct : null
   // Prolongations/tirs au but (period ESPN 3/4/5) : un match à élimination directe ne peut pas se
   // terminer sur un nul — LiveProno bascule alors en affichage « Qualification » 2 issues.
-  const espnPeriod       = getMatchState(match?.id)?.espnPeriod
+  const espnPeriod = getMatchState(match?.id)?.espnPeriod
   const isExtraTimeOrTab = espnPeriod === 3 || espnPeriod === 4 || espnPeriod === 5
   if (!liveProno) return null
   return <LiveProno prono={liveProno} odds={matchOdds?.odds} match={match} isQualification={isExtraTimeOrTab} />
@@ -879,8 +1046,20 @@ function LiveProno({ prono, odds = null, match, isQualification = false }) {
           Qualification
         </div>
         <div className="modal__liveProno__row">
-          <LivePronoPill label={homeCode} longLabel={homeName} value={pronoToOdds(qualif.home)} pct={qualif.home} isFavorite={favorite === 'home'} />
-          <LivePronoPill label={awayCode} longLabel={awayName} value={pronoToOdds(qualif.away)} pct={qualif.away} isFavorite={favorite === 'away'} />
+          <LivePronoPill
+            label={homeCode}
+            longLabel={homeName}
+            value={pronoToOdds(qualif.home)}
+            pct={qualif.home}
+            isFavorite={favorite === 'home'}
+          />
+          <LivePronoPill
+            label={awayCode}
+            longLabel={awayName}
+            value={pronoToOdds(qualif.away)}
+            pct={qualif.away}
+            isFavorite={favorite === 'away'}
+          />
         </div>
       </div>
     )
@@ -894,9 +1073,21 @@ function LiveProno({ prono, odds = null, match, isQualification = false }) {
         Pronostic en direct
       </div>
       <div className="modal__liveProno__row">
-        <LivePronoPill label={homeCode} longLabel={homeName} value={oddOf('home')} pct={prono.home} isFavorite={favorite === 'home'} />
+        <LivePronoPill
+          label={homeCode}
+          longLabel={homeName}
+          value={oddOf('home')}
+          pct={prono.home}
+          isFavorite={favorite === 'home'}
+        />
         <LivePronoPill label="Nul" value={oddOf('draw')} pct={prono.draw} isFavorite={favorite === 'draw'} />
-        <LivePronoPill label={awayCode} longLabel={awayName} value={oddOf('away')} pct={prono.away} isFavorite={favorite === 'away'} />
+        <LivePronoPill
+          label={awayCode}
+          longLabel={awayName}
+          value={oddOf('away')}
+          pct={prono.away}
+          isFavorite={favorite === 'away'}
+        />
       </div>
     </div>
   )
@@ -941,12 +1132,20 @@ export function PreMatchProno({ match }) {
 // le thème « Jaune » (voir theme-sobre.css, :root[data-odds="jaune"]) — les autres thèmes gardent le code.
 function LivePronoPill({ label, longLabel, value, pct, isFavorite = false }) {
   const style = isFavorite
-    ? { borderColor: `rgba(159,30,52,${pronoIntensity(pct)})`, boxShadow: pronoGlowShadow(pct), backgroundClip: 'border-box' }
+    ? {
+        borderColor: `rgba(159,30,52,${pronoIntensity(pct)})`,
+        boxShadow: pronoGlowShadow(pct),
+        backgroundClip: 'border-box',
+      }
     : { borderColor: 'transparent' }
   return (
     <div className="modal__liveProno__pill" style={style}>
-      <span className="modal__liveProno__pillLabel" data-long={oddsLabel(longLabel || label)}>{label}</span>
-      <span className="modal__liveProno__pillVal has-anim" data-comma={frOdd(value)}><AnimatedOdd value={value} /></span>
+      <span className="modal__liveProno__pillLabel" data-long={oddsLabel(longLabel || label)}>
+        {label}
+      </span>
+      <span className="modal__liveProno__pillVal has-anim" data-comma={frOdd(value)}>
+        <AnimatedOdd value={value} />
+      </span>
     </div>
   )
 }
@@ -968,7 +1167,14 @@ function calcSeasonTeamStats(teamId, compMatches, split = 'all') {
     return true
   })
   if (!matches.length) return null
-  let wins = 0, draws = 0, losses = 0, gf = 0, ga = 0, cs = 0, btts = 0, over25 = 0
+  let wins = 0,
+    draws = 0,
+    losses = 0,
+    gf = 0,
+    ga = 0,
+    cs = 0,
+    btts = 0,
+    over25 = 0
   const results = []
   matches.forEach(m => {
     const myHome = m.homeTeam?.id === teamId
@@ -976,24 +1182,35 @@ function calcSeasonTeamStats(teamId, compMatches, split = 'all') {
     const f = myHome ? fs.home : fs.away
     const a = myHome ? fs.away : fs.home
     if (f == null || a == null) return
-    gf += f; ga += a
+    gf += f
+    ga += a
     if (a === 0) cs++
     if (f > 0 && a > 0) btts++
     if (f + a >= 3) over25++
     // Aux tirs au but, le score 120min (f/a) est TOUJOURS à égalité : le vrai
     // résultat vient de score.penalties (même convention que FormDiamonds).
     let outcome
-    if (m.score?.duration === 'PENALTY_SHOOTOUT' &&
-        m.score?.penalties?.home != null && m.score?.penalties?.away != null) {
-      const myPens  = myHome ? m.score.penalties.home : m.score.penalties.away
+    if (
+      m.score?.duration === 'PENALTY_SHOOTOUT' &&
+      m.score?.penalties?.home != null &&
+      m.score?.penalties?.away != null
+    ) {
+      const myPens = myHome ? m.score.penalties.home : m.score.penalties.away
       const oppPens = myHome ? m.score.penalties.away : m.score.penalties.home
       outcome = myPens > oppPens ? 'W' : 'L'
     } else {
       outcome = f > a ? 'W' : f === a ? 'D' : 'L'
     }
-    if (outcome === 'W') { wins++; results.push('W') }
-    else if (outcome === 'D') { draws++; results.push('D') }
-    else { losses++; results.push('L') }
+    if (outcome === 'W') {
+      wins++
+      results.push('W')
+    } else if (outcome === 'D') {
+      draws++
+      results.push('D')
+    } else {
+      losses++
+      results.push('L')
+    }
   })
   // ⚠️ BUG CORRIGÉ (voir même correctif dans MatchPage.jsx/calcTeamStats,
   // constat utilisateur : match "Matchs joués" en retard d'1 pour l'Angleterre) :
@@ -1001,26 +1218,30 @@ function calcSeasonTeamStats(teamId, compMatches, split = 'all') {
   // score n'est pas encore pleinement renseigné par FD.org juste après le
   // coup de sifflet. On compte maintenant tous les matchs FINISHED ; les
   // moyennes/% restent calculées sur scoredCount (score connu uniquement).
-  const played      = matches.length
+  const played = matches.length
   const scoredCount = wins + draws + losses
   if (!played) return null
 
-  let streak = 0, streakType = null
+  let streak = 0,
+    streakType = null
   for (let i = results.length - 1; i >= 0; i--) {
-    if (streakType === null) { streakType = results[i]; streak = 1 }
-    else if (results[i] === streakType) streak++
+    if (streakType === null) {
+      streakType = results[i]
+      streak = 1
+    } else if (results[i] === streakType) streak++
     else break
   }
 
   return {
     played,
-    avgFor:     scoredCount ? (gf / scoredCount).toFixed(1) : '0.0',
+    avgFor: scoredCount ? (gf / scoredCount).toFixed(1) : '0.0',
     avgAgainst: scoredCount ? (ga / scoredCount).toFixed(1) : '0.0',
-    winPct:     scoredCount ? Math.round((wins  / scoredCount) * 100) : 0,
-    bttsPct:    scoredCount ? Math.round((btts  / scoredCount) * 100) : 0,
-    over25Pct:  scoredCount ? Math.round((over25 / scoredCount) * 100) : 0,
+    winPct: scoredCount ? Math.round((wins / scoredCount) * 100) : 0,
+    bttsPct: scoredCount ? Math.round((btts / scoredCount) * 100) : 0,
+    over25Pct: scoredCount ? Math.round((over25 / scoredCount) * 100) : 0,
     cs,
-    streak, streakType,
+    streak,
+    streakType,
   }
 }
 
@@ -1047,34 +1268,61 @@ export function SeasonStatsTab({ match, compMatches }) {
     return <p className="modal__noEvents">Stats saison non disponibles</p>
   }
 
-  const streakColor = type => type === 'W' ? '#4ade80' : type === 'D' ? '#facc15' : '#f87171'
-  const streakLabel = s => !s?.streak ? '–' : `${s.streak}${s.streakType === 'W' ? 'V' : s.streakType === 'D' ? 'N' : 'D'}`
+  const streakColor = type => (type === 'W' ? '#4ade80' : type === 'D' ? '#facc15' : '#f87171')
+  const streakLabel = s =>
+    !s?.streak ? '–' : `${s.streak}${s.streakType === 'W' ? 'V' : s.streakType === 'D' ? 'N' : 'D'}`
 
   const rows = [
-    { label: 'Matchs joués',            hv: h?.played,                 av: a?.played,                 noCompare: true },
-    { label: 'Buts marqués / match',    hv: h?.avgFor,                 av: a?.avgFor },
-    { label: 'Buts encaissés / match',  hv: h?.avgAgainst,             av: a?.avgAgainst },
-    { label: '% Victoires',             hv: h ? `${h.winPct}%` : null, av: a ? `${a.winPct}%` : null },
-    { label: 'Clean sheets',            hv: h?.cs,                     av: a?.cs },
-    { label: 'Les 2 équipes marquent %',hv: h ? `${h.bttsPct}%` : null,av: a ? `${a.bttsPct}%` : null },
-    { label: '+2.5 buts %',             hv: h ? `${h.over25Pct}%` : null, av: a ? `${a.over25Pct}%` : null },
-    { label: 'Série en cours',          hv: streakLabel(h), av: streakLabel(a), noCompare: true,
-      homeColor: h ? streakColor(h.streakType) : null, awayColor: a ? streakColor(a.streakType) : null },
+    { label: 'Matchs joués', hv: h?.played, av: a?.played, noCompare: true },
+    { label: 'Buts marqués / match', hv: h?.avgFor, av: a?.avgFor },
+    { label: 'Buts encaissés / match', hv: h?.avgAgainst, av: a?.avgAgainst },
+    { label: '% Victoires', hv: h ? `${h.winPct}%` : null, av: a ? `${a.winPct}%` : null },
+    { label: 'Clean sheets', hv: h?.cs, av: a?.cs },
+    { label: 'Les 2 équipes marquent %', hv: h ? `${h.bttsPct}%` : null, av: a ? `${a.bttsPct}%` : null },
+    { label: '+2.5 buts %', hv: h ? `${h.over25Pct}%` : null, av: a ? `${a.over25Pct}%` : null },
+    {
+      label: 'Série en cours',
+      hv: streakLabel(h),
+      av: streakLabel(a),
+      noCompare: true,
+      homeColor: h ? streakColor(h.streakType) : null,
+      awayColor: a ? streakColor(a.streakType) : null,
+    },
   ].filter(r => r.hv != null || r.av != null)
 
   return (
     <div className="modal__espnStats">
       <div className="homeAwayToggle">
-        <button className={`homeAwayToggle__btn${split === 'all' ? ' homeAwayToggle__btn--active' : ''}`} onClick={() => setSplit('all')}>Global</button>
-        <button className={`homeAwayToggle__btn${split === 'home' ? ' homeAwayToggle__btn--active' : ''}`} onClick={() => setSplit('home')}>Domicile</button>
-        <button className={`homeAwayToggle__btn${split === 'away' ? ' homeAwayToggle__btn--active' : ''}`} onClick={() => setSplit('away')}>Extérieur</button>
+        <button
+          className={`homeAwayToggle__btn${split === 'all' ? ' homeAwayToggle__btn--active' : ''}`}
+          onClick={() => setSplit('all')}
+        >
+          Global
+        </button>
+        <button
+          className={`homeAwayToggle__btn${split === 'home' ? ' homeAwayToggle__btn--active' : ''}`}
+          onClick={() => setSplit('home')}
+        >
+          Domicile
+        </button>
+        <button
+          className={`homeAwayToggle__btn${split === 'away' ? ' homeAwayToggle__btn--active' : ''}`}
+          onClick={() => setSplit('away')}
+        >
+          Extérieur
+        </button>
       </div>
 
       {rows.map(r => (
-        <StatBar key={r.label} label={r.label} homeVal={r.hv ?? '–'} awayVal={r.av ?? '–'}
+        <StatBar
+          key={r.label}
+          label={r.label}
+          homeVal={r.hv ?? '–'}
+          awayVal={r.av ?? '–'}
           noCompare={r.noCompare}
           homeColor={r.homeColor}
-          awayColor={r.awayColor} />
+          awayColor={r.awayColor}
+        />
       ))}
 
       {/* Forme récente — même bloc que l'onglet "Avant-match" (TeamFormTable),
@@ -1191,10 +1439,10 @@ export function ComposTab({ match, dataMatch, compMatches, scorers = [] }) {
   // isFinished passé aux deux (voir leurs commentaires) : une fois le match
   // terminé, compo/stats ne changent plus jamais — plus de refetch réseau
   // inutile à chaque réouverture de la modale.
-  const { data: espnLineups,   isLoading: espnLoading    } = useLineups(dm, isFinished)
+  const { data: espnLineups, isLoading: espnLoading } = useLineups(dm, isFinished)
   const { data: espnMatchData, isLoading: espnMatchLoading } = useEspnMatchStats(dm, isFinished)
 
-  const espnDone    = !espnLoading && !espnMatchLoading
+  const espnDone = !espnLoading && !espnMatchLoading
   const espnHasData = espnLineups?.home?.starters?.length || espnMatchData?.lineups?.home?.starters?.length
 
   // Source 2 : football-data.org (via useMatchDetail déjà fetchée — zéro quota)
@@ -1213,7 +1461,7 @@ export function ComposTab({ match, dataMatch, compMatches, scorers = [] }) {
   // Non-WC : seulement après échec ESPN (économie quota)
   const espnOrFdHasData = espnHasData || fdLineups?.home?.starters?.length
   const { data: aflLineups, isLoading: aflLoading } = useAflLineups(
-    isWC ? match : (espnDone && !espnOrFdHasData ? match : null)
+    isWC ? match : espnDone && !espnOrFdHasData ? match : null,
   )
 
   // Source 3a : probables via ESPN (dernier XI connu de chaque équipe).
@@ -1238,27 +1486,26 @@ export function ComposTab({ match, dataMatch, compMatches, scorers = [] }) {
   // strictement identique (le "probable" n'était de toute façon déjà utilisé
   // que dans ce cas précis), juste plus aucune requête inutile dans le cas
   // (largement majoritaire) où la vraie compo existe.
-  const primaryLineupsDone    = espnDone && !fdLoading && !aflLoading
+  const primaryLineupsDone = espnDone && !fdLoading && !aflLoading
   const primaryLineupsHasData = espnOrFdHasData || aflLineups?.home?.starters?.length
-  const needsProbable         = primaryLineupsDone && !primaryLineupsHasData
+  const needsProbable = primaryLineupsDone && !primaryLineupsHasData
 
-  const { data: probableData, isLoading: probableLoading } = useProbableLineups(
-    needsProbable ? dm : null,
-    compMatches
-  )
+  const { data: probableData, isLoading: probableLoading } = useProbableLineups(needsProbable ? dm : null, compMatches)
 
   // Source 3b : probables via api-football (fallback si ESPN vide) — même
   // changement que Source 3a.
   const { data: aflProbableData, isLoading: aflProbableLoading } = useAflProbableLineups(
     needsProbable ? match : null,
-    compMatches
+    compMatches,
   )
 
-  const isLoading = espnLoading || espnMatchLoading
-    || (!espnHasData && fdLoading)
-    || (!espnHasData && !fdLineups?.home?.starters?.length && aflLoading)
-    || probableLoading
-    || (!probableData && aflProbableLoading)
+  const isLoading =
+    espnLoading ||
+    espnMatchLoading ||
+    (!espnHasData && fdLoading) ||
+    (!espnHasData && !fdLineups?.home?.starters?.length && aflLoading) ||
+    probableLoading ||
+    (!probableData && aflProbableLoading)
 
   // api-football fournit un `grid` ("ligne:colonne") par titulaire — une
   // coordonnée exacte propre à CE match (jamais périmée), contrairement au
@@ -1266,17 +1513,24 @@ export function ComposTab({ match, dataMatch, compMatches, scorers = [] }) {
   // peut être faux (cause des inversions DC/DG constatées). Quand ce grid
   // est complet pour les deux équipes (WC uniquement, où api-football est
   // fetché en parallèle), on le préfère à ESPN pour un placement fiable.
-  const gridRe   = /^\d+:\d+$/
-  const aflGridOk = isWC
-    && aflLineups?.home?.starters?.length && aflLineups?.away?.starters?.length
-    && [...aflLineups.home.starters, ...aflLineups.away.starters].every(p => gridRe.test(p.grid ?? ''))
+  const gridRe = /^\d+:\d+$/
+  const aflGridOk =
+    isWC &&
+    aflLineups?.home?.starters?.length &&
+    aflLineups?.away?.starters?.length &&
+    [...aflLineups.home.starters, ...aflLineups.away.starters].every(p => gridRe.test(p.grid ?? ''))
 
-  const lineups = aflGridOk                                        ? aflLineups
-               : espnLineups?.home?.starters?.length           ? espnLineups
-               : espnMatchData?.lineups?.home?.starters?.length ? espnMatchData.lineups
-               : fdLineups?.home?.starters?.length              ? fdLineups
-               : aflLineups?.home?.starters?.length             ? aflLineups
-               : null
+  const lineups = aflGridOk
+    ? aflLineups
+    : espnLineups?.home?.starters?.length
+      ? espnLineups
+      : espnMatchData?.lineups?.home?.starters?.length
+        ? espnMatchData.lineups
+        : fdLineups?.home?.starters?.length
+          ? fdLineups
+          : aflLineups?.home?.starters?.length
+            ? aflLineups
+            : null
 
   const probSource = probableData ?? aflProbableData ?? null
   // Il faut que LES DEUX équipes aient un XI probable résolu — sinon (ex: le
@@ -1285,9 +1539,8 @@ export function ComposTab({ match, dataMatch, compMatches, scorers = [] }) {
   // DEUX côtés (bug rapporté : "Suisse" ou "Maroc" affiché deux fois).
   // Mieux vaut ne rien afficher (→ état "Compos non disponibles" plus bas)
   // que d'afficher une compo fausse.
-  const probable = !lineups && probSource?.home?.starters?.length && probSource?.away?.starters?.length
-    ? probSource
-    : null
+  const probable =
+    !lineups && probSource?.home?.starters?.length && probSource?.away?.starters?.length ? probSource : null
 
   if (isLoading) {
     return <CompsSkeleton />
@@ -1296,7 +1549,7 @@ export function ComposTab({ match, dataMatch, compMatches, scorers = [] }) {
   // Enrichit les objets lineup avec les crests du match (non inclus dans l'API ESPN roster)
   const homeCrest = match?.homeTeam?.crest ?? null
   const awayCrest = match?.awayTeam?.crest ?? null
-  const withCrest = (obj, crest) => obj ? { ...obj, crest } : obj
+  const withCrest = (obj, crest) => (obj ? { ...obj, crest } : obj)
   // isWC déjà calculé plus haut dans ce composant (voir usage useLineups ci-dessus)
 
   // Couleurs dynamiques des vraies équipes (même logique anti-collision que le
@@ -1323,21 +1576,29 @@ export function ComposTab({ match, dataMatch, compMatches, scorers = [] }) {
   }
 
   if (probable) {
-    const fmtDate = (d) => d ? new Date(d).toLocaleDateString('fr-FR', { day: '2-digit', month: 'short' }) : ''
+    const fmtDate = d => (d ? new Date(d).toLocaleDateString('fr-FR', { day: '2-digit', month: 'short' }) : '')
     const homeFrom = probable.home?.fromMatch
     return (
       <div>
-        <div style={{
-          display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center',
-          gap: '2px', padding: '0.45rem 1rem', margin: '8px 8px 0',
-          background: 'rgba(251,191,36,0.07)', border: '1px solid rgba(251,191,36,0.18)',
-          borderRadius: '0.6rem', fontSize: '0.72rem', color: 'rgba(251,191,36,0.85)',
-        }}>
+        <div
+          style={{
+            display: 'flex',
+            flexDirection: 'column',
+            alignItems: 'center',
+            justifyContent: 'center',
+            gap: '2px',
+            padding: '0.45rem 1rem',
+            margin: '8px 8px 0',
+            background: 'rgba(251,191,36,0.07)',
+            border: '1px solid rgba(251,191,36,0.18)',
+            borderRadius: '0.6rem',
+            fontSize: '0.72rem',
+            color: 'rgba(251,191,36,0.85)',
+          }}
+        >
           <span>⚡ Compositions probables · dernier XI connu</span>
           {homeFrom && (
-            <span style={{ fontSize: '0.62rem', opacity: 0.6 }}>
-              Basé sur match du {fmtDate(homeFrom.date)}
-            </span>
+            <span style={{ fontSize: '0.62rem', opacity: 0.6 }}>Basé sur match du {fmtDate(homeFrom.date)}</span>
           )}
         </div>
         <div style={{ padding: '8px 0 0' }}>
@@ -1358,7 +1619,7 @@ export function ComposTab({ match, dataMatch, compMatches, scorers = [] }) {
       <span style={{ fontSize: '22px' }}>📋</span>
       <span>Compos non disponibles</span>
       <span style={{ fontSize: '12px', opacity: 0.55 }}>
-        {isUpcoming ? 'Disponibles ~1h avant le coup d\'envoi' : 'Compos non publiées'}
+        {isUpcoming ? "Disponibles ~1h avant le coup d'envoi" : 'Compos non publiées'}
       </span>
     </div>
   )
@@ -1367,7 +1628,6 @@ export function ComposTab({ match, dataMatch, compMatches, scorers = [] }) {
 // ── Onglet Classement — classement du championnat en cours ────────────────────
 // WC : affiche uniquement le(s) groupe(s) contenant les deux équipes
 // Autres : affiche le classement complet
-
 
 export function ClassementTab({ match, compId }) {
   // ⚠️ delayMs CORRIGÉ (26/07, audit "élimine tous les 429") : 2s < verrou
@@ -1381,8 +1641,11 @@ export function ClassementTab({ match, compId }) {
   // 06/12 : mêmes résultats serveur que la page Classement (withServerResults, standingsLive.js).
   const { matches: serverToday } = useTodayMatches()
   const formCompMatches = useMemo(
-    () => withServerResults(fdCompMatches, serverToday, compId, (team, ms) => resolveFdTeamId(team, ms, { loose: true, strict: true })),
-    [fdCompMatches, serverToday, compId]
+    () =>
+      withServerResults(fdCompMatches, serverToday, compId, (team, ms) =>
+        resolveFdTeamId(team, ms, { loose: true, strict: true }),
+      ),
+    [fdCompMatches, serverToday, compId],
   )
 
   // ⚠️ AJOUT (04/09, demande utilisateur : appliquer ici la même correction que
@@ -1407,7 +1670,11 @@ export function ClassementTab({ match, compId }) {
   const liveNow = (compSched ?? []).filter(m => m?.status === 'IN_PLAY' || m?.status === 'PAUSED')
 
   if (loading) {
-    return <div style={{ padding: '4px 0' }}><ClassementSkeleton /></div>
+    return (
+      <div style={{ padding: '4px 0' }}>
+        <ClassementSkeleton />
+      </div>
+    )
   }
 
   const homeId = match?.homeTeam?.id
@@ -1431,23 +1698,40 @@ export function ClassementTab({ match, compId }) {
     // ailleurs dans l'app, éprouvée toute la Coupe du Monde) dès que la
     // comparaison par ID ne trouve rien — corrige le symptôme quelle que soit
     // la cause exacte de l'écart d'ID.
-    const relevantGroups = groups.filter(g =>
-      g.table.some(r => r.team?.id === homeId || r.team?.id === awayId)
-    )
-    const relevantGroupsByName = relevantGroups.length > 0 ? relevantGroups : groups.filter(g =>
-      g.table.some(r => fuzzyTeam(r.team?.name ?? '', homeName) || fuzzyTeam(r.team?.name ?? '', awayName))
-    )
+    const relevantGroups = groups.filter(g => g.table.some(r => r.team?.id === homeId || r.team?.id === awayId))
+    const relevantGroupsByName =
+      relevantGroups.length > 0
+        ? relevantGroups
+        : groups.filter(g =>
+            g.table.some(r => fuzzyTeam(r.team?.name ?? '', homeName) || fuzzyTeam(r.team?.name ?? '', awayName)),
+          )
     const toShow = relevantGroupsByName.length > 0 ? relevantGroupsByName : groups.slice(0, 1)
     return (
       <div style={{ padding: '4px 0' }}>
         {toShow.map(g => (
           <div key={g.name}>
             {toShow.length > 1 && (
-              <p style={{ fontSize: '0.72rem', color: 'rgba(255,255,255,0.45)', marginBottom: '6px', letterSpacing: '0.06em', textTransform: 'uppercase' }}>
+              <p
+                style={{
+                  fontSize: '0.72rem',
+                  color: 'rgba(255,255,255,0.45)',
+                  marginBottom: '6px',
+                  letterSpacing: '0.06em',
+                  textTransform: 'uppercase',
+                }}
+              >
                 {formatGroupName(g.name)}
               </p>
             )}
-            <StandingsTable rows={g.table} compact={false} formMap={formMap} compMatches={formCompMatches} qualificationRules={getStandingsRules(compId, { teamCount: g.table.length, groupName: g.name })} isCountry={compId === 'WC'} highlightTeams={highlightTeams} />
+            <StandingsTable
+              rows={g.table}
+              compact={false}
+              formMap={formMap}
+              compMatches={formCompMatches}
+              qualificationRules={getStandingsRules(compId, { teamCount: g.table.length, groupName: g.name })}
+              isCountry={compId === 'WC'}
+              highlightTeams={highlightTeams}
+            />
           </div>
         ))}
       </div>
@@ -1461,7 +1745,19 @@ export function ClassementTab({ match, compId }) {
 
   return (
     <div style={{ padding: '4px 0' }}>
-      <StandingsTable rows={reconcileStandings(catchUpStandings(standings, formCompMatches, (team, ms) => resolveFdTeamId(team, ms, { loose: true, strict: true })), liveNow)} formMap={formMap} compMatches={formCompMatches} qualificationRules={getStandingsRules(compId, { teamCount: standings.length })} isCountry={compId === 'WC'} highlightTeams={highlightTeams} />
+      <StandingsTable
+        rows={reconcileStandings(
+          catchUpStandings(standings, formCompMatches, (team, ms) =>
+            resolveFdTeamId(team, ms, { loose: true, strict: true }),
+          ),
+          liveNow,
+        )}
+        formMap={formMap}
+        compMatches={formCompMatches}
+        qualificationRules={getStandingsRules(compId, { teamCount: standings.length })}
+        isCountry={compId === 'WC'}
+        highlightTeams={highlightTeams}
+      />
     </div>
   )
 }
@@ -1534,28 +1830,32 @@ export function TeamFormTable({ teamId, compMatches }) {
   return (
     <div className="pm__formTable">
       {matches.map((m, i) => {
-        const myHome  = m.homeTeam?.id === teamId
-        const fsRow   = finalScore(m.score)
-        const hs      = fsRow.home ?? '-'
-        const as_     = fsRow.away ?? '-'
+        const myHome = m.homeTeam?.id === teamId
+        const fsRow = finalScore(m.score)
+        const hs = fsRow.home ?? '-'
+        const as_ = fsRow.away ?? '-'
         const wentToPens = m.score?.duration === 'PENALTY_SHOOTOUT'
         const hp = m.score?.penalties?.home ?? null
         const ap = m.score?.penalties?.away ?? null
-        const result  = outcomeForTeam(m, teamId)
-        const hName   = translateTeam(m.homeTeam?.shortName || m.homeTeam?.name || '?')
-        const aName   = translateTeam(m.awayTeam?.shortName || m.awayTeam?.name || '?')
-        const date    = new Date(m.utcDate).toLocaleDateString('fr-FR', { day: '2-digit', month: '2-digit' })
+        const result = outcomeForTeam(m, teamId)
+        const hName = translateTeam(m.homeTeam?.shortName || m.homeTeam?.name || '?')
+        const aName = translateTeam(m.awayTeam?.shortName || m.awayTeam?.name || '?')
+        const date = new Date(m.utcDate).toLocaleDateString('fr-FR', { day: '2-digit', month: '2-digit' })
         return (
           <div key={i} className="pm__formRow">
             <ResultBadge result={result} />
             <span className="pm__formMatchup">
               <span className={`pm__formTeam${myHome ? ' pm__formTeam--me' : ''}`}>{hName}</span>
               <span className="pm__formScore">
-                <span className="pm__formScoreMain">{hs}:{as_}</span>
+                <span className="pm__formScoreMain">
+                  {hs}:{as_}
+                </span>
                 {wentToPens && hp != null && ap != null && (
                   <span className="pm__formPens">
                     <span className="pm__formPensLabel">T.A.B</span>
-                    <span className="pm__formPensScore">({hp}-{ap})</span>
+                    <span className="pm__formPensScore">
+                      ({hp}-{ap})
+                    </span>
                   </span>
                 )}
               </span>
@@ -1582,7 +1882,14 @@ function calcTeamStats(teamId, compMatches, split = 'all') {
     return true
   })
   if (!matches.length) return null
-  let wins = 0, draws = 0, losses = 0, gf = 0, ga = 0, cs = 0, btts = 0, over25 = 0
+  let wins = 0,
+    draws = 0,
+    losses = 0,
+    gf = 0,
+    ga = 0,
+    cs = 0,
+    btts = 0,
+    over25 = 0
   const results = []
   matches.forEach(m => {
     const myHome = m.homeTeam?.id === teamId
@@ -1590,7 +1897,8 @@ function calcTeamStats(teamId, compMatches, split = 'all') {
     const f = myHome ? fs.home : fs.away
     const a = myHome ? fs.away : fs.home
     if (f == null || a == null) return
-    gf += f; ga += a
+    gf += f
+    ga += a
     if (a === 0) cs++
     if (f > 0 && a > 0) btts++
     if (f + a >= 3) over25++
@@ -1601,17 +1909,33 @@ function calcTeamStats(teamId, compMatches, split = 'all') {
     if (m.score?.duration === 'PENALTY_SHOOTOUT') {
       const hp = m.score?.penalties?.home ?? null
       const ap = m.score?.penalties?.away ?? null
-      const myPens  = hp != null && ap != null ? (myHome ? hp : ap) : null
+      const myPens = hp != null && ap != null ? (myHome ? hp : ap) : null
       const oppPens = hp != null && ap != null ? (myHome ? ap : hp) : null
-      outcome = myPens != null && oppPens != null
-        ? (myPens > oppPens ? 'W' : myPens < oppPens ? 'L' : 'D')
-        : (f > a ? 'W' : f === a ? 'D' : 'L')
+      outcome =
+        myPens != null && oppPens != null
+          ? myPens > oppPens
+            ? 'W'
+            : myPens < oppPens
+              ? 'L'
+              : 'D'
+          : f > a
+            ? 'W'
+            : f === a
+              ? 'D'
+              : 'L'
     } else {
       outcome = f > a ? 'W' : f === a ? 'D' : 'L'
     }
-    if (outcome === 'W') { wins++; results.push('W') }
-    else if (outcome === 'D') { draws++; results.push('D') }
-    else { losses++; results.push('L') }
+    if (outcome === 'W') {
+      wins++
+      results.push('W')
+    } else if (outcome === 'D') {
+      draws++
+      results.push('D')
+    } else {
+      losses++
+      results.push('L')
+    }
   })
   // ⚠️ BUG CORRIGÉ (même correctif que calcTeamStats dans MatchPage.jsx et
   // calcSeasonTeamStats plus haut dans ce fichier — constat utilisateur :
@@ -1619,26 +1943,35 @@ function calcTeamStats(teamId, compMatches, split = 'all') {
   // match FINISHED sans score encore pleinement renseigné par FD.org. On
   // compte maintenant tous les matchs FINISHED ; moyennes/% restent sur
   // scoredCount (score connu uniquement) pour ne pas fausser ces stats.
-  const played      = matches.length
+  const played = matches.length
   const scoredCount = wins + draws + losses
   if (!played) return null
 
   // Série en cours : compte les derniers résultats identiques consécutifs
-  let streak = 0, streakType = null
+  let streak = 0,
+    streakType = null
   for (let i = results.length - 1; i >= 0; i--) {
-    if (streakType === null) { streakType = results[i]; streak = 1 }
-    else if (results[i] === streakType) streak++
+    if (streakType === null) {
+      streakType = results[i]
+      streak = 1
+    } else if (results[i] === streakType) streak++
     else break
   }
   const streakLabel = streakType === 'W' ? `${streak}V` : streakType === 'D' ? `${streak}N` : `${streak}D`
 
   return {
-    played, wins, draws, losses, gf, ga, cs,
-    avgFor:     scoredCount ? (gf / scoredCount).toFixed(1) : '0.0',
+    played,
+    wins,
+    draws,
+    losses,
+    gf,
+    ga,
+    cs,
+    avgFor: scoredCount ? (gf / scoredCount).toFixed(1) : '0.0',
     avgAgainst: scoredCount ? (ga / scoredCount).toFixed(1) : '0.0',
-    winPct:     scoredCount ? Math.round((wins / scoredCount) * 100) : 0,
-    bttsPct:    scoredCount ? Math.round((btts / scoredCount) * 100) : 0,
-    over25Pct:  scoredCount ? Math.round((over25 / scoredCount) * 100) : 0,
+    winPct: scoredCount ? Math.round((wins / scoredCount) * 100) : 0,
+    bttsPct: scoredCount ? Math.round((btts / scoredCount) * 100) : 0,
+    over25Pct: scoredCount ? Math.round((over25 / scoredCount) * 100) : 0,
     streak: streakLabel,
     streakType,
   }
@@ -1654,15 +1987,17 @@ function SeasonStatsSection({ homeId, awayId, homeName, awayName, compMatches })
   if (!hAll && !aAll) return null
 
   // Série en cours : losanges colorés (◆ vert=V, jaune=N, rouge=D)
-  const streakColor = type => type === 'W' ? '#4ade80' : type === 'D' ? '#facc15' : '#f87171'
-  const makeStreakEl = (stats) => {
+  const streakColor = type => (type === 'W' ? '#4ade80' : type === 'D' ? '#facc15' : '#f87171')
+  const makeStreakEl = stats => {
     if (!stats?.streak) return '–'
     const count = parseInt(stats.streak, 10)
     const color = streakColor(stats.streakType)
     return (
       <span style={{ display: 'inline-flex', gap: '3px', alignItems: 'center' }}>
         {Array.from({ length: count }).map((_, i) => (
-          <span key={i} style={{ color, fontSize: 'clamp(0.65rem, 3vw, 2.25rem)', lineHeight: 1 }}>◆</span>
+          <span key={i} style={{ color, fontSize: 'clamp(0.65rem, 3vw, 2.25rem)', lineHeight: 1 }}>
+            ◆
+          </span>
         ))}
       </span>
     )
@@ -1671,17 +2006,35 @@ function SeasonStatsSection({ homeId, awayId, homeName, awayName, compMatches })
   const aStreakEl = makeStreakEl(a)
 
   const rows = [
-    { label: 'Matchs joués',         hv: h?.played,                av: a?.played,                higher: true  },
-    { label: 'Buts marqués / match',  hv: h?.avgFor,                av: a?.avgFor,                higher: true  },
-    { label: 'Buts encaissés / match',hv: h?.avgAgainst,            av: a?.avgAgainst,            higher: false },
-    { label: '% Victoires',           hv: h ? `${h.winPct}%` : '–', av: a ? `${a.winPct}%` : '–',
-      hRaw: h?.winPct, aRaw: a?.winPct, higher: true },
-    { label: 'Clean sheets',          hv: h?.cs,                    av: a?.cs,                    higher: true  },
-    { label: 'Les deux marquent %',   hv: h ? `${h.bttsPct}%` : '–', av: a ? `${a.bttsPct}%` : '–',
-      hRaw: h?.bttsPct, aRaw: a?.bttsPct, higher: true },
-    { label: '+2.5 buts %',           hv: h ? `${h.over25Pct}%` : '–', av: a ? `${a.over25Pct}%` : '–',
-      hRaw: h?.over25Pct, aRaw: a?.over25Pct, higher: true },
-    { label: 'Série en cours',        hv: hStreakEl, av: aStreakEl, noCompare: true },
+    { label: 'Matchs joués', hv: h?.played, av: a?.played, higher: true },
+    { label: 'Buts marqués / match', hv: h?.avgFor, av: a?.avgFor, higher: true },
+    { label: 'Buts encaissés / match', hv: h?.avgAgainst, av: a?.avgAgainst, higher: false },
+    {
+      label: '% Victoires',
+      hv: h ? `${h.winPct}%` : '–',
+      av: a ? `${a.winPct}%` : '–',
+      hRaw: h?.winPct,
+      aRaw: a?.winPct,
+      higher: true,
+    },
+    { label: 'Clean sheets', hv: h?.cs, av: a?.cs, higher: true },
+    {
+      label: 'Les deux marquent %',
+      hv: h ? `${h.bttsPct}%` : '–',
+      av: a ? `${a.bttsPct}%` : '–',
+      hRaw: h?.bttsPct,
+      aRaw: a?.bttsPct,
+      higher: true,
+    },
+    {
+      label: '+2.5 buts %',
+      hv: h ? `${h.over25Pct}%` : '–',
+      av: a ? `${a.over25Pct}%` : '–',
+      hRaw: h?.over25Pct,
+      aRaw: a?.over25Pct,
+      higher: true,
+    },
+    { label: 'Série en cours', hv: hStreakEl, av: aStreakEl, noCompare: true },
   ]
 
   return (
@@ -1693,9 +2046,24 @@ function SeasonStatsSection({ homeId, awayId, homeName, awayName, compMatches })
         <span className="pm__statTeam pm__statTeam--away">{awayName}</span>
       </div>
       <div className="homeAwayToggle">
-        <button className={`homeAwayToggle__btn${split === 'all' ? ' homeAwayToggle__btn--active' : ''}`} onClick={() => setSplit('all')}>Global</button>
-        <button className={`homeAwayToggle__btn${split === 'home' ? ' homeAwayToggle__btn--active' : ''}`} onClick={() => setSplit('home')}>Domicile</button>
-        <button className={`homeAwayToggle__btn${split === 'away' ? ' homeAwayToggle__btn--active' : ''}`} onClick={() => setSplit('away')}>Extérieur</button>
+        <button
+          className={`homeAwayToggle__btn${split === 'all' ? ' homeAwayToggle__btn--active' : ''}`}
+          onClick={() => setSplit('all')}
+        >
+          Global
+        </button>
+        <button
+          className={`homeAwayToggle__btn${split === 'home' ? ' homeAwayToggle__btn--active' : ''}`}
+          onClick={() => setSplit('home')}
+        >
+          Domicile
+        </button>
+        <button
+          className={`homeAwayToggle__btn${split === 'away' ? ' homeAwayToggle__btn--active' : ''}`}
+          onClick={() => setSplit('away')}
+        >
+          Extérieur
+        </button>
       </div>
       <div className="pm__statTable">
         {rows.map(({ label, hv, av, hRaw, aRaw, higher, noCompare }) => {
@@ -1705,9 +2073,15 @@ function SeasonStatsSection({ homeId, awayId, homeName, awayName, compMatches })
           const aBetter = !noCompare && (higher ? aNum > hNum : aNum < hNum)
           return (
             <div key={label} className="pm__statRow">
-              <span className={`pm__statVal${hBetter ? ' pm__statVal--better pm__statVal--better--home' : ''}`}>{hv ?? '–'}</span>
+              <span className={`pm__statVal${hBetter ? ' pm__statVal--better pm__statVal--better--home' : ''}`}>
+                {hv ?? '–'}
+              </span>
               <span className="pm__statName">{label}</span>
-              <span className={`pm__statVal pm__statVal--right${aBetter ? ' pm__statVal--better pm__statVal--better--away' : ''}`}>{av ?? '–'}</span>
+              <span
+                className={`pm__statVal pm__statVal--right${aBetter ? ' pm__statVal--better pm__statVal--better--away' : ''}`}
+              >
+                {av ?? '–'}
+              </span>
             </div>
           )
         })}
@@ -1731,18 +2105,18 @@ function H2HBilan({ rows, match, isWC, homeId: homeIdProp }) {
   // différent (voir bug corrigé). Repli sur le brut uniquement si jamais
   // un appelant futur n'a pas encore été mis à jour.
   const homeId = homeIdProp ?? match.homeTeam?.id
-  let homeWins = 0, awayWins = 0, draws = 0
+  let homeWins = 0,
+    awayWins = 0,
+    draws = 0
   for (const m of rows) {
     const fs = finalScore(m.score)
     if (fs.home == null || fs.away == null) continue
     const pens = m.score?.duration === 'PENALTY_SHOOTOUT' ? m.score?.penalties : null
     let winnerId
     if (pens && pens.home != null && pens.away != null) {
-      winnerId = pens.home > pens.away ? m.homeTeam?.id
-               : pens.home < pens.away ? m.awayTeam?.id : null
+      winnerId = pens.home > pens.away ? m.homeTeam?.id : pens.home < pens.away ? m.awayTeam?.id : null
     } else {
-      winnerId = fs.home > fs.away ? m.homeTeam?.id
-               : fs.home < fs.away ? m.awayTeam?.id : null
+      winnerId = fs.home > fs.away ? m.homeTeam?.id : fs.home < fs.away ? m.awayTeam?.id : null
     }
     if (winnerId == null) draws++
     else if (winnerId === homeId) homeWins++
@@ -1750,12 +2124,20 @@ function H2HBilan({ rows, match, isWC, homeId: homeIdProp }) {
   }
   if (homeWins + awayWins + draws === 0) return null
 
-  const crest = (team) => team?.crest && (
-    <span className="h2h__bilanCrestWrap" data-crest={isWC ? 'country' : 'club'}>
-      <img src={team.crest} alt="" className="h2h__bilanCrest" data-team={team?.name}
-        onError={e => { e.currentTarget.style.display = 'none' }} />
-    </span>
-  )
+  const crest = team =>
+    team?.crest && (
+      <span className="h2h__bilanCrestWrap" data-crest={isWC ? 'country' : 'club'}>
+        <img
+          src={team.crest}
+          alt=""
+          className="h2h__bilanCrest"
+          data-team={team?.name}
+          onError={e => {
+            e.currentTarget.style.display = 'none'
+          }}
+        />
+      </span>
+    )
 
   return (
     <div className="h2h__bilan">
@@ -1784,7 +2166,7 @@ function H2HBilan({ rows, match, isWC, homeId: homeIdProp }) {
           affichés dans l'app, demande utilisateur explicite. */}
       <div className="h2h__domBar">
         {homeWins > 0 && <span className="h2h__domBar--home" style={{ flexGrow: homeWins }} />}
-        {draws    > 0 && <span className="h2h__domBar--nul" style={{ flexGrow: draws }} />}
+        {draws > 0 && <span className="h2h__domBar--nul" style={{ flexGrow: draws }} />}
         {awayWins > 0 && <span className="h2h__domBar--away" style={{ flexGrow: awayWins }} />}
       </div>
     </div>
@@ -1884,24 +2266,29 @@ export function useH2HRows(match, compMatches, delayMs = 0, { looseTeamMatch = f
   // trompeur, pire qu'aucun classement"). Retour à la comparaison par id
   // stricte uniquement — les matchs ESPN (Accueil, grands championnats)
   // n'auront simplement pas de repli H2H disponible, comme avant ce jour.
-  const compH2H = !fdRecent.length && compMatches?.length
-    ? (compMatches).filter(m =>
-        m.status === 'FINISHED' &&
-        ((m.homeTeam?.id === homeId && m.awayTeam?.id === awayId) ||
-         (m.homeTeam?.id === awayId && m.awayTeam?.id === homeId))
-      ).slice().sort((a, b) => new Date(b.utcDate) - new Date(a.utcDate))
-    : []
+  const compH2H =
+    !fdRecent.length && compMatches?.length
+      ? compMatches
+          .filter(
+            m =>
+              m.status === 'FINISHED' &&
+              ((m.homeTeam?.id === homeId && m.awayTeam?.id === awayId) ||
+                (m.homeTeam?.id === awayId && m.awayTeam?.id === homeId)),
+          )
+          .slice()
+          .sort((a, b) => new Date(b.utcDate) - new Date(a.utcDate))
+      : []
 
   // Extension football-data.co.uk (voir commentaire extendedH2H ci-dessus) —
   // même championnat uniquement (fichiers par championnat national, aucune
   // confrontation européenne dedans). Query séparée (queryKey propre),
   // n'affecte jamais useH2H/fdRecent ci-dessus.
-  const compCode      = match?.competition?.code
-  const fdcoukLeague  = extendedH2H ? FDCOUK_LEAGUE_FILE[compCode] : null
+  const compCode = match?.competition?.code
+  const fdcoukLeague = extendedH2H ? FDCOUK_LEAGUE_FILE[compCode] : null
   const homeShortName = match?.homeTeam?.shortName
   const awayShortName = match?.awayTeam?.shortName
-  const homeFdcouk    = fdcoukLeague ? toFdcoukName(homeShortName) : null
-  const awayFdcouk    = fdcoukLeague ? toFdcoukName(awayShortName) : null
+  const homeFdcouk = fdcoukLeague ? toFdcoukName(homeShortName) : null
+  const awayFdcouk = fdcoukLeague ? toFdcoukName(awayShortName) : null
   const fdcoukEnabled = !!(fdcoukLeague && homeFdcouk && awayFdcouk)
 
   const { data: fdcoukMeetings } = useQuery({
@@ -1923,26 +2310,28 @@ export function useH2HRows(match, compMatches, delayMs = 0, { looseTeamMatch = f
   // avec les VRAIS objets équipe déjà chargés (match.homeTeam/awayTeam,
   // crest+shortName inclus) — H2HRowsList/H2HBilan en ont besoin telles
   // quelles, aucune logique d'affichage à dupliquer pour ces lignes.
-  const fdcoukRows = (fdcoukMeetings ?? []).map(m => {
-    const literalHomeIsCurrentHome = m.home === homeFdcouk
-    const [d, mo, y] = (m.date ?? '').split('/')
-    const utcDate = d && mo && y ? `${y}-${mo}-${d}` : null
-    if (!utcDate) return null
-    return {
-      status: 'FINISHED',
-      utcDate,
-      competition: match?.competition ?? null,
-      homeTeam: literalHomeIsCurrentHome ? match.homeTeam : match.awayTeam,
-      awayTeam: literalHomeIsCurrentHome ? match.awayTeam : match.homeTeam,
-      score: { fullTime: { home: m.homeGoals, away: m.awayGoals } },
-    }
-  }).filter(Boolean)
+  const fdcoukRows = (fdcoukMeetings ?? [])
+    .map(m => {
+      const literalHomeIsCurrentHome = m.home === homeFdcouk
+      const [d, mo, y] = (m.date ?? '').split('/')
+      const utcDate = d && mo && y ? `${y}-${mo}-${d}` : null
+      if (!utcDate) return null
+      return {
+        status: 'FINISHED',
+        utcDate,
+        competition: match?.competition ?? null,
+        homeTeam: literalHomeIsCurrentHome ? match.homeTeam : match.awayTeam,
+        awayTeam: literalHomeIsCurrentHome ? match.awayTeam : match.homeTeam,
+        score: { fullTime: { home: m.homeGoals, away: m.awayGoals } },
+      }
+    })
+    .filter(Boolean)
 
   // Dédoublonnage : le head2head FD.org (fdRecent) remonte déjà 5-6 saisons
   // pour beaucoup de paires — évite de compter 2x le même match si les 2
   // sources le connaissent (comparaison par jour, jamais 2 confrontations
   // entre les mêmes 2 équipes le même jour).
-  const existingDays = new Set(usedBase.map(m => m.utcDate ? new Date(m.utcDate).toDateString() : null))
+  const existingDays = new Set(usedBase.map(m => (m.utcDate ? new Date(m.utcDate).toDateString() : null)))
   const dedupedFdcouk = fdcoukRows.filter(m => !existingDays.has(new Date(m.utcDate).toDateString()))
 
   const baseRows = dedupedFdcouk.length
@@ -1966,14 +2355,18 @@ export function useH2HRows(match, compMatches, delayMs = 0, { looseTeamMatch = f
   // cohérent quel que soit l'appelant : id FD.org résolu pour MatchPage.jsx,
   // id ESPN brut pour MatchPoster.jsx, jamais de mélange des deux ici).
   const isMatchFinished = match?.status === 'FINISHED' || getMatchState(match?.id)?.ft === true
-  const alreadyIncluded = !!(homeId != null && awayId != null && match?.utcDate && baseRows.some(m =>
-    new Date(m.utcDate).toDateString() === new Date(match.utcDate).toDateString() &&
-    ((m.homeTeam?.id === homeId && m.awayTeam?.id === awayId) ||
-     (m.homeTeam?.id === awayId && m.awayTeam?.id === homeId))
-  ))
-  const rows = (isMatchFinished && homeId != null && awayId != null && !alreadyIncluded)
-    ? [match, ...baseRows]
-    : baseRows
+  const alreadyIncluded = !!(
+    homeId != null &&
+    awayId != null &&
+    match?.utcDate &&
+    baseRows.some(
+      m =>
+        new Date(m.utcDate).toDateString() === new Date(match.utcDate).toDateString() &&
+        ((m.homeTeam?.id === homeId && m.awayTeam?.id === awayId) ||
+          (m.homeTeam?.id === awayId && m.awayTeam?.id === homeId)),
+    )
+  )
+  const rows = isMatchFinished && homeId != null && awayId != null && !alreadyIncluded ? [match, ...baseRows] : baseRows
 
   // ⚠️ AJOUT (02/11, bug trouvé via capture d'écran utilisateur : bilan H2H
   // affichant "0 VICTOIRES" pour l'équipe à domicile alors que la liste des
@@ -2003,92 +2396,101 @@ const H2H_ROWS_VISIBLE = 5
 function H2HRowsList({ rows, homeId, isWC }) {
   const [expanded, setExpanded] = useState(false)
   const visibleRows = expanded ? rows : rows.slice(0, H2H_ROWS_VISIBLE)
-  const hiddenCount  = rows.length - H2H_ROWS_VISIBLE
+  const hiddenCount = rows.length - H2H_ROWS_VISIBLE
 
-  const crest = (team) => team?.crest && (
-    <span className="h2h__rowCrestWrap" data-crest={isWC ? 'country' : 'club'}>
-      <img src={team.crest} alt="" className="h2h__rowCrest" data-team={team?.name}
-        onError={e => { e.currentTarget.style.display = 'none' }} />
-    </span>
-  )
+  const crest = team =>
+    team?.crest && (
+      <span className="h2h__rowCrestWrap" data-crest={isWC ? 'country' : 'club'}>
+        <img
+          src={team.crest}
+          alt=""
+          className="h2h__rowCrest"
+          data-team={team?.name}
+          onError={e => {
+            e.currentTarget.style.display = 'none'
+          }}
+        />
+      </span>
+    )
 
   return (
     <>
-    <div className="h2h__list">
-    {visibleRows.map((m, i) => {
-      const isHomeTeam = m.homeTeam?.id === homeId
-      const fsH2H = finalScore(m.score)
-      const hs = fsH2H.home ?? '-'
-      const as_ = fsH2H.away ?? '-'
-      const date = new Date(m.utcDate).toLocaleDateString('fr-FR', { day: '2-digit', month: '2-digit', year: '2-digit' })
-      const myGoals  = isHomeTeam ? hs : as_
-      const oppGoals = isHomeTeam ? as_ : hs
-      // Score 120min (finalScore) : à égalité par définition si le match est allé aux tab.
-      const wentToPens = m.score?.duration === 'PENALTY_SHOOTOUT'
-      const hp = m.score?.penalties?.home ?? null
-      const ap = m.score?.penalties?.away ?? null
-      let result
-      if (wentToPens && hp != null && ap != null) {
-        const myPens  = isHomeTeam ? hp : ap
-        const oppPens = isHomeTeam ? ap : hp
-        result = myPens > oppPens ? 'W' : myPens < oppPens ? 'L' : 'D'
-      } else {
-        result = myGoals > oppGoals ? 'W' : myGoals < oppGoals ? 'L' : 'D'
-      }
-      // Vainqueur de CETTE ligne (surbrillance nom + buts en or)
-      const homeWon = result !== 'D' && ((result === 'W') === isHomeTeam)
-      const awayWon = result !== 'D' && !homeWon
-      const compLabel = m.competition?.name ?? ''
-      // Liseré or à gauche : repère visuel immédiat pour un match allé aux
-      // tirs au but, sans avoir à lire le petit texte "tab X-Y" sous le score
-      // (demande utilisateur : affichage jugé "brouillon", historique dense
-      // à parcourir rapidement — ce repère aide à repérer d'un coup d'œil les
-      // confrontations les plus disputées).
-      const pensRow = wentToPens && hp != null && ap != null
-      return (
-        <div key={i} className={`h2h__row${pensRow ? ' h2h__row--pens' : ''}`}>
-          {/* Championnat + date — en haut à gauche de la card */}
-          <div className="h2h__meta">{compLabel ? `${compLabel} · ${date}` : date}</div>
-          {/* Équipes + score alignés sur une seule ligne, score centré */}
-          <div className="h2h__lineup">
-            <span className="h2h__teamSide">
-              <span className={`h2h__team${homeWon ? ' h2h__team--win' : ''}`}>
-                {translateTeam(m.homeTeam?.shortName || m.homeTeam?.name || '?')}
-              </span>
-              {crest(m.homeTeam)}
-            </span>
-            <span className="h2h__scoreWrap">
-              <span className="h2h__score">
-                <span className={homeWon ? 'h2h__goal--w' : ''}>{hs}</span>
-                {' – '}
-                <span className={awayWon ? 'h2h__goal--w' : ''}>{as_}</span>
-              </span>
-              {wentToPens && hp != null && ap != null && (
-                <span className="h2h__pens">tab {hp}-{ap}</span>
-              )}
-            </span>
-            <span className="h2h__teamSide h2h__teamSide--right">
-              {crest(m.awayTeam)}
-              <span className={`h2h__team h2h__team--right${awayWon ? ' h2h__team--win' : ''}`}>
-                {translateTeam(m.awayTeam?.shortName || m.awayTeam?.name || '?')}
-              </span>
-            </span>
-          </div>
-        </div>
-      )
-    })}
-    </div>
-    {hiddenCount > 0 && (
-      <button
-        type="button"
-        className="h2h__showMore"
-        onClick={() => setExpanded(e => !e)}
-        aria-expanded={expanded}
-      >
-        <span>{expanded ? 'Réduire' : `Voir les ${hiddenCount} confrontations précédentes`}</span>
-        <span className={`h2h__showMoreIcon${expanded ? ' h2h__showMoreIcon--open' : ''}`}>▾</span>
-      </button>
-    )}
+      <div className="h2h__list">
+        {visibleRows.map((m, i) => {
+          const isHomeTeam = m.homeTeam?.id === homeId
+          const fsH2H = finalScore(m.score)
+          const hs = fsH2H.home ?? '-'
+          const as_ = fsH2H.away ?? '-'
+          const date = new Date(m.utcDate).toLocaleDateString('fr-FR', {
+            day: '2-digit',
+            month: '2-digit',
+            year: '2-digit',
+          })
+          const myGoals = isHomeTeam ? hs : as_
+          const oppGoals = isHomeTeam ? as_ : hs
+          // Score 120min (finalScore) : à égalité par définition si le match est allé aux tab.
+          const wentToPens = m.score?.duration === 'PENALTY_SHOOTOUT'
+          const hp = m.score?.penalties?.home ?? null
+          const ap = m.score?.penalties?.away ?? null
+          let result
+          if (wentToPens && hp != null && ap != null) {
+            const myPens = isHomeTeam ? hp : ap
+            const oppPens = isHomeTeam ? ap : hp
+            result = myPens > oppPens ? 'W' : myPens < oppPens ? 'L' : 'D'
+          } else {
+            result = myGoals > oppGoals ? 'W' : myGoals < oppGoals ? 'L' : 'D'
+          }
+          // Vainqueur de CETTE ligne (surbrillance nom + buts en or)
+          const homeWon = result !== 'D' && (result === 'W') === isHomeTeam
+          const awayWon = result !== 'D' && !homeWon
+          const compLabel = m.competition?.name ?? ''
+          // Liseré or à gauche : repère visuel immédiat pour un match allé aux
+          // tirs au but, sans avoir à lire le petit texte "tab X-Y" sous le score
+          // (demande utilisateur : affichage jugé "brouillon", historique dense
+          // à parcourir rapidement — ce repère aide à repérer d'un coup d'œil les
+          // confrontations les plus disputées).
+          const pensRow = wentToPens && hp != null && ap != null
+          return (
+            <div key={i} className={`h2h__row${pensRow ? ' h2h__row--pens' : ''}`}>
+              {/* Championnat + date — en haut à gauche de la card */}
+              <div className="h2h__meta">{compLabel ? `${compLabel} · ${date}` : date}</div>
+              {/* Équipes + score alignés sur une seule ligne, score centré */}
+              <div className="h2h__lineup">
+                <span className="h2h__teamSide">
+                  <span className={`h2h__team${homeWon ? ' h2h__team--win' : ''}`}>
+                    {translateTeam(m.homeTeam?.shortName || m.homeTeam?.name || '?')}
+                  </span>
+                  {crest(m.homeTeam)}
+                </span>
+                <span className="h2h__scoreWrap">
+                  <span className="h2h__score">
+                    <span className={homeWon ? 'h2h__goal--w' : ''}>{hs}</span>
+                    {' – '}
+                    <span className={awayWon ? 'h2h__goal--w' : ''}>{as_}</span>
+                  </span>
+                  {wentToPens && hp != null && ap != null && (
+                    <span className="h2h__pens">
+                      tab {hp}-{ap}
+                    </span>
+                  )}
+                </span>
+                <span className="h2h__teamSide h2h__teamSide--right">
+                  {crest(m.awayTeam)}
+                  <span className={`h2h__team h2h__team--right${awayWon ? ' h2h__team--win' : ''}`}>
+                    {translateTeam(m.awayTeam?.shortName || m.awayTeam?.name || '?')}
+                  </span>
+                </span>
+              </div>
+            </div>
+          )
+        })}
+      </div>
+      {hiddenCount > 0 && (
+        <button type="button" className="h2h__showMore" onClick={() => setExpanded(e => !e)} aria-expanded={expanded}>
+          <span>{expanded ? 'Réduire' : `Voir les ${hiddenCount} confrontations précédentes`}</span>
+          <span className={`h2h__showMoreIcon${expanded ? ' h2h__showMoreIcon--open' : ''}`}>▾</span>
+        </button>
+      )}
     </>
   )
 }
@@ -2130,20 +2532,24 @@ export function H2HTabContent({ match, rows, isLoading, homeId: homeIdProp }) {
     <>
       <H2HBilan rows={rows} match={match} isWC={isWC} homeId={homeId} />
       <H2HRowsList rows={rows} homeId={homeId} isWC={isWC} />
-      {isLoading && <p className="pm__noData" style={{ marginTop: '8px' }}>Historique complet en cours de chargement…</p>}
+      {isLoading && (
+        <p className="pm__noData" style={{ marginTop: '8px' }}>
+          Historique complet en cours de chargement…
+        </p>
+      )}
     </>
   )
 }
 
 // ── Stats d'un match terminé (api-football) ──────────────────────────────────
 const MATCH_STAT_KEYS = [
-  { key: 'Ball possession',  label: 'Possession',     higher: true  },
-  { key: 'Total shots',      label: 'Tirs',           higher: true  },
-  { key: 'Shots on target',  label: 'Tirs cadrés',    higher: true  },
-  { key: 'Corner kicks',     label: 'Corners',        higher: true  },
-  { key: 'Fouls',            label: 'Fautes',         higher: false },
-  { key: 'Offsides',         label: 'Hors-jeux',      higher: false },
-  { key: 'Yellow Cards',     label: 'Cartons jaunes', higher: false },
+  { key: 'Ball possession', label: 'Possession', higher: true },
+  { key: 'Total shots', label: 'Tirs', higher: true },
+  { key: 'Shots on target', label: 'Tirs cadrés', higher: true },
+  { key: 'Corner kicks', label: 'Corners', higher: true },
+  { key: 'Fouls', label: 'Fautes', higher: false },
+  { key: 'Offsides', label: 'Hors-jeux', higher: false },
+  { key: 'Yellow Cards', label: 'Cartons jaunes', higher: false },
 ]
 
 // ── Helpers stats match terminé ───────────────────────────────────────────────
@@ -2152,8 +2558,8 @@ function makeStatRow(label, hv, av, higher) {
   if (hv == null && av == null) return null
   const hvStr = hv != null ? String(hv) : '–'
   const avStr = av != null ? String(av) : '–'
-  const hNum  = parseFloat(hvStr.replace('%',''))
-  const aNum  = parseFloat(avStr.replace('%',''))
+  const hNum = parseFloat(hvStr.replace('%', ''))
+  const aNum = parseFloat(avStr.replace('%', ''))
   const hBetter = !isNaN(hNum) && !isNaN(aNum) && (higher ? hNum > aNum : hNum < aNum)
   const aBetter = !isNaN(hNum) && !isNaN(aNum) && (higher ? aNum > hNum : aNum < hNum)
   return { label, hv: hvStr, av: avStr, hBetter, aBetter }
@@ -2178,25 +2584,45 @@ export function fifaStatsToRows(data) {
   const h = data.home ?? {}
   const a = data.away ?? {}
   return [
-    makeStatRow('Possession',   h.poss  != null ? `${h.poss}%` : null,  a.poss  != null ? `${a.poss}%` : null,  true),
-    makeStatRow('Tirs',         h.shots,          a.shots,          true),
-    makeStatRow('Tirs cadrés',  h.shotsOnTarget,  a.shotsOnTarget,  true),
-    makeStatRow('Corners',      h.corners,        a.corners,        true),
-    makeStatRow('Passes',       h.passes,         a.passes,         true),
-    makeStatRow('Précision passes', h.passPct != null ? `${h.passPct}%` : null, a.passPct != null ? `${a.passPct}%` : null, true),
-    makeStatRow('Tacles',       h.tackles,        a.tackles,        true),
-    makeStatRow('% Tacles réussis', h.tacklePct != null ? `${h.tacklePct}%` : null, a.tacklePct != null ? `${a.tacklePct}%` : null, true),
-    makeStatRow('Interceptions', h.interceptions, a.interceptions,  true),
-    makeStatRow('Centres',      h.crosses,        a.crosses,        true),
-    makeStatRow('% Centres réussis', h.crossPct != null ? `${h.crossPct}%` : null, a.crossPct != null ? `${a.crossPct}%` : null, true),
-    makeStatRow('Longs ballons', h.longBalls,     a.longBalls,      true),
-    makeStatRow('% Longs ballons réussis', h.longBallPct != null ? `${h.longBallPct}%` : null, a.longBallPct != null ? `${a.longBallPct}%` : null, true),
-    makeStatRow('Dégagements',  h.clearances,     a.clearances,     true),
-    makeStatRow('Tirs contrés', h.blockedShots,   a.blockedShots,   true),
-    makeStatRow('Arrêts',       h.saves,          a.saves,          true),
-    makeStatRow('Fautes',       h.fouls,          a.fouls,          false),
-    makeStatRow('Hors-jeux',    h.offsides,       a.offsides,       false),
-    makeStatRow('Cartons rouges', h.redCards,     a.redCards,       false),
+    makeStatRow('Possession', h.poss != null ? `${h.poss}%` : null, a.poss != null ? `${a.poss}%` : null, true),
+    makeStatRow('Tirs', h.shots, a.shots, true),
+    makeStatRow('Tirs cadrés', h.shotsOnTarget, a.shotsOnTarget, true),
+    makeStatRow('Corners', h.corners, a.corners, true),
+    makeStatRow('Passes', h.passes, a.passes, true),
+    makeStatRow(
+      'Précision passes',
+      h.passPct != null ? `${h.passPct}%` : null,
+      a.passPct != null ? `${a.passPct}%` : null,
+      true,
+    ),
+    makeStatRow('Tacles', h.tackles, a.tackles, true),
+    makeStatRow(
+      '% Tacles réussis',
+      h.tacklePct != null ? `${h.tacklePct}%` : null,
+      a.tacklePct != null ? `${a.tacklePct}%` : null,
+      true,
+    ),
+    makeStatRow('Interceptions', h.interceptions, a.interceptions, true),
+    makeStatRow('Centres', h.crosses, a.crosses, true),
+    makeStatRow(
+      '% Centres réussis',
+      h.crossPct != null ? `${h.crossPct}%` : null,
+      a.crossPct != null ? `${a.crossPct}%` : null,
+      true,
+    ),
+    makeStatRow('Longs ballons', h.longBalls, a.longBalls, true),
+    makeStatRow(
+      '% Longs ballons réussis',
+      h.longBallPct != null ? `${h.longBallPct}%` : null,
+      a.longBallPct != null ? `${a.longBallPct}%` : null,
+      true,
+    ),
+    makeStatRow('Dégagements', h.clearances, a.clearances, true),
+    makeStatRow('Tirs contrés', h.blockedShots, a.blockedShots, true),
+    makeStatRow('Arrêts', h.saves, a.saves, true),
+    makeStatRow('Fautes', h.fouls, a.fouls, false),
+    makeStatRow('Hors-jeux', h.offsides, a.offsides, false),
+    makeStatRow('Cartons rouges', h.redCards, a.redCards, false),
   ].filter(Boolean)
 }
 
@@ -2204,7 +2630,7 @@ export function fifaStatsToRows(data) {
 export function aflStatsToRows(statsData) {
   if (!statsData) return []
   const allPeriod = statsData.statistics?.find(s => s.period === 'ALL')
-  const items     = allPeriod?.groups?.flatMap(g => g.statisticsItems ?? []) ?? []
+  const items = allPeriod?.groups?.flatMap(g => g.statisticsItems ?? []) ?? []
   return MATCH_STAT_KEYS.map(({ key, label, higher }) => {
     const item = items.find(i => i.name === key)
     if (!item) return null
@@ -2217,9 +2643,7 @@ export function MatchStatsSection({ match }) {
   const isFinished = match?.status === 'FINISHED'
 
   // Source 1 — FIFA (Redis, WC uniquement, one-shot)
-  const { data: fifaData, isLoading: fifaLoading } = useFifaStats(
-    isWC ? match : null, isWC, false
-  )
+  const { data: fifaData, isLoading: fifaLoading } = useFifaStats(isWC ? match : null, isWC, false)
 
   // Source 2 — ESPN scoreboard → summary (tous les matchs COMP_ESPN, sans Redis)
   const { data: espnData, isLoading: espnLoading } = useEspnMatchStats(match, isFinished)
@@ -2231,7 +2655,7 @@ export function MatchStatsSection({ match }) {
   const needGoalsFetch = !!match?.id && !(match?.goals?.length > 0)
   const { data: fullMatch } = useQuery({
     queryKey: ['matchFull', match?.id],
-    queryFn:  async () => {
+    queryFn: async () => {
       // ⚠️ fdFetch et NON fetch() brut (04/09) : cet appel était le seul de la
       // page à contourner le wrapper — il n'avait donc ni le timeout de 15s
       // (une requête partie mais jamais revenue laissait la page en
@@ -2243,23 +2667,21 @@ export function MatchStatsSection({ match }) {
       if (!res.ok) return null
       return res.json()
     },
-    enabled:   needGoalsFetch,
-    staleTime: 60 * 60_000,   // 1h — goals ne changent pas
+    enabled: needGoalsFetch,
+    staleTime: 60 * 60_000, // 1h — goals ne changent pas
   })
-  const goals = match?.goals?.length ? match.goals : fullMatch?.goals ?? []
+  const goals = match?.goals?.length ? match.goals : (fullMatch?.goals ?? [])
 
   const homeName = translateTeam(match.homeTeam?.shortName || match.homeTeam?.name || '?')
   const awayName = translateTeam(match.awayTeam?.shortName || match.awayTeam?.name || '?')
 
   const fifaRows = fifaStatsToRows(fifaData)
-  const espnRows = fifaStatsToRows(espnData?.stats)   // même format { poss, shots, … }
-  const aflRows  = aflStatsToRows(aflStats)
+  const espnRows = fifaStatsToRows(espnData?.stats) // même format { poss, shots, … }
+  const aflRows = aflStatsToRows(aflStats)
   // Priorité : FIFA → ESPN → api-football
   const rows = fifaRows.length ? fifaRows : espnRows.length ? espnRows : aflRows
 
-  const isLoading = !rows.length && (
-    (isWC && fifaLoading) || espnLoading || aflLoading
-  )
+  const isLoading = !rows.length && ((isWC && fifaLoading) || espnLoading || aflLoading)
 
   const { home: hs, away: as_ } = finalScore(match.score)
 
@@ -2267,15 +2689,19 @@ export function MatchStatsSection({ match }) {
     <div className="pm__section">
       <h3 className="pm__sectionTitle">Statistiques du match</h3>
       <div className="pm__statHeader">
-        <span className="pm__statTeam">{homeName}{hs != null ? ` ${hs}` : ''}</span>
+        <span className="pm__statTeam">
+          {homeName}
+          {hs != null ? ` ${hs}` : ''}
+        </span>
         <span />
-        <span className="pm__statTeam pm__statTeam--away">{as_ != null ? `${as_} ` : ''}{awayName}</span>
+        <span className="pm__statTeam pm__statTeam--away">
+          {as_ != null ? `${as_} ` : ''}
+          {awayName}
+        </span>
       </div>
 
       {/* Buteurs */}
-      {goals.length > 0 && (
-        <GoalTimeline goals={goals} homeId={match.homeTeam?.id} />
-      )}
+      {goals.length > 0 && <GoalTimeline goals={goals} homeId={match.homeTeam?.id} />}
 
       {/* Stats du match */}
       {isLoading ? (
@@ -2284,9 +2710,15 @@ export function MatchStatsSection({ match }) {
         <div className="pm__statTable">
           {rows.map(({ label, hv, av, hBetter, aBetter }) => (
             <div key={label} className="pm__statRow">
-              <span className={`pm__statVal${hBetter ? ' pm__statVal--better pm__statVal--better--home' : ''}`}>{hv}</span>
+              <span className={`pm__statVal${hBetter ? ' pm__statVal--better pm__statVal--better--home' : ''}`}>
+                {hv}
+              </span>
               <span className="pm__statName">{label}</span>
-              <span className={`pm__statVal pm__statVal--right${aBetter ? ' pm__statVal--better pm__statVal--better--away' : ''}`}>{av}</span>
+              <span
+                className={`pm__statVal pm__statVal--right${aBetter ? ' pm__statVal--better pm__statVal--better--away' : ''}`}
+              >
+                {av}
+              </span>
             </div>
           ))}
         </div>
@@ -2305,7 +2737,6 @@ export function PreMatchSection({ match, compMatches, hideStats = false }) {
 
   return (
     <div className="pm__wrap">
-
       {/* Pronostic des fans — masqué si déjà affiché ailleurs (ex: MatchPage
           l'affiche en haut de page, au-dessus de "Stats saison") */}
       {/* Historique des confrontations : déplacé dans son propre onglet
@@ -2314,8 +2745,10 @@ export function PreMatchSection({ match, compMatches, hideStats = false }) {
       {/* Stats saison */}
       {!hideStats && compMatches?.length > 0 && (
         <SeasonStatsSection
-          homeId={homeId} awayId={awayId}
-          homeName={homeName} awayName={awayName}
+          homeId={homeId}
+          awayId={awayId}
+          homeName={homeName}
+          awayName={awayName}
           compMatches={compMatches}
         />
       )}

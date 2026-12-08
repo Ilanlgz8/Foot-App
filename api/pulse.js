@@ -36,14 +36,12 @@ import { Redis } from '@upstash/redis'
 import { withCpuMeter } from './_cpuMeter.js'
 
 const kv = new Redis({
-  url:   process.env.KV_REST_API_URL,
+  url: process.env.KV_REST_API_URL,
   token: process.env.KV_REST_API_TOKEN,
 })
 
 // Domaines autorisés — même liste que api/subscribe.js
-const ALLOWED_ORIGINS = new Set([
-  'https://statfootix.vercel.app',
-])
+const ALLOWED_ORIGINS = new Set(['https://statfootix.vercel.app'])
 
 function isAllowedOrigin(origin) {
   if (!origin) return true // pas d'origin = requête serveur (curl, cron)
@@ -53,8 +51,8 @@ function isAllowedOrigin(origin) {
   return false
 }
 
-const CURVE_TTL  = 60 * 60 * 24 * 3   // 3j — le temps de consulter le récap après coup
-const GROUP_TTL  = 60 * 60 * 24 * 60  // 60j — largement au-delà de la fin du Mondial 2026
+const CURVE_TTL = 60 * 60 * 24 * 3 // 3j — le temps de consulter le récap après coup
+const GROUP_TTL = 60 * 60 * 24 * 60 // 60j — largement au-delà de la fin du Mondial 2026
 const MAX_PLAYERS = 30
 // Alphabet sans caractères ambigus (pas de 0/O ni 1/I) — code lisible à l'oral/écrit
 const CODE_ALPHABET = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789'
@@ -90,7 +88,9 @@ async function readCurve(matchId) {
       try {
         const parsed = typeof v === 'string' ? JSON.parse(v) : v
         return { minute: Number(minute), home: parsed.home, draw: parsed.draw, away: parsed.away }
-      } catch { return null }
+      } catch {
+        return null
+      }
     })
     .filter(Boolean)
     .sort((a, b) => a.minute - b.minute)
@@ -119,7 +119,11 @@ async function handler(req, res) {
           if (!raw) continue
           const parsed = {}
           for (const [deviceId, v] of Object.entries(raw)) {
-            try { parsed[deviceId] = typeof v === 'string' ? JSON.parse(v) : v } catch { /* ignore */ }
+            try {
+              parsed[deviceId] = typeof v === 'string' ? JSON.parse(v) : v
+            } catch {
+              /* ignore */
+            }
           }
           predictions[matchId] = parsed
         }
@@ -133,7 +137,8 @@ async function handler(req, res) {
         // joueurs du groupe, assez long pour qu'un visiteur qui rafraîchit
         // plusieurs fois de suite (ou plusieurs joueurs du même groupe au
         // même moment) ne déclenche qu'1 seul vrai calcul au lieu de N.
-        return res.status(200)
+        return res
+          .status(200)
           .setHeader('Cache-Control', 'public, s-maxage=8, stale-while-revalidate=30')
           .json({ ok: true, players, predictions })
       } catch (e) {
@@ -152,7 +157,8 @@ async function handler(req, res) {
         // commentaire sur le rate limit POST plus bas, "~1x/minute de match
         // suivi") — un cache de 8s ne peut donc jamais la faire paraître en
         // retard, et absorbe les visiteurs simultanés du même match.
-        return res.status(200)
+        return res
+          .status(200)
           .setHeader('Cache-Control', 'public, s-maxage=8, stale-while-revalidate=30')
           .json({ ok: true, samples })
       }
@@ -210,7 +216,10 @@ async function handler(req, res) {
         for (let attempt = 0; attempt < 5; attempt++) {
           const candidate = generateGroupCode()
           const exists = await kv.exists(`pg:${candidate}:meta`)
-          if (!exists) { code = candidate; break }
+          if (!exists) {
+            code = candidate
+            break
+          }
         }
         if (!code) return res.status(503).json({ error: 'Impossible de générer un code, réessayez' })
 

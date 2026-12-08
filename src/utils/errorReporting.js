@@ -9,7 +9,7 @@
 // du site). VITE_SENTRY_DSN (Vercel) le remplace si on change de projet. Uniquement en
 // production : pas d'erreurs de développement local envoyées.
 const DEFAULT_DSN = 'https://23c2060cb786854b0fd11be972251cf7@o4512420491493376.ingest.de.sentry.io/4512420533502032'
-const DSN = import.meta.env.PROD ? (import.meta.env.VITE_SENTRY_DSN || DEFAULT_DSN) : null
+const DSN = import.meta.env.PROD ? import.meta.env.VITE_SENTRY_DSN || DEFAULT_DSN : null
 let sentry = null
 const queue = []
 
@@ -35,22 +35,31 @@ export function reportError(error, context) {
 
 export function initErrorReporting() {
   if (!DSN || typeof window === 'undefined') return
-  const start = () => import('./sentryLite.js').then(S => {
-    S.init({
-      dsn: DSN,
-      release: import.meta.env.VITE_APP_VERSION || undefined,
-      environment: import.meta.env.MODE,
-      tracesSampleRate: 0,
-      sendDefaultPii: false,
-      ignoreErrors: IGNORE,
-    })
-    sentry = S
-    for (const [e, c] of queue.splice(0)) S.captureException(e, c ? { extra: c } : undefined)
-  }).catch(() => { /* Sentry indisponible : l'app continue normalement */ })
+  const start = () =>
+    import('./sentryLite.js')
+      .then(S => {
+        S.init({
+          dsn: DSN,
+          release: import.meta.env.VITE_APP_VERSION || undefined,
+          environment: import.meta.env.MODE,
+          tracesSampleRate: 0,
+          sendDefaultPii: false,
+          ignoreErrors: IGNORE,
+        })
+        sentry = S
+        for (const [e, c] of queue.splice(0)) S.captureException(e, c ? { extra: c } : undefined)
+      })
+      .catch(() => {
+        /* Sentry indisponible : l'app continue normalement */
+      })
 
   // Erreurs avant le chargement de Sentry
-  window.addEventListener('error', e => { if (!sentry && e?.error) reportError(e.error) })
-  window.addEventListener('unhandledrejection', e => { if (!sentry && e?.reason instanceof Error) reportError(e.reason) })
+  window.addEventListener('error', e => {
+    if (!sentry && e?.error) reportError(e.error)
+  })
+  window.addEventListener('unhandledrejection', e => {
+    if (!sentry && e?.reason instanceof Error) reportError(e.reason)
+  })
 
   if ('requestIdleCallback' in window) window.requestIdleCallback(start, { timeout: 5000 })
   else setTimeout(start, 3000)

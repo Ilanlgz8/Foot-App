@@ -22,8 +22,12 @@ export function removeWhiteBackground(jpgBuffer) {
   // Diffusion depuis tous les pixels du bord
   const visited = new Uint8Array(w * h)
   const stack = []
-  for (let x = 0; x < w; x++) { stack.push(x, (h - 1) * w + x) }
-  for (let y = 0; y < h; y++) { stack.push(y * w, y * w + w - 1) }
+  for (let x = 0; x < w; x++) {
+    stack.push(x, (h - 1) * w + x)
+  }
+  for (let y = 0; y < h; y++) {
+    stack.push(y * w, y * w + w - 1)
+  }
   while (stack.length) {
     const p = stack.pop()
     if (visited[p] || !isBg(p)) continue
@@ -39,11 +43,14 @@ export function removeWhiteBackground(jpgBuffer) {
     if (!visited[p]) continue
     const i = p * 4
     const m = minC(i)
-    data[i + 3] = m >= HARD ? 0 : Math.round(255 * (HARD - m) / (HARD - SOFT))
+    data[i + 3] = m >= HARD ? 0 : Math.round((255 * (HARD - m)) / (HARD - SOFT))
   }
 
   // Recadrage sur la zone non transparente
-  let x0 = w, y0 = h, x1 = -1, y1 = -1
+  let x0 = w,
+    y0 = h,
+    x1 = -1,
+    y1 = -1
   for (let y = 0; y < h; y++) {
     for (let x = 0; x < w; x++) {
       if (data[(y * w + x) * 4 + 3] > 16) {
@@ -54,7 +61,12 @@ export function removeWhiteBackground(jpgBuffer) {
       }
     }
   }
-  if (x1 < 0) { x0 = 0; y0 = 0; x1 = w - 1; y1 = h - 1 }
+  if (x1 < 0) {
+    x0 = 0
+    y0 = 0
+    x1 = w - 1
+    y1 = h - 1
+  }
   const cw = x1 - x0 + 1
   const ch = y1 - y0 + 1
   const png = new PNG({ width: cw, height: ch })

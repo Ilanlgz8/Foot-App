@@ -3,8 +3,16 @@ import { buildEloTable, eloProbs, blendWithElo, previousSeasonOf, matchEloProbs,
 
 const team = id => ({ id, name: 'T' + id })
 const m = (id, date, h, a, hg, ag, status = 'FINISHED') => ({
-  id, utcDate: date, status, homeTeam: team(h), awayTeam: team(a),
-  score: { winner: hg > ag ? 'HOME_TEAM' : hg < ag ? 'AWAY_TEAM' : 'DRAW', duration: 'REGULAR', fullTime: { home: hg, away: ag } },
+  id,
+  utcDate: date,
+  status,
+  homeTeam: team(h),
+  awayTeam: team(a),
+  score: {
+    winner: hg > ag ? 'HOME_TEAM' : hg < ag ? 'AWAY_TEAM' : 'DRAW',
+    duration: 'REGULAR',
+    fullTime: { home: hg, away: ag },
+  },
 })
 
 describe('elo', () => {
@@ -37,12 +45,12 @@ describe('elo', () => {
     expect(out.away).toBeGreaterThan(25)
     expect(blendWithElo({ home: 50, draw: 25, away: 25 }, null)).toEqual({ home: 50, draw: 25, away: 25 })
   })
-  it('saison précédente extraite de l\'historique (juillet → juin)', () => {
+  it("saison précédente extraite de l'historique (juillet → juin)", () => {
     const cur = [m(10, '2025-08-10T15:00:00Z', 1, 2, 1, 0)]
     const hist = [m(1, '2024-09-01T15:00:00Z', 1, 2, 1, 0), m(2, '2023-09-01T15:00:00Z', 1, 2, 1, 0)]
     expect(previousSeasonOf(cur, hist).map(x => x.id)).toEqual([1])
   })
-  it('équipe inconnue → pas d\'Elo (modèle maison seul)', () => {
+  it("équipe inconnue → pas d'Elo (modèle maison seul)", () => {
     const cur = [m(1, '2025-08-10T15:00:00Z', 1, 2, 1, 0)]
     expect(matchEloProbs(eloTableCached(cur, []), 1, 99)).toBeNull()
     expect(matchEloProbs(eloTableCached(cur, []), 1, 2)).not.toBeNull()

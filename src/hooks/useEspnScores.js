@@ -20,16 +20,18 @@ import { useQuery } from '@tanstack/react-query'
  */
 export function useEspnScores() {
   const { data } = useQuery({
-    queryKey:   ['espnScores'],
-    queryFn:    () => ({}),  // jamais appelé — données injectées par useLiveMinute
-    enabled:    false,       // pas de fetch automatique
-    staleTime:  Infinity,
-    gcTime:     Infinity,
+    queryKey: ['espnScores'],
+    queryFn: () => ({}), // jamais appelé — données injectées par useLiveMinute
+    enabled: false, // pas de fetch automatique
+    staleTime: Infinity,
+    gcTime: Infinity,
     initialData: () => {
       try {
         const raw = localStorage.getItem('espn_scores_cache')
         return raw ? JSON.parse(raw) : {}
-      } catch { return {} }
+      } catch {
+        return {}
+      }
     },
   })
 

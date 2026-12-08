@@ -34,14 +34,14 @@
 
 /** id football-data.org → id ESPN (écusson 500×500) */
 const FD_TO_ESPN = {
-  548: 174,   // Monaco          (Ligue 1)
-  519: 172,   // Auxerre         (Ligue 1)
-  351: 393,   // Nottingham      (Premier League)
-  10:  134,   // Stuttgart       (Bundesliga)
-  15:  2950,  // Mayence         (Bundesliga)
-  16:  3841,  // Augsbourg       (Bundesliga)
-  18:  268,   // M'gladbach      (Bundesliga)
-  7:   127,   // Hambourg        (Bundesliga)
+  548: 174, // Monaco          (Ligue 1)
+  519: 172, // Auxerre         (Ligue 1)
+  351: 393, // Nottingham      (Premier League)
+  10: 134, // Stuttgart       (Bundesliga)
+  15: 2950, // Mayence         (Bundesliga)
+  16: 3841, // Augsbourg       (Bundesliga)
+  18: 268, // M'gladbach      (Bundesliga)
+  7: 127, // Hambourg        (Bundesliga)
 }
 
 /** URL de l'écusson ESPN 500×500 correspondant, ou null si pas d'override. */

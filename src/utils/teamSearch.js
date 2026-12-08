@@ -27,7 +27,10 @@ function stripAccents(s) {
 // comparée — minuscules, sans accents, ponctuation réduite à des espaces
 // (gère "Saint-Germain"/"Saint Germain", "R. Madrid"/"R Madrid"...).
 export function normalizeTeamQuery(s = '') {
-  return stripAccents(s).toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim()
+  return stripAccents(s)
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, ' ')
+    .trim()
 }
 
 // Toutes les variantes de nom raisonnables pour une équipe telle qu'elle

@@ -39,7 +39,9 @@ async function getPublishedLiveState() {
     // Clé commune `pub:all` (06/11, une seule écriture par passe côté Worker — plan gratuit Cloudflare).
     const raw = await workerKvGet('pub:all')
     events = raw ? (JSON.parse(raw)?.live?.events ?? null) : null
-  } catch { events = null }
+  } catch {
+    events = null
+  }
   _liveStateMemo = { at: Date.now(), events }
   return events
 }
@@ -55,7 +57,7 @@ async function withServerState(payload) {
 }
 
 const kv = new Redis({
-  url:   process.env.KV_REST_API_URL,
+  url: process.env.KV_REST_API_URL,
   token: process.env.KV_REST_API_TOKEN,
 })
 
@@ -69,12 +71,12 @@ const kv = new Redis({
 const ablyClient = process.env.ABLY_API_KEY ? new Ably.Rest(process.env.ABLY_API_KEY) : null
 
 const FIFA_LIVE_URL = 'https://api.fifa.com/api/v3/live/football'
-const FIFA_TTL      = 6           // Cache Redis FIFA live (s)
-const ESPN_BASE     = 'https://site.api.espn.com/apis/site/v2/sports/soccer'
-const ESPN_TTL      = saver(8, 20) // Cache ESPN (s) — 20 s en mode économie (api/_cpuSaver.js)
-const MATCH_TTL     = 90 * 24 * 3600   // Données match persistées 90 jours (WC 2026)
-const ESPN_TIMEOUT  = 5_000
-const FIFA_TIMEOUT  = 7_000
+const FIFA_TTL = 6 // Cache Redis FIFA live (s)
+const ESPN_BASE = 'https://site.api.espn.com/apis/site/v2/sports/soccer'
+const ESPN_TTL = saver(8, 20) // Cache ESPN (s) — 20 s en mode économie (api/_cpuSaver.js)
+const MATCH_TTL = 90 * 24 * 3600 // Données match persistées 90 jours (WC 2026)
+const ESPN_TIMEOUT = 5_000
+const FIFA_TIMEOUT = 7_000
 // ⚠️ AJOUT (question utilisateur : "quand y'aura plein de matchs en même temps
 // [reprise championnats club], ça va tenir le quota CPU ?") : marqueur séparé de
 // fm:match:{id} — celui-ci indique juste QUAND le dernier calcul RÉEL (fetch
@@ -97,13 +99,19 @@ const FIFA_TIMEOUT  = 7_000
 // changement) — aucune perte de fraîcheur perceptible attendue.
 // 18 → 8 s (16/11) : avec le rythme « direct » à 15 s côté app, une copie de 18 s rendait la moitié des
 // interrogations inutiles (même donnée renvoyée).
-const FRESH_TTL     = saver(8, 20) // 20 s en mode économie (api/_cpuSaver.js)
+const FRESH_TTL = saver(8, 20) // 20 s en mode économie (api/_cpuSaver.js)
 
 // ── Helpers ────────────────────────────────────────────────────────────────────
 
 function safeJson(val) {
   if (!val) return null
-  if (typeof val === 'string') { try { return JSON.parse(val) } catch { return null } }
+  if (typeof val === 'string') {
+    try {
+      return JSON.parse(val)
+    } catch {
+      return null
+    }
+  }
   return val
 }
 
@@ -124,13 +132,15 @@ async function fetchFifaLive(bypassCache = false) {
 
   try {
     const res = await fetch(FIFA_LIVE_URL, {
-      headers: { 'Accept': 'application/json' },
+      headers: { Accept: 'application/json' },
       signal: AbortSignal.timeout(FIFA_TIMEOUT),
     })
     if (!res.ok) return { data: null, fromCache: false }
     const json = await res.json()
     const data = json.Results ?? []
-    try { await kv.set(cKey, JSON.stringify(data), { ex: FIFA_TTL }) } catch {}
+    try {
+      await kv.set(cKey, JSON.stringify(data), { ex: FIFA_TTL })
+    } catch {}
     return { data, fromCache: false }
   } catch {
     return { data: null, fromCache: false }
@@ -142,7 +152,8 @@ async function fetchFifaLive(bypassCache = false) {
 // Period      : 1=1erMT  2=2èmeMT  3=pause MT  4=Prol MT1  5=pause Prol  6=Prol MT2  7=TAB  8=FT
 
 function fifaToEspnStatus(m) {
-  const s = m.MatchStatus, p = m.Period
+  const s = m.MatchStatus,
+    p = m.Period
   if (s === 3 || p === 8) return 'STATUS_FINAL'
   // Period=0 = pré-match : FIFA inclut le match avec MatchStatus=1 avant le vrai KO.
   // Traiter comme SCHEDULED pour éviter un faux STATUS_IN_PROGRESS qui déclencherait
@@ -150,7 +161,7 @@ function fifaToEspnStatus(m) {
   if (s !== 1 || p === 0) return 'STATUS_SCHEDULED'
   if (p === 3 || p === 5) return 'STATUS_HALFTIME'
   if (p === 4 || p === 6) return 'STATUS_EXTRA_TIME'
-  if (p === 7)            return 'STATUS_SHOOTOUT'
+  if (p === 7) return 'STATUS_SHOOTOUT'
   return 'STATUS_IN_PROGRESS'
 }
 
@@ -161,7 +172,7 @@ function fifaToClock(m) {
   // (sans ça, parseInt("45+2") = 45 → perd l'info stoppage, affiche "45'" figé)
   const plusIdx = t.indexOf('+')
   if (plusIdx !== -1) {
-    const base  = parseInt(t.slice(0, plusIdx), 10)
+    const base = parseInt(t.slice(0, plusIdx), 10)
     const extra = parseInt(t.slice(plusIdx + 1), 10)
     if (!isNaN(base) && !isNaN(extra) && extra > 0) return `${base}:00+${extra}:00`
   }
@@ -172,7 +183,7 @@ function fifaToClock(m) {
   // (ex: "49" pour la 4ème min de stoppage de la 1ère MT au lieu de "45+4").
   // Convertir en format "base:00+extra:00" selon la période en cours.
   const p = m.Period
-  if (p === 1 && mins > 45 && mins <= 60)  return `45:00+${mins - 45}:00`
+  if (p === 1 && mins > 45 && mins <= 60) return `45:00+${mins - 45}:00`
   if (p === 2 && mins > 90 && mins <= 105) return `90:00+${mins - 90}:00`
   if (p === 4 && mins > 105 && mins <= 125) return `105:00+${mins - 105}:00`
   if (p === 6 && mins > 120 && mins <= 140) return `120:00+${mins - 120}:00`
@@ -182,9 +193,9 @@ function fifaToClock(m) {
 
 function fifaToPeriod(m) {
   const p = m.Period
-  if (p === 4 || p === 6) return 3   // prolongations → period 3 (ET)
-  if (p === 7)            return 5   // TAB → period 5
-  if (p === 2)            return 2   // 2ème MT
+  if (p === 4 || p === 6) return 3 // prolongations → period 3 (ET)
+  if (p === 7) return 5 // TAB → period 5
+  if (p === 2) return 2 // 2ème MT
   return 1
 }
 
@@ -195,9 +206,7 @@ function fifaScore(m) {
 // Retourne TOUS les noms d'équipe disponibles dans toutes les locales.
 // Permet de faire matcher "Iraq" (FD.org) avec "Irak" (FIFA locale fr), etc.
 function fifaTeamNames(team) {
-  const names = (team?.TeamName ?? [])
-    .map(t => t.Description)
-    .filter(Boolean)
+  const names = (team?.TeamName ?? []).map(t => t.Description).filter(Boolean)
   // Mettre l'anglais en premier si dispo
   const enIdx = (team?.TeamName ?? []).findIndex(t => /^en/i.test(t.Locale))
   if (enIdx > 0) {
@@ -212,40 +221,40 @@ function fifaPlayerName(goal) {
   // On essaie tous les champs connus dans l'ordre de préférence.
   return (
     // Format standard : tableau { Locale, Description }
-    goal.PlayerName?.find(n => /^en/i.test(n.Locale))?.Description
-    ?? goal.PlayerName?.[0]?.Description
+    goal.PlayerName?.find(n => /^en/i.test(n.Locale))?.Description ??
+    goal.PlayerName?.[0]?.Description ??
     // Format alternatif parfois utilisé en WC
-    ?? goal.ShortPlayerName?.find(n => /^en/i.test(n.Locale))?.Description
-    ?? goal.ShortPlayerName?.[0]?.Description
+    goal.ShortPlayerName?.find(n => /^en/i.test(n.Locale))?.Description ??
+    goal.ShortPlayerName?.[0]?.Description ??
     // Champs plats éventuels
-    ?? goal.PlayerShortName
-    ?? goal.Name
-    ?? null  // null = pas de nom connu → le widget cachera le scorer
+    goal.PlayerShortName ??
+    goal.Name ??
+    null // null = pas de nom connu → le widget cachera le scorer
   )
 }
 
 function extractFifaScorers(m) {
   const scorers = []
   try {
-    for (const goal of (m.HomeTeam?.Goals ?? [])) {
+    for (const goal of m.HomeTeam?.Goals ?? []) {
       const name = fifaPlayerName(goal)
-      if (!name) continue  // but sans nom connu → ne pas afficher '?'
+      if (!name) continue // but sans nom connu → ne pas afficher '?'
       scorers.push({
         name,
-        minute:      goal.Minute != null ? `${goal.Minute}'` : '',
-        team:        'home',
-        ownGoal:     goal.OwnGoal === true,
+        minute: goal.Minute != null ? `${goal.Minute}'` : '',
+        team: 'home',
+        ownGoal: goal.OwnGoal === true,
         penaltyKick: goal.Penalty === true,
       })
     }
-    for (const goal of (m.AwayTeam?.Goals ?? [])) {
+    for (const goal of m.AwayTeam?.Goals ?? []) {
       const name = fifaPlayerName(goal)
       if (!name) continue
       scorers.push({
         name,
-        minute:      goal.Minute != null ? `${goal.Minute}'` : '',
-        team:        'away',
-        ownGoal:     goal.OwnGoal === true,
+        minute: goal.Minute != null ? `${goal.Minute}'` : '',
+        team: 'away',
+        ownGoal: goal.OwnGoal === true,
         penaltyKick: goal.Penalty === true,
       })
     }
@@ -281,10 +290,19 @@ const COMP_ESPN = ESPN_SLUG_BY_COMP_ID
 // utilisé ici comme filet de sécurité pour tout statut "en cours" non mappé
 // explicitement, en plus du mapping direct des variantes déjà repérées.
 const KNOWN_ESPN_STATUS = new Set([
-  'STATUS_SCHEDULED', 'STATUS_IN_PROGRESS', 'STATUS_HALFTIME', 'STATUS_END_PERIOD',
-  'STATUS_EXTRA_TIME', 'STATUS_OVERTIME', 'STATUS_SHOOTOUT',
-  'STATUS_FINAL', 'STATUS_FULL_TIME', 'STATUS_FINAL_AET', 'STATUS_FINAL_PEN',
-  'STATUS_POSTPONED', 'STATUS_CANCELED',
+  'STATUS_SCHEDULED',
+  'STATUS_IN_PROGRESS',
+  'STATUS_HALFTIME',
+  'STATUS_END_PERIOD',
+  'STATUS_EXTRA_TIME',
+  'STATUS_OVERTIME',
+  'STATUS_SHOOTOUT',
+  'STATUS_FINAL',
+  'STATUS_FULL_TIME',
+  'STATUS_FINAL_AET',
+  'STATUS_FINAL_PEN',
+  'STATUS_POSTPONED',
+  'STATUS_CANCELED',
 ])
 function normalizeEspnStatus(st) {
   const name = st?.type?.name ?? ''
@@ -292,7 +310,7 @@ function normalizeEspnStatus(st) {
   // Variantes par mi-temps déjà repérées en direct
   if (name === 'STATUS_FIRST_HALF' || name === 'STATUS_SECOND_HALF') return 'STATUS_IN_PROGRESS'
   if (st?.type?.completed === true) return 'STATUS_FINAL'
-  if (st?.type?.state === 'in')   return 'STATUS_IN_PROGRESS'
+  if (st?.type?.state === 'in') return 'STATUS_IN_PROGRESS'
   if (st?.type?.state === 'post') return 'STATUS_FINAL'
   return name || 'STATUS_SCHEDULED'
 }
@@ -318,7 +336,7 @@ function parseEspnScore(raw) {
 // compteur permanent qui compense le champ numérique qui ne se corrige
 // jamais tout seul après une annulation.
 function confirmedListOrLonger(fresh, cached, prevRawLen) {
-  const freshList  = fresh ?? []
+  const freshList = fresh ?? []
   const cachedList = cached ?? []
   if (freshList.length < cachedList.length && freshList.length === prevRawLen) return freshList
   return freshList.length >= cachedList.length ? freshList : cachedList
@@ -342,7 +360,7 @@ function extractEspnScorers(comp, homeTeamId, awayTeamId) {
   return (comp.details ?? [])
     .filter(d => {
       const txt = (d.type?.text ?? '').toLowerCase()
-      const id  = String(d.type?.id ?? '')
+      const id = String(d.type?.id ?? '')
       // ⚠️ BUG CORRIGÉ (constat utilisateur : "les buts marqués sur penalty,
       // ça ne s'affiche pas le buteur") : `txt === 'penaltykick'` exigeait une
       // égalité stricte SANS espace, alors qu'ESPN libelle ce type d'événement
@@ -353,7 +371,13 @@ function extractEspnScorers(comp, homeTeamId, awayTeamId) {
       // `txt.includes('penalty')` élargit la détection sans dépendre du format
       // exact — mais on exclut explicitement "miss" pour ne jamais compter un
       // penalty RATÉ comme un but marqué.
-      return txt.includes('goal') || (txt.includes('penalty') && !txt.includes('miss')) || id === '57' || id === '58' || id === '72'
+      return (
+        txt.includes('goal') ||
+        (txt.includes('penalty') && !txt.includes('miss')) ||
+        id === '57' ||
+        id === '58' ||
+        id === '72'
+      )
     })
     .map(d => {
       const ath = d.athletesInvolved?.[0]
@@ -361,14 +385,14 @@ function extractEspnScorers(comp, homeTeamId, awayTeamId) {
       const side = espnEventSide(d, homeTeamId, awayTeamId)
       if (!side) return null
       return {
-        name:        ath?.shortName ?? ath?.displayName ?? '?',
-        minute:      d.clock?.displayValue ?? '',
-        team:        side,
-        ownGoal:     d.ownGoal ?? txt.includes('own') ?? false,
+        name: ath?.shortName ?? ath?.displayName ?? '?',
+        minute: d.clock?.displayValue ?? '',
+        team: side,
+        ownGoal: d.ownGoal ?? txt.includes('own') ?? false,
         penaltyKick: d.penaltyKick ?? txt.includes('penalty') ?? false,
         // 18/11 : tir réussi de la SÉANCE de tirs au but (ESPN `shootout: true`, vérifié sur
         // Portugalete–Real Unión) — gardé pour l'affichage (« t.a.b. »), JAMAIS compté dans le score.
-        shootout:    d.shootout === true,
+        shootout: d.shootout === true,
       }
     })
     .filter(Boolean)
@@ -388,10 +412,10 @@ function extractEspnCards(comp, homeTeamId, awayTeamId) {
       const side = espnEventSide(d, homeTeamId, awayTeamId)
       if (!side) return null
       return {
-        name:   ath?.shortName ?? ath?.displayName ?? '?',
+        name: ath?.shortName ?? ath?.displayName ?? '?',
         minute: d.clock?.displayValue ?? '',
-        team:   side,
-        red:    d.redCard === true || String(d.type?.id) === '93',
+        team: side,
+        red: d.redCard === true || String(d.type?.id) === '93',
       }
     })
     .filter(Boolean)
@@ -408,7 +432,7 @@ function extractEspnCards(comp, homeTeamId, awayTeamId) {
 // prudence délibérée (25% de requêtes en moins qu'à 8s) pour une perte de
 // fraîcheur perçue négligeable. Cache toujours PARTAGÉ entre tous les
 // utilisateurs (une requête ESPN par fenêtre de 10s, pas par utilisateur).
-const SUMMARY_TTL = saver(30, 120)   // 120 s en mode économie (api/_cpuSaver.js) — Cache Redis summary (s) — 10 → 30 le 19/11 (CPU Vercel) : un résumé ESPN complet (centaines de Ko) était relu toutes les 10 s par match en direct, pour des stats (possession, tirs) qui n'ont pas besoin de cette fréquence. Buts, cartons, minute : inchangés (scoreboard, 8 s).
+const SUMMARY_TTL = saver(30, 120) // 120 s en mode économie (api/_cpuSaver.js) — Cache Redis summary (s) — 10 → 30 le 19/11 (CPU Vercel) : un résumé ESPN complet (centaines de Ko) était relu toutes les 10 s par match en direct, pour des stats (possession, tirs) qui n'ont pas besoin de cette fréquence. Buts, cartons, minute : inchangés (scoreboard, 8 s).
 
 // ⚠️ AJOUT (constat utilisateur, chiffres réels : "33K commandes Redis pour 3
 // matchs" — même diagnostic que freshIds plus bas dans le handler) : cette
@@ -427,7 +451,7 @@ async function batchGetSummaryCache(espnEventIds) {
   try {
     const cached = await kv.mget(...espnEventIds.map(id => `espn:sum:${id}`))
     espnEventIds.forEach((id, i) => {
-      if (cached[i] != null) byId[id] = safeJson(cached[i])  // peut être null si match pas encore de stats
+      if (cached[i] != null) byId[id] = safeJson(cached[i]) // peut être null si match pas encore de stats
     })
   } catch {}
   return byId
@@ -447,7 +471,9 @@ async function fetchEspnSummaryStatsNetwork(slug, espnEventId) {
     const awayT = teams.find(t => t.homeAway === 'away')
     const stats = extractBoxscoreStats(homeT?.statistics, awayT?.statistics)
     // Stocker même si null pour éviter de re-fetcher inutilement
-    try { await kv.set(`espn:sum:${espnEventId}`, JSON.stringify(stats), { ex: SUMMARY_TTL }) } catch {}
+    try {
+      await kv.set(`espn:sum:${espnEventId}`, JSON.stringify(stats), { ex: SUMMARY_TTL })
+    } catch {}
     return stats
   } catch {
     return null
@@ -468,21 +494,21 @@ function extractBoxscoreStats(hArr, aArr) {
     return null
   }
 
-  const hPoss    = find(hArr, 'possessionPct', 'possession')
-  const aPoss    = find(aArr, 'possessionPct', 'possession')
-  const hShots   = find(hArr, 'totalShots', 'shotsTotal', 'shots')
-  const aShots   = find(aArr, 'totalShots', 'shotsTotal', 'shots')
-  const hSOT     = find(hArr, 'shotsOnTarget', 'shotsOnGoal', 'onGoalAttempts')
-  const aSOT     = find(aArr, 'shotsOnTarget', 'shotsOnGoal', 'onGoalAttempts')
+  const hPoss = find(hArr, 'possessionPct', 'possession')
+  const aPoss = find(aArr, 'possessionPct', 'possession')
+  const hShots = find(hArr, 'totalShots', 'shotsTotal', 'shots')
+  const aShots = find(aArr, 'totalShots', 'shotsTotal', 'shots')
+  const hSOT = find(hArr, 'shotsOnTarget', 'shotsOnGoal', 'onGoalAttempts')
+  const aSOT = find(aArr, 'shotsOnTarget', 'shotsOnGoal', 'onGoalAttempts')
   // 'wonCorners' = vrai nom de champ ESPN (vérifié sur un vrai match terminé) —
   // les anciens noms devinés ('cornerKicks' etc.) ne matchaient jamais, corners
   // toujours vide comme le xG. Gardés en repli au cas où ESPN varie par ligue.
   const hCorners = find(hArr, 'wonCorners', 'cornerKicks', 'cornerKick', 'cornersTotal', 'corners')
   const aCorners = find(aArr, 'wonCorners', 'cornerKicks', 'cornerKick', 'cornersTotal', 'corners')
-  const hFouls   = find(hArr, 'foulsCommitted', 'totalFouls', 'fouls', 'foulCommitted')
-  const aFouls   = find(aArr, 'foulsCommitted', 'totalFouls', 'fouls', 'foulCommitted')
-  const hYellow  = find(hArr, 'yellowCards', 'yellowCard')
-  const aYellow  = find(aArr, 'yellowCards', 'yellowCard')
+  const hFouls = find(hArr, 'foulsCommitted', 'totalFouls', 'fouls', 'foulCommitted')
+  const aFouls = find(aArr, 'foulsCommitted', 'totalFouls', 'fouls', 'foulCommitted')
+  const hYellow = find(hArr, 'yellowCards', 'yellowCard')
+  const aYellow = find(aArr, 'yellowCards', 'yellowCard')
   const hOffside = find(hArr, 'offsides', 'offside')
   const aOffside = find(aArr, 'offsides', 'offside')
   // xG retiré : jamais présent en pratique dans le tableau `statistics` du
@@ -494,30 +520,30 @@ function extractBoxscoreStats(hArr, aArr) {
   // Stats supplémentaires (retour utilisateur) — noms de champs vérifiés sur
   // un vrai match ESPN terminé (même méthode que pour le fix corners) : tous
   // présents dans le tableau `statistics` du boxscore, pas d'invention.
-  const hPasses      = find(hArr, 'totalPasses')
-  const aPasses      = find(aArr, 'totalPasses')
-  const hPassPct     = find(hArr, 'passPct')
-  const aPassPct     = find(aArr, 'passPct')
-  const hTackles     = find(hArr, 'totalTackles')
-  const aTackles     = find(aArr, 'totalTackles')
+  const hPasses = find(hArr, 'totalPasses')
+  const aPasses = find(aArr, 'totalPasses')
+  const hPassPct = find(hArr, 'passPct')
+  const aPassPct = find(aArr, 'passPct')
+  const hTackles = find(hArr, 'totalTackles')
+  const aTackles = find(aArr, 'totalTackles')
   const hInterceptions = find(hArr, 'interceptions')
   const aInterceptions = find(aArr, 'interceptions')
-  const hCrosses     = find(hArr, 'totalCrosses')
-  const aCrosses     = find(aArr, 'totalCrosses')
-  const hCrossPct    = find(hArr, 'crossPct')
-  const aCrossPct    = find(aArr, 'crossPct')
-  const hLongBalls   = find(hArr, 'totalLongBalls')
-  const aLongBalls   = find(aArr, 'totalLongBalls')
+  const hCrosses = find(hArr, 'totalCrosses')
+  const aCrosses = find(aArr, 'totalCrosses')
+  const hCrossPct = find(hArr, 'crossPct')
+  const aCrossPct = find(aArr, 'crossPct')
+  const hLongBalls = find(hArr, 'totalLongBalls')
+  const aLongBalls = find(aArr, 'totalLongBalls')
   const hLongBallPct = find(hArr, 'longballPct')
   const aLongBallPct = find(aArr, 'longballPct')
-  const hTacklePct   = find(hArr, 'tacklePct')
-  const aTacklePct   = find(aArr, 'tacklePct')
-  const hRedCards    = find(hArr, 'redCards')
-  const aRedCards    = find(aArr, 'redCards')
-  const hSaves       = find(hArr, 'saves')
-  const aSaves       = find(aArr, 'saves')
-  const hClearances  = find(hArr, 'effectiveClearance', 'totalClearance')
-  const aClearances  = find(aArr, 'effectiveClearance', 'totalClearance')
+  const hTacklePct = find(hArr, 'tacklePct')
+  const aTacklePct = find(aArr, 'tacklePct')
+  const hRedCards = find(hArr, 'redCards')
+  const aRedCards = find(aArr, 'redCards')
+  const hSaves = find(hArr, 'saves')
+  const aSaves = find(aArr, 'saves')
+  const hClearances = find(hArr, 'effectiveClearance', 'totalClearance')
+  const aClearances = find(aArr, 'effectiveClearance', 'totalClearance')
   const hBlockedShots = find(hArr, 'blockedShots')
   const aBlockedShots = find(aArr, 'blockedShots')
 
@@ -525,16 +551,48 @@ function extractBoxscoreStats(hArr, aArr) {
 
   return {
     home: {
-      poss: hPoss, shots: hShots, shotsOnTarget: hSOT, corners: hCorners, fouls: hFouls, yellow: hYellow, offsides: hOffside,
-      passes: hPasses, passPct: hPassPct, tackles: hTackles, tacklePct: hTacklePct, interceptions: hInterceptions,
-      crosses: hCrosses, crossPct: hCrossPct, longBalls: hLongBalls, longBallPct: hLongBallPct,
-      redCards: hRedCards, saves: hSaves, clearances: hClearances, blockedShots: hBlockedShots,
+      poss: hPoss,
+      shots: hShots,
+      shotsOnTarget: hSOT,
+      corners: hCorners,
+      fouls: hFouls,
+      yellow: hYellow,
+      offsides: hOffside,
+      passes: hPasses,
+      passPct: hPassPct,
+      tackles: hTackles,
+      tacklePct: hTacklePct,
+      interceptions: hInterceptions,
+      crosses: hCrosses,
+      crossPct: hCrossPct,
+      longBalls: hLongBalls,
+      longBallPct: hLongBallPct,
+      redCards: hRedCards,
+      saves: hSaves,
+      clearances: hClearances,
+      blockedShots: hBlockedShots,
     },
     away: {
-      poss: aPoss, shots: aShots, shotsOnTarget: aSOT, corners: aCorners, fouls: aFouls, yellow: aYellow, offsides: aOffside,
-      passes: aPasses, passPct: aPassPct, tackles: aTackles, tacklePct: aTacklePct, interceptions: aInterceptions,
-      crosses: aCrosses, crossPct: aCrossPct, longBalls: aLongBalls, longBallPct: aLongBallPct,
-      redCards: aRedCards, saves: aSaves, clearances: aClearances, blockedShots: aBlockedShots,
+      poss: aPoss,
+      shots: aShots,
+      shotsOnTarget: aSOT,
+      corners: aCorners,
+      fouls: aFouls,
+      yellow: aYellow,
+      offsides: aOffside,
+      passes: aPasses,
+      passPct: aPassPct,
+      tackles: aTackles,
+      tacklePct: aTacklePct,
+      interceptions: aInterceptions,
+      crosses: aCrosses,
+      crossPct: aCrossPct,
+      longBalls: aLongBalls,
+      longBallPct: aLongBallPct,
+      redCards: aRedCards,
+      saves: aSaves,
+      clearances: aClearances,
+      blockedShots: aBlockedShots,
     },
   }
 }
@@ -561,17 +619,21 @@ async function espnDayEvents(slug, day, bypassCache) {
 async function fetchEspnEvents(slugSet, today, yesterday, bypassCache = false, needYesterday = true) {
   const allEvents = []
   const slugs = [...slugSet]
-  await Promise.allSettled(slugs.map(async slug => {
-    let events = []
-    try {
-      const [evT, evY] = await Promise.all([
-        espnDayEvents(slug, today, bypassCache),
-        needYesterday ? espnDayEvents(slug, yesterday, bypassCache) : Promise.resolve([]),
-      ])
-      events = [...evT, ...evY]
-    } catch { events = [] }
-    for (const evt of events) allEvents.push({ slug, evt })
-  }))
+  await Promise.allSettled(
+    slugs.map(async slug => {
+      let events = []
+      try {
+        const [evT, evY] = await Promise.all([
+          espnDayEvents(slug, today, bypassCache),
+          needYesterday ? espnDayEvents(slug, yesterday, bypassCache) : Promise.resolve([]),
+        ])
+        events = [...evT, ...evY]
+      } catch {
+        events = []
+      }
+      for (const evt of events) allEvents.push({ slug, evt })
+    }),
+  )
   return allEvents
 }
 
@@ -585,13 +647,12 @@ function yesterdayNeeded(matches, now = new Date()) {
   })
 }
 
-
 async function handler(req, res) {
   res.setHeader('Cache-Control', 'no-store')
   if (req.method !== 'POST') return res.status(405).end()
 
   // Rate limiting : 60 req / IP / minute
-  const ip    = (req.headers['x-forwarded-for'] ?? '').split(',')[0].trim() || 'unknown'
+  const ip = (req.headers['x-forwarded-for'] ?? '').split(',')[0].trim() || 'unknown'
   const rlKey = `ratelimit:espnlive:${ip}`
   try {
     const count = await kv.incr(rlKey)
@@ -620,8 +681,8 @@ async function handler(req, res) {
   // pas une contrainte de performance réelle.
   if (matches.length > 60) return res.status(400).json({ error: 'Trop de matchs (max 60)' })
 
-  const now       = new Date()
-  const today     = dateStr(now)
+  const now = new Date()
+  const today = dateStr(now)
   const yesterday = dateStr(new Date(now - 86_400_000))
 
   // ⚠️ AJOUT (30/09, audit "Fluid Active CPU"/Upstash demandé par l'utilisateur,
@@ -674,7 +735,9 @@ async function handler(req, res) {
     const allFresh = matches.every(m => freshIdSet.has(String(m.id)) && storedData[m.id])
     if (allFresh) {
       const fast = {}
-      matches.forEach(m => { fast[m.id] = { ...storedData[m.id], fromCache: true } })
+      matches.forEach(m => {
+        fast[m.id] = { ...storedData[m.id], fromCache: true }
+      })
       return res.json(await withServerState(fast))
     }
   }
@@ -710,10 +773,14 @@ async function handler(req, res) {
     let lockAcquired
     try {
       lockAcquired = await kv.set('fm:computelock', '1', { px: COMPUTE_LOCK_TTL_MS, nx: true })
-    } catch { lockAcquired = true /* KV indisponible → ne pas bloquer, comportement inchangé */ }
+    } catch {
+      lockAcquired = true /* KV indisponible → ne pas bloquer, comportement inchangé */
+    }
     if (!lockAcquired) {
       const fallback = {}
-      matches.forEach(m => { if (storedData[m.id]) fallback[m.id] = { ...storedData[m.id], fromCache: true } })
+      matches.forEach(m => {
+        if (storedData[m.id]) fallback[m.id] = { ...storedData[m.id], fromCache: true }
+      })
       return res.json(await withServerState(fallback))
     }
   }
@@ -745,7 +812,7 @@ async function handler(req, res) {
   if (fifaLive?.length > 0) {
     const usedFifaIds = new Set()
     for (const fdMatch of matches) {
-      if (fdMatch.competition?.id !== 2000) continue   // WC seulement
+      if (fdMatch.competition?.id !== 2000) continue // WC seulement
 
       const fdHome = fdMatch.homeTeam?.name ?? fdMatch.homeTeam?.shortName ?? ''
       const fdAway = fdMatch.awayTeam?.name ?? fdMatch.awayTeam?.shortName ?? ''
@@ -755,8 +822,7 @@ async function handler(req, res) {
         if (usedFifaIds.has(m.IdMatch)) return false
         const homeNames = fifaTeamNames(m.HomeTeam)
         const awayNames = fifaTeamNames(m.AwayTeam)
-        return homeNames.some(n => fuzzyTeam(fdHome, n))
-            && awayNames.some(n => fuzzyTeam(fdAway, n))
+        return homeNames.some(n => fuzzyTeam(fdHome, n)) && awayNames.some(n => fuzzyTeam(fdAway, n))
       })
       if (!fifaMatch) continue
 
@@ -764,14 +830,15 @@ async function handler(req, res) {
       const { home, away } = fifaScore(fifaMatch)
 
       fifaByFdId[fdMatch.id] = {
-        home, away,
-        scorers:      extractFifaScorers(fifaMatch),
-        fifaMatchId:  fifaMatch.IdMatch,
-        fifaCompId:   fifaMatch.IdCompetition ?? null,
-        fifaSeasonId: fifaMatch.IdSeason      ?? null,
-        fifaStageId:  fifaMatch.IdStage       ?? null,
-        fifaRaw:      fifaMatch,              // gardé pour fallback statut
-        fromCache:    fifaCached,
+        home,
+        away,
+        scorers: extractFifaScorers(fifaMatch),
+        fifaMatchId: fifaMatch.IdMatch,
+        fifaCompId: fifaMatch.IdCompetition ?? null,
+        fifaSeasonId: fifaMatch.IdSeason ?? null,
+        fifaStageId: fifaMatch.IdStage ?? null,
+        fifaRaw: fifaMatch, // gardé pour fallback statut
+        fromCache: fifaCached,
       }
     }
   }
@@ -786,9 +853,10 @@ async function handler(req, res) {
     if (s) slugSet.add(s)
   }
 
-  const espnEvents = slugSet.size > 0
-    ? await fetchEspnEvents(slugSet, today, yesterday, !!forceFresh, yesterdayNeeded(matches, now))
-    : []
+  const espnEvents =
+    slugSet.size > 0
+      ? await fetchEspnEvents(slugSet, today, yesterday, !!forceFresh, yesterdayNeeded(matches, now))
+      : []
 
   // Matcher chaque match FD.org avec un event ESPN
   // ⚠️ BUG CORRIGÉ (10/09, signalement utilisateur : 4 matchs Ligue des
@@ -816,8 +884,8 @@ async function handler(req, res) {
   // APRÈS la passe précédente, donc un match plus fiable ne peut plus jamais
   // se faire voler son event par un match moins fiable traité avant lui dans
   // le tableau, quel que soit l'ordre.
-  const usedEspnIds   = new Set()
-  const matchedByFdId = {}   // fdMatch.id → { slug, evt } | undefined
+  const usedEspnIds = new Set()
+  const matchedByFdId = {} // fdMatch.id → { slug, evt } | undefined
 
   // ── Passe 1 : ids EXACTS (natifs ou réutilisés d'un poll précédent) ──────
   // Comparaison d'id, pas de nom → aucune ambiguïté possible, safe à
@@ -847,8 +915,9 @@ async function handler(req, res) {
     // 2/3 plus bas comme pour un match football-data.org classique.
     if (nativeSlug) {
       const nativeEventId = String(fdMatch.id).split('-').pop()
-      found = espnEvents.find(({ slug: s, evt }) =>
-        s === nativeSlug && String(evt.id) === nativeEventId && !usedEspnIds.has(evt.id))
+      found = espnEvents.find(
+        ({ slug: s, evt }) => s === nativeSlug && String(evt.id) === nativeEventId && !usedEspnIds.has(evt.id),
+      )
     }
 
     // ── Raccourci : ré-utiliser l'ID ESPN déjà résolu lors d'un poll précédent ──
@@ -863,10 +932,10 @@ async function handler(req, res) {
     // l'ID FIFA pour la CM — deux systèmes d'ID différents, à ne pas confondre.)
     if (!found && fdHome && fdAway) {
       const prevRealId = storedData[fdMatch.id]?.espnRealEventId ?? null
-      found = prevRealId != null
-        ? espnEvents.find(({ slug: s, evt }) =>
-            s === slug && evt.id === prevRealId && !usedEspnIds.has(evt.id))
-        : null
+      found =
+        prevRealId != null
+          ? espnEvents.find(({ slug: s, evt }) => s === slug && evt.id === prevRealId && !usedEspnIds.has(evt.id))
+          : null
     }
 
     if (found) {
@@ -886,7 +955,7 @@ async function handler(req, res) {
       found = espnEvents.find(({ slug: s, evt }) => {
         if (s !== slug) return false
         if (usedEspnIds.has(evt.id)) return false
-        const comp  = evt.competitions?.[0]
+        const comp = evt.competitions?.[0]
         const homeC = comp?.competitors?.find(c => c.homeAway === 'home')
         const awayC = comp?.competitors?.find(c => c.homeAway === 'away')
         const eHome = homeC?.team?.displayName ?? homeC?.team?.name ?? ''
@@ -929,7 +998,7 @@ async function handler(req, res) {
       found = espnEvents.find(({ slug: s, evt }) => {
         if (s !== slug) return false
         if (usedEspnIds.has(evt.id)) return false
-        const comp  = evt.competitions?.[0]
+        const comp = evt.competitions?.[0]
         const homeC = comp?.competitors?.find(c => c.homeAway === 'home')
         const awayC = comp?.competitors?.find(c => c.homeAway === 'away')
         const eHome = homeC?.team?.displayName ?? homeC?.team?.name ?? ''
@@ -951,13 +1020,15 @@ async function handler(req, res) {
         const claimedByOther = slugEvents.filter(({ evt }) => usedEspnIds.has(evt.id))
         console.log(
           `[fifa-live] NON MATCHÉ: fdId=${fdMatch.id} "${fdHome}" - "${fdAway}" slug=${slug} ` +
-          `minsSinceKO=${minsSinceKO} eventsSlug=${slugEvents.length} déjàPris=${claimedByOther.length} ` +
-          `candidats=${JSON.stringify(slugEvents.map(({ evt }) => {
-            const c = evt.competitions?.[0]
-            const h = c?.competitors?.find(x => x.homeAway === 'home')?.team
-            const a = c?.competitors?.find(x => x.homeAway === 'away')?.team
-            return `${h?.displayName ?? h?.name}-${a?.displayName ?? a?.name}(id=${evt.id},pris=${usedEspnIds.has(evt.id)})`
-          }))}`
+            `minsSinceKO=${minsSinceKO} eventsSlug=${slugEvents.length} déjàPris=${claimedByOther.length} ` +
+            `candidats=${JSON.stringify(
+              slugEvents.map(({ evt }) => {
+                const c = evt.competitions?.[0]
+                const h = c?.competitors?.find(x => x.homeAway === 'home')?.team
+                const a = c?.competitors?.find(x => x.homeAway === 'away')?.team
+                return `${h?.displayName ?? h?.name}-${a?.displayName ?? a?.name}(id=${evt.id},pris=${usedEspnIds.has(evt.id)})`
+              }),
+            )}`,
         )
       }
     }
@@ -979,30 +1050,30 @@ async function handler(req, res) {
     const found = matchedByFdId[fdMatch.id]
     if (!found) continue
 
-    const comp     = found.evt.competitions[0]
-    const st       = comp.status
+    const comp = found.evt.competitions[0]
+    const st = comp.status
     const espnStatus = normalizeEspnStatus(st)
-    const espnClock  = st?.displayClock ?? ''
+    const espnClock = st?.displayClock ?? ''
     const espnPeriod = st?.period ?? null
 
     const homeC = comp.competitors?.find(c => c.homeAway === 'home')
     const awayC = comp.competitors?.find(c => c.homeAway === 'away')
 
-    const isWC    = fdMatch.competition?.id === 2000
-    const fifaD   = isWC ? fifaByFdId[fdMatch.id] : null
+    const isWC = fdMatch.competition?.id === 2000
+    const fifaD = isWC ? fifaByFdId[fdMatch.id] : null
     const prevData = storedData[fdMatch.id]
 
     // WC : si ESPN retourne encore STATUS_SCHEDULED mais que FIFA confirme Period=1
     // (match réellement commencé), utiliser le statut FIFA pour ne pas attendre
     // le lag ESPN (~4min). Le garde Period=0 → SCHEDULED est déjà dans fifaToEspnStatus.
     let finalEspnStatus = espnStatus
-    let finalEspnClock  = espnClock
+    let finalEspnClock = espnClock
     let finalEspnPeriod = espnPeriod
     if (isWC && espnStatus === 'STATUS_SCHEDULED' && fifaD?.fifaRaw) {
       const fifaStatus = fifaToEspnStatus(fifaD.fifaRaw)
       if (fifaStatus === 'STATUS_IN_PROGRESS' || fifaStatus === 'STATUS_HALFTIME') {
         finalEspnStatus = fifaStatus
-        finalEspnClock  = fifaToClock(fifaD.fifaRaw)
+        finalEspnClock = fifaToClock(fifaD.fifaRaw)
         finalEspnPeriod = fifaToPeriod(fifaD.fifaRaw)
       }
     }
@@ -1126,17 +1197,18 @@ async function handler(req, res) {
     // ⚠️ Log diagnostic TEMPORAIRE — à retirer une fois confirmé que le
     // score suit bien une vraie annulation en conditions réelles.
     if (homeCancelledGoals > 0 || awayCancelledGoals > 0 || homeNewlyCancelled > 0 || awayNewlyCancelled > 0) {
-      console.log(`[VAR-DEBUG] ${fdMatch.id} ${fdMatch.homeTeam?.name ?? homeC?.team?.name}-${fdMatch.awayTeam?.name ?? awayC?.team?.name} ` +
-        `rawHome=${rawHome} homeNumeric=${homeNumeric} prevScorersLen=${prevHomeScorersLen} bestScorersHome=${homeGoalsFromScorers} ` +
-        `homeNewlyCancelled=${homeNewlyCancelled} homeCancelledGoals=${homeCancelledGoals} finalHome=${home}`)
+      console.log(
+        `[VAR-DEBUG] ${fdMatch.id} ${fdMatch.homeTeam?.name ?? homeC?.team?.name}-${fdMatch.awayTeam?.name ?? awayC?.team?.name} ` +
+          `rawHome=${rawHome} homeNumeric=${homeNumeric} prevScorersLen=${prevHomeScorersLen} bestScorersHome=${homeGoalsFromScorers} ` +
+          `homeNewlyCancelled=${homeNewlyCancelled} homeCancelledGoals=${homeCancelledGoals} finalHome=${home}`,
+      )
     }
 
     // Cartons — ESPN uniquement (voir extractEspnCards ci-dessus). Pas de
     // scénario VAR réaliste pour un carton annulé → confirmation non requise,
     // même garde simple qu'avant.
     const cards = extractEspnCards(comp, homeC?.team?.id, awayC?.team?.id)
-    const bestCards = cards.length >= (prevData?.cards?.length ?? 0)
-      ? cards : (prevData?.cards ?? [])
+    const bestCards = cards.length >= (prevData?.cards?.length ?? 0) ? cards : (prevData?.cards ?? [])
 
     // ── Score des tirs au but ────────────────────────────────────────────────
     // ESPN expose un champ dédié `shootoutScore` sur chaque compétiteur (vérifié
@@ -1150,12 +1222,14 @@ async function handler(req, res) {
     const rawAwayShootout = awayC?.shootoutScore ?? null
     const prevHomeShootout = prevData?.homeShootout ?? null
     const prevAwayShootout = prevData?.awayShootout ?? null
-    const homeShootout = (rawHomeShootout != null && prevHomeShootout != null)
-      ? Math.max(rawHomeShootout, prevHomeShootout)
-      : (rawHomeShootout ?? prevHomeShootout)
-    const awayShootout = (rawAwayShootout != null && prevAwayShootout != null)
-      ? Math.max(rawAwayShootout, prevAwayShootout)
-      : (rawAwayShootout ?? prevAwayShootout)
+    const homeShootout =
+      rawHomeShootout != null && prevHomeShootout != null
+        ? Math.max(rawHomeShootout, prevHomeShootout)
+        : (rawHomeShootout ?? prevHomeShootout)
+    const awayShootout =
+      rawAwayShootout != null && prevAwayShootout != null
+        ? Math.max(rawAwayShootout, prevAwayShootout)
+        : (rawAwayShootout ?? prevAwayShootout)
 
     // Stats : scoreboard ESPN d'abord
     // Si scoreboard vide (WC et beaucoup de ligues club) ET match en cours
@@ -1165,8 +1239,8 @@ async function handler(req, res) {
     if (
       !matchStats &&
       (finalEspnStatus === 'STATUS_IN_PROGRESS' ||
-       finalEspnStatus === 'STATUS_HALFTIME'    ||
-       finalEspnStatus === 'STATUS_END_PERIOD')
+        finalEspnStatus === 'STATUS_HALFTIME' ||
+        finalEspnStatus === 'STATUS_END_PERIOD')
     ) {
       // found.slug = 'fifa.world' pour WC, 'fra.1' etc pour club
       // Pas de fetch ici — juste noté pour être résolu APRÈS la boucle, en un
@@ -1183,23 +1257,21 @@ async function handler(req, res) {
       // IDs : FIFA match ID pour WC (nécessaire pour les compos), ESPN sinon.
       // Si fifaD absent (FIFA live cache stale), on préserve l'ID FIFA depuis prevData
       // pour ne pas écraser un bon espnEventId par un ID ESPN inutilisable.
-      espnEventId:  fifaD?.fifaMatchId
-                      ?? (isWC ? prevData?.espnEventId : null)
-                      ?? found.evt.id,
-      espnSlug:     isWC ? 'fifa' : found.slug,
+      espnEventId: fifaD?.fifaMatchId ?? (isWC ? prevData?.espnEventId : null) ?? found.evt.id,
+      espnSlug: isWC ? 'fifa' : found.slug,
       // ID ESPN "brut" — distinct de espnEventId ci-dessus (qui est l'ID FIFA
       // pour la CM) — mémorisé pour éviter de re-fuzzy-matcher ce match par nom
       // à chaque poll (voir commentaire plus haut sur le raccourci de matching).
       espnRealEventId: found.evt.id,
       // Statut : ESPN primaire, mais si ESPN lag au KO WC → FIFA Period=1 utilisé
-      espnStatus:   finalEspnStatus,
-      espnClock:    finalEspnClock,
-      espnPeriod:   finalEspnPeriod,
+      espnStatus: finalEspnStatus,
+      espnClock: finalEspnClock,
+      espnPeriod: finalEspnPeriod,
       // Score FIFA (WC) ou ESPN (club)
       home,
       away,
-      scorers:      bestScorers,
-      cards:        bestCards,
+      scorers: bestScorers,
+      cards: bestCards,
       // rawScorersLen : longueur BRUTE (pas bestScorers) de CETTE passe —
       // sert à confirmedListOrLonger à la PROCHAINE passe pour détecter une
       // baisse confirmée. rawHome/rawAway conservés à titre informatif.
@@ -1214,21 +1286,30 @@ async function handler(req, res) {
       homeShootout,
       awayShootout,
       // Stats : summary ESPN (possession, tirs, corners) — scoreboard souvent vide en soccer
-      stats:        matchStats,
+      stats: matchStats,
       // IDs FIFA pour api/fifa-lineups.js — préserver depuis prevData si fifaD absent
-      ...(fifaD ? {
-        fifaCompId:   fifaD.fifaCompId,
-        fifaSeasonId: fifaD.fifaSeasonId,
-        fifaStageId:  fifaD.fifaStageId,
-      } : isWC && prevData?.fifaCompId ? {
-        fifaCompId:   prevData.fifaCompId,
-        fifaSeasonId: prevData.fifaSeasonId,
-        fifaStageId:  prevData.fifaStageId,
-      } : {}),
+      ...(fifaD
+        ? {
+            fifaCompId: fifaD.fifaCompId,
+            fifaSeasonId: fifaD.fifaSeasonId,
+            fifaStageId: fifaD.fifaStageId,
+          }
+        : isWC && prevData?.fifaCompId
+          ? {
+              fifaCompId: prevData.fifaCompId,
+              fifaSeasonId: prevData.fifaSeasonId,
+              fifaStageId: prevData.fifaStageId,
+            }
+          : {}),
     }
 
     if (needsStatsFetch) {
-      pendingStatsFetches.push({ fdMatchId: fdMatch.id, slug: found.slug, eventId: found.evt.id, prevStats: prevData?.stats ?? null })
+      pendingStatsFetches.push({
+        fdMatchId: fdMatch.id,
+        slug: found.slug,
+        eventId: found.evt.id,
+        prevStats: prevData?.stats ?? null,
+      })
     }
   }
 
@@ -1240,10 +1321,12 @@ async function handler(req, res) {
   // (fetchEspnSummaryStatsNetwork), en parallèle comme avant.
   if (pendingStatsFetches.length > 0) {
     const summaryCache = await batchGetSummaryCache(pendingStatsFetches.map(p => p.eventId))
-    const settled = await Promise.allSettled(pendingStatsFetches.map(p => {
-      const cached = summaryCache[p.eventId]
-      return cached !== undefined ? Promise.resolve(cached) : fetchEspnSummaryStatsNetwork(p.slug, p.eventId)
-    }))
+    const settled = await Promise.allSettled(
+      pendingStatsFetches.map(p => {
+        const cached = summaryCache[p.eventId]
+        return cached !== undefined ? Promise.resolve(cached) : fetchEspnSummaryStatsNetwork(p.slug, p.eventId)
+      }),
+    )
     settled.forEach((r, i) => {
       const { fdMatchId, prevStats } = pendingStatsFetches[i]
       const fresh = r.status === 'fulfilled' ? r.value : null
@@ -1261,7 +1344,7 @@ async function handler(req, res) {
     const fifaD = fifaByFdId[fdMatch.id]
     if (!fifaD?.fifaRaw) continue
 
-    const fm       = fifaD.fifaRaw
+    const fm = fifaD.fifaRaw
     const prevData = storedData[fdMatch.id]
     // Même correctif "but annulé VAR" (transition + migration, voir
     // commentaire détaillé dans la branche principale ci-dessus) — ce
@@ -1289,23 +1372,23 @@ async function handler(req, res) {
     const fbAway = Math.max(fbAwayNumeric - fbAwayCancelledGoals, fbAwayGoals)
 
     result[fdMatch.id] = {
-      espnEventId:  fifaD.fifaMatchId,
-      espnSlug:     'fifa',
-      espnStatus:   fifaToEspnStatus(fm),
-      espnClock:    fifaToClock(fm),
-      espnPeriod:   fifaToPeriod(fm),
-      home:         fbHome,
-      away:         fbAway,
-      scorers:      bestScorers,
-      rawHome:      rawFbHome,
-      rawAway:      rawFbAway,
+      espnEventId: fifaD.fifaMatchId,
+      espnSlug: 'fifa',
+      espnStatus: fifaToEspnStatus(fm),
+      espnClock: fifaToClock(fm),
+      espnPeriod: fifaToPeriod(fm),
+      home: fbHome,
+      away: fbAway,
+      scorers: bestScorers,
+      rawHome: rawFbHome,
+      rawAway: rawFbAway,
       rawScorersLen: fifaD.scorers.length,
       homeCancelledGoals: fbHomeCancelledGoals,
       awayCancelledGoals: fbAwayCancelledGoals,
       // Pas de source fiable pour les cartons ici (fallback FIFA sans ESPN) →
       // on préserve juste la dernière valeur ESPN connue plutôt que de la perdre.
-      cards:        prevData?.cards ?? [],
-      stats:        prevData?.stats ?? null,
+      cards: prevData?.cards ?? [],
+      stats: prevData?.stats ?? null,
       // Pas de source fiable pour le score des tab ici (fallback FIFA sans ESPN)
       // → on préserve juste la dernière valeur ESPN connue plutôt que de la perdre.
       homeShootout: prevData?.homeShootout ?? null,
@@ -1314,11 +1397,11 @@ async function handler(req, res) {
       // sinon un aller-retour en fallback FIFA (ex: fetch ESPN temporairement en
       // échec) ferait perdre le raccourci et forcerait un nouveau fuzzy-match.
       espnRealEventId: prevData?.espnRealEventId ?? null,
-      fifaCompId:   fifaD.fifaCompId,
+      fifaCompId: fifaD.fifaCompId,
       fifaSeasonId: fifaD.fifaSeasonId,
-      fifaStageId:  fifaD.fifaStageId,
-      fromCache:    fifaD.fromCache,
-      source:       'fifa_fallback',
+      fifaStageId: fifaD.fifaStageId,
+      fromCache: fifaD.fromCache,
+      source: 'fifa_fallback',
     }
   }
 
@@ -1335,7 +1418,7 @@ async function handler(req, res) {
   // rapport avec une vraie évolution du match, ce qui aurait fait réécrire
   // à chaque poll quand même). Avec beaucoup de matchs simultanés, la
   // majorité des writes sont désormais évités plutôt que multipliés.
-  const stableFields = (data) => {
+  const stableFields = data => {
     // fromCache exclu volontairement (voir commentaire ci-dessus), pas une variable oubliée.
     // eslint-disable-next-line no-unused-vars
     const { fromCache, ...rest } = data
@@ -1404,7 +1487,10 @@ async function handler(req, res) {
     writes.push(kv.set(`fm:match:${midStr}`, JSON.stringify(data), { ex: MATCH_TTL }))
     if (ablyClient) {
       ablyPublishes.push(
-        ablyClient.channels.get(`live:${midStr}`).publish('update', { t: Date.now() }).catch(() => {})
+        ablyClient.channels
+          .get(`live:${midStr}`)
+          .publish('update', { t: Date.now() })
+          .catch(() => {}),
       )
     }
   }

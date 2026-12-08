@@ -27,9 +27,9 @@ import { shouldShowLiveWidget } from '../utils/matchStateTracker'
 import { requestNotificationPermission } from '../utils/notifications'
 
 const LiveCtx = createContext({
-  liveMatches:  [],
-  espnScores:   {},
-  recalibrate:  null,
+  liveMatches: [],
+  espnScores: {},
+  recalibrate: null,
 })
 
 export function LiveProvider({ children }) {
@@ -51,9 +51,7 @@ export function LiveProvider({ children }) {
   const liveMatches = useLiveTracker()
 
   const { recalibrate } = useLiveMinute(
-    liveMatches.length > 0
-      ? [...matches, ...liveMatches.filter(g => !matches.some(m => m.id === g.id))]
-      : matches
+    liveMatches.length > 0 ? [...matches, ...liveMatches.filter(g => !matches.some(m => m.id === g.id))] : matches,
   )
 
   // Quand un nouveau match passe en live → invalider useTodayMatches immédiatement
@@ -95,16 +93,9 @@ export function LiveProvider({ children }) {
   // clic/une navigation peut donc provoquer un à-coup visible. useMemo :
   // seule une vraie nouvelle valeur de liveMatches/espnScores/recalibrate
   // déclenche un re-render des consommateurs.
-  const ctxValue = useMemo(
-    () => ({ liveMatches, espnScores, recalibrate }),
-    [liveMatches, espnScores, recalibrate]
-  )
+  const ctxValue = useMemo(() => ({ liveMatches, espnScores, recalibrate }), [liveMatches, espnScores, recalibrate])
 
-  return (
-    <LiveCtx.Provider value={ctxValue}>
-      {children}
-    </LiveCtx.Provider>
-  )
+  return <LiveCtx.Provider value={ctxValue}>{children}</LiveCtx.Provider>
 }
 
 /** Accès aux données live depuis n'importe quel composant. */

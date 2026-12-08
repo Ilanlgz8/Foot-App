@@ -38,8 +38,15 @@
 }
 
 @keyframes splashGlowPulse {
-  0%, 100% { opacity: 0.55; transform: scale(0.94); }
-  50%      { opacity: 1;    transform: scale(1.06); }
+  0%,
+  100% {
+    opacity: 0.55;
+    transform: scale(0.94);
+  }
+  50% {
+    opacity: 1;
+    transform: scale(1.06);
+  }
 }
 
 .splash__logo {
@@ -64,13 +71,15 @@
   opacity: 0;
 }
 
-.splash__doti { position: relative; }
+.splash__doti {
+  position: relative;
+}
 
 .splash__stat {
   /* Rouge franc (14/11 : « pas assez rouge ») : le halo serré blanchissait les lettres. */
   color: var(--red);
   text-shadow: 0 0 22px rgba(var(--red-rgb), 0.45);
-  animation: splashTextFromLeft 1.1s cubic-bezier(.2,.7,.3,1) forwards;
+  animation: splashTextFromLeft 1.1s cubic-bezier(0.2, 0.7, 0.3, 1) forwards;
 }
 
 .splash__foot,
@@ -78,19 +87,37 @@
 .splash__x {
   color: #fff;
   text-shadow: 0 0 22px rgba(var(--red-rgb), 0.25);
-  animation: splashTextFromRight 1.1s cubic-bezier(.2,.7,.3,1) forwards;
+  animation: splashTextFromRight 1.1s cubic-bezier(0.2, 0.7, 0.3, 1) forwards;
 }
 
 @keyframes splashTextFromLeft {
-  0%   { opacity: 0; transform: translateX(-42px); }
-  60%  { opacity: 1; transform: translateX(0); }
-  100% { opacity: 1; transform: translateX(0); }
+  0% {
+    opacity: 0;
+    transform: translateX(-42px);
+  }
+  60% {
+    opacity: 1;
+    transform: translateX(0);
+  }
+  100% {
+    opacity: 1;
+    transform: translateX(0);
+  }
 }
 
 @keyframes splashTextFromRight {
-  0%   { opacity: 0; transform: translateX(42px); }
-  60%  { opacity: 1; transform: translateX(0); }
-  100% { opacity: 1; transform: translateX(0); }
+  0% {
+    opacity: 0;
+    transform: translateX(42px);
+  }
+  60% {
+    opacity: 1;
+    transform: translateX(0);
+  }
+  100% {
+    opacity: 1;
+    transform: translateX(0);
+  }
 }
 
 /* Petit trait rouge qui se dessine sous "Stat" une fois le texte assemblé
@@ -105,15 +132,23 @@
   transform: scaleX(0);
   opacity: 0;
   background: var(--red);
-  box-shadow: 0 0 10px var(--red), 0 0 20px var(--red);
+  box-shadow:
+    0 0 10px var(--red),
+    0 0 20px var(--red);
   /* 20/11 : démarre à 1,7 s (avant 0,7 s) — le ballon roulait par-dessus le trait pendant qu'il se
      dessinait (croisement mesuré entre 0,95 s et 1,7 s). Il apparaît maintenant juste après son passage. */
-  animation: splashUnderline 0.8s cubic-bezier(.2,.7,.3,1) 1.7s forwards;
+  animation: splashUnderline 0.8s cubic-bezier(0.2, 0.7, 0.3, 1) 1.7s forwards;
 }
 
 @keyframes splashUnderline {
-  0%   { transform: scaleX(0); opacity: 0; }
-  100% { transform: scaleX(1); opacity: 1; }
+  0% {
+    transform: scaleX(0);
+    opacity: 0;
+  }
+  100% {
+    transform: scaleX(1);
+    opacity: 1;
+  }
 }
 
 /* Ballon : enfant du "ı", donc toujours collé à lui, quelle que soit la police
@@ -150,14 +185,40 @@
 }
 
 @keyframes splashBallFly {
-  0%   { opacity: 0; transform: translate(-5.5em, 1.9em)    rotate(0deg)   scale(0.55); }
-  5%   { opacity: 1; transform: translate(-5.3em, 1.9em)    rotate(50deg)  scale(1.25); }
-  28%  { opacity: 1; transform: translate(-2.86em, 1.9em)   rotate(330deg) scale(1.2); }
-  48%  { opacity: 1; transform: translate(-1.21em, 1.14em)  rotate(570deg) scale(1.02); }
-  66%  { opacity: 1; transform: translate(-0.17em, 0.29em)  rotate(770deg) scale(0.84); }
-  80%  { opacity: 1; transform: translate(0.15em, -0.2em)   rotate(900deg) scale(0.72); animation-timing-function: ease-out; }
-  90%  { opacity: 1; transform: translate(-0.06em, 0.12em)  rotate(900deg) scale(0.67); animation-timing-function: ease-out; }
-  100% { opacity: 1; transform: translate(0, 0)             rotate(900deg) scale(0.64); }
+  0% {
+    opacity: 0;
+    transform: translate(-5.5em, 1.9em) rotate(0deg) scale(0.55);
+  }
+  5% {
+    opacity: 1;
+    transform: translate(-5.3em, 1.9em) rotate(50deg) scale(1.25);
+  }
+  28% {
+    opacity: 1;
+    transform: translate(-2.86em, 1.9em) rotate(330deg) scale(1.2);
+  }
+  48% {
+    opacity: 1;
+    transform: translate(-1.21em, 1.14em) rotate(570deg) scale(1.02);
+  }
+  66% {
+    opacity: 1;
+    transform: translate(-0.17em, 0.29em) rotate(770deg) scale(0.84);
+  }
+  80% {
+    opacity: 1;
+    transform: translate(0.15em, -0.2em) rotate(900deg) scale(0.72);
+    animation-timing-function: ease-out;
+  }
+  90% {
+    opacity: 1;
+    transform: translate(-0.06em, 0.12em) rotate(900deg) scale(0.67);
+    animation-timing-function: ease-out;
+  }
+  100% {
+    opacity: 1;
+    transform: translate(0, 0) rotate(900deg) scale(0.64);
+  }
 }
 
 /* Repli accessibilité : `animation:none` seul laisserait le texte à opacity:0

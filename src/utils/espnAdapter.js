@@ -51,39 +51,56 @@ const NATIONAL_TEAM_ESPN_COMPS = new Set(['NL', 'CAN', 'CANQ', 'ECQ', 'COPA'])
 // match.competition.id : un id null pour TOUTES ces compétitions les aurait
 // fait fusionner ensemble dans un seul groupe "Autre".
 const SYNTHETIC_COMP_ID = {
-  NL: -1, CAN: -2, COPA: -3, UEL: -4, UECL: -5, USC: -6, TDC: -7, CS: -8,
+  NL: -1,
+  CAN: -2,
+  COPA: -3,
+  UEL: -4,
+  UECL: -5,
+  USC: -6,
+  TDC: -7,
+  CS: -8,
   FL2: -9, // Ligue 2 (12/11)
   CANQ: -10, // Qualifications CAN (14/11)
-  ECQ: -14, BARL1: -15, BARBL: -16, SCE: -17, SCI: -18, DSC: -19, // compléments de saison (14/11)
-  CLQ: -11, UELQ: -12, UECLQ: -13, // Qualifications coupes d'Europe (14/11)
-  FL1_CUP: -101, PD_CUP: -102, PL_CUP: -103,
+  ECQ: -14,
+  BARL1: -15,
+  BARBL: -16,
+  SCE: -17,
+  SCI: -18,
+  DSC: -19, // compléments de saison (14/11)
+  CLQ: -11,
+  UELQ: -12,
+  UECLQ: -13, // Qualifications coupes d'Europe (14/11)
+  FL1_CUP: -101,
+  PD_CUP: -102,
+  PL_CUP: -103,
   // ⚠️ AJOUT (28/10, Coppa Italia/DFB-Pokal — voir DOMESTIC_CUPS dans
   // competitions.js) : mêmes raisons que FL1_CUP/PD_CUP/PL_CUP ci-dessus,
   // id négatif unique pour éviter la fusion dans groupByComp (voir
   // commentaire plus haut).
-  SA_CUP: -104, BL1_CUP: -105,
+  SA_CUP: -104,
+  BL1_CUP: -105,
 }
 
 // Statut ESPN → statut FD.org-like utilisé partout ailleurs dans l'app.
 const ESPN_STATUS_MAP = {
-  STATUS_SCHEDULED:   'TIMED',
+  STATUS_SCHEDULED: 'TIMED',
   STATUS_IN_PROGRESS: 'IN_PLAY',
-  STATUS_HALFTIME:    'PAUSED',
-  STATUS_END_PERIOD:  'IN_PLAY',
-  STATUS_EXTRA_TIME:  'IN_PLAY',
-  STATUS_OVERTIME:    'IN_PLAY',
-  STATUS_SHOOTOUT:    'IN_PLAY',
-  STATUS_FINAL:       'FINISHED',
-  STATUS_FULL_TIME:   'FINISHED',
-  STATUS_FINAL_AET:   'FINISHED',
-  STATUS_FINAL_PEN:   'FINISHED',
-  STATUS_POSTPONED:   'POSTPONED',
-  STATUS_CANCELED:    'CANCELLED',
+  STATUS_HALFTIME: 'PAUSED',
+  STATUS_END_PERIOD: 'IN_PLAY',
+  STATUS_EXTRA_TIME: 'IN_PLAY',
+  STATUS_OVERTIME: 'IN_PLAY',
+  STATUS_SHOOTOUT: 'IN_PLAY',
+  STATUS_FINAL: 'FINISHED',
+  STATUS_FULL_TIME: 'FINISHED',
+  STATUS_FINAL_AET: 'FINISHED',
+  STATUS_FINAL_PEN: 'FINISHED',
+  STATUS_POSTPONED: 'POSTPONED',
+  STATUS_CANCELED: 'CANCELLED',
   // Match interrompu (15/11, Rayo–Athletic : arrêté puis reprogrammé au 9/12). ESPN le marque
   // « post » : sans cette ligne il passait pour TERMINÉ 0-0, et restait en tête des « Terminés 24 h »
   // des Pronos jusqu'à sa nouvelle date.
-  STATUS_SUSPENDED:   'SUSPENDED',
-  STATUS_ABANDONED:   'SUSPENDED',
+  STATUS_SUSPENDED: 'SUSPENDED',
+  STATUS_ABANDONED: 'SUSPENDED',
 }
 
 // ⚠️ BUG CORRIGÉ (15/08, confirmé en DIRECT sur Séville-Rayo, LaLiga : fetch
@@ -114,7 +131,7 @@ function normalizeEspnStatus(type) {
   if (name && ESPN_STATUS_MAP[name] !== undefined) return name
   if (name === 'STATUS_FIRST_HALF' || name === 'STATUS_SECOND_HALF') return 'STATUS_IN_PROGRESS'
   if (type?.completed === true) return 'STATUS_FINAL'
-  if (type?.state === 'in')   return 'STATUS_IN_PROGRESS'
+  if (type?.state === 'in') return 'STATUS_IN_PROGRESS'
   if (type?.state === 'post') return 'STATUS_FINAL'
   return name
 }
@@ -136,14 +153,14 @@ function mapStatus(type) {
 // fait naturellement démarrer le tableau au moment où les clubs pros entrent
 // en lice, sans logique de coupure spécifique à coder par compétition.
 const CUP_STAGE_MAP = {
-  roundof32:      'LAST_32',
-  roundof16:      'LAST_16',
-  quarterfinal:   'QUARTER_FINALS',
-  quarterfinals:  'QUARTER_FINALS',
-  semifinal:      'SEMI_FINALS',
-  semifinals:     'SEMI_FINALS',
-  final:          'FINAL',
-  thirdplace:     'THIRD_PLACE',
+  roundof32: 'LAST_32',
+  roundof16: 'LAST_16',
+  quarterfinal: 'QUARTER_FINALS',
+  quarterfinals: 'QUARTER_FINALS',
+  semifinal: 'SEMI_FINALS',
+  semifinals: 'SEMI_FINALS',
+  final: 'FINAL',
+  thirdplace: 'THIRD_PLACE',
   thirdplacematch: 'THIRD_PLACE',
 }
 function mapEspnStage(seasonSlug) {
@@ -152,8 +169,12 @@ function mapEspnStage(seasonSlug) {
   return CUP_STAGE_MAP[norm] ?? null
 }
 
-function pad2(n) { return String(n).padStart(2, '0') }
-function fmtDate(d) { return `${d.getFullYear()}${pad2(d.getMonth() + 1)}${pad2(d.getDate())}` }
+function pad2(n) {
+  return String(n).padStart(2, '0')
+}
+function fmtDate(d) {
+  return `${d.getFullYear()}${pad2(d.getMonth() + 1)}${pad2(d.getDate())}`
+}
 
 // Fenêtre glissante large plutôt que des dates de tournoi exactes (non
 // vérifiables/invariables pour NL/CAN/COPA, contrairement au Mondial dont on
@@ -176,7 +197,7 @@ function fmtDate(d) { return `${d.getFullYear()}${pad2(d.getMonth() + 1)}${pad2(
 // match d'un tournoi très sporadique (NL/CAN/COPA) — accepté pour restaurer
 // une app qui fonctionne maintenant plutôt qu'une couverture plus large mais
 // cassée.
-const DAYS_BACK    = 30
+const DAYS_BACK = 30
 const DAYS_FORWARD = 45
 
 // ⚠️ AJOUT (29/09, constat utilisateur : "j'ai pas les stats saison des
@@ -214,12 +235,24 @@ const DAYS_FORWARD = 45
 // pour une compétition qui vient tout juste de commencer — pas un bug
 // restant, juste ce qu'il y a réellement à afficher.
 const SPARSE_INTL_SLUGS = new Set([
-  'uefa.nations', 'caf.nations', 'caf.nations_qual', 'conmebol.america',
-  'uefa.europa', 'uefa.europa.conf',
-  'uefa.champions_qual', 'uefa.europa_qual', 'uefa.europa.conf_qual',
-  'uefa.euroq', 'fra.1.promotion.relegation', 'ger.playoff.relegation',
-  'esp.super_cup', 'ita.super_cup', 'ger.super_cup',
-  'uefa.super_cup', 'fra.super_cup', 'eng.charity',
+  'uefa.nations',
+  'caf.nations',
+  'caf.nations_qual',
+  'conmebol.america',
+  'uefa.europa',
+  'uefa.europa.conf',
+  'uefa.champions_qual',
+  'uefa.europa_qual',
+  'uefa.europa.conf_qual',
+  'uefa.euroq',
+  'fra.1.promotion.relegation',
+  'ger.playoff.relegation',
+  'esp.super_cup',
+  'ita.super_cup',
+  'ger.super_cup',
+  'uefa.super_cup',
+  'fra.super_cup',
+  'eng.charity',
 ])
 // 90 → REVERTÉ À 400 le même jour (02/11), après clarification de l'utilisateur :
 // le "90 jours max" du message précédent visait la recherche du PROCHAIN match
@@ -238,16 +271,18 @@ const SPARSE_INTL_SLUGS = new Set([
 // implique reste largement dans le quota gratuit Turso (500M lectures/mois,
 // projection ~134M/mois au pire soit ~27% — sans rapport avec la crise
 // d'ÉCRITURES déjà réglée le même jour, un quota séparé et 50x plus généreux).
-const DAYS_BACK_SPARSE    = 400
+const DAYS_BACK_SPARSE = 400
 const DAYS_FORWARD_SPARSE = 60
 
 function windowRange(slug) {
   const sparse = slug && SPARSE_INTL_SLUGS.has(slug)
   const back = sparse ? DAYS_BACK_SPARSE : DAYS_BACK
-  const fwd  = sparse ? DAYS_FORWARD_SPARSE : DAYS_FORWARD
-  const now   = new Date()
-  const start = new Date(now); start.setDate(start.getDate() - back)
-  const end   = new Date(now); end.setDate(end.getDate() + fwd)
+  const fwd = sparse ? DAYS_FORWARD_SPARSE : DAYS_FORWARD
+  const now = new Date()
+  const start = new Date(now)
+  start.setDate(start.getDate() - back)
+  const end = new Date(now)
+  end.setDate(end.getDate() + fwd)
   return `${fmtDate(start)}-${fmtDate(end)}`
 }
 
@@ -278,10 +313,13 @@ function normalizeEvent(event, compCode, overrides = {}) {
   // `duration: 'PENALTY_SHOOTOUT'` + `penalties` → les cards affichent « 3 – 3 » et
   // « T.A.B (2-3) » en dessous, et le vainqueur est bien celui des tab.
   const statusName = comp.status?.type?.name ?? null
-  const toInt = (v) => (v == null || v === '' ? null : (Number.isFinite(Number(v)) ? Number(v) : null))
+  const toInt = v => (v == null || v === '' ? null : Number.isFinite(Number(v)) ? Number(v) : null)
   const homeShootout = toInt(home.shootoutScore)
   const awayShootout = toInt(away.shootoutScore)
-  const wentToPens = status === 'FINISHED' && homeShootout != null && awayShootout != null &&
+  const wentToPens =
+    status === 'FINISHED' &&
+    homeShootout != null &&
+    awayShootout != null &&
     (statusName === 'STATUS_FINAL_PEN' || homeShootout + awayShootout > 0)
 
   // ESPN indique directement qui a été éliminé/qualifié via winner/advance
@@ -406,15 +444,28 @@ async function fetchEspnWindowJson(slug) {
   // Diagnostic (09/11, Ligue des Nations absente de « Tous les matchs » sur l'iPhone de
   // l'utilisateur, non reproduit ailleurs) : dernier résultat par slug, affiché par LiveDiag.
   const t0 = Date.now()
-  const note = (info) => {
-    try { (window.__sfEspnWin ??= {})[slug] = { at: t0, ms: Date.now() - t0, ...info } } catch { /* hors navigateur */ }
+  const note = info => {
+    try {
+      ;(window.__sfEspnWin ??= {})[slug] = { at: t0, ms: Date.now() - t0, ...info }
+    } catch {
+      /* hors navigateur */
+    }
   }
   // 12 s max (16/11) : un serveur bloqué ne doit plus faire attendre 30 s avant le repli sur le cache.
   const promise = fetch(`/espn?slug=${slug}&dates=${windowRange(slug)}`, { signal: AbortSignal.timeout?.(12_000) })
-    .then(res => { if (!res.ok) note({ status: res.status }); return res.ok ? res.json() : null })
-    .catch(e => { note({ err: String(e?.message ?? e).slice(0, 60) }); return null })
+    .then(res => {
+      if (!res.ok) note({ status: res.status })
+      return res.ok ? res.json() : null
+    })
+    .catch(e => {
+      note({ err: String(e?.message ?? e).slice(0, 60) })
+      return null
+    })
     .then(json => {
-      if (json) { espnWindowCache.set(slug, { json, ts: Date.now() }); note({ status: 200, n: (json.events ?? []).length }) }
+      if (json) {
+        espnWindowCache.set(slug, { json, ts: Date.now() })
+        note({ status: 200, n: (json.events ?? []).length })
+      }
       return json
     })
     .finally(() => inFlightEspnWindowFetch.delete(slug))
@@ -428,9 +479,7 @@ export async function fetchEspnCompMatches(compCode, slug, overrides = {}) {
   try {
     const json = await fetchEspnWindowJson(slug)
     if (!json) return readCacheStale(cacheKey) ?? []
-    const matches = (json.events ?? [])
-      .map(e => normalizeEvent(e, compCode, overrides))
-      .filter(Boolean)
+    const matches = (json.events ?? []).map(e => normalizeEvent(e, compCode, overrides)).filter(Boolean)
     if (matches.length > 0) writeCache(cacheKey, matches, ESPN_MATCHES_TTL)
     return matches.length > 0 ? matches : (readCacheStale(cacheKey) ?? [])
   } catch {
@@ -494,15 +543,19 @@ export function normalizeEspnCompEvents(compCode, events, overrides = {}) {
 export function normalizeEspnCupEvents(parentCode, events) {
   const cup = DOMESTIC_CUPS[parentCode]
   if (!cup) return []
-  return dropUnfollowedCup((events ?? [])
-    .filter(e => !isUntrackedCupQualifyingRound(e))
-    .map(e => normalizeEvent(e, parentCode, {
-      idPrefix: `${parentCode}-cup`,
-      isCup: true,
-      compId: SYNTHETIC_COMP_ID[`${parentCode}_CUP`] ?? null,
-      compName: cup.name,
-    }))
-    .filter(Boolean))
+  return dropUnfollowedCup(
+    (events ?? [])
+      .filter(e => !isUntrackedCupQualifyingRound(e))
+      .map(e =>
+        normalizeEvent(e, parentCode, {
+          idPrefix: `${parentCode}-cup`,
+          isCup: true,
+          compId: SYNTHETIC_COMP_ID[`${parentCode}_CUP`] ?? null,
+          compName: cup.name,
+        }),
+      )
+      .filter(Boolean),
+  )
 }
 
 export async function fetchEspnCupMatches(parentCode) {
@@ -514,12 +567,14 @@ export async function fetchEspnCupMatches(parentCode) {
     if (!json) return dropUnfollowedCup(readCacheStale(cacheKey) ?? [])
     const matches = (json.events ?? [])
       .filter(e => !isUntrackedCupQualifyingRound(e))
-      .map(e => normalizeEvent(e, parentCode, {
-        idPrefix: `${parentCode}-cup`,
-        isCup: true,
-        compId: SYNTHETIC_COMP_ID[`${parentCode}_CUP`] ?? null,
-        compName: cup.name,
-      }))
+      .map(e =>
+        normalizeEvent(e, parentCode, {
+          idPrefix: `${parentCode}-cup`,
+          isCup: true,
+          compId: SYNTHETIC_COMP_ID[`${parentCode}_CUP`] ?? null,
+          compName: cup.name,
+        }),
+      )
       .filter(Boolean)
     // ⚠️ BUG CORRIGÉ (retour utilisateur : l'onglet "Phase finale" d'une coupe
     // nationale — ex. Coupe de France — restait actif/cliquable alors qu'aucun

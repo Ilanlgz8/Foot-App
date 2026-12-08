@@ -36,8 +36,15 @@
 
 /** Tous les statuts publiés par football-data.org (documentation officielle). */
 const KNOWN_STATUS = new Set([
-  'SCHEDULED', 'TIMED', 'IN_PLAY', 'PAUSED',
-  'FINISHED', 'POSTPONED', 'SUSPENDED', 'CANCELLED', 'AWARDED',
+  'SCHEDULED',
+  'TIMED',
+  'IN_PLAY',
+  'PAUSED',
+  'FINISHED',
+  'POSTPONED',
+  'SUSPENDED',
+  'CANCELLED',
+  'AWARDED',
 ])
 
 /** Durée au-delà de laquelle un match commencé est forcément terminé
@@ -53,19 +60,21 @@ const LIVE_WINDOW_MS = 150 * 60_000
 export function repairMatchStatus(match, now = Date.now()) {
   if (match == null || KNOWN_STATUS.has(match.status)) return match
 
-  const kickoff  = Date.parse(match.utcDate)
-  const started  = Number.isFinite(kickoff) && now >= kickoff
+  const kickoff = Date.parse(match.utcDate)
+  const started = Number.isFinite(kickoff) && now >= kickoff
   const longOver = Number.isFinite(kickoff) && now >= kickoff + LIVE_WINDOW_MS
   const hasScore = match.score?.fullTime?.home != null && match.score?.fullTime?.away != null
 
   let status
-  if (!started)      status = 'TIMED'      // pas encore commencé
-  else if (!longOver) status = 'IN_PLAY'   // dans la fenêtre d'un match en cours
+  if (!started)
+    status = 'TIMED' // pas encore commencé
+  else if (!longOver)
+    status = 'IN_PLAY' // dans la fenêtre d'un match en cours
   // Commencé depuis longtemps : terminé si on a un score. Sans score, on
   // repasse en 'TIMED' plutôt que d'annoncer un résultat qu'on n'a pas — le
   // match reste visible dans Programme au lieu de disparaître, ce qui est le
   // comportement déjà appliqué à un match réellement reporté.
-  else               status = hasScore ? 'FINISHED' : 'TIMED'
+  else status = hasScore ? 'FINISHED' : 'TIMED'
 
   return { ...match, status, _statusRepaired: true }
 }
@@ -89,7 +98,11 @@ export function bodyHasBrokenStatus(text) {
 export function repairFdBody(text, now = Date.now()) {
   if (!bodyHasBrokenStatus(text)) return text
   let json
-  try { json = JSON.parse(text) } catch { return text }
+  try {
+    json = JSON.parse(text)
+  } catch {
+    return text
+  }
 
   if (Array.isArray(json?.matches)) {
     json.matches = json.matches.map(m => repairMatchStatus(m, now))

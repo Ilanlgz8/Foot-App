@@ -12,17 +12,20 @@ export const ELO_HOME = 60
 export const ELO_WEIGHT = 0.65
 
 function eloUpdate(R, m) {
-  const h = m.homeTeam?.id, a = m.awayTeam?.id
+  const h = m.homeTeam?.id,
+    a = m.awayTeam?.id
   if (h == null || a == null) return
   const fs = finalScore(m.score)
   if (fs.home == null || fs.away == null) return
-  const rh = R.get(h) ?? 1500, ra = R.get(a) ?? 1500
+  const rh = R.get(h) ?? 1500,
+    ra = R.get(a) ?? 1500
   const exp = 1 / (1 + 10 ** (-(rh + ELO_HOME - ra) / 400))
   const res = fs.home > fs.away ? 1 : fs.home < fs.away ? 0 : 0.5
   const gd = Math.abs(fs.home - fs.away)
   const mult = gd <= 1 ? 1 : gd === 2 ? 1.5 : (11 + gd) / 8
   const d = ELO_K * mult * (res - exp)
-  R.set(h, rh + d); R.set(a, ra - d)
+  R.set(h, rh + d)
+  R.set(a, ra - d)
 }
 
 const byDate = (a, b) => new Date(a.utcDate) - new Date(b.utcDate)
@@ -33,13 +36,14 @@ const isFinished = m => m?.status === 'FINISHED'
 export function buildEloTable(prevSeason, current, before = null) {
   const R = new Map()
   for (const m of [...(prevSeason ?? [])].filter(isFinished).sort(byDate)) eloUpdate(R, m)
-  for (const [k, v] of R) R.set(k, 1500 + (v - 1500) * 2 / 3)
+  for (const [k, v] of R) R.set(k, 1500 + ((v - 1500) * 2) / 3)
   // Promus (absents de la saison précédente) : niveau moyen des 3 plus faibles.
   const weakest = [...R.values()].sort((x, y) => x - y).slice(0, 3)
   const promoted = weakest.length ? weakest.reduce((s, x) => s + x, 0) / weakest.length : 1500
-  for (const m of current ?? []) for (const id of [m.homeTeam?.id, m.awayTeam?.id]) {
-    if (id != null && !R.has(id)) R.set(id, promoted)
-  }
+  for (const m of current ?? [])
+    for (const id of [m.homeTeam?.id, m.awayTeam?.id]) {
+      if (id != null && !R.has(id)) R.set(id, promoted)
+    }
   const t = before ? new Date(before).getTime() : Infinity
   for (const m of [...(current ?? [])].filter(isFinished).sort(byDate)) {
     if (new Date(m.utcDate).getTime() >= t) break
@@ -51,14 +55,14 @@ export function buildEloTable(prevSeason, current, before = null) {
 // Elo → probabilités 1X2 (0-1). Le nul est le plus probable quand les équipes sont proches.
 export function eloProbs(rh, ra, neutralVenue = false) {
   const e = 1 / (1 + 10 ** (-(rh + (neutralVenue ? 0 : ELO_HOME) - ra) / 400))
-  const draw = Math.max(0.12, 0.30 - 0.5 * Math.abs(e - 0.5) ** 1.3)
+  const draw = Math.max(0.12, 0.3 - 0.5 * Math.abs(e - 0.5) ** 1.3)
   return { home: Math.max(0.02, e - draw / 2), draw, away: Math.max(0.02, 1 - e - draw / 2) }
 }
 
 // Mélange un pronostic en % (home/draw/away, somme 100) avec l'Elo. Renvoie des % entiers, somme 100.
 export function blendWithElo(pct, elo, w = ELO_WEIGHT) {
   if (!pct || !elo) return pct
-  const s0 = (pct.home + pct.draw + pct.away) || 100
+  const s0 = pct.home + pct.draw + pct.away || 100
   const mix = k => (pct[k] / s0) * (1 - w) + elo[k] * w
   const raw = { home: mix('home'), draw: mix('draw'), away: mix('away') }
   const s = raw.home + raw.draw + raw.away
@@ -74,7 +78,8 @@ export function previousSeasonOf(current, history) {
   const first = current.reduce((min, m) => (m.utcDate < min ? m.utcDate : min), current[0].utcDate)
   const d = new Date(first)
   const y = d.getUTCMonth() >= 6 ? d.getUTCFullYear() : d.getUTCFullYear() - 1
-  const from = Date.UTC(y - 1, 6, 1), to = Date.UTC(y, 6, 1)
+  const from = Date.UTC(y - 1, 6, 1),
+    to = Date.UTC(y, 6, 1)
   const ids = new Set(current.map(m => m.id))
   return history.filter(m => {
     const t = new Date(m.utcDate).getTime()

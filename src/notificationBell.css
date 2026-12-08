@@ -14,7 +14,10 @@
   background: transparent;
   color: rgba(var(--white-rgb), 0.45);
   cursor: pointer;
-  transition: color 0.2s ease, background 0.2s ease, transform 0.15s ease;
+  transition:
+    color 0.2s ease,
+    background 0.2s ease,
+    transform 0.15s ease;
   padding: 0;
   flex-shrink: 0;
 }
@@ -58,12 +61,25 @@
 }
 
 @keyframes bellRing {
-  0%, 100%       { transform: rotate(0deg); }
-  10%            { transform: rotate(12deg); }
-  20%            { transform: rotate(-10deg); }
-  30%            { transform: rotate(8deg); }
-  40%            { transform: rotate(-6deg); }
-  50%            { transform: rotate(0deg); }
+  0%,
+  100% {
+    transform: rotate(0deg);
+  }
+  10% {
+    transform: rotate(12deg);
+  }
+  20% {
+    transform: rotate(-10deg);
+  }
+  30% {
+    transform: rotate(8deg);
+  }
+  40% {
+    transform: rotate(-6deg);
+  }
+  50% {
+    transform: rotate(0deg);
+  }
 }
 
 /* Cloche grisée (notifications refusées) */
@@ -73,7 +89,7 @@
 
 /* État refusé */
 .notif-bell--denied {
-  color: rgba(var(--white-rgb),0.25);
+  color: rgba(var(--white-rgb), 0.25);
   cursor: default;
 }
 
@@ -89,5 +105,7 @@
 }
 
 @keyframes notif-bell-spin {
-  to { transform: rotate(360deg); }
+  to {
+    transform: rotate(360deg);
+  }
 }

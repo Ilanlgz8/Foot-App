@@ -9,14 +9,26 @@ import { PanelSkeleton, PosterSkeleton, LazyPoster } from '../accueil/MatchCard'
 
 const nbMatchs = n => `${n} match${n > 1 ? 's' : ''}`
 
-export function Highlights({ matches, loading, espnScores = {}, onMatchClick, onLiveClick, matchesByComp = null, formMapByComp = null, onSeeAll, emptyText }) {
+export function Highlights({
+  matches,
+  loading,
+  espnScores = {},
+  onMatchClick,
+  onLiveClick,
+  matchesByComp = null,
+  formMapByComp = null,
+  onSeeAll,
+  emptyText,
+}) {
   const groups = groupMatchesByCompetition(matches)
   const [openKeys, setOpenKeys] = useState(() => new Set())
-  const toggle = key => setOpenKeys(prev => {
-    const next = new Set(prev)
-    if (next.has(key)) next.delete(key); else next.add(key)
-    return next
-  })
+  const toggle = key =>
+    setOpenKeys(prev => {
+      const next = new Set(prev)
+      if (next.has(key)) next.delete(key)
+      else next.add(key)
+      return next
+    })
 
   return (
     <div className="accueil__dashPanelBody">

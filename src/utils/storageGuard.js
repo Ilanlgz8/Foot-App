@@ -22,17 +22,16 @@ const RQ_KEY = 'REACT_QUERY_OFFLINE_CACHE'
 const FREE_TARGET_CHARS = 1_500_000 // marge libérée d'un coup, pour ne pas reboucler à chaque écriture
 
 function isQuotaError(e) {
-  return !!e && (
-    e.name === 'QuotaExceededError' ||
-    e.name === 'NS_ERROR_DOM_QUOTA_REACHED' ||
-    e.code === 22 || e.code === 1014
+  return (
+    !!e &&
+    (e.name === 'QuotaExceededError' || e.name === 'NS_ERROR_DOM_QUOTA_REACHED' || e.code === 22 || e.code === 1014)
   )
 }
 
 function isWriteCacheEntry(value) {
-  return typeof value === 'string' &&
-    value.startsWith('{"data":') &&
-    /,"exp":\d+,"savedAt":\d+\}$/.test(value.slice(-64))
+  return (
+    typeof value === 'string' && value.startsWith('{"data":') && /,"exp":\d+,"savedAt":\d+\}$/.test(value.slice(-64))
+  )
 }
 
 // Diagnostic (05-06/11, voir LiveDiag.jsx) : évictions faites par ce garde-fou pendant cette session.
@@ -41,8 +40,18 @@ if (typeof window !== 'undefined') window.__sfGuard = guardStats
 
 // 0 = supprimé en premier … 2 = supprimé en dernier.
 function evictTier(k) {
-  if (/^foot_(teamform2_|standings|scorers3_)/.test(k) || /^foot_matches_.+_RAW$/.test(k) || /^foot_matches_(espn_)?\d{4}-\d{2}-\d{2}$/.test(k)) return 2
-  if (/^foot_(h2hHistory_|lowerDiv_|matches_lastSeason_|matches_espn_cup_|stats_|lineups_|matchdetail_|h2h_|espnOdds_)/.test(k)) return 0
+  if (
+    /^foot_(teamform2_|standings|scorers3_)/.test(k) ||
+    /^foot_matches_.+_RAW$/.test(k) ||
+    /^foot_matches_(espn_)?\d{4}-\d{2}-\d{2}$/.test(k)
+  )
+    return 2
+  if (
+    /^foot_(h2hHistory_|lowerDiv_|matches_lastSeason_|matches_espn_cup_|stats_|lineups_|matchdetail_|h2h_|espnOdds_)/.test(
+      k,
+    )
+  )
+    return 0
   return 1
 }
 
@@ -51,8 +60,14 @@ function freeSpace(storage, removeItem, keyBeingWritten) {
   let freed = 0
   try {
     const rq = storage.getItem(RQ_KEY)
-    if (rq && keyBeingWritten !== RQ_KEY) { removeItem.call(storage, RQ_KEY); freed += rq.length; guardStats.removed.push(RQ_KEY) }
-  } catch { /* ignore */ }
+    if (rq && keyBeingWritten !== RQ_KEY) {
+      removeItem.call(storage, RQ_KEY)
+      freed += rq.length
+      guardStats.removed.push(RQ_KEY)
+    }
+  } catch {
+    /* ignore */
+  }
   if (freed >= FREE_TARGET_CHARS) return
   const candidates = []
   try {
@@ -62,13 +77,21 @@ function freeSpace(storage, removeItem, keyBeingWritten) {
       const v = storage.getItem(k)
       if (isWriteCacheEntry(v)) candidates.push([k, v.length])
     }
-  } catch { /* ignore */ }
+  } catch {
+    /* ignore */
+  }
   // 06/11 (forme récente qui disparaissait) : on supprime d'abord ce qui est le moins utile au démarrage,
   // et en tout dernier les caches dont dépendent l'Accueil et la forme récente.
-  candidates.sort((a, b) => (evictTier(a[0]) - evictTier(b[0])) || (b[1] - a[1]))
+  candidates.sort((a, b) => evictTier(a[0]) - evictTier(b[0]) || b[1] - a[1])
   for (const [k, len] of candidates) {
     if (freed >= FREE_TARGET_CHARS) break
-    try { removeItem.call(storage, k); freed += len; guardStats.removed.push(k) } catch { /* ignore */ }
+    try {
+      removeItem.call(storage, k)
+      freed += len
+      guardStats.removed.push(k)
+    } catch {
+      /* ignore */
+    }
   }
 }
 
@@ -100,9 +123,14 @@ if (typeof Storage !== 'undefined' && !Storage.prototype.__sfGuarded) {
 // lancement + tampon de mesures réseau agrandi (250 par défaut) pour garder toutes les requêtes du
 // lancement. Lu par LiveDiag.jsx, n'écrit rien.
 if (typeof window !== 'undefined') {
-  try { performance.setResourceTimingBufferSize?.(1500) } catch { /* ignore */ }
   try {
-    let chars = 0, matchKeys = 0
+    performance.setResourceTimingBufferSize?.(1500)
+  } catch {
+    /* ignore */
+  }
+  try {
+    let chars = 0,
+      matchKeys = 0
     const today = new Date()
     const todayKey = `foot_matches_${today.getFullYear()}-${String(today.getMonth() + 1).padStart(2, '0')}-${String(today.getDate()).padStart(2, '0')}`
     for (let i = 0; i < localStorage.length; i++) {
@@ -110,6 +138,13 @@ if (typeof window !== 'undefined') {
       chars += (k?.length ?? 0) + (localStorage.getItem(k)?.length ?? 0)
       if (k?.startsWith('foot_matches_')) matchKeys++
     }
-    window.__sfLaunch = { keys: localStorage.length, chars, matchKeys, hadTodayCache: localStorage.getItem(todayKey) != null }
-  } catch { /* ignore */ }
+    window.__sfLaunch = {
+      keys: localStorage.length,
+      chars,
+      matchKeys,
+      hadTodayCache: localStorage.getItem(todayKey) != null,
+    }
+  } catch {
+    /* ignore */
+  }
 }

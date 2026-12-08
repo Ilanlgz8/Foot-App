@@ -25,24 +25,24 @@ export const L3_TEAM_ID_OFFSET = 90_000_000
 // Noms d'affichage (la FFF donne des noms courts en MAJUSCULES, parfois des sigles : « QRM »,
 // « FCVB », « FBBP »). Clé = cl_no FFF. Club inconnu (promu la saison prochaine) → prettyName.
 const L3_TEAM_NAMES = {
-  3051:   'La Roche VF',
-  184:    'FC Rouen',
-  217:    'SM Caen',
-  656:    'FC Versailles',
-  358:    'Amiens SC',
-  410:    'US Concarneau',
-  253:    'AS Cannes',
+  3051: 'La Roche VF',
+  184: 'FC Rouen',
+  217: 'SM Caen',
+  656: 'FC Versailles',
+  358: 'Amiens SC',
+  410: 'US Concarneau',
+  253: 'AS Cannes',
   151722: 'Le Puy Foot',
-  9753:   'FC Fleury 91',
-  21305:  'Thionville Lusitanos',
-  8738:   'Paris 13 Atletico',
-  14293:  'Quevilly-Rouen',
-  3225:   'SC Bastia',
-  2421:   'US Orléans',
-  366:    'Valenciennes FC',
-  2174:   'FC Villefranche',
-  1626:   'SC Aubagne',
-  2193:   'Bourg-Péronnas',
+  9753: 'FC Fleury 91',
+  21305: 'Thionville Lusitanos',
+  8738: 'Paris 13 Atletico',
+  14293: 'Quevilly-Rouen',
+  3225: 'SC Bastia',
+  2421: 'US Orléans',
+  366: 'Valenciennes FC',
+  2174: 'FC Villefranche',
+  1626: 'SC Aubagne',
+  2193: 'Bourg-Péronnas',
 }
 
 const KEEP_UPPER = new Set(['FC', 'SC', 'US', 'AS', 'SM', 'VF', 'AC', 'RC', 'SCF', 'UF', 'ES', 'OGC', 'AJ', 'EA'])
@@ -50,7 +50,7 @@ export function prettyName(raw) {
   return String(raw ?? '')
     .trim()
     .split(/\s+/)
-    .map(w => (KEEP_UPPER.has(w) || /\d/.test(w)) ? w : w.charAt(0) + w.slice(1).toLowerCase())
+    .map(w => (KEEP_UPPER.has(w) || /\d/.test(w) ? w : w.charAt(0) + w.slice(1).toLowerCase()))
     .join(' ')
 }
 
@@ -75,8 +75,13 @@ export function parisToUtc(dateStr, timeStr) {
 
 function parisOffsetMinutes(ts) {
   const parts = new Intl.DateTimeFormat('en-US', {
-    timeZone: 'Europe/Paris', hourCycle: 'h23',
-    year: 'numeric', month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit',
+    timeZone: 'Europe/Paris',
+    hourCycle: 'h23',
+    year: 'numeric',
+    month: '2-digit',
+    day: '2-digit',
+    hour: '2-digit',
+    minute: '2-digit',
   }).formatToParts(new Date(ts))
   const get = t => Number(parts.find(p => p.type === t)?.value)
   const asUtc = Date.UTC(get('year'), get('month') - 1, get('day'), get('hour'), get('minute'))
@@ -187,7 +192,8 @@ export async function fetchFffCompetition(cpNo, fetchImpl = fetch, timeoutMs = 2
   const pages = Math.min(20, Math.ceil(total / perPage))
   const rest = await Promise.all(
     Array.from({ length: Math.max(0, pages - 1) }, (_, i) =>
-      getJson(fetchImpl, `${POULE_PATH}/matchs?page=${i + 2}`, timeoutMs)),
+      getJson(fetchImpl, `${POULE_PATH}/matchs?page=${i + 2}`, timeoutMs),
+    ),
   )
   const classement = await getJson(fetchImpl, `${POULE_PATH}/classement_journees`, timeoutMs)
 
@@ -208,7 +214,8 @@ export async function fetchFffCompetition(cpNo, fetchImpl = fetch, timeoutMs = 2
     if (m.awayTeam.id != null && m.awayTeam.crest) crestById[m.awayTeam.id] = m.awayTeam.crest
   }
   const table = normalizeFffStandings(classement['hydra:member']).map(r => ({
-    ...r, team: { ...r.team, crest: crestById[r.team.id] ?? null },
+    ...r,
+    team: { ...r.team, crest: crestById[r.team.id] ?? null },
   }))
 
   return { matches, table, complete: matches.length === total }

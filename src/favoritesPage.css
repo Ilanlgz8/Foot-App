@@ -15,8 +15,8 @@
   width: 2.2rem;
   height: 2.2rem;
   border-radius: 50%;
-  background: rgba(var(--white-rgb),0.05);
-  border: 1px solid rgba(var(--white-rgb),0.08);
+  background: rgba(var(--white-rgb), 0.05);
+  border: 1px solid rgba(var(--white-rgb), 0.08);
   color: #f5f5f5;
   font-size: 1.3rem;
   line-height: 1;
@@ -48,7 +48,7 @@
 
 .favPage__hint {
   font-size: 0.78rem;
-  color: rgba(var(--white-rgb),0.45);
+  color: rgba(var(--white-rgb), 0.45);
   margin: 0 0 0.9rem;
   line-height: 1.5;
 }
@@ -65,21 +65,28 @@
   cursor: pointer;
   border: 1px solid transparent;
 }
-.favPage__btn:disabled { opacity: 0.5; cursor: not-allowed; }
+.favPage__btn:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
 
 .favPage__btn--accent {
-  background: rgba(var(--red-rgb),0.14);
-  border-color: rgba(var(--red-rgb),0.4);
+  background: rgba(var(--red-rgb), 0.14);
+  border-color: rgba(var(--red-rgb), 0.4);
   color: var(--red-light, #ef4444);
 }
-.favPage__btn--accent:hover:not(:disabled) { background: rgba(var(--red-rgb),0.22); }
+.favPage__btn--accent:hover:not(:disabled) {
+  background: rgba(var(--red-rgb), 0.22);
+}
 
 .favPage__btn--danger {
-  background: rgba(var(--white-rgb),0.05);
-  border-color: rgba(var(--white-rgb),0.1);
-  color: rgba(var(--white-rgb),0.6);
+  background: rgba(var(--white-rgb), 0.05);
+  border-color: rgba(var(--white-rgb), 0.1);
+  color: rgba(var(--white-rgb), 0.6);
 }
-.favPage__btn--danger:hover:not(:disabled) { background: rgba(var(--white-rgb),0.08); }
+.favPage__btn--danger:hover:not(:disabled) {
+  background: rgba(var(--white-rgb), 0.08);
+}
 
 .favPage__chipGrid {
   display: flex;
@@ -94,19 +101,24 @@
   display: flex;
   align-items: center;
   gap: 0.4rem;
-  background: rgba(var(--white-rgb),0.04);
-  border: 1px solid rgba(var(--white-rgb),0.08);
+  background: rgba(var(--white-rgb), 0.04);
+  border: 1px solid rgba(var(--white-rgb), 0.08);
   border-radius: var(--radius-pill);
   padding: 0.4rem 0.8rem 0.4rem 0.5rem;
   font-size: 0.75rem;
   font-weight: 600;
-  color: rgba(var(--white-rgb),0.6);
+  color: rgba(var(--white-rgb), 0.6);
   cursor: pointer;
 }
-.favPage__chip img { width: 16px; height: 16px; object-fit: contain; flex-shrink: 0; }
+.favPage__chip img {
+  width: 16px;
+  height: 16px;
+  object-fit: contain;
+  flex-shrink: 0;
+}
 .favPage__chip--active {
-  background: rgba(var(--red-rgb),0.14);
-  border-color: rgba(var(--red-rgb),0.4);
+  background: rgba(var(--red-rgb), 0.14);
+  border-color: rgba(var(--red-rgb), 0.4);
   color: #f5f5f5;
 }
 
@@ -123,35 +135,47 @@
   display: flex;
   align-items: center;
   gap: 0.4rem;
-  background: rgba(var(--chip-color-rgb, 245,158,11), 0.12);
-  border: 1px solid rgba(var(--chip-color-rgb, 245,158,11), 0.4);
+  background: rgba(var(--chip-color-rgb, 245, 158, 11), 0.12);
+  border: 1px solid rgba(var(--chip-color-rgb, 245, 158, 11), 0.4);
   border-radius: var(--radius-pill);
   padding: 0.35rem 0.6rem 0.35rem 0.5rem;
   font-size: 0.75rem;
   font-weight: 700;
   color: var(--chip-color, #f59e0b);
   cursor: pointer;
-  transition: background 0.15s, transform 0.1s;
+  transition:
+    background 0.15s,
+    transform 0.1s;
 }
-.favPage__clubChip:active { transform: scale(0.96); }
+.favPage__clubChip:active {
+  transform: scale(0.96);
+}
 .favPage__clubChip img {
-  width: 16px; height: 16px; border-radius: 50%; object-fit: cover; flex-shrink: 0;
-  box-shadow: 0 0 0 1.5px rgba(var(--chip-color-rgb, 245,158,11), 0.5);
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  object-fit: cover;
+  flex-shrink: 0;
+  box-shadow: 0 0 0 1.5px rgba(var(--chip-color-rgb, 245, 158, 11), 0.5);
 }
 .favPage__clubChipX {
-  color: rgba(var(--chip-color-rgb, 245,158,11), 0.65);
+  color: rgba(var(--chip-color-rgb, 245, 158, 11), 0.65);
   font-size: 0.85rem;
   margin-left: 0.1rem;
 }
-.favPage__clubChip:hover .favPage__clubChipX { color: var(--chip-color, #f59e0b); }
+.favPage__clubChip:hover .favPage__clubChipX {
+  color: var(--chip-color, #f59e0b);
+}
 
 .favPage__state {
   font-size: 0.8rem;
-  color: rgba(var(--white-rgb),0.4);
+  color: rgba(var(--white-rgb), 0.4);
   text-align: center;
   padding: 1.5rem 0;
 }
-.favPage__state--error { color: var(--red-light, #ef4444); }
+.favPage__state--error {
+  color: var(--red-light, #ef4444);
+}
 
 .favPage__groups {
   display: flex;
@@ -163,6 +187,6 @@
   font-weight: 700;
   letter-spacing: 0.04em;
   text-transform: uppercase;
-  color: rgba(var(--white-rgb),0.4);
+  color: rgba(var(--white-rgb), 0.4);
   margin: 0 0 0.5rem;
 }

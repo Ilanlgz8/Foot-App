@@ -25,7 +25,10 @@ function useLiveCount(liveMatches) {
     const bump = () => setTick(t => t + 1)
     const off = onMatchStateChange(bump)
     const id = setInterval(bump, 5_000)
-    return () => { off(); clearInterval(id) }
+    return () => {
+      off()
+      clearInterval(id)
+    }
   }, [])
   return liveMatches.filter(m => isCardLive(m) && !espnSaysFinal(m.id)).length
 }
@@ -76,7 +79,15 @@ import '../../navbar.css'
 function ProfileIcon() {
   // P1 (choix utilisateur 17/11) : tête + épaules, sans cercle, trait comme la barre du bas.
   return (
-    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+    <svg
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="2"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      aria-hidden="true"
+    >
       <circle cx="12" cy="8" r="4" />
       <path d="M4.5 20.5c1.2-3.6 4-5.5 7.5-5.5s6.3 1.9 7.5 5.5" />
     </svg>
@@ -86,7 +97,15 @@ function ProfileIcon() {
 function TeamSearchIcon() {
   // F1 (choix utilisateur 17/11) : une fiche avec un crayon.
   return (
-    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+    <svg
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="1.9"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      aria-hidden="true"
+    >
       <path d="M14 3H6.5A1.5 1.5 0 0 0 5 4.5v15A1.5 1.5 0 0 0 6.5 21h11a1.5 1.5 0 0 0 1.5-1.5V8z" />
       <path d="M14 3v5h5" />
       <path d="M8.5 13h4M8.5 16.5h6" />
@@ -96,9 +115,9 @@ function TeamSearchIcon() {
 }
 
 const NAV = [
-  { name: 'Accueil',    href: '/' },
-  { name: 'Programme',  href: '/matchs' },
-  { name: 'Résultats',  href: '/resultats' },
+  { name: 'Accueil', href: '/' },
+  { name: 'Programme', href: '/matchs' },
+  { name: 'Résultats', href: '/resultats' },
   { name: 'Classement', href: '/classement' },
 ]
 
@@ -115,7 +134,16 @@ const NAV = [
 const ICONS = {
   '/': (
     <>
-      <svg className="sfTab__icLine" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+      <svg
+        className="sfTab__icLine"
+        viewBox="0 0 24 24"
+        fill="none"
+        stroke="currentColor"
+        strokeWidth="1.8"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+        aria-hidden="true"
+      >
         <path d="M3 10.5L12 3l9 7.5" />
         <path d="M5 9.5V20a1 1 0 001 1h4v-6h4v6h4a1 1 0 001-1V9.5" />
       </svg>
@@ -134,7 +162,16 @@ const ICONS = {
           @tabler/icons (mêmes coordonnées, viewBox 24x24 identique) —
           uniquement l'épaisseur de trait passe de 2 (défaut Tabler) à 1.8
           pour rester cohérente avec les 3 autres icônes de cette barre. */}
-      <svg className="sfTab__icLine" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+      <svg
+        className="sfTab__icLine"
+        viewBox="0 0 24 24"
+        fill="none"
+        stroke="currentColor"
+        strokeWidth="1.8"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+        aria-hidden="true"
+      >
         <rect x="4" y="5" width="16" height="16" rx="2" />
         <path d="M16 3v4M8 3v4M4 11h16" />
         <rect x="8" y="15" width="2" height="2" />
@@ -148,7 +185,16 @@ const ICONS = {
   ),
   '/resultats': (
     <>
-      <svg className="sfTab__icLine" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+      <svg
+        className="sfTab__icLine"
+        viewBox="0 0 24 24"
+        fill="none"
+        stroke="currentColor"
+        strokeWidth="1.8"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+        aria-hidden="true"
+      >
         <circle cx="12" cy="12" r="9" />
         <path d="M8.5 12.2l2.4 2.4 4.8-5" />
       </svg>
@@ -167,7 +213,16 @@ const ICONS = {
           path source : x/y/largeur/hauteur/rayon exacts) + la ligne de base
           que la vraie icône a réellement (contrairement à ce qui était
           supposé au 1er correctif). */}
-      <svg className="sfTab__icLine" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+      <svg
+        className="sfTab__icLine"
+        viewBox="0 0 24 24"
+        fill="none"
+        stroke="currentColor"
+        strokeWidth="1.8"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+        aria-hidden="true"
+      >
         <rect x="3" y="12" width="6" height="8" rx="1.3" />
         <rect x="9" y="8" width="6" height="12" rx="1.3" />
         <rect x="15" y="4" width="6" height="16" rx="1.3" />
@@ -183,7 +238,16 @@ const ICONS = {
   // Pronos (04/12) : vrai tracé Tabler `trophy` (outline + filled, @tabler/icons 3.19.0), trait 1.8 comme les autres.
   '/pronos': (
     <>
-      <svg className="sfTab__icLine" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+      <svg
+        className="sfTab__icLine"
+        viewBox="0 0 24 24"
+        fill="none"
+        stroke="currentColor"
+        strokeWidth="1.8"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+        aria-hidden="true"
+      >
         <path d="M8 21h8M12 17v4M7 4h10" />
         <path d="M17 4v8a5 5 0 0 1-10 0V4" />
         <path d="M3 9a2 2 0 1 0 4 0a2 2 0 1 0-4 0M17 9a2 2 0 1 0 4 0a2 2 0 1 0-4 0" />
@@ -200,17 +264,19 @@ const ICONS = {
 // reste allumé sur /matchs ET /resultats. Le menu du haut (ordinateur) garde NAV, inchangé.
 const TABS_LEFT = [
   { name: 'Accueil', href: '/' },
-  { name: 'Matchs',  href: '/matchs', also: ['/resultats'] },
+  { name: 'Matchs', href: '/matchs', also: ['/resultats'] },
 ]
 const TABS_RIGHT = [
   { name: 'Classement', href: '/classement' },
-  { name: 'Pronos',     href: '/pronos' },
+  { name: 'Pronos', href: '/pronos' },
 ]
 
 /* Ballon de foot — emoji système, net à toutes les tailles.
    Le style/anim (fond sombre, néon, rotation) est porté par .sfTabLive__orb. */
 const BallIcon = () => (
-  <span className="sfTabLive__ball" aria-hidden="true">⚽</span>
+  <span className="sfTabLive__ball" aria-hidden="true">
+    ⚽
+  </span>
 )
 
 // ⚠️ SÉPARÉ EN 2 COMPOSANTS (14/09, 14e signalement de la barre du bas
@@ -257,8 +323,8 @@ function Navbar() {
 
   return (
     <header className="sfHeader">
-        <div className="sfHeader__inner">
-          {/* Pronos — mobile uniquement, à la place de la date (voir
+      <div className="sfHeader__inner">
+        {/* Pronos — mobile uniquement, à la place de la date (voir
               sfHeader__pronosBtn). Le wrapper flex date de l'époque où
               "Mes Paris" l'accompagnait ici (fonctionnalité entièrement
               retirée le 02/09, décision produit : simulation de paris hors
@@ -266,79 +332,77 @@ function Navbar() {
               — classement 18+ des stores, cadre ANJ en France) ; il est
               conservé tel quel pour ne pas toucher au grid-template-columns
               existant du header. */}
-          {/* 17/11 : à gauche, la loupe (fiche équipe) — « Pronos » et la cloche sont passés dans la
+        {/* 17/11 : à gauche, la loupe (fiche équipe) — « Pronos » et la cloche sont passés dans la
               page Profil (icône à droite). Mobile uniquement, comme avant. */}
-          <div className="sfHeader__leftGroup">
-            <NavLink
-              to="/profil"
-              className={({ isActive }) => isActive ? 'sfProfileBtn sfProfileBtn--active' : 'sfProfileBtn'}
-              aria-label="Mon profil"
-              title="Mon profil"
-            >
-              <ProfileIcon />
-            </NavLink>
-          </div>
-
-          <NavLink to="/" className="sfHeader__brand">
-            <span>Stat</span>Footix
+        <div className="sfHeader__leftGroup">
+          <NavLink
+            to="/profil"
+            className={({ isActive }) => (isActive ? 'sfProfileBtn sfProfileBtn--active' : 'sfProfileBtn')}
+            aria-label="Mon profil"
+            title="Mon profil"
+          >
+            <ProfileIcon />
           </NavLink>
+        </div>
 
-          {/* Liens — desktop uniquement */}
-          <nav className="sfHeader__nav" aria-label="Navigation principale">
-            {NAV.map(item => (
-              <NavLink
-                key={item.href}
-                to={item.href}
-                end={item.href === '/'}
-                className={({ isActive }) =>
-                  isActive ? 'sfNavLink sfNavLink--active' : 'sfNavLink'
-                }
-              >
-                {item.name}
-              </NavLink>
-            ))}
-          </nav>
+        <NavLink to="/" className="sfHeader__brand">
+          <span>Stat</span>Footix
+        </NavLink>
 
-          <div className="sfHeader__right">
-            {/* DIRECT — desktop uniquement, toujours présent (comme l'orb
+        {/* Liens — desktop uniquement */}
+        <nav className="sfHeader__nav" aria-label="Navigation principale">
+          {NAV.map(item => (
+            <NavLink
+              key={item.href}
+              to={item.href}
+              end={item.href === '/'}
+              className={({ isActive }) => (isActive ? 'sfNavLink sfNavLink--active' : 'sfNavLink')}
+            >
+              {item.name}
+            </NavLink>
+          ))}
+        </nav>
+
+        <div className="sfHeader__right">
+          {/* DIRECT — desktop uniquement, toujours présent (comme l'orb
                 mobile) : pill neutre par défaut, rouge/pulse + badge
                 uniquement si des matchs sont en cours. */}
-            <NavLink
-              to="/live"
-              className={({ isActive }) =>
-                [
-                  'sfLiveBtn',
-                  liveCount > 0 ? 'sfLiveBtn--live' : '',
-                  isActive ? 'sfLiveBtn--active' : '',
-                ].filter(Boolean).join(' ')
-              }
-            >
-              {liveCount > 0 && <span className="sfLiveBtn__dot" />}
-              DIRECT
-              {liveCount > 0 && <span className="sfLiveBtn__count">{liveCount}</span>}
-            </NavLink>
-            <NavLink
-              to="/equipe"
-              className={({ isActive }) =>
-                isActive ? 'teamSearchBtn teamSearchBtn--active' : 'teamSearchBtn'
-              }
-              aria-label="Fiche équipe"
-              title="Fiche équipe"
-            >
-              <TeamSearchIcon />
-            </NavLink>
-            <NavLink
-              to="/profil"
-              className={({ isActive }) => isActive ? 'sfProfileBtn sfProfileBtn--desktop sfProfileBtn--active' : 'sfProfileBtn sfProfileBtn--desktop'}
-              aria-label="Mon profil"
-              title="Mon profil"
-            >
-              <ProfileIcon />
-            </NavLink>
-            <PushResync />
-          </div>
+          <NavLink
+            to="/live"
+            className={({ isActive }) =>
+              ['sfLiveBtn', liveCount > 0 ? 'sfLiveBtn--live' : '', isActive ? 'sfLiveBtn--active' : '']
+                .filter(Boolean)
+                .join(' ')
+            }
+          >
+            {liveCount > 0 && <span className="sfLiveBtn__dot" />}
+            DIRECT
+            {liveCount > 0 && <span className="sfLiveBtn__count">{liveCount}</span>}
+          </NavLink>
+          <NavLink
+            to="/equipe"
+            className={({ isActive }) => (isActive ? 'teamSearchBtn teamSearchBtn--active' : 'teamSearchBtn')}
+            aria-label="Fiche équipe"
+            title="Fiche équipe"
+          >
+            <TeamSearchIcon />
+          </NavLink>
+          <NavLink
+            to="/profil"
+            className={({ isActive }) =>
+              isActive
+                ? 'sfProfileBtn sfProfileBtn--desktop sfProfileBtn--active'
+                : 'sfProfileBtn sfProfileBtn--desktop'
+            }
+            aria-label="Mon profil"
+            title="Mon profil"
+          >
+            <ProfileIcon />
+          </NavLink>
+          <PushResync />
         </div>
-      </header>
+      </div>
+    </header>
   )
 }
 
@@ -357,7 +421,7 @@ export function BottomTabBar({ hidden = false }) {
       to={item.href}
       end={item.href === '/'}
       className={({ isActive }) =>
-        (isActive || item.also?.some(p => pathname.startsWith(p))) ? 'sfTab sfTab--active' : 'sfTab'
+        isActive || item.also?.some(p => pathname.startsWith(p)) ? 'sfTab sfTab--active' : 'sfTab'
       }
     >
       {ICONS[item.href]}
@@ -366,21 +430,16 @@ export function BottomTabBar({ hidden = false }) {
   )
 
   return (
-    <nav
-      className={`sfTabbar${hidden ? ' sfTabbar--hidden' : ''}`}
-      aria-label="Navigation"
-    >
+    <nav className={`sfTabbar${hidden ? ' sfTabbar--hidden' : ''}`} aria-label="Navigation">
       {TABS_LEFT.map(tab)}
 
       {/* Orb Direct central — toujours présent, pulse seulement si live */}
       <NavLink
         to="/live"
         className={({ isActive }) =>
-          [
-            'sfTabLive',
-            liveCount > 0 ? 'sfTabLive--hasLive' : '',
-            isActive ? 'sfTabLive--active' : '',
-          ].filter(Boolean).join(' ')
+          ['sfTabLive', liveCount > 0 ? 'sfTabLive--hasLive' : '', isActive ? 'sfTabLive--active' : '']
+            .filter(Boolean)
+            .join(' ')
         }
       >
         <span className="sfTabLive__orb">

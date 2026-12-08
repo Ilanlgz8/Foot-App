@@ -12,15 +12,15 @@
  */
 import { useMemo, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
-import { useTeamSearchMatches, useTeamStandingsMulti, useTeamScorersMulti, NATIONAL_COMP_CODES } from '../hooks/useTeamSearch'
+import {
+  useTeamSearchMatches,
+  useTeamStandingsMulti,
+  useTeamScorersMulti,
+  NATIONAL_COMP_CODES,
+} from '../hooks/useTeamSearch'
 import { useLineups, useFdLineups } from '../hooks/useMatchDetail'
 import { scorersUpdateDue } from '../hooks/useScorers'
-import {
-  normalizeTeamQuery,
-  teamMatchesQuery,
-  teamIdentityKey,
-  teamDisplayName,
-} from '../utils/teamSearch'
+import { normalizeTeamQuery, teamMatchesQuery, teamIdentityKey, teamDisplayName } from '../utils/teamSearch'
 import { outcomeForSide, finalScore } from '../utils/matchUtils'
 import { translateTeam } from '../data/teamNames'
 import { COMPETITIONS, NO_SCORERS_COMPS, DOMESTIC_CUPS } from '../data/competitions'
@@ -69,9 +69,21 @@ function buildTeamProfile(matches, key) {
 }
 
 function computeStats(rows) {
-  let played = 0, wins = 0, draws = 0, losses = 0, gf = 0, ga = 0, cleanSheets = 0
-  let homePlayed = 0, homeWins = 0, homeDraws = 0, homeLosses = 0
-  let awayPlayed = 0, awayWins = 0, awayDraws = 0, awayLosses = 0
+  let played = 0,
+    wins = 0,
+    draws = 0,
+    losses = 0,
+    gf = 0,
+    ga = 0,
+    cleanSheets = 0
+  let homePlayed = 0,
+    homeWins = 0,
+    homeDraws = 0,
+    homeLosses = 0
+  let awayPlayed = 0,
+    awayWins = 0,
+    awayDraws = 0,
+    awayLosses = 0
 
   for (const { match, isHome } of rows) {
     if (match.status !== 'FINISHED') continue
@@ -117,7 +129,15 @@ function computeStats(rows) {
     .filter(Boolean)
 
   return {
-    played, wins, draws, losses, gf, ga, diff: gf - ga, cleanSheets, form,
+    played,
+    wins,
+    draws,
+    losses,
+    gf,
+    ga,
+    diff: gf - ga,
+    cleanSheets,
+    form,
     home: { played: homePlayed, wins: homeWins, draws: homeDraws, losses: homeLosses },
     away: { played: awayPlayed, wins: awayWins, draws: awayDraws, losses: awayLosses },
   }
@@ -128,9 +148,18 @@ function RecordBar({ wins, draws, losses }) {
   if (total === 0) return <div className="teamSearchPage__recordBar teamSearchPage__recordBar--empty" />
   return (
     <div className="teamSearchPage__recordBar">
-      <span className="teamSearchPage__recordBarSeg teamSearchPage__recordBarSeg--w" style={{ width: `${(wins / total) * 100}%` }} />
-      <span className="teamSearchPage__recordBarSeg teamSearchPage__recordBarSeg--d" style={{ width: `${(draws / total) * 100}%` }} />
-      <span className="teamSearchPage__recordBarSeg teamSearchPage__recordBarSeg--l" style={{ width: `${(losses / total) * 100}%` }} />
+      <span
+        className="teamSearchPage__recordBarSeg teamSearchPage__recordBarSeg--w"
+        style={{ width: `${(wins / total) * 100}%` }}
+      />
+      <span
+        className="teamSearchPage__recordBarSeg teamSearchPage__recordBarSeg--d"
+        style={{ width: `${(draws / total) * 100}%` }}
+      />
+      <span
+        className="teamSearchPage__recordBarSeg teamSearchPage__recordBarSeg--l"
+        style={{ width: `${(losses / total) * 100}%` }}
+      />
     </div>
   )
 }
@@ -152,10 +181,10 @@ function TeamLineupSection({ row, hColor, teamCrest }) {
   const { match, isHome } = row
   const isFinished = match.status === 'FINISHED'
   const { data: espnLineups, isLoading: espnLoading } = useLineups(match, isFinished)
-  const { data: fdLineups,   isLoading: fdLoading   } = useFdLineups(match)
+  const { data: fdLineups, isLoading: fdLoading } = useFdLineups(match)
 
   const espnHasData = espnLineups?.home?.starters?.length
-  const lineups = espnHasData ? espnLineups : (fdLineups?.home?.starters?.length ? fdLineups : null)
+  const lineups = espnHasData ? espnLineups : fdLineups?.home?.starters?.length ? fdLineups : null
   const loading = espnLoading || (!espnHasData && fdLoading)
   const teamLineup = lineups ? (isHome ? lineups.home : lineups.away) : null
 
@@ -226,7 +255,18 @@ function TeamStandingsOverview({ comps, standingsByComp, teamKey }) {
                 </span>
                 <span className="teamStandOv__num">{teamRow?.points ?? '—'}</span>
                 <span className="teamStandOv__num">{teamRow?.playedGames ?? '—'}</span>
-                <svg className="teamStandOv__chevron" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                <svg
+                  className="teamStandOv__chevron"
+                  viewBox="0 0 24 24"
+                  width="16"
+                  height="16"
+                  fill="none"
+                  stroke="currentColor"
+                  strokeWidth="2.4"
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                  aria-hidden="true"
+                >
                   <path d="M6 9l6 6 6-6" />
                 </svg>
               </button>
@@ -240,7 +280,18 @@ function TeamStandingsOverview({ comps, standingsByComp, teamKey }) {
                   />
                   <button type="button" className="teamSearchPage__standingsToggle" onClick={() => setOpenId(null)}>
                     <span>Réduire</span>
-                    <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" style={{ transform: 'rotate(180deg)' }}>
+                    <svg
+                      viewBox="0 0 24 24"
+                      width="16"
+                      height="16"
+                      fill="none"
+                      stroke="currentColor"
+                      strokeWidth="2.4"
+                      strokeLinecap="round"
+                      strokeLinejoin="round"
+                      aria-hidden="true"
+                      style={{ transform: 'rotate(180deg)' }}
+                    >
                       <path d="M6 9l6 6 6-6" />
                     </svg>
                   </button>
@@ -290,7 +341,7 @@ function TeamProfile({ rows, teamName, teamCrest, teamKey }) {
   const standingsCompCodes = useMemo(
     // Sélections nationales : pas de classement/buteurs ici (voir NATIONAL_COMP_CODES).
     () => [...new Set(comps.filter(c => !c.isCup && c.code && !NATIONAL_COMP_CODES.has(c.code)).map(c => c.code))],
-    [comps]
+    [comps],
   )
   const standingsByComp = useTeamStandingsMulti(standingsCompCodes)
   // "en cours surtout" : la compétition du tout prochain match à venir de
@@ -300,7 +351,7 @@ function TeamProfile({ rows, teamName, teamCrest, teamKey }) {
   // on garde l'ordre naturel des compétitions.
   const currentCompId = useMemo(
     () => rows.find(r => r.match.status !== 'FINISHED')?.match.competition?.id ?? null,
-    [rows]
+    [rows],
   )
 
   // ⚠️ AJOUT (28/10, demande utilisateur : "les meilleurs buteurs de
@@ -309,10 +360,7 @@ function TeamProfile({ rows, teamName, teamCrest, teamKey }) {
   // ne PAS afficher de bloc vide "0 buteur" trompeur pour ces 2 compétitions
   // — honnêteté : pas de source fiable, on ne montre rien plutôt qu'un faux
   // "aucun buteur".
-  const scorersCompCodes = useMemo(
-    () => standingsCompCodes.filter(c => !NO_SCORERS_COMPS.has(c)),
-    [standingsCompCodes]
-  )
+  const scorersCompCodes = useMemo(() => standingsCompCodes.filter(c => !NO_SCORERS_COMPS.has(c)), [standingsCompCodes])
   // ⚠️ AJOUT (02/11, constat utilisateur : "si on fait un appel pour la CAN
   // alors qu'elle joue pas ce jour-là, ça sert à rien") — calculé depuis
   // `rows` (les matchs de l'équipe DÉJÀ chargés, aucun fetch en plus), même
@@ -380,7 +428,9 @@ function TeamProfile({ rows, teamName, teamCrest, teamKey }) {
               src={teamCrest}
               alt=""
               className="teamSearchPage__profileCrest"
-              onError={e => { e.currentTarget.style.display = 'none' }}
+              onError={e => {
+                e.currentTarget.style.display = 'none'
+              }}
             />
           ) : (
             <span className="teamSearchPage__profileCrestFallback">{teamName.charAt(0)}</span>
@@ -388,8 +438,7 @@ function TeamProfile({ rows, teamName, teamCrest, teamKey }) {
         </div>
         <h2 className="teamSearchPage__profileName">{teamName}</h2>
         <span className="teamSearchPage__heroRecord">
-          {stats.wins}V {stats.draws}N {stats.losses}D
-          <span className="teamSearchPage__heroRecordSep">·</span>
+          {stats.wins}V {stats.draws}N {stats.losses}D<span className="teamSearchPage__heroRecordSep">·</span>
           {stats.played} match{stats.played > 1 ? 's' : ''}
         </span>
         {stats.form.length > 0 && (
@@ -455,8 +504,9 @@ function TeamProfile({ rows, teamName, teamCrest, teamKey }) {
         />
       )}
 
-      {tab === 'stats' && (<>
-      {/* ⚠️ REDESSINÉ (28/10, round 4 — retour utilisateur : "disposition
+      {tab === 'stats' && (
+        <>
+          {/* ⚠️ REDESSINÉ (28/10, round 4 — retour utilisateur : "disposition
           générale" pointée comme le point à revoir). Les 3 anciennes sections
           (Bilan / Buts / Domicile-Extérieur), chacune sa propre carte avec
           son propre titre et sa propre marge, donnaient une suite de blocs
@@ -466,116 +516,127 @@ function TeamProfile({ rows, teamName, teamCrest, teamKey }) {
           distinctes — un seul cadre, une seule respiration visuelle, la
           structure interne reste lisible via les séparateurs et les
           libellés, pas via un empilement de boîtes. */}
-      <section className="teamSearchPage__statsPanel">
-        <h3 className="teamSearchPage__sectionTitle">Statistiques</h3>
+          <section className="teamSearchPage__statsPanel">
+            <h3 className="teamSearchPage__sectionTitle">Statistiques</h3>
 
-        <div className="teamSearchPage__statsPanelRow teamSearchPage__statsPanelRow--record">
-          <div className="teamSearchPage__recordNums">
-            <span className="teamSearchPage__recordNum teamSearchPage__recordNum--w">{stats.wins}<small>V</small></span>
-            <span className="teamSearchPage__recordNum teamSearchPage__recordNum--d">{stats.draws}<small>N</small></span>
-            <span className="teamSearchPage__recordNum teamSearchPage__recordNum--l">{stats.losses}<small>D</small></span>
-          </div>
-          <RecordBar wins={stats.wins} draws={stats.draws} losses={stats.losses} />
-          <span className="teamSearchPage__recordCaption">
-            {stats.played} match{stats.played > 1 ? 's' : ''} joué{stats.played > 1 ? 's' : ''}
-          </span>
-        </div>
+            <div className="teamSearchPage__statsPanelRow teamSearchPage__statsPanelRow--record">
+              <div className="teamSearchPage__recordNums">
+                <span className="teamSearchPage__recordNum teamSearchPage__recordNum--w">
+                  {stats.wins}
+                  <small>V</small>
+                </span>
+                <span className="teamSearchPage__recordNum teamSearchPage__recordNum--d">
+                  {stats.draws}
+                  <small>N</small>
+                </span>
+                <span className="teamSearchPage__recordNum teamSearchPage__recordNum--l">
+                  {stats.losses}
+                  <small>D</small>
+                </span>
+              </div>
+              <RecordBar wins={stats.wins} draws={stats.draws} losses={stats.losses} />
+              <span className="teamSearchPage__recordCaption">
+                {stats.played} match{stats.played > 1 ? 's' : ''} joué{stats.played > 1 ? 's' : ''}
+              </span>
+            </div>
 
-        <div className="teamSearchPage__statsPanelDivider" />
+            <div className="teamSearchPage__statsPanelDivider" />
 
-        <div className="teamSearchPage__statsPanelRow teamSearchPage__statsPanelRow--goals">
-          <div className="teamSearchPage__goalPill">
-            <span className="teamSearchPage__goalPillValue">{stats.gf}</span>
-            <span className="teamSearchPage__goalPillLabel">Marqués</span>
-          </div>
-          <div className="teamSearchPage__goalPill">
-            <span className="teamSearchPage__goalPillValue">{stats.ga}</span>
-            <span className="teamSearchPage__goalPillLabel">Concédés</span>
-          </div>
-          <div className="teamSearchPage__goalPill">
-            <span className="teamSearchPage__goalPillValue">{stats.diff > 0 ? `+${stats.diff}` : stats.diff}</span>
-            <span className="teamSearchPage__goalPillLabel">Différence</span>
-          </div>
-          <div className="teamSearchPage__goalPill teamSearchPage__goalPill--cs">
-            <span className="teamSearchPage__goalPillValue">{stats.cleanSheets}</span>
-            <span className="teamSearchPage__goalPillLabel">Clean sheets</span>
-          </div>
-        </div>
+            <div className="teamSearchPage__statsPanelRow teamSearchPage__statsPanelRow--goals">
+              <div className="teamSearchPage__goalPill">
+                <span className="teamSearchPage__goalPillValue">{stats.gf}</span>
+                <span className="teamSearchPage__goalPillLabel">Marqués</span>
+              </div>
+              <div className="teamSearchPage__goalPill">
+                <span className="teamSearchPage__goalPillValue">{stats.ga}</span>
+                <span className="teamSearchPage__goalPillLabel">Concédés</span>
+              </div>
+              <div className="teamSearchPage__goalPill">
+                <span className="teamSearchPage__goalPillValue">{stats.diff > 0 ? `+${stats.diff}` : stats.diff}</span>
+                <span className="teamSearchPage__goalPillLabel">Différence</span>
+              </div>
+              <div className="teamSearchPage__goalPill teamSearchPage__goalPill--cs">
+                <span className="teamSearchPage__goalPillValue">{stats.cleanSheets}</span>
+                <span className="teamSearchPage__goalPillLabel">Clean sheets</span>
+              </div>
+            </div>
 
-        <div className="teamSearchPage__statsPanelDivider" />
+            <div className="teamSearchPage__statsPanelDivider" />
 
-        <div className="teamSearchPage__statsPanelRow teamSearchPage__statsPanelRow--homeaway">
-          <div className="teamSearchPage__homeAwayBlock">
-            <span className="teamSearchPage__homeAwayLabel">Domicile</span>
-            <span className="teamSearchPage__homeAwayRecord">
-              {stats.home.wins}V {stats.home.draws}N {stats.home.losses}D
-            </span>
-            <RecordBar wins={stats.home.wins} draws={stats.home.draws} losses={stats.home.losses} />
-          </div>
-          <div className="teamSearchPage__homeAwayDivider" />
-          <div className="teamSearchPage__homeAwayBlock">
-            <span className="teamSearchPage__homeAwayLabel">Extérieur</span>
-            <span className="teamSearchPage__homeAwayRecord">
-              {stats.away.wins}V {stats.away.draws}N {stats.away.losses}D
-            </span>
-            <RecordBar wins={stats.away.wins} draws={stats.away.draws} losses={stats.away.losses} />
-          </div>
-        </div>
-      </section>
+            <div className="teamSearchPage__statsPanelRow teamSearchPage__statsPanelRow--homeaway">
+              <div className="teamSearchPage__homeAwayBlock">
+                <span className="teamSearchPage__homeAwayLabel">Domicile</span>
+                <span className="teamSearchPage__homeAwayRecord">
+                  {stats.home.wins}V {stats.home.draws}N {stats.home.losses}D
+                </span>
+                <RecordBar wins={stats.home.wins} draws={stats.home.draws} losses={stats.home.losses} />
+              </div>
+              <div className="teamSearchPage__homeAwayDivider" />
+              <div className="teamSearchPage__homeAwayBlock">
+                <span className="teamSearchPage__homeAwayLabel">Extérieur</span>
+                <span className="teamSearchPage__homeAwayRecord">
+                  {stats.away.wins}V {stats.away.draws}N {stats.away.losses}D
+                </span>
+                <RecordBar wins={stats.away.wins} draws={stats.away.draws} losses={stats.away.losses} />
+              </div>
+            </div>
+          </section>
 
-      {/* ⚠️ AJOUT (28/10, demande utilisateur : "les meilleurs buteurs de
+          {/* ⚠️ AJOUT (28/10, demande utilisateur : "les meilleurs buteurs de
           l'equipe") — top 5 buteurs de l'équipe par compétition (football-
           data.org, voir NO_SCORERS_COMPS plus haut pour les 2 compétitions
           sans source fiable, UEL/UECL, volontairement absentes d'ici). */}
-      {scorersCompCodes.length > 0 && (
-        <section className="teamSearchPage__section">
-          <h3 className="teamSearchPage__sectionTitle">Meilleurs buteurs</h3>
-          {scorersCompCodes.map(code => {
-            const comp = comps.find(c => c.code === code && !c.isCup)
-            const entry = scorersByComp[code] ?? { scorers: [], loading: false }
-            const teamScorers = entry.scorers
-              .filter(s => teamIdentityKey(s.team) === teamKey)
-              .sort((a, b) => (b.goals ?? 0) - (a.goals ?? 0))
-              .slice(0, 5)
-            if (!entry.loading && teamScorers.length === 0) return null
-            return (
-              <div key={code} className="teamSearchPage__scorersBlock">
-                <span className="teamSearchPage__scorersCompLabel">{comp?.name ?? code}</span>
-                {entry.loading && teamScorers.length === 0 ? (
-                  <span className="teamSearchPage__standingsHint">Chargement…</span>
-                ) : (
-                  <ul className="teamSearchPage__scorersList">
-                    {teamScorers.map(s => (
-                      <li key={s.player?.id ?? s.player?.name} className="teamSearchPage__scorersRow">
-                        <span className="teamSearchPage__scorersName">{translateTeam(s.player?.name) || s.player?.name}</span>
-                        <span className="teamSearchPage__scorersGoals">{s.goals} but{s.goals > 1 ? 's' : ''}</span>
-                      </li>
-                    ))}
-                  </ul>
-                )}
-              </div>
-            )
-          })}
-        </section>
-      )}
+          {scorersCompCodes.length > 0 && (
+            <section className="teamSearchPage__section">
+              <h3 className="teamSearchPage__sectionTitle">Meilleurs buteurs</h3>
+              {scorersCompCodes.map(code => {
+                const comp = comps.find(c => c.code === code && !c.isCup)
+                const entry = scorersByComp[code] ?? { scorers: [], loading: false }
+                const teamScorers = entry.scorers
+                  .filter(s => teamIdentityKey(s.team) === teamKey)
+                  .sort((a, b) => (b.goals ?? 0) - (a.goals ?? 0))
+                  .slice(0, 5)
+                if (!entry.loading && teamScorers.length === 0) return null
+                return (
+                  <div key={code} className="teamSearchPage__scorersBlock">
+                    <span className="teamSearchPage__scorersCompLabel">{comp?.name ?? code}</span>
+                    {entry.loading && teamScorers.length === 0 ? (
+                      <span className="teamSearchPage__standingsHint">Chargement…</span>
+                    ) : (
+                      <ul className="teamSearchPage__scorersList">
+                        {teamScorers.map(s => (
+                          <li key={s.player?.id ?? s.player?.name} className="teamSearchPage__scorersRow">
+                            <span className="teamSearchPage__scorersName">
+                              {translateTeam(s.player?.name) || s.player?.name}
+                            </span>
+                            <span className="teamSearchPage__scorersGoals">
+                              {s.goals} but{s.goals > 1 ? 's' : ''}
+                            </span>
+                          </li>
+                        ))}
+                      </ul>
+                    )}
+                  </div>
+                )
+              })}
+            </section>
+          )}
 
-      {/* ⚠️ AJOUT (28/10, demande utilisateur : "la compo la utilisé [...]
+          {/* ⚠️ AJOUT (28/10, demande utilisateur : "la compo la utilisé [...]
           avec la disposition des joueurs") — voir TeamLineupSection plus bas
           dans ce fichier pour le détail des sources (ESPN puis FD.org, même
           mécanisme que ComposTab dans MatchModal.jsx). */}
-      {lastPlayedRow && (
-        <TeamLineupSection row={lastPlayedRow} hColor={color} teamCrest={teamCrest} />
+          {lastPlayedRow && <TeamLineupSection row={lastPlayedRow} hColor={color} teamCrest={teamCrest} />}
+        </>
       )}
 
-      </>)}
-
       {tab === 'matchs' && (
-      <section className="teamSearchPage__section">
-        <h3 className="teamSearchPage__sectionTitle">
-          Tous les matchs
-          <span className="teamSearchPage__sectionCount">{filteredRows.length}</span>
-        </h3>
-        {/* ⚠️ REDESSINÉ (28/10, retour utilisateur : "pour la liste des matchs,
+        <section className="teamSearchPage__section">
+          <h3 className="teamSearchPage__sectionTitle">
+            Tous les matchs
+            <span className="teamSearchPage__sectionCount">{filteredRows.length}</span>
+          </h3>
+          {/* ⚠️ REDESSINÉ (28/10, retour utilisateur : "pour la liste des matchs,
             vraiment faire un truc vraiment plus pro, plus design, comme un peu
             dans la page programme et résultats") — même grammaire visuelle que
             ResultCard.jsx (Résultats) / le bloc "matchs__*" de Match.jsx
@@ -586,68 +647,94 @@ function TeamProfile({ rows, teamName, teamCrest, teamKey }) {
             évidence le côté de l'équipe recherchée (anneau coloré + nom en
             couleur d'équipe) — information que ces 2 pages n'ont pas besoin de
             donner, propre à une fiche équipe. */}
-        <ul className="teamSearchPage__matchList">
-          {filteredRows.map(({ match, isHome }) => {
-            const fs = finalScore(match.score)
-            const played = match.status === 'FINISHED'
-            const outcome = played ? outcomeForSide(match, isHome) : null
-            const rowKind = played ? (outcome ? outcome.toLowerCase() : 'none') : 'upcoming'
-            const hs = fs.home
-            const as_ = fs.away
-            const hWin = played && hs != null && as_ != null && hs > as_
-            const aWin = played && hs != null && as_ != null && as_ > hs
-            const draw = played && hs != null && as_ != null && hs === as_
-            const homeName = translateTeam(match.homeTeam?.shortName || match.homeTeam?.name || '?')
-            const awayName = translateTeam(match.awayTeam?.shortName || match.awayTeam?.name || '?')
+          <ul className="teamSearchPage__matchList">
+            {filteredRows.map(({ match, isHome }) => {
+              const fs = finalScore(match.score)
+              const played = match.status === 'FINISHED'
+              const outcome = played ? outcomeForSide(match, isHome) : null
+              const rowKind = played ? (outcome ? outcome.toLowerCase() : 'none') : 'upcoming'
+              const hs = fs.home
+              const as_ = fs.away
+              const hWin = played && hs != null && as_ != null && hs > as_
+              const aWin = played && hs != null && as_ != null && as_ > hs
+              const draw = played && hs != null && as_ != null && hs === as_
+              const homeName = translateTeam(match.homeTeam?.shortName || match.homeTeam?.name || '?')
+              const awayName = translateTeam(match.awayTeam?.shortName || match.awayTeam?.name || '?')
 
-            return (
-              <li key={match.id} className={`teamSearchPage__matchRow teamSearchPage__matchRow--${rowKind}`}>
-                <div className="teamSearchPage__matchHead">
-                  <span className="teamSearchPage__matchDate">{formatMatchDate(match.utcDate)}</span>
-                  <span className="teamSearchPage__matchComp">{match.competition?.name}</span>
-                </div>
-                <div className="teamSearchPage__matchBody">
-                  <div className={`teamSearchPage__matchSide${isHome ? ' teamSearchPage__matchSide--self' : ''}`}>
-                    <div className="teamSearchPage__matchCrestWrap">
-                      {match.homeTeam?.crest
-                        ? <img src={match.homeTeam.crest} alt="" data-team={match.homeTeam?.name} onError={e => { e.currentTarget.style.display = 'none' }} />
-                        : <span className="teamSearchPage__matchCrestFb">{homeName.charAt(0)}</span>}
+              return (
+                <li key={match.id} className={`teamSearchPage__matchRow teamSearchPage__matchRow--${rowKind}`}>
+                  <div className="teamSearchPage__matchHead">
+                    <span className="teamSearchPage__matchDate">{formatMatchDate(match.utcDate)}</span>
+                    <span className="teamSearchPage__matchComp">{match.competition?.name}</span>
+                  </div>
+                  <div className="teamSearchPage__matchBody">
+                    <div className={`teamSearchPage__matchSide${isHome ? ' teamSearchPage__matchSide--self' : ''}`}>
+                      <div className="teamSearchPage__matchCrestWrap">
+                        {match.homeTeam?.crest ? (
+                          <img
+                            src={match.homeTeam.crest}
+                            alt=""
+                            data-team={match.homeTeam?.name}
+                            onError={e => {
+                              e.currentTarget.style.display = 'none'
+                            }}
+                          />
+                        ) : (
+                          <span className="teamSearchPage__matchCrestFb">{homeName.charAt(0)}</span>
+                        )}
+                      </div>
+                      <span className="teamSearchPage__matchSideName">{homeName}</span>
                     </div>
-                    <span className="teamSearchPage__matchSideName">{homeName}</span>
-                  </div>
 
-                  <div className="teamSearchPage__matchCenter">
-                    {played ? (
-                      <>
-                        <span className="teamSearchPage__matchFtBadge">Terminé</span>
-                        <div className="teamSearchPage__matchScoreRow">
-                          <span className={`teamSearchPage__matchScoreNum${hWin ? ' teamSearchPage__matchScoreNum--win' : ''}${draw ? ' teamSearchPage__matchScoreNum--draw' : ''}`}>{hs ?? '–'}</span>
-                          <span className="teamSearchPage__matchScoreDash">–</span>
-                          <span className={`teamSearchPage__matchScoreNum${aWin ? ' teamSearchPage__matchScoreNum--win' : ''}${draw ? ' teamSearchPage__matchScoreNum--draw' : ''}`}>{as_ ?? '–'}</span>
-                        </div>
-                      </>
-                    ) : (
-                      <>
-                        <span className="teamSearchPage__matchKickoffLabel">À venir</span>
-                        <span className="teamSearchPage__matchKickoff">{formatKickoffTime(match.utcDate)}</span>
-                      </>
-                    )}
-                  </div>
-
-                  <div className={`teamSearchPage__matchSide${!isHome ? ' teamSearchPage__matchSide--self' : ''}`}>
-                    <div className="teamSearchPage__matchCrestWrap">
-                      {match.awayTeam?.crest
-                        ? <img src={match.awayTeam.crest} alt="" data-team={match.awayTeam?.name} onError={e => { e.currentTarget.style.display = 'none' }} />
-                        : <span className="teamSearchPage__matchCrestFb">{awayName.charAt(0)}</span>}
+                    <div className="teamSearchPage__matchCenter">
+                      {played ? (
+                        <>
+                          <span className="teamSearchPage__matchFtBadge">Terminé</span>
+                          <div className="teamSearchPage__matchScoreRow">
+                            <span
+                              className={`teamSearchPage__matchScoreNum${hWin ? ' teamSearchPage__matchScoreNum--win' : ''}${draw ? ' teamSearchPage__matchScoreNum--draw' : ''}`}
+                            >
+                              {hs ?? '–'}
+                            </span>
+                            <span className="teamSearchPage__matchScoreDash">–</span>
+                            <span
+                              className={`teamSearchPage__matchScoreNum${aWin ? ' teamSearchPage__matchScoreNum--win' : ''}${draw ? ' teamSearchPage__matchScoreNum--draw' : ''}`}
+                            >
+                              {as_ ?? '–'}
+                            </span>
+                          </div>
+                        </>
+                      ) : (
+                        <>
+                          <span className="teamSearchPage__matchKickoffLabel">À venir</span>
+                          <span className="teamSearchPage__matchKickoff">{formatKickoffTime(match.utcDate)}</span>
+                        </>
+                      )}
                     </div>
-                    <span className="teamSearchPage__matchSideName">{awayName}</span>
+
+                    <div className={`teamSearchPage__matchSide${!isHome ? ' teamSearchPage__matchSide--self' : ''}`}>
+                      <div className="teamSearchPage__matchCrestWrap">
+                        {match.awayTeam?.crest ? (
+                          <img
+                            src={match.awayTeam.crest}
+                            alt=""
+                            data-team={match.awayTeam?.name}
+                            onError={e => {
+                              e.currentTarget.style.display = 'none'
+                            }}
+                          />
+                        ) : (
+                          <span className="teamSearchPage__matchCrestFb">{awayName.charAt(0)}</span>
+                        )}
+                      </div>
+                      <span className="teamSearchPage__matchSideName">{awayName}</span>
+                    </div>
                   </div>
-                </div>
-              </li>
-            )
-          })}
-        </ul>
-      </section>
+                </li>
+              )
+            })}
+          </ul>
+        </section>
       )}
     </div>
   )
@@ -678,7 +765,7 @@ export default function TeamSearchPage() {
   }, [matches, normalizedQuery])
 
   const selected = selectedKey
-    ? candidates.find(c => c.key === selectedKey) ?? { key: selectedKey, displayName: query, crest: null }
+    ? (candidates.find(c => c.key === selectedKey) ?? { key: selectedKey, displayName: query, crest: null })
     : null
 
   const teamRows = useMemo(() => {
@@ -686,12 +773,12 @@ export default function TeamSearchPage() {
     return buildTeamProfile(matches, selectedKey)
   }, [matches, selectedKey])
 
-  const handlePick = (candidate) => {
+  const handlePick = candidate => {
     setSelectedKey(candidate.key)
     setQuery(candidate.displayName)
   }
 
-  const handleQueryChange = (e) => {
+  const handleQueryChange = e => {
     setQuery(e.target.value)
     setSelectedKey(null)
   }
@@ -701,7 +788,9 @@ export default function TeamSearchPage() {
   return (
     <div className="teamSearchPage">
       <div className="teamSearchPage__header">
-        <button className="teamSearchPage__back" onClick={() => navigate(-1)} aria-label="Retour" type="button">‹</button>
+        <button className="teamSearchPage__back" onClick={() => navigate(-1)} aria-label="Retour" type="button">
+          ‹
+        </button>
         <h1 className="teamSearchPage__title">Fiche équipe</h1>
       </div>
 
@@ -721,13 +810,17 @@ export default function TeamSearchPage() {
               <p className="teamSearchPage__suggestEmpty">Aucune équipe trouvée.</p>
             ) : (
               candidates.slice(0, 8).map(c => (
-                <button
-                  key={c.key}
-                  type="button"
-                  className="teamSearchPage__suggestItem"
-                  onClick={() => handlePick(c)}
-                >
-                  {c.crest && <img src={c.crest} alt="" data-team={c.name} onError={e => { e.currentTarget.style.display = 'none' }} />}
+                <button key={c.key} type="button" className="teamSearchPage__suggestItem" onClick={() => handlePick(c)}>
+                  {c.crest && (
+                    <img
+                      src={c.crest}
+                      alt=""
+                      data-team={c.name}
+                      onError={e => {
+                        e.currentTarget.style.display = 'none'
+                      }}
+                    />
+                  )}
                   <span>{c.displayName}</span>
                 </button>
               ))
@@ -738,24 +831,26 @@ export default function TeamSearchPage() {
 
       {!selectedKey && normalizedQuery.length < 2 && (
         <p className="teamSearchPage__hint">
-          Tape le nom d'une équipe ou d'un pays pour voir tous ses matchs, toutes compétitions confondues
-          (championnat, coupe nationale, coupes européennes, compétitions de sélections).
+          Tape le nom d'une équipe ou d'un pays pour voir tous ses matchs, toutes compétitions confondues (championnat,
+          coupe nationale, coupes européennes, compétitions de sélections).
         </p>
       )}
 
-      {isLoading && !selectedKey && (
-        <p className="teamSearchPage__hint">Chargement des données…</p>
-      )}
+      {isLoading && !selectedKey && <p className="teamSearchPage__hint">Chargement des données…</p>}
 
-      {selected && (
-        teamRows.length > 0 ? (
-          <TeamProfile rows={teamRows} teamName={selected.displayName} teamCrest={selected.crest} teamKey={selected.key} />
+      {selected &&
+        (teamRows.length > 0 ? (
+          <TeamProfile
+            rows={teamRows}
+            teamName={selected.displayName}
+            teamCrest={selected.crest}
+            teamKey={selected.key}
+          />
         ) : (
           <p className="teamSearchPage__hint">
             {isLoading ? 'Chargement des matchs…' : 'Aucun match trouvé pour cette équipe cette saison.'}
           </p>
-        )
-      )}
+        ))}
     </div>
   )
 }

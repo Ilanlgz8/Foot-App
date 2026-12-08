@@ -38,14 +38,14 @@ import { shouldSkipSplash } from '../utils/reloadTrace'
 // fondu) à chaque lancement à froid — nettement plus long qu'un splash
 // screen typique, mais c'est la demande explicite ("ralentir tout").
 // 14/11 : 4,8 s → 3,5 s (demande utilisateur) — texte 1,1 s, ballon parti à 0,9 s, posé à 3,1 s.
-const MIN_MS  = 3500
-const MAX_MS  = 4000
+const MIN_MS = 3500
+const MAX_MS = 4000
 const FADE_MS = 500
 
 export function SplashScreen() {
   // Pas d'animation quand l'app se recharge d'elle-même (mise à jour) — voir reloadTrace.js.
   const [visible, setVisible] = useState(() => !shouldSkipSplash())
-  const [fading, setFading]   = useState(false)
+  const [fading, setFading] = useState(false)
   // Lazy initializer (pas un appel direct à Date.now() dans le corps du
   // composant) : seule forme d'appel impur tolérée pendant le rendu par les
   // règles React actuelles — valeur figée dès le tout premier rendu, jamais
@@ -69,7 +69,7 @@ export function SplashScreen() {
   useEffect(() => {
     if (fading) return
     if (isFetching > 0) return
-    const elapsed   = Date.now() - mountedAt
+    const elapsed = Date.now() - mountedAt
     const remaining = Math.max(0, MIN_MS - elapsed)
     // Toujours via setTimeout (même à 0ms) plutôt qu'un setFading direct dans
     // le corps de l'effet — évite un rendu en cascade synchrone (règle React
@@ -101,7 +101,9 @@ export function SplashScreen() {
             JavaScript à 1,4 s pendant que l'app charge ses données, plus de
             ballon monté en retard ni mal placé si la police arrive tard, et
             l'animation ne fait plus recalculer la mise en page à chaque image. */}
-        <span className="splash__doti">ı<span className="splash__ball">⚽</span></span>
+        <span className="splash__doti">
+          ı<span className="splash__ball">⚽</span>
+        </span>
         <span className="splash__x">x</span>
         <span className="splash__underline" />
       </div>

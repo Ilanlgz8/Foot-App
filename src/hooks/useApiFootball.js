@@ -11,33 +11,33 @@ import { useMemo } from 'react'
 // ── Mapping FD.org competition code → api-football league + season ─────────────
 const FD_TO_AFL = {
   // Clubs — Europe
-  'FL1':  { league: 61,  season: 2025 }, // Ligue 1
-  'PL':   { league: 39,  season: 2025 }, // Premier League
-  'PD':   { league: 140, season: 2025 }, // La Liga
-  'BL1':  { league: 78,  season: 2025 }, // Bundesliga
-  'SA':   { league: 135, season: 2025 }, // Serie A
-  'DED':  { league: 88,  season: 2025 }, // Eredivisie
-  'PPL':  { league: 94,  season: 2025 }, // Primeira Liga
-  'PL2':  { league: 40,  season: 2025 }, // Championship
-  'FL2':  { league: 62,  season: 2025 }, // Ligue 2
-  'BL2':  { league: 79,  season: 2025 }, // 2. Bundesliga
+  FL1: { league: 61, season: 2025 }, // Ligue 1
+  PL: { league: 39, season: 2025 }, // Premier League
+  PD: { league: 140, season: 2025 }, // La Liga
+  BL1: { league: 78, season: 2025 }, // Bundesliga
+  SA: { league: 135, season: 2025 }, // Serie A
+  DED: { league: 88, season: 2025 }, // Eredivisie
+  PPL: { league: 94, season: 2025 }, // Primeira Liga
+  PL2: { league: 40, season: 2025 }, // Championship
+  FL2: { league: 62, season: 2025 }, // Ligue 2
+  BL2: { league: 79, season: 2025 }, // 2. Bundesliga
   // Coupes
-  'CL':   { league: 2,   season: 2025 }, // Champions League
-  'EL':   { league: 3,   season: 2025 }, // Europa League
-  'UECL': { league: 848, season: 2025 }, // Conference League
+  CL: { league: 2, season: 2025 }, // Champions League
+  EL: { league: 3, season: 2025 }, // Europa League
+  UECL: { league: 848, season: 2025 }, // Conference League
   // Tournois nationaux
-  'WC':   { league: 1,   season: 2026 }, // World Cup 2026
-  'EC':   { league: 4,   season: 2024 }, // Euro 2024
-  'CA':   { league: 9,   season: 2026 }, // Copa America 2026
-  'CLI':  { league: 13,  season: 2026 }, // Copa Libertadores
-  'UNL':  { league: 5,   season: 2024 }, // UEFA Nations League
-  'NL':   { league: 5,   season: 2024 },
+  WC: { league: 1, season: 2026 }, // World Cup 2026
+  EC: { league: 4, season: 2024 }, // Euro 2024
+  CA: { league: 9, season: 2026 }, // Copa America 2026
+  CLI: { league: 13, season: 2026 }, // Copa Libertadores
+  UNL: { league: 5, season: 2024 }, // UEFA Nations League
+  NL: { league: 5, season: 2024 },
 }
 
 // ── Normalisation noms d'équipes pour fuzzy matching ──────────────────────────
 const TEAM_ALIASES = {
   'paris saint-germain': 'paris saint-germain',
-  'psg': 'paris saint-germain',
+  psg: 'paris saint-germain',
   'olympique de marseille': 'marseille',
   'olympique lyonnais': 'olympique lyonnais',
   'stade rennais': 'rennes',
@@ -63,7 +63,8 @@ const TEAM_ALIASES = {
 function normTeam(name = '') {
   const lower = name
     .toLowerCase()
-    .normalize('NFD').replace(/[̀-ͯ]/g, '')
+    .normalize('NFD')
+    .replace(/[̀-ͯ]/g, '')
     .replace(/[^a-z0-9 ]/g, ' ')
     .replace(/\s+/g, ' ')
     .trim()
@@ -130,34 +131,45 @@ async function resolveFixtureInfo(match) {
   if (!match?.utcDate || !match.homeTeam || !match.awayTeam) return null
 
   const leagueInfo = FD_TO_AFL[match.competition?.code]
-  const date  = match.utcDate.slice(0, 10)
-  const home  = match.homeTeam?.name ?? match.homeTeam?.shortName ?? ''
-  const away  = match.awayTeam?.name ?? match.awayTeam?.shortName ?? ''
+  const date = match.utcDate.slice(0, 10)
+  const home = match.homeTeam?.name ?? match.homeTeam?.shortName ?? ''
+  const away = match.awayTeam?.name ?? match.awayTeam?.shortName ?? ''
 
-  let best = null, bestScore = 0
+  let best = null,
+    bestScore = 0
 
   // Passe 1 : date exacte + league (1 requête, cache Redis 6h → quasi gratuit)
   if (leagueInfo) {
     try {
       const data = await afetch('fixtures', { date, league: leagueInfo.league, season: leagueInfo.season })
       for (const f of data.response ?? []) {
-        const score = (teamSimilarity(home, f.teams?.home?.name ?? '') + teamSimilarity(away, f.teams?.away?.name ?? '')) / 2
-        if (score > bestScore) { bestScore = score; best = f }
+        const score =
+          (teamSimilarity(home, f.teams?.home?.name ?? '') + teamSimilarity(away, f.teams?.away?.name ?? '')) / 2
+        if (score > bestScore) {
+          bestScore = score
+          best = f
+        }
       }
     } catch {}
   }
 
   // Passe 2 : ±1 jour si le match est à cheval sur minuit UTC (rare)
   if (bestScore < 0.8 && leagueInfo) {
-    const d    = new Date(date)
-    const prev = new Date(d); prev.setUTCDate(d.getUTCDate() - 1)
-    const next = new Date(d); next.setUTCDate(d.getUTCDate() + 1)
+    const d = new Date(date)
+    const prev = new Date(d)
+    prev.setUTCDate(d.getUTCDate() - 1)
+    const next = new Date(d)
+    next.setUTCDate(d.getUTCDate() + 1)
     for (const tryDate of [prev.toISOString().slice(0, 10), next.toISOString().slice(0, 10)]) {
       try {
         const data = await afetch('fixtures', { date: tryDate, league: leagueInfo.league, season: leagueInfo.season })
         for (const f of data.response ?? []) {
-          const score = (teamSimilarity(home, f.teams?.home?.name ?? '') + teamSimilarity(away, f.teams?.away?.name ?? '')) / 2
-          if (score > bestScore) { bestScore = score; best = f }
+          const score =
+            (teamSimilarity(home, f.teams?.home?.name ?? '') + teamSimilarity(away, f.teams?.away?.name ?? '')) / 2
+          if (score > bestScore) {
+            bestScore = score
+            best = f
+          }
         }
         if (bestScore >= 0.8) break
       } catch {}
@@ -169,8 +181,12 @@ async function resolveFixtureInfo(match) {
     try {
       const data = await afetch('fixtures', { date })
       for (const f of data.response ?? []) {
-        const score = (teamSimilarity(home, f.teams?.home?.name ?? '') + teamSimilarity(away, f.teams?.away?.name ?? '')) / 2
-        if (score > bestScore) { bestScore = score; best = f }
+        const score =
+          (teamSimilarity(home, f.teams?.home?.name ?? '') + teamSimilarity(away, f.teams?.away?.name ?? '')) / 2
+        if (score > bestScore) {
+          bestScore = score
+          best = f
+        }
       }
     } catch {}
   }
@@ -178,7 +194,7 @@ async function resolveFixtureInfo(match) {
   if (!best || bestScore < 0.4) return null
 
   return {
-    fixtureId:  best.fixture?.id,
+    fixtureId: best.fixture?.id,
     homeTeamId: best.teams?.home?.id,
     awayTeamId: best.teams?.away?.id,
   }
@@ -187,12 +203,12 @@ async function resolveFixtureInfo(match) {
 // ── Hook interne : résolution fixture info ────────────────────────────────────
 function useFixtureInfo(match) {
   return useQuery({
-    queryKey:   ['aflFixtureInfo', match?.id],
-    queryFn:    () => resolveFixtureInfo(match),
-    enabled:    !!match?.id && !!match?.utcDate && !!match?.competition?.code,
-    staleTime:  60 * 60_000,
-    gcTime:     4  * 60 * 60_000,
-    retry:      1,
+    queryKey: ['aflFixtureInfo', match?.id],
+    queryFn: () => resolveFixtureInfo(match),
+    enabled: !!match?.id && !!match?.utcDate && !!match?.competition?.code,
+    staleTime: 60 * 60_000,
+    gcTime: 4 * 60 * 60_000,
+    retry: 1,
     retryDelay: 3_000,
   })
 }
@@ -221,22 +237,22 @@ function transformLineups(data, homeTeamId) {
   // directement où le joueur a été placé pour cette compo — utilisé en
   // priorité par LineupPitch.jsx pour le placement quand disponible.
   const mapPlayer = (entry, i) => ({
-    name:      entry.player?.name ?? '?',
+    name: entry.player?.name ?? '?',
     shortName: (entry.player?.name ?? '?').split(' ').pop(),
-    number:    entry.player?.number ?? '',
-    position:  AFL_POS_MAP[entry.player?.pos] ?? entry.player?.pos ?? '',
-    grid:      entry.player?.grid ?? null,
-    order:     i,
+    number: entry.player?.number ?? '',
+    position: AFL_POS_MAP[entry.player?.pos] ?? entry.player?.pos ?? '',
+    grid: entry.player?.grid ?? null,
+    order: i,
   })
 
-  const build = (teamData) => ({
-    name:      teamData.team?.name ?? '',
+  const build = teamData => ({
+    name: teamData.team?.name ?? '',
     shortName: teamData.team?.name ?? '',
-    color:     '#1e293b',
-    altColor:  '#ffffff',
+    color: '#1e293b',
+    altColor: '#ffffff',
     formation: teamData.formation ?? '',
-    starters:  (teamData.startXI     ?? []).map((p, i) => mapPlayer(p, i)),
-    subs:      (teamData.substitutes ?? []).map((p, i) => mapPlayer(p, i)),
+    starters: (teamData.startXI ?? []).map((p, i) => mapPlayer(p, i)),
+    subs: (teamData.substitutes ?? []).map((p, i) => mapPlayer(p, i)),
   })
 
   const home = build(homeData)
@@ -254,10 +270,10 @@ function transformStats(data, homeTeamId) {
 
   const TYPE_MAP = {
     'Ball Possession': 'Ball possession',
-    'Total Shots':     'Total shots',
-    'Shots on Goal':   'Shots on target',
-    'Corner Kicks':    'Corner kicks',
-    'Fouls':           'Fouls',
+    'Total Shots': 'Total shots',
+    'Shots on Goal': 'Shots on target',
+    'Corner Kicks': 'Corner kicks',
+    Fouls: 'Fouls',
   }
 
   const homeStats = homeData?.statistics ?? []
@@ -275,10 +291,12 @@ function transformStats(data, homeTeamId) {
     })
 
   return {
-    statistics: [{
-      period: 'ALL',
-      groups: [{ statisticsItems: items }],
-    }],
+    statistics: [
+      {
+        period: 'ALL',
+        groups: [{ statisticsItems: items }],
+      },
+    ],
   }
 }
 
@@ -288,14 +306,14 @@ function transformStats(data, homeTeamId) {
 export function useAflLineups(match) {
   const { data: info, isLoading: infoLoading } = useFixtureInfo(match)
   const query = useQuery({
-    queryKey:  ['aflLineups', info?.fixtureId],
-    queryFn:   async () => {
+    queryKey: ['aflLineups', info?.fixtureId],
+    queryFn: async () => {
       const data = await afetch('fixtures/lineups', { fixture: info.fixtureId })
       return transformLineups(data, info.homeTeamId)
     },
-    enabled:   !!info?.fixtureId,
+    enabled: !!info?.fixtureId,
     staleTime: 20 * 60_000,
-    gcTime:    2  * 60 * 60_000,
+    gcTime: 2 * 60 * 60_000,
     retry: 1,
   })
   return { ...query, isLoading: infoLoading || query.isLoading }
@@ -309,21 +327,22 @@ export function useAflLineups(match) {
 export function useAflLiveStats(match, isLive = true) {
   const { data: info } = useFixtureInfo(match)
   return useQuery({
-    queryKey:        ['aflStats', info?.fixtureId],
-    queryFn:         async () => {
+    queryKey: ['aflStats', info?.fixtureId],
+    queryFn: async () => {
       // Même contournement du cache Redis serveur qu'useFifaStats, pour la
       // même raison (retour d'arrière-plan récent, voir useLiveMinute.js).
-      const forceFresh = typeof window !== 'undefined'
-        && window.__liveStatsForceFreshUntil
-        && Date.now() < window.__liveStatsForceFreshUntil
+      const forceFresh =
+        typeof window !== 'undefined' &&
+        window.__liveStatsForceFreshUntil &&
+        Date.now() < window.__liveStatsForceFreshUntil
       const params = { fixture: info.fixtureId }
       if (forceFresh) params.forceFresh = '1'
       const data = await afetch('fixtures/statistics', params)
       return transformStats(data, info.homeTeamId)
     },
-    enabled:         !!info?.fixtureId && isLive,
+    enabled: !!info?.fixtureId && isLive,
     refetchInterval: isLive ? 90_000 : false,
-    staleTime:       85_000,
+    staleTime: 85_000,
     retry: 1,
   })
 }
@@ -358,7 +377,7 @@ export function useAflProbableLineups(match, compMatches) {
   const home = useMemo(() => {
     if (!homeMatchLineups || !lastHomeMatch) return null
     const wasHome = lastHomeMatch.homeTeam?.id === homeId
-    const roster  = wasHome ? homeMatchLineups.home : homeMatchLineups.away
+    const roster = wasHome ? homeMatchLineups.home : homeMatchLineups.away
     if (!roster?.starters?.length) return null
     const opponent = wasHome
       ? (lastHomeMatch.awayTeam?.shortName ?? lastHomeMatch.awayTeam?.name ?? '?')
@@ -369,7 +388,7 @@ export function useAflProbableLineups(match, compMatches) {
   const away = useMemo(() => {
     if (!awayMatchLineups || !lastAwayMatch) return null
     const wasHome = lastAwayMatch.homeTeam?.id === awayId
-    const roster  = wasHome ? awayMatchLineups.home : awayMatchLineups.away
+    const roster = wasHome ? awayMatchLineups.home : awayMatchLineups.away
     if (!roster?.starters?.length) return null
     const opponent = wasHome
       ? (lastAwayMatch.awayTeam?.shortName ?? lastAwayMatch.awayTeam?.name ?? '?')
@@ -377,7 +396,7 @@ export function useAflProbableLineups(match, compMatches) {
     return { ...roster, fromMatch: { date: lastAwayMatch.utcDate, opponent } }
   }, [awayMatchLineups, lastAwayMatch, awayId])
 
-  const data = (home || away) ? { home, away } : null
+  const data = home || away ? { home, away } : null
   return { data, isLoading }
 }
 
@@ -386,11 +405,11 @@ export function useAflMatchStats(match) {
   const { data: info, isLoading: infoLoading } = useFixtureInfo(match)
   const query = useQuery({
     queryKey: ['aflMatchStats', info?.fixtureId],
-    queryFn:  async () => {
+    queryFn: async () => {
       const data = await afetch('fixtures/statistics', { fixture: info.fixtureId })
       return transformStats(data, info.homeTeamId)
     },
-    enabled:   !!info?.fixtureId,
+    enabled: !!info?.fixtureId,
     staleTime: 30 * 60_000,
     retry: 1,
   })

@@ -48,14 +48,16 @@ function ScoreDisplay({ homeScore, awayScore, minute, isTermine, repriseImminent
         <span className="live__minute">{label}</span>
       </div>
       {(repriseImminente || repriseDans != null) && (
-        <span className="live__reprise">
-          {repriseImminente ? 'Reprise imm.' : `Reprise ${repriseDans}min`}
-        </span>
+        <span className="live__reprise">{repriseImminente ? 'Reprise imm.' : `Reprise ${repriseDans}min`}</span>
       )}
       <div className="live__pills">
-        <div className={`${pillCls}${goalSide === 'home' ? ' live__pill--scored' : ''}`} key={`h${h}`}>{h}</div>
+        <div className={`${pillCls}${goalSide === 'home' ? ' live__pill--scored' : ''}`} key={`h${h}`}>
+          {h}
+        </div>
         <div className="live__pillBar" />
-        <div className={`${pillCls}${goalSide === 'away' ? ' live__pill--scored' : ''}`} key={`a${a}`}>{a}</div>
+        <div className={`${pillCls}${goalSide === 'away' ? ' live__pill--scored' : ''}`} key={`a${a}`}>
+          {a}
+        </div>
       </div>
     </div>
   )
@@ -66,7 +68,7 @@ function ScorerColumns({ scorers: allScorers = [] }) {
   const homeGoals = groupScorers(scorers.filter(s => s.team === 'home'))
   const awayGoals = groupScorers(scorers.filter(s => s.team === 'away'))
   if (!homeGoals.length && !awayGoals.length) return null
-  const suffix = s => s.ownGoal ? ' (csc)' : s.penaltyKick ? ' (pen)' : ''
+  const suffix = s => (s.ownGoal ? ' (csc)' : s.penaltyKick ? ' (pen)' : '')
   // Doublé/triplé : "K. Mbappé 23', 34'" au lieu de répéter le nom (demande
   // utilisateur 09/09) — chaque minute garde son propre suffixe (csc/pen).
   const minutesLabel = g => g.entries.map(s => `${s.minute ?? ''}${suffix(s)}`).join(', ')
@@ -115,12 +117,16 @@ export function LiveCard({ match, espn, onClick }) {
   const isHalftime = match.status === 'PAUSED' || matchSt.espnStatus === 'STATUS_HALFTIME'
   // Une seule valeur, utilisée de façon cohérente pour tout ce render — le
   // ticker 5s ci-dessus force le prochain recalcul, pas besoin de plus.
-  const pauseElapsed = (isHalftime && matchSt.pausedAt && !matchSt.half2Start)
-    // eslint-disable-next-line react-hooks/purity
-    ? Date.now() - matchSt.pausedAt : null
+  const pauseElapsed =
+    isHalftime && matchSt.pausedAt && !matchSt.half2Start
+      ? // eslint-disable-next-line react-hooks/purity
+        Date.now() - matchSt.pausedAt
+      : null
   const repriseImminente = pauseElapsed != null && pauseElapsed >= 15 * 60_000
-  const repriseDans = pauseElapsed != null && pauseElapsed < 15 * 60_000
-    ? Math.max(1, Math.ceil((15 * 60_000 - pauseElapsed) / 60_000)) : null
+  const repriseDans =
+    pauseElapsed != null && pauseElapsed < 15 * 60_000
+      ? Math.max(1, Math.ceil((15 * 60_000 - pauseElapsed) / 60_000))
+      : null
   const fsLiveCard = finalScore(match.score)
   const hs = mergeScore(espn?.home, fsLiveCard.home ?? match.score?.halfTime?.home)
   const as_ = mergeScore(espn?.away, fsLiveCard.away ?? match.score?.halfTime?.away)
@@ -129,8 +135,8 @@ export function LiveCard({ match, espn, onClick }) {
 
   // ── Détection de but ──
   const scoreKey = `foot_lv_score_${match.id}` // clé séparée de MatchCard et LiveWidget
-  const prevHs   = useRef(null)
-  const prevAs   = useRef(null)
+  const prevHs = useRef(null)
+  const prevAs = useRef(null)
   const timerRef = useRef(null)
   const [goal, setGoal] = useState(null)
 
@@ -154,7 +160,11 @@ export function LiveCard({ match, espn, onClick }) {
   const isWC = isNationalTeamComp(match)
 
   useEffect(() => {
-    if (!isLive) { prevHs.current = null; prevAs.current = null; return }
+    if (!isLive) {
+      prevHs.current = null
+      prevAs.current = null
+      return
+    }
     // But annulé (VAR/hors-jeu) → score redescend → effacer immédiatement
     if (
       (prevHs.current !== null && hs != null && hs < prevHs.current) ||
@@ -162,43 +172,43 @@ export function LiveCard({ match, espn, onClick }) {
     ) {
       clearTimeout(timerRef.current)
       setGoal(null)
-      if (hs  != null) prevHs.current = hs
+      if (hs != null) prevHs.current = hs
       if (as_ != null) prevAs.current = as_
       return
     }
 
-    const homeGoals = (prevHs.current != null && hs != null) ? hs - prevHs.current : 0
-    const awayGoals = (prevAs.current != null && as_ != null) ? as_ - prevAs.current : 0
+    const homeGoals = prevHs.current != null && hs != null ? hs - prevHs.current : 0
+    const awayGoals = prevAs.current != null && as_ != null ? as_ - prevAs.current : 0
 
     const fireGoal = (side, scoreStr, delay = 0) => {
       clearTimeout(timerRef.current)
       timerRef.current = setTimeout(() => {
-        const team = side === 'home'
-          ? translateTeam(match.homeTeam?.shortName || match.homeTeam?.name || '')
-          : translateTeam(match.awayTeam?.shortName || match.awayTeam?.name || '')
+        const team =
+          side === 'home'
+            ? translateTeam(match.homeTeam?.shortName || match.homeTeam?.name || '')
+            : translateTeam(match.awayTeam?.shortName || match.awayTeam?.name || '')
         setGoal({ team, scoreStr, side })
         timerRef.current = setTimeout(() => setGoal(null), 5200)
       }, delay)
     }
 
     if (homeGoals > 0 && prevHs.current != null) {
-      const firstScore = homeGoals >= 2
-        ? `${prevHs.current + 1} – ${as_ ?? prevAs.current ?? 0}`
-        : `${hs} – ${as_ ?? 0}`
+      const firstScore =
+        homeGoals >= 2 ? `${prevHs.current + 1} – ${as_ ?? prevAs.current ?? 0}` : `${hs} – ${as_ ?? 0}`
       fireGoal('home', firstScore)
       if (homeGoals >= 2) fireGoal('home', `${hs} – ${as_ ?? 0}`, 5400)
     } else if (awayGoals > 0 && prevAs.current != null) {
-      const firstScore = awayGoals >= 2
-        ? `${hs ?? prevHs.current ?? 0} – ${prevAs.current + 1}`
-        : `${hs ?? 0} – ${as_}`
+      const firstScore = awayGoals >= 2 ? `${hs ?? prevHs.current ?? 0} – ${prevAs.current + 1}` : `${hs ?? 0} – ${as_}`
       fireGoal('away', firstScore)
       if (awayGoals >= 2) fireGoal('away', `${hs ?? 0} – ${as_}`, 5400)
     }
 
-    if (hs  != null) prevHs.current = hs
+    if (hs != null) prevHs.current = hs
     if (as_ != null) prevAs.current = as_
     if (hs != null && as_ != null) {
-      try { localStorage.setItem(scoreKey, JSON.stringify({ home: hs, away: as_ })) } catch {}
+      try {
+        localStorage.setItem(scoreKey, JSON.stringify({ home: hs, away: as_ }))
+      } catch {}
     }
     // Deps volontairement restreintes (même raison que MatchCard.jsx) : détection
     // "le score vient d'augmenter" via comparaison à prevHs/prevAs.current, ne doit
@@ -213,7 +223,9 @@ export function LiveCard({ match, espn, onClick }) {
   return (
     <div
       className="live__card"
-      onClick={onClick} role="button" tabIndex={0}
+      onClick={onClick}
+      role="button"
+      tabIndex={0}
       onKeyDown={e => e.key === 'Enter' && onClick()}
     >
       {/* Header : période seulement — le badge compétition est maintenant
@@ -225,30 +237,40 @@ export function LiveCard({ match, espn, onClick }) {
       {/* Score principal — 3 colonnes: home | score | away */}
       <div className="live__matchRow">
         <div className="live__team">
-          {match.homeTeam?.crest
-            ? <div className="live__crestWrap" data-crest={isWC ? 'country' : 'club'}><img src={match.homeTeam.crest} alt="" className="live__crest" data-team={match.homeTeam?.name} /></div>
-            : <div className="live__crestFallback">{homeName?.[0] ?? ''}</div>}
+          {match.homeTeam?.crest ? (
+            <div className="live__crestWrap" data-crest={isWC ? 'country' : 'club'}>
+              <img src={match.homeTeam.crest} alt="" className="live__crest" data-team={match.homeTeam?.name} />
+            </div>
+          ) : (
+            <div className="live__crestFallback">{homeName?.[0] ?? ''}</div>
+          )}
           <span className="live__teamName">{homeName}</span>
         </div>
 
         <ScoreDisplay
-          homeScore={hs} awayScore={as_}
-          minute={minute} isTermine={isTermine}
+          homeScore={hs}
+          awayScore={as_}
+          minute={minute}
+          isTermine={isTermine}
           repriseImminente={repriseImminente}
           repriseDans={repriseDans}
           goalSide={goal?.side ?? null}
         />
 
         <div className="live__team live__team--away">
-          {match.awayTeam?.crest
-            ? <div className="live__crestWrap" data-crest={isWC ? 'country' : 'club'}><img src={match.awayTeam.crest} alt="" className="live__crest" data-team={match.awayTeam?.name} /></div>
-            : <div className="live__crestFallback">{awayName?.[0] ?? ''}</div>}
+          {match.awayTeam?.crest ? (
+            <div className="live__crestWrap" data-crest={isWC ? 'country' : 'club'}>
+              <img src={match.awayTeam.crest} alt="" className="live__crest" data-team={match.awayTeam?.name} />
+            </div>
+          ) : (
+            <div className="live__crestFallback">{awayName?.[0] ?? ''}</div>
+          )}
           <span className="live__teamName">{awayName}</span>
         </div>
       </div>
 
       {/* Buteurs */}
-      {(espn?.scorers?.length > 0) && <div className="live__divider" />}
+      {espn?.scorers?.length > 0 && <div className="live__divider" />}
       <ScorerColumns scorers={espn?.scorers ?? []} />
 
       {/* CTA explicite — avant, seule la card entière était cliquable sans

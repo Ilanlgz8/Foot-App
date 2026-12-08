@@ -29,7 +29,7 @@ import { COMPETITION_ESPN_SLUG } from '../data/competitions'
 import { fetchStandingsData } from './useStandings'
 import { fetchScorersData } from './useScorers'
 
-const CLUB_FD_COMPS   = ['FL1', 'PL', 'PD', 'BL1', 'SA', 'CL']
+const CLUB_FD_COMPS = ['FL1', 'PL', 'PD', 'BL1', 'SA', 'CL']
 const CLUB_ESPN_COMPS = ['UEL', 'UECL']
 // 05/11 (demande utilisateur : « j'ai recherché la France et j'ai pas pu voir ») : les sélections
 // nationales sont ajoutées — mêmes compétitions et même source (ESPN, fenêtre « sparse » 400 j en
@@ -73,7 +73,7 @@ export function useTeamSearchMatches() {
   })
 
   const allResults = [...fdResults, ...espnResults]
-  const isLoading  = allResults.some(r => r.isLoading)
+  const isLoading = allResults.some(r => r.isLoading)
   // _fromLastSeason : matchs de la saison précédente injectés par
   // fetchClubMatchesRaw UNIQUEMENT pour H2H/prono ailleurs dans l'app (voir
   // son commentaire, useMatchs.js) — jamais à afficher ici, la demande est
@@ -108,9 +108,9 @@ export function useTeamStandingsMulti(compCodes) {
   const byComp = {}
   compCodes.forEach((comp, i) => {
     byComp[comp] = {
-      standings: results[i]?.data?.table  ?? [],
-      groups:    results[i]?.data?.groups ?? [],
-      loading:   results[i]?.isLoading ?? false,
+      standings: results[i]?.data?.table ?? [],
+      groups: results[i]?.data?.groups ?? [],
+      loading: results[i]?.isLoading ?? false,
     }
   })
   return byComp

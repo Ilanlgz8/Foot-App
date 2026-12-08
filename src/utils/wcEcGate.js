@@ -77,13 +77,15 @@ import { readCacheStale, writeCache, getCacheSavedAt } from '../hooks/localCache
 
 const RESUME_CHECKING_FROM = new Date('2028-01-15T00:00:00Z')
 
-const GATE_KEY        = 'wcEcActivityGate_v1'
-const GATE_DISK_TTL   = 24 * 60 * 60 * 1000 // 24h — survie sur disque (purge)
-const GATE_REFRESH_MS = 6 * 60 * 60 * 1000  // 6h — au-delà, on retente un vrai check
-const DAYS_BACK        = 7
-const DAYS_FORWARD     = 120
+const GATE_KEY = 'wcEcActivityGate_v1'
+const GATE_DISK_TTL = 24 * 60 * 60 * 1000 // 24h — survie sur disque (purge)
+const GATE_REFRESH_MS = 6 * 60 * 60 * 1000 // 6h — au-delà, on retente un vrai check
+const DAYS_BACK = 7
+const DAYS_FORWARD = 120
 
-function fmtDate(d) { return d.toISOString().slice(0, 10) }
+function fmtDate(d) {
+  return d.toISOString().slice(0, 10)
+}
 
 let inFlight = null // dédup si plusieurs hooks appellent en même temps au montage
 
@@ -109,7 +111,7 @@ export async function shouldQueryWcEcWithMeta() {
   }
 
   const savedAt = getCacheSavedAt(GATE_KEY)
-  const cached  = readCacheStale(GATE_KEY)
+  const cached = readCacheStale(GATE_KEY)
 
   // Cache encore frais (<6h) : on fait confiance sans re-taper FD.org — pas
   // d'appel réel, donc rien à espacer pour l'appelant (`fresh: false`).
@@ -121,12 +123,14 @@ export async function shouldQueryWcEcWithMeta() {
 
   inFlight = (async () => {
     try {
-      const now  = new Date()
-      const from = new Date(now); from.setDate(from.getDate() - DAYS_BACK)
-      const to   = new Date(now); to.setDate(to.getDate() + DAYS_FORWARD)
-      const res  = await fdFetch(fdUrl(
-        `/api/v4/matches?competitions=WC,EC&dateFrom=${fmtDate(from)}&dateTo=${fmtDate(to)}`
-      ))
+      const now = new Date()
+      const from = new Date(now)
+      from.setDate(from.getDate() - DAYS_BACK)
+      const to = new Date(now)
+      to.setDate(to.getDate() + DAYS_FORWARD)
+      const res = await fdFetch(
+        fdUrl(`/api/v4/matches?competitions=WC,EC&dateFrom=${fmtDate(from)}&dateTo=${fmtDate(to)}`),
+      )
       const fresh = !res.headers.get('X-Cache')
       if (!res.ok) return { should: cached ?? true, fresh } // incertain → ne bloque rien
       const json = await res.json()

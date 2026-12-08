@@ -1,22 +1,25 @@
 import { describe, it, expect } from 'vitest'
 import { assetsFromHtml, assetsFromDocument, decideUpdateAction } from './appUpdate'
 
-const JS_A  = '/assets/index-AAAAAAAA.js'
+const JS_A = '/assets/index-AAAAAAAA.js'
 const CSS_A = '/assets/index-CCCCCCCC.css'
 const CSS_B = '/assets/index-DDDDDDDD.css'
-const LAZY  = '/assets/LiveMatchPage-EEEEEEEE.js'
+const LAZY = '/assets/LiveMatchPage-EEEEEEEE.js'
 
 const html = (...assets) =>
-  `<!doctype html><html><head>${assets.map(a =>
-    a.endsWith('.css') ? `<link rel="stylesheet" crossorigin href="${a}">`
-                       : `<script type="module" crossorigin src="${a}"></script>`
-  ).join('')}</head><body><div id="root"></div></body></html>`
+  `<!doctype html><html><head>${assets
+    .map(a =>
+      a.endsWith('.css')
+        ? `<link rel="stylesheet" crossorigin href="${a}">`
+        : `<script type="module" crossorigin src="${a}"></script>`,
+    )
+    .join('')}</head><body><div id="root"></div></body></html>`
 
 const fakeDoc = (...assets) => ({
-  querySelectorAll: () => assets.map(a => ({
-    getAttribute: (k) => (a.endsWith('.css') ? (k === 'href' ? a : null)
-                                             : (k === 'src'  ? a : null)),
-  })),
+  querySelectorAll: () =>
+    assets.map(a => ({
+      getAttribute: k => (a.endsWith('.css') ? (k === 'href' ? a : null) : k === 'src' ? a : null),
+    })),
 })
 
 describe('extraction des assets', () => {
@@ -99,9 +102,7 @@ describe('modulepreload — la cause reelle de la boucle', () => {
   }
 
   it('ignore les morceaux preloades des deux cotes', () => {
-    expect(assetsFromHtml(HTML_REEL)).toEqual([
-      '/assets/index-CdFAkyTU.js', '/assets/index-nR9YW97c.css',
-    ].sort())
+    expect(assetsFromHtml(HTML_REEL)).toEqual(['/assets/index-CdFAkyTU.js', '/assets/index-nR9YW97c.css'].sort())
   })
 
   it('une page A JOUR est bien reconnue comme a jour (plus de boucle)', () => {

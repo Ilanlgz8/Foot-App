@@ -1,7 +1,12 @@
 import { useQuery, useQueries } from '@tanstack/react-query'
 import { readCacheStale, getCacheSavedAt, writeCache, readCache } from './localCache'
 import { fdFetch, fdUrl } from '../utils/fdFetch'
-import { fetchEspnCompMatches, fetchEspnCupMatches, normalizeEspnCompEvents, normalizeEspnCupEvents } from '../utils/espnAdapter'
+import {
+  fetchEspnCompMatches,
+  fetchEspnCupMatches,
+  normalizeEspnCompEvents,
+  normalizeEspnCupEvents,
+} from '../utils/espnAdapter'
 import { COMPETITION_ESPN_SLUG, DOMESTIC_CUPS, MAJOR_LEAGUE_FD_ID } from '../data/competitions'
 import { shouldQueryWcEcWithMeta } from '../utils/wcEcGate'
 import { registerFdCallAttempt, waitForFdSpacing } from '../utils/fdSpacingTracker'
@@ -72,9 +77,34 @@ const REFETCH_ON_FOCUS = { refetchOnWindowFocus: true }
 // réutilisé aussi par useUpcomingMatchesAllComps (useMatchs.js) pour corriger
 // un bug lié (doublons/jours manquants dans Accueil, voir son commentaire).
 const REAL_COMP_ID = MAJOR_LEAGUE_FD_ID
-const ESPN_SOURCED_COMPS = ['CL', 'PL', 'FL1', 'FL2', 'PD', 'BL1', 'SA', 'NL', 'CAN', 'CANQ', 'COPA', 'UEL', 'UECL', 'CLQ', 'UELQ', 'UECLQ', 'ECQ', 'BARL1', 'BARBL', 'SCE', 'SCI', 'DSC', 'USC', 'TDC', 'CS']
-const CUP_PARENT_COMPS   = Object.keys(DOMESTIC_CUPS) // ['FL1', 'PD', 'PL']
-
+const ESPN_SOURCED_COMPS = [
+  'CL',
+  'PL',
+  'FL1',
+  'FL2',
+  'PD',
+  'BL1',
+  'SA',
+  'NL',
+  'CAN',
+  'CANQ',
+  'COPA',
+  'UEL',
+  'UECL',
+  'CLQ',
+  'UELQ',
+  'UECLQ',
+  'ECQ',
+  'BARL1',
+  'BARBL',
+  'SCE',
+  'SCI',
+  'DSC',
+  'USC',
+  'TDC',
+  'CS',
+]
+const CUP_PARENT_COMPS = Object.keys(DOMESTIC_CUPS) // ['FL1', 'PD', 'PL']
 
 async function safeFetch(url) {
   // Enregistré AVANT le await (voir fdSpacingTracker.js) — permet à un
@@ -93,16 +123,18 @@ async function safeFetch(url) {
 
 function dedupeAndFilterByDate(matches, date) {
   const seen = new Set()
-  return matches.filter(m => {
-    if (seen.has(m.id)) return false
-    seen.add(m.id)
-    if (m.utcDate) {
-      const d = new Date(m.utcDate)
-      const localStr = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`
-      if (localStr !== date) return false
-    }
-    return true
-  }).sort((a, b) => new Date(a.utcDate) - new Date(b.utcDate))
+  return matches
+    .filter(m => {
+      if (seen.has(m.id)) return false
+      seen.add(m.id)
+      if (m.utcDate) {
+        const d = new Date(m.utcDate)
+        const localStr = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`
+        if (localStr !== date) return false
+      }
+      return true
+    })
+    .sort((a, b) => new Date(a.utcDate) - new Date(b.utcDate))
 }
 
 // ⚠️ SÉPARÉ d'ESPN (24/07, constat utilisateur : "au bout d'une minute il
@@ -155,16 +187,20 @@ let espnPortionInFlight = null
 async function fetchEspnPortion() {
   if (espnPortionInFlight) return espnPortionInFlight
   const jobs = [
-    ...ESPN_SOURCED_COMPS.map(id => () => fetchEspnCompMatches(id, COMPETITION_ESPN_SLUG[id], { compId: REAL_COMP_ID[id] })),
+    ...ESPN_SOURCED_COMPS.map(
+      id => () => fetchEspnCompMatches(id, COMPETITION_ESPN_SLUG[id], { compId: REAL_COMP_ID[id] }),
+    ),
     ...CUP_PARENT_COMPS.map(id => () => fetchEspnCupMatches(id)),
   ]
   espnPortionInFlight = Promise.allSettled(
-    jobs.map((job, idx) =>
-      new Promise(resolve => setTimeout(resolve, idx * ESPN_CALL_STAGGER_MS)).then(job)
-    )
+    jobs.map((job, idx) => new Promise(resolve => setTimeout(resolve, idx * ESPN_CALL_STAGGER_MS)).then(job)),
   )
-    .then(settled => settled.flatMap(r => r.status === 'fulfilled' ? r.value : []).filter(m => VALID_STATUS.includes(m.status)))
-    .finally(() => { espnPortionInFlight = null })
+    .then(settled =>
+      settled.flatMap(r => (r.status === 'fulfilled' ? r.value : [])).filter(m => VALID_STATUS.includes(m.status)),
+    )
+    .finally(() => {
+      espnPortionInFlight = null
+    })
   return espnPortionInFlight
 }
 
@@ -213,7 +249,7 @@ async function fetchWcEcPortion(date, delayMs = 0) {
   const ecPromise = safeFetch(`/api/v4/competitions/EC/matches?dateFrom=${prevDate}&dateTo=${date}`)
 
   const settled = await Promise.allSettled([wcPromise, ecPromise])
-  return settled.flatMap(r => r.status === 'fulfilled' ? r.value : [])
+  return settled.flatMap(r => (r.status === 'fulfilled' ? r.value : []))
 }
 
 // ── Matchs du jour préparés par le serveur (06/11, refonte « le serveur prépare l'Accueil ») ──────
@@ -221,7 +257,9 @@ async function fetchWcEcPortion(date, delayMs = 0) {
 // lieu d'une vingtaine de calendriers. Uniquement pour AUJOURD'HUI. Retombe sur fetchEspnPortion (méthode
 // d'avant) si le serveur n'a rien, si ce n'est pas frais, si la date locale n'est pas couverte ou si une
 // compétition manque — jamais de liste incomplète.
-function ymdLocal(dateStr) { return dateStr.replace(/-/g, '') }
+function ymdLocal(dateStr) {
+  return dateStr.replace(/-/g, '')
+}
 async function fetchEspnPortionFromFeed(date) {
   try {
     const r = await fetch(`/espn?feed=1&date=${ymdLocal(date)}`)
@@ -235,7 +273,9 @@ async function fetchEspnPortionFromFeed(date) {
     ].filter(Boolean)
     if (needed.some(s => !j.slugDates?.[s]?.includes(ymdLocal(date)))) return null
     const out = [
-      ...ESPN_SOURCED_COMPS.flatMap(id => normalizeEspnCompEvents(id, j.bySlug[COMPETITION_ESPN_SLUG[id]], { compId: REAL_COMP_ID[id] })),
+      ...ESPN_SOURCED_COMPS.flatMap(id =>
+        normalizeEspnCompEvents(id, j.bySlug[COMPETITION_ESPN_SLUG[id]], { compId: REAL_COMP_ID[id] }),
+      ),
       ...CUP_PARENT_COMPS.flatMap(id => normalizeEspnCupEvents(id, j.bySlug[DOMESTIC_CUPS[id].slug])),
     ]
     return out.filter(m => VALID_STATUS.includes(m.status))
@@ -265,10 +305,7 @@ async function fetchTodayMatches(date) {
   // Utilisé tel quel par useTodayMatches (1 seul jour — pas de rafale
   // possible, pas besoin de séparer ESPN/WC-EC ici, voir plus bas pour
   // useRecentDaysMatches qui, lui, en a besoin).
-  const [espnMatches, wcEcMatches] = await Promise.all([
-    espnFromFeed ?? fetchEspnPortion(),
-    fetchWcEcPortion(date),
-  ])
+  const [espnMatches, wcEcMatches] = await Promise.all([espnFromFeed ?? fetchEspnPortion(), fetchWcEcPortion(date)])
   return dedupeAndFilterByDate([...wcEcMatches, ...espnMatches], date)
 }
 
@@ -333,13 +370,13 @@ function matchesOfDayFromUpcoming(day) {
 export function useTodayMatches(targetDate) {
   const today = targetDate ?? getLocalDateStr()
   const isToday = today === getLocalDateStr()
-  const isPastDay = today < getLocalDateStr()   // strictement avant aujourd'hui → FINISHED, immuable
+  const isPastDay = today < getLocalDateStr() // strictement avant aujourd'hui → FINISHED, immuable
   const cacheKey = `matches_${today}`
 
   // Pas encore de copie pour ce jour (1re ouverture de la journée) : on pioche les matchs de ce jour
   // dans la copie « à venir » (30 jours, 16/11) — affichage immédiat, mise à jour réseau juste après.
-  const ownCopy       = readCacheStale(cacheKey)
-  const cachedData    = ownCopy ?? (isPastDay ? null : matchesOfDayFromUpcoming(today))
+  const ownCopy = readCacheStale(cacheKey)
+  const cachedData = ownCopy ?? (isPastDay ? null : matchesOfDayFromUpcoming(today))
   const cachedSavedAt = ownCopy ? getCacheSavedAt(cacheKey) : 0
 
   const { data, isLoading } = useQuery({
@@ -365,13 +402,13 @@ export function useTodayMatches(targetDate) {
         // joué — pas de raison de risquer 7j de staleness là-dessus.
         let ttl
         if (isPastDay) {
-          ttl = 7 * 24 * 60 * 60 * 1000   // jour passé → cache 7j
+          ttl = 7 * 24 * 60 * 60 * 1000 // jour passé → cache 7j
         } else if (!isToday) {
-          ttl = 6 * 60 * 60 * 1000        // jour futur → cache 6h
+          ttl = 6 * 60 * 60 * 1000 // jour futur → cache 6h
         } else if (hasLive) {
-          ttl = 2 * 60 * 1000         // match en cours → cache 2min
+          ttl = 2 * 60 * 1000 // match en cours → cache 2min
         } else {
-          ttl = 60 * 60 * 1000        // aujourd'hui sans live → cache 1h
+          ttl = 60 * 60 * 1000 // aujourd'hui sans live → cache 1h
         }
 
         writeCache(cacheKey, result, ttl)
@@ -414,7 +451,9 @@ export function useRecentDaysMatches(numDays) {
   for (let i = 0; i < numDays; i++) {
     const d = new Date(today + 'T12:00:00')
     d.setDate(d.getDate() - i)
-    dates.push(`${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`)
+    dates.push(
+      `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`,
+    )
   }
 
   // ⚠️ AJOUT (constat utilisateur : "au lancement de l'app, la répartition
@@ -532,11 +571,11 @@ export function useRecentDaysMatches(numDays) {
       const stale = readCacheStale(todayCacheKey)
       return stale?.length > 0 ? stale : []
     },
-    initialData:          readCacheStale(todayCacheKey) ?? undefined,
+    initialData: readCacheStale(todayCacheKey) ?? undefined,
     initialDataUpdatedAt: getCacheSavedAt(todayCacheKey),
-    staleTime:            60 * 1000,
-    refetchInterval:      getRefetchInterval,
-    retry:                false,
+    staleTime: 60 * 1000,
+    refetchInterval: getRefetchInterval,
+    retry: false,
     ...REFETCH_ON_FOCUS,
   }
 
@@ -555,11 +594,14 @@ export function useRecentDaysMatches(numDays) {
             } catch {
               result = []
             }
-            if (result.length > 0) { writeCache(espnCacheKey, result, 7 * 24 * 60 * 60 * 1000); return result }
+            if (result.length > 0) {
+              writeCache(espnCacheKey, result, 7 * 24 * 60 * 60 * 1000)
+              return result
+            }
             const stale = readCacheStale(espnCacheKey)
             return stale?.length > 0 ? stale : []
           },
-          initialData:          readCacheStale(espnCacheKey) ?? undefined,
+          initialData: readCacheStale(espnCacheKey) ?? undefined,
           initialDataUpdatedAt: getCacheSavedAt(espnCacheKey),
           // Jour PASSÉ = matchs FINISHED, immuables pour toujours. 30min était
           // un copier-coller du TTL "aujourd'hui" — ça rendait la donnée
@@ -570,8 +612,8 @@ export function useRecentDaysMatches(numDays) {
           // ⚠️ Pas statique à 7j (28/10, voir pastDayStaleTime plus haut) :
           // un match pas encore confirmé FINISHED par ESPN garde un délai
           // court pour se corriger, le vrai cas immuable garde 7j.
-          staleTime:            pastDayStaleTime,
-          retry:                false,
+          staleTime: pastDayStaleTime,
+          retry: false,
           ...REFETCH_ON_FOCUS,
         },
         {
@@ -583,11 +625,14 @@ export function useRecentDaysMatches(numDays) {
             } catch {
               result = []
             }
-            if (result.length > 0) { writeCache(wcEcCacheKey, result, 7 * 24 * 60 * 60 * 1000); return result }
+            if (result.length > 0) {
+              writeCache(wcEcCacheKey, result, 7 * 24 * 60 * 60 * 1000)
+              return result
+            }
             const stale = readCacheStale(wcEcCacheKey)
             return stale?.length > 0 ? stale : []
           },
-          initialData:          readCacheStale(wcEcCacheKey) ?? undefined,
+          initialData: readCacheStale(wcEcCacheKey) ?? undefined,
           initialDataUpdatedAt: getCacheSavedAt(wcEcCacheKey),
           // Même raison que le staleTime ESPN ci-dessus, mais c'est ICI que ça
           // comptait vraiment pour l'utilisateur : c'est ce staleTime qui
@@ -596,8 +641,8 @@ export function useRecentDaysMatches(numDays) {
           // ⚠️ Même garde-fou pastDayStaleTime que le bloc ESPN ci-dessus
           // (28/10) : même risque théorique si FD.org tarde à confirmer un
           // match WC/EC comme FINISHED.
-          staleTime:            pastDayStaleTime,
-          retry:                false,
+          staleTime: pastDayStaleTime,
+          retry: false,
           ...REFETCH_ON_FOCUS,
         },
       ]

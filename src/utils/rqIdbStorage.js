@@ -17,7 +17,7 @@ const STORE = 'kv'
 let dbPromise = null
 function openDb() {
   if (dbPromise) return dbPromise
-  dbPromise = new Promise((resolve) => {
+  dbPromise = new Promise(resolve => {
     // Filet (15/11, check-up) : si IndexedDB ne répond jamais (bug connu de certains Safari, base
     // bloquée…), la restauration du cache attendait indéfiniment et AUCUNE donnée ne se chargeait —
     // app vide. Au bout de 1,5 s on continue en localStorage, comme sans IndexedDB.
@@ -25,7 +25,9 @@ function openDb() {
     try {
       if (typeof indexedDB === 'undefined') return resolve(null)
       const req = indexedDB.open(DB_NAME, 1)
-      req.onupgradeneeded = () => { req.result.createObjectStore(STORE) }
+      req.onupgradeneeded = () => {
+        req.result.createObjectStore(STORE)
+      }
       req.onsuccess = () => resolve(req.result)
       req.onerror = () => resolve(null)
       req.onblocked = () => resolve(null)
@@ -51,9 +53,23 @@ function idbRequest(db, mode, run) {
 }
 
 const ls = {
-  get: (k) => { try { return localStorage.getItem(k) } catch { return null } },
-  set: (k, v) => { localStorage.setItem(k, v) },
-  del: (k) => { try { localStorage.removeItem(k) } catch { /* ignore */ } },
+  get: k => {
+    try {
+      return localStorage.getItem(k)
+    } catch {
+      return null
+    }
+  },
+  set: (k, v) => {
+    localStorage.setItem(k, v)
+  },
+  del: k => {
+    try {
+      localStorage.removeItem(k)
+    } catch {
+      /* ignore */
+    }
+  },
 }
 
 export const rqIdbStorage = {
@@ -68,7 +84,9 @@ export const rqIdbStorage = {
         try {
           await idbRequest(db, 'readwrite', s => s.put(legacy, key))
           ls.del(key)
-        } catch { /* reprise ratée : on garde l'ancien bloc, réessai au prochain lancement */ }
+        } catch {
+          /* reprise ratée : on garde l'ancien bloc, réessai au prochain lancement */
+        }
       }
       return legacy
     } catch {
@@ -89,6 +107,10 @@ export const rqIdbStorage = {
     ls.del(key)
     const db = await openDb()
     if (!db) return
-    try { await idbRequest(db, 'readwrite', s => s.delete(key)) } catch { /* ignore */ }
+    try {
+      await idbRequest(db, 'readwrite', s => s.delete(key))
+    } catch {
+      /* ignore */
+    }
   },
 }

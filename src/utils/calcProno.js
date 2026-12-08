@@ -3,7 +3,7 @@ import { blendWithElo } from './elo'
 
 // Force d'une équipe sur sa forme récente (0-3, comme des points/match).
 function strength(form) {
-  if (!form?.length) return 1.5   // neutre (sur 3 pts max/match)
+  if (!form?.length) return 1.5 // neutre (sur 3 pts max/match)
   const pts = form.reduce((s, r) => s + (r === 'W' ? 3 : r === 'D' ? 1 : 0), 0)
   return pts / form.length
 }
@@ -52,9 +52,11 @@ export function pronoIntensity(pct) {
 // utilisateur : "un peu trop clair, faut redescendre un peu".
 export function pronoGlowShadow(pct) {
   const i = pronoIntensity(pct)
-  return `0 0 3px rgba(159,30,52,${(i * 0.7).toFixed(2)}), `
-    + `0 0 ${Math.round(6 + i * 12)}px rgba(159,30,52,${(i * 0.65).toFixed(2)}), `
-    + `0 0 ${Math.round(14 + i * 20)}px rgba(159,30,52,${(i * 0.35).toFixed(2)})`
+  return (
+    `0 0 3px rgba(159,30,52,${(i * 0.7).toFixed(2)}), ` +
+    `0 0 ${Math.round(6 + i * 12)}px rgba(159,30,52,${(i * 0.65).toFixed(2)}), ` +
+    `0 0 ${Math.round(14 + i * 20)}px rgba(159,30,52,${(i * 0.35).toFixed(2)})`
+  )
 }
 
 // Détermine l'issue favorite (% le plus haut = cote la plus basse) parmi
@@ -112,12 +114,14 @@ function distribute(h, a, draw, floor = 5) {
   const total = h + a + draw || 1
   const vals = { home: (h / total) * 100, away: (a / total) * 100, nul: (draw / total) * 100 }
   const FLOOR = floor
-  const keys  = Object.keys(vals)
+  const keys = Object.keys(vals)
   const below = keys.filter(k => vals[k] < FLOOR)
   if (below.length > 0) {
-    const above   = keys.filter(k => !below.includes(k))
+    const above = keys.filter(k => !below.includes(k))
     const deficit = below.reduce((s, k) => s + (FLOOR - vals[k]), 0)
-    below.forEach(k => { vals[k] = FLOOR })
+    below.forEach(k => {
+      vals[k] = FLOOR
+    })
     const aboveSum = above.reduce((s, k) => s + vals[k], 0)
     above.forEach(k => {
       vals[k] = aboveSum > 0 ? vals[k] - deficit * (vals[k] / aboveSum) : vals[k] - deficit / above.length
@@ -126,7 +130,7 @@ function distribute(h, a, draw, floor = 5) {
 
   let home = Math.round(vals.home)
   let away = Math.round(vals.away)
-  let nul  = 100 - home - away   // absorbe l'arrondi, comme avant
+  let nul = 100 - home - away // absorbe l'arrondi, comme avant
 
   return { home, draw: nul, away }
 }
@@ -205,7 +209,7 @@ function shrinkTowardBase(p, neutralVenue = false) {
 // est à hôte neutre — voir isNeutralVenueComp() dans matchUtils.js.
 function rawFormProno(homeForm, awayForm, opts = {}) {
   const { neutralVenue = false } = opts
-  const h = strength(homeForm) + (neutralVenue ? 0 : 0.4)   // avantage domicile ~+0.4 pt, nul sur terrain neutre
+  const h = strength(homeForm) + (neutralVenue ? 0 : 0.4) // avantage domicile ~+0.4 pt, nul sur terrain neutre
   const a = strength(awayForm)
 
   // Poids du nul — retour utilisateur (match en direct 1-0, l'équipe qui perd
@@ -273,12 +277,12 @@ export function calcProno(homeForm, awayForm, opts = {}) {
 // Retombe automatiquement sur calcProno() (forme récente) si l'une des deux
 // équipes n'a pas assez de matchs joués cette saison pour un calcul fiable.
 
-const MIN_TEAM_SPLITS  = 2   // matchs mini par équipe à domicile ET à l'extérieur
+const MIN_TEAM_SPLITS = 2 // matchs mini par équipe à domicile ET à l'extérieur
 // Exporté : réutilisé par useTeamForm.js pour déclencher le repli saison
 // précédente (source unique du seuil, pas de duplication du chiffre 10).
-export const MIN_LEAGUE_GAMES = 10  // matchs mini dispo pour une moyenne de championnat fiable
-const MAX_GOALS_GRID   = 8   // buts max simulés par équipe (au-delà, probabilité négligeable)
-const H2H_WEIGHT_PER_MATCH = 0.08  // poids d'une confrontation directe dans le mix final
+export const MIN_LEAGUE_GAMES = 10 // matchs mini dispo pour une moyenne de championnat fiable
+const MAX_GOALS_GRID = 8 // buts max simulés par équipe (au-delà, probabilité négligeable)
+const H2H_WEIGHT_PER_MATCH = 0.08 // poids d'une confrontation directe dans le mix final
 // ⚠️ RELEVÉ de 0.3 à 0.4 (demande utilisateur explicite, conscient du compromis :
 // le backtest avec l'ancien plafond montrait déjà que le H2H bouge peu la
 // prédiction — voir commentaire RATIO_SHRINK_K plus bas, "67.7%→68.5%"). Choix
@@ -296,12 +300,14 @@ const H2H_WEIGHT_MAX = 0.4
 function poissonPmf(lambda, k) {
   let fact = 1
   for (let i = 2; i <= k; i++) fact *= i
-  return Math.exp(-lambda) * Math.pow(lambda, k) / fact
+  return (Math.exp(-lambda) * Math.pow(lambda, k)) / fact
 }
 
 // Grille de Poisson (buts dom. × buts ext., indépendants) → fractions 1/N/2.
 function poissonOutcomes(lambdaHome, lambdaAway) {
-  let home = 0, draw = 0, away = 0
+  let home = 0,
+    draw = 0,
+    away = 0
   for (let i = 0; i <= MAX_GOALS_GRID; i++) {
     const pi = poissonPmf(lambdaHome, i)
     for (let j = 0; j <= MAX_GOALS_GRID; j++) {
@@ -311,7 +317,7 @@ function poissonOutcomes(lambdaHome, lambdaAway) {
       else draw += p
     }
   }
-  const total = home + draw + away || 1  // normalise la queue tronquée au-delà de MAX_GOALS_GRID
+  const total = home + draw + away || 1 // normalise la queue tronquée au-delà de MAX_GOALS_GRID
   return { home: home / total, draw: draw / total, away: away / total }
 }
 
@@ -319,20 +325,27 @@ function poissonOutcomes(lambdaHome, lambdaAway) {
 // du championnat, à partir des matchs FINISHED de compMatches.
 function buildGoalModel(compMatches) {
   const per = {}
-  let leagueHomeGoals = 0, leagueAwayGoals = 0, counted = 0
+  let leagueHomeGoals = 0,
+    leagueAwayGoals = 0,
+    counted = 0
 
   ;(compMatches ?? []).forEach(m => {
     if (m.status !== 'FINISHED') return
     const fs = finalScore(m.score)
     if (fs.home == null || fs.away == null) return
-    const hid = m.homeTeam?.id, aid = m.awayTeam?.id
+    const hid = m.homeTeam?.id,
+      aid = m.awayTeam?.id
     if (hid == null || aid == null) return
 
     per[hid] ??= { hFor: 0, hAgainst: 0, hCount: 0, aFor: 0, aAgainst: 0, aCount: 0 }
     per[aid] ??= { hFor: 0, hAgainst: 0, hCount: 0, aFor: 0, aAgainst: 0, aCount: 0 }
 
-    per[hid].hFor += fs.home; per[hid].hAgainst += fs.away; per[hid].hCount++
-    per[aid].aFor += fs.away; per[aid].aAgainst += fs.home; per[aid].aCount++
+    per[hid].hFor += fs.home
+    per[hid].hAgainst += fs.away
+    per[hid].hCount++
+    per[aid].aFor += fs.away
+    per[aid].aAgainst += fs.home
+    per[aid].aCount++
 
     leagueHomeGoals += fs.home
     leagueAwayGoals += fs.away
@@ -388,14 +401,16 @@ function buildGoalModelCached(compMatches) {
 // comptage sur une poignée de matchs (jamais toute la saison).
 const h2hIndexCache = new WeakMap()
 function pairKey(idA, idB) {
-  const a = String(idA), b = String(idB)
+  const a = String(idA),
+    b = String(idB)
   return a < b ? `${a}_${b}` : `${b}_${a}`
 }
 function buildH2HIndex(compMatches) {
   const index = new Map()
   ;(compMatches ?? []).forEach(m => {
     if (m.status !== 'FINISHED') return
-    const hid = m.homeTeam?.id, aid = m.awayTeam?.id
+    const hid = m.homeTeam?.id,
+      aid = m.awayTeam?.id
     if (hid == null || aid == null) return
     const key = pairKey(hid, aid)
     if (!index.has(key)) index.set(key, [])
@@ -413,7 +428,7 @@ function getH2HIndex(compMatches) {
 
 function clampLambda(l) {
   if (!Number.isFinite(l) || l <= 0) return 1
-  return Math.min(5, Math.max(0.15, l))  // évite les extrêmes irréalistes sur petit échantillon
+  return Math.min(5, Math.max(0.15, l)) // évite les extrêmes irréalistes sur petit échantillon
 }
 
 // ⚠️ Shrinkage des ratios attaque/défense vers 1.0 (équipe moyenne du
@@ -466,10 +481,10 @@ function computeLambdas(goalModel, homeId, awayId) {
   if (!home || !away || home.hCount < MIN_TEAM_SPLITS || away.aCount < MIN_TEAM_SPLITS) return null
 
   const { leagueAvgHome, leagueAvgAway } = goalModel
-  const attackHome  = shrinkRatio((home.hFor     / home.hCount) / leagueAvgHome, home.hCount)
-  const defenseHome = shrinkRatio((home.hAgainst / home.hCount) / leagueAvgAway, home.hCount)
-  const attackAway  = shrinkRatio((away.aFor     / away.aCount) / leagueAvgAway, away.aCount)
-  const defenseAway = shrinkRatio((away.aAgainst / away.aCount) / leagueAvgHome, away.aCount)
+  const attackHome = shrinkRatio(home.hFor / home.hCount / leagueAvgHome, home.hCount)
+  const defenseHome = shrinkRatio(home.hAgainst / home.hCount / leagueAvgAway, home.hCount)
+  const attackAway = shrinkRatio(away.aFor / away.aCount / leagueAvgAway, away.aCount)
+  const defenseAway = shrinkRatio(away.aAgainst / away.aCount / leagueAvgHome, away.aCount)
 
   return {
     lambdaHome: clampLambda(attackHome * defenseAway * leagueAvgHome),
@@ -516,7 +531,7 @@ function computeLambdasWithPromotion(goalModel, homeId, awayId, lowerDivMatches)
   const mainAway = goalModel.per[awayId]
   const homeOk = mainHome && mainHome.hCount >= MIN_TEAM_SPLITS
   const awayOk = mainAway && mainAway.aCount >= MIN_TEAM_SPLITS
-  if (homeOk && awayOk) return null   // computeLambdas() aurait déjà réussi seul
+  if (homeOk && awayOk) return null // computeLambdas() aurait déjà réussi seul
 
   if (!lowerDivMatches?.length) return null
   const lowerModel = buildGoalModel(lowerDivMatches)
@@ -526,24 +541,32 @@ function computeLambdasWithPromotion(goalModel, homeId, awayId, lowerDivMatches)
 
   let attackHome, defenseHome
   if (homeOk) {
-    attackHome  = shrinkRatio((mainHome.hFor     / mainHome.hCount) / leagueAvgHome, mainHome.hCount)
-    defenseHome = shrinkRatio((mainHome.hAgainst / mainHome.hCount) / leagueAvgAway, mainHome.hCount)
+    attackHome = shrinkRatio(mainHome.hFor / mainHome.hCount / leagueAvgHome, mainHome.hCount)
+    defenseHome = shrinkRatio(mainHome.hAgainst / mainHome.hCount / leagueAvgAway, mainHome.hCount)
   } else {
     const lower = lowerModel.per[homeId]
     if (!lower || lower.hCount < MIN_TEAM_SPLITS) return null
-    attackHome  = shrinkRatio((lower.hFor     / lower.hCount) / lowerModel.leagueAvgHome, lower.hCount, LOWER_DIV_SHRINK_K)
-    defenseHome = shrinkRatio((lower.hAgainst / lower.hCount) / lowerModel.leagueAvgAway, lower.hCount, LOWER_DIV_SHRINK_K)
+    attackHome = shrinkRatio(lower.hFor / lower.hCount / lowerModel.leagueAvgHome, lower.hCount, LOWER_DIV_SHRINK_K)
+    defenseHome = shrinkRatio(
+      lower.hAgainst / lower.hCount / lowerModel.leagueAvgAway,
+      lower.hCount,
+      LOWER_DIV_SHRINK_K,
+    )
   }
 
   let attackAway, defenseAway
   if (awayOk) {
-    attackAway  = shrinkRatio((mainAway.aFor     / mainAway.aCount) / leagueAvgAway, mainAway.aCount)
-    defenseAway = shrinkRatio((mainAway.aAgainst / mainAway.aCount) / leagueAvgHome, mainAway.aCount)
+    attackAway = shrinkRatio(mainAway.aFor / mainAway.aCount / leagueAvgAway, mainAway.aCount)
+    defenseAway = shrinkRatio(mainAway.aAgainst / mainAway.aCount / leagueAvgHome, mainAway.aCount)
   } else {
     const lower = lowerModel.per[awayId]
     if (!lower || lower.aCount < MIN_TEAM_SPLITS) return null
-    attackAway  = shrinkRatio((lower.aFor     / lower.aCount) / lowerModel.leagueAvgAway, lower.aCount, LOWER_DIV_SHRINK_K)
-    defenseAway = shrinkRatio((lower.aAgainst / lower.aCount) / lowerModel.leagueAvgHome, lower.aCount, LOWER_DIV_SHRINK_K)
+    attackAway = shrinkRatio(lower.aFor / lower.aCount / lowerModel.leagueAvgAway, lower.aCount, LOWER_DIV_SHRINK_K)
+    defenseAway = shrinkRatio(
+      lower.aAgainst / lower.aCount / lowerModel.leagueAvgHome,
+      lower.aCount,
+      LOWER_DIV_SHRINK_K,
+    )
   }
 
   return {
@@ -584,8 +607,10 @@ export function getGoalExpectancy(homeId, awayId, compMatches, opts = {}) {
   if (homeId == null || awayId == null) return null
   const goalModel = buildGoalModelCached(compMatches)
   if (!goalModel) return null
-  return computeLambdas(goalModel, homeId, awayId)
-    ?? computeLambdasWithPromotion(goalModel, homeId, awayId, opts.lowerDivMatches)
+  return (
+    computeLambdas(goalModel, homeId, awayId) ??
+    computeLambdasWithPromotion(goalModel, homeId, awayId, opts.lowerDivMatches)
+  )
 }
 
 // P(BTTS=Oui) à partir des λ — buts des 2 équipes toujours modélisés comme
@@ -611,9 +636,15 @@ export function bttsProbability(lambdaHome, lambdaAway) {
 // match "normal" (0 à 2 buts par équipe). Retourne un % par score (0-100),
 // même échelle que pronoToOdds().
 const SCORE_EXACT_GRID = [
-  [1, 0], [0, 0], [0, 1],
-  [2, 0], [1, 1], [0, 2],
-  [2, 1], [2, 2], [1, 2],
+  [1, 0],
+  [0, 0],
+  [0, 1],
+  [2, 0],
+  [1, 1],
+  [0, 2],
+  [2, 1],
+  [2, 2],
+  [1, 2],
 ]
 export function scoreExactProbabilities(lambdaHome, lambdaAway) {
   if (!Number.isFinite(lambdaHome) || !Number.isFinite(lambdaAway)) return null
@@ -632,7 +663,9 @@ export function scoreExactProbabilities(lambdaHome, lambdaAway) {
 // regroupée différemment (par écart plutôt que par issue 1N2).
 export function goalMarginProbabilities(lambdaHome, lambdaAway, maxGoals = MAX_GOALS_GRID) {
   if (!Number.isFinite(lambdaHome) || !Number.isFinite(lambdaAway)) return null
-  let close = 0, homeBig = 0, awayBig = 0
+  let close = 0,
+    homeBig = 0,
+    awayBig = 0
   for (let i = 0; i <= maxGoals; i++) {
     const pi = poissonPmf(lambdaHome, i)
     for (let j = 0; j <= maxGoals; j++) {
@@ -643,7 +676,7 @@ export function goalMarginProbabilities(lambdaHome, lambdaAway, maxGoals = MAX_G
       else awayBig += p
     }
   }
-  const total = close + homeBig + awayBig || 1  // normalise la queue tronquée au-delà de maxGoals
+  const total = close + homeBig + awayBig || 1 // normalise la queue tronquée au-delà de maxGoals
   return { close: (close / total) * 100, homeBig: (homeBig / total) * 100, awayBig: (awayBig / total) * 100 }
 }
 
@@ -681,7 +714,7 @@ export function scorerOddsPct(scorer, allScorers) {
   if (!scorer || !(scorer.goals >= 0) || !(scorer.playedMatches > 0)) return null
   const valid = (allScorers ?? []).filter(s => s.playedMatches > 0 && s.goals != null)
   if (!valid.length) return null
-  const totalGoals   = valid.reduce((s, x) => s + x.goals, 0)
+  const totalGoals = valid.reduce((s, x) => s + x.goals, 0)
   const totalMatches = valid.reduce((s, x) => s + x.playedMatches, 0)
   if (totalMatches <= 0) return null
   const leagueAvgRate = totalGoals / totalMatches
@@ -703,7 +736,10 @@ function directMeetings(compMatches, homeId, awayId) {
   // strictement identique à l'ancien balayage complet, juste beaucoup moins
   // de travail répété pour l'obtenir.
   const relevant = getH2HIndex(compMatches).get(pairKey(homeId, awayId)) ?? []
-  let hWins = 0, aWins = 0, draws = 0, count = 0
+  let hWins = 0,
+    aWins = 0,
+    draws = 0,
+    count = 0
   relevant.forEach(m => {
     const outcome = outcomeForTeam(m, homeId)
     if (!outcome) return
@@ -802,8 +838,8 @@ function calcPronoAdvancedBase(homeId, awayId, compMatches, homeForm, awayForm, 
   // opts.lowerDivMatches absent pour tout appelant existant (Pronos.jsx,
   // etc.) → computeLambdasWithPromotion renvoie toujours null (pas de
   // lowerDivMatches) et ce chemin ne change RIEN à leur comportement.
-  const lambdas = computeLambdas(goalModel, homeId, awayId)
-    ?? computeLambdasWithPromotion(goalModel, homeId, awayId, lowerDivMatches)
+  const lambdas =
+    computeLambdas(goalModel, homeId, awayId) ?? computeLambdasWithPromotion(goalModel, homeId, awayId, lowerDivMatches)
   if (!lambdas) return fallback()
 
   const poisson = poissonOutcomes(lambdas.lambdaHome, lambdas.lambdaAway)
@@ -812,7 +848,9 @@ function calcPronoAdvancedBase(homeId, awayId, compMatches, homeForm, awayForm, 
   // ne passe pas fullH2H, ex. Pronos.jsx/Accueil).
   const h2h = directMeetings(fullH2H?.length ? fullH2H : compMatches, homeId, awayId)
 
-  let home = poisson.home, draw = poisson.draw, away = poisson.away
+  let home = poisson.home,
+    draw = poisson.draw,
+    away = poisson.away
   if (h2h.count > 0) {
     const w = Math.min(H2H_WEIGHT_MAX, h2h.count * H2H_WEIGHT_PER_MATCH)
     const h2hHome = h2h.hWins / h2h.count
@@ -840,16 +878,16 @@ function calcPronoAdvancedBase(homeId, awayId, compMatches, homeForm, awayForm, 
 // une string formatée ("45+2'") ou un des labels spéciaux documentés ici.
 // On en extrait une minute approximative utilisable pour calcLiveProno.
 function parseMinuteValue(minute) {
-  if (minute == null)        return 0
+  if (minute == null) return 0
   if (typeof minute === 'number') return minute
-  if (minute === 'Débute')   return 0
-  if (minute === 'Retardé')  return 0    // coup d'envoi retardé (06/12) : pas commencé
-  if (minute === 'MT')       return 45
-  if (minute === 'Pause')    return 90   // pause avant prolongations
+  if (minute === 'Débute') return 0
+  if (minute === 'Retardé') return 0 // coup d'envoi retardé (06/12) : pas commencé
+  if (minute === 'MT') return 45
+  if (minute === 'Pause') return 90 // pause avant prolongations
   if (minute === 'Prolongation') return 105
-  if (minute === 'TAB')      return 120
+  if (minute === 'TAB') return 120
   const m = /^(\d+)/.exec(minute)
-  return m ? parseInt(m[1], 10) : 45     // fallback neutre si format inconnu
+  return m ? parseInt(m[1], 10) : 45 // fallback neutre si format inconnu
 }
 
 // ── Temps additionnel en fin de match ("90+X'"/"120+X'") ───────────────────
@@ -901,7 +939,9 @@ function endOfMatchStoppage(minute) {
 // l'échelle du temps restant par l'appelant) — même grille Poisson que
 // poissonOutcomes(), décalée de `diff` plutôt que comparée à 0.
 function poissonOutcomesFromDiff(lambdaHome, lambdaAway, diff) {
-  let home = 0, draw = 0, away = 0
+  let home = 0,
+    draw = 0,
+    away = 0
   for (let i = 0; i <= MAX_GOALS_GRID; i++) {
     const pi = poissonPmf(lambdaHome, i)
     for (let j = 0; j <= MAX_GOALS_GRID; j++) {
@@ -941,7 +981,8 @@ export function fitLambdasToPreMatch(pre) {
   const targetDraw = pre.draw / 100
 
   function splitForTotal(total) {
-    let lo = 0.05, hi = total - 0.05
+    let lo = 0.05,
+      hi = total - 0.05
     for (let i = 0; i < 22; i++) {
       const mid = (lo + hi) / 2
       const out = poissonOutcomes(mid, total - mid)
@@ -954,7 +995,8 @@ export function fitLambdasToPreMatch(pre) {
     return { lambdaHome, lambdaAway: total - lambdaHome }
   }
 
-  let loT = FIT_TOTAL_GOALS_MIN, hiT = FIT_TOTAL_GOALS_MAX
+  let loT = FIT_TOTAL_GOALS_MIN,
+    hiT = FIT_TOTAL_GOALS_MAX
   let best = splitForTotal((loT + hiT) / 2)
   for (let i = 0; i < 16; i++) {
     const midT = (loT + hiT) / 2
@@ -1004,7 +1046,7 @@ export function fitLambdasToPreMatch(pre) {
 // jamais sous 2%, laissant toujours au moins 1% de marge pour l'enforcement.
 function liveFloorFor(rawFavoritePct) {
   if (rawFavoritePct <= 80) return 5
-  const t = Math.min(1, (rawFavoritePct - 80) / 20)  // 0 à 80%, 1 à 100%
+  const t = Math.min(1, (rawFavoritePct - 80) / 20) // 0 à 80%, 1 à 100%
   return Math.max(2, 5 - t * 3)
 }
 
@@ -1030,11 +1072,20 @@ function liveFloorFor(rawFavoritePct) {
  */
 export function calcLiveProno(homeForm, awayForm, homeGoals, awayGoals, minute, opts = {}) {
   const {
-    homeId, awayId, compMatches, fullH2H, neutralVenue, lowerDivMatches,
-    homeRedCards = 0, awayRedCards = 0,
-    homePoss = null, awayPoss = null,
-    homeShotsOnTarget = null, awayShotsOnTarget = null,
-    homeCorners = null, awayCorners = null,
+    homeId,
+    awayId,
+    compMatches,
+    fullH2H,
+    neutralVenue,
+    lowerDivMatches,
+    homeRedCards = 0,
+    awayRedCards = 0,
+    homePoss = null,
+    awayPoss = null,
+    homeShotsOnTarget = null,
+    awayShotsOnTarget = null,
+    homeCorners = null,
+    awayCorners = null,
     marketPre = null,
     elo = null,
   } = opts
@@ -1060,9 +1111,16 @@ export function calcLiveProno(homeForm, awayForm, homeGoals, awayGoals, minute, 
   // servir de repli même quand compMatches est vide (tout début de saison).
   // Comportement strictement inchangé pour tout appelant qui ne passe pas
   // fullH2H (retombe exactement sur calcProno comme avant).
-  const pre = marketPre ?? ((homeId != null && awayId != null)
-    ? calcPronoAdvanced(homeId, awayId, compMatches, homeForm, awayForm, { fullH2H, neutralVenue, lowerDivMatches, elo })
-    : calcProno(homeForm, awayForm, { neutralVenue }))
+  const pre =
+    marketPre ??
+    (homeId != null && awayId != null
+      ? calcPronoAdvanced(homeId, awayId, compMatches, homeForm, awayForm, {
+          fullH2H,
+          neutralVenue,
+          lowerDivMatches,
+          elo,
+        })
+      : calcProno(homeForm, awayForm, { neutralVenue }))
   const diff = (homeGoals ?? 0) - (awayGoals ?? 0)
 
   // STOPPAGE_BUFFER ajouté à totalDuration EN PERMANENCE (pas seulement une
@@ -1070,11 +1128,11 @@ export function calcLiveProno(homeForm, awayForm, homeGoals, awayGoals, minute, 
   // sans palier au moment précis où l'affichage bascule sur le temps
   // additionnel (un palier réintroduirait exactement le type de saut brutal
   // que ce correctif vise à éliminer — voir endOfMatchStoppage()).
-  const stoppage       = endOfMatchStoppage(minute)
-  const min            = stoppage ? stoppage.base + Math.min(stoppage.extra, STOPPAGE_BUFFER) : parseMinuteValue(minute)
-  const isExtraTime    = stoppage ? stoppage.base === 120 : min > 90
-  const totalDuration  = (isExtraTime ? 120 : 90) + STOPPAGE_BUFFER
-  const remaining      = Math.min(1, Math.max(0, (totalDuration - min) / totalDuration))
+  const stoppage = endOfMatchStoppage(minute)
+  const min = stoppage ? stoppage.base + Math.min(stoppage.extra, STOPPAGE_BUFFER) : parseMinuteValue(minute)
+  const isExtraTime = stoppage ? stoppage.base === 120 : min > 90
+  const totalDuration = (isExtraTime ? 120 : 90) + STOPPAGE_BUFFER
+  const remaining = Math.min(1, Math.max(0, (totalDuration - min) / totalDuration))
 
   // Coup d'envoi exact (0-0, minute 0) : rien à projeter, le direct EST le
   // pré-match — évite aussi toute imprécision numérique de la projection
@@ -1087,9 +1145,10 @@ export function calcLiveProno(homeForm, awayForm, homeGoals, awayGoals, minute, 
   // dessus de poissonOutcomesFromDiff/fitLambdasToPreMatch. λ RÉELS (mesurés
   // sur la saison) quand dispo, sinon la MÊME info que `pre` juste
   // reformulée en taux de buts.
-  const goalModel = (homeId != null && awayId != null) ? buildGoalModel(compMatches) : null
+  const goalModel = homeId != null && awayId != null ? buildGoalModel(compMatches) : null
   const measuredLambdas = goalModel
-    ? (computeLambdas(goalModel, homeId, awayId) ?? computeLambdasWithPromotion(goalModel, homeId, awayId, lowerDivMatches))
+    ? (computeLambdas(goalModel, homeId, awayId) ??
+      computeLambdasWithPromotion(goalModel, homeId, awayId, lowerDivMatches))
     : null
   // 19/11 (constat utilisateur : « au coup d'envoi, la cote saute d'un coup au lieu de partir de
   // celle d'avant-match ») : quand on connaît la cote AFFICHÉE avant le match (`marketPre`), les
@@ -1097,7 +1156,8 @@ export function calcLiveProno(homeForm, awayForm, homeGoals, awayGoals, minute, 
   // sinon les intensités « mesurées » du championnat donnaient, dès la 1re minute, un autre point
   // de départ que la cote vue juste avant. Ensuite seuls le score, la minute et les faits du match
   // la font bouger, en continu.
-  const { lambdaHome: rawLambdaHome, lambdaAway: rawLambdaAway } = (marketPre ? null : measuredLambdas) ?? fitLambdasToPreMatch(pre)
+  const { lambdaHome: rawLambdaHome, lambdaAway: rawLambdaAway } =
+    (marketPre ? null : measuredLambdas) ?? fitLambdasToPreMatch(pre)
 
   // ── Correctif surconfiance EN DIRECT (retour utilisateur : "pour l'équipe
   // favorite à la base... je trouve qu'on est un peu trop sévère sur les
@@ -1139,7 +1199,7 @@ export function calcLiveProno(homeForm, awayForm, homeGoals, awayGoals, minute, 
   // buts déjà acquis (diff != 0) — pas le cas où rien n'a encore bougé.
   // Désactivé à 0-0 : l'effet Poisson du temps restant suffit déjà, seul, à
   // faire naturellement remonter le nul au fil du match.
-  const shrinkFactor   = diff === 0 ? 0 : LIVE_LAMBDA_SHRINK
+  const shrinkFactor = diff === 0 ? 0 : LIVE_LAMBDA_SHRINK
   const baseLambdaHome = rawLambdaHome * (1 - shrinkFactor) + lambdaAvg * shrinkFactor
   const baseLambdaAway = rawLambdaAway * (1 - shrinkFactor) + lambdaAvg * shrinkFactor
 
@@ -1175,10 +1235,10 @@ export function calcLiveProno(homeForm, awayForm, homeGoals, awayGoals, minute, 
   // 23/11 (constat utilisateur : 1-1 à la 20e donnait le favori PLUS favori qu'avant le match) :
   // rythme observé pris en compte à partir de 30 min seulement, et borné à ×1,6.
   const MIN_PACE_MINUTES = 30
-  const PACE_SHRINK_K = 45  // minutes pour arriver à 50% de confiance dans le rythme observé
-  const MAX_PACE_FACTOR = 1.6  // borné : un coup de chaud dans le match ne doit pas non plus devenir délirant
-  const totalGoalsSoFar   = (homeGoals ?? 0) + (awayGoals ?? 0)
-  const baselinePace      = baseLambdaHome + baseLambdaAway
+  const PACE_SHRINK_K = 45 // minutes pour arriver à 50% de confiance dans le rythme observé
+  const MAX_PACE_FACTOR = 1.6 // borné : un coup de chaud dans le match ne doit pas non plus devenir délirant
+  const totalGoalsSoFar = (homeGoals ?? 0) + (awayGoals ?? 0)
+  const baselinePace = baseLambdaHome + baseLambdaAway
   let paceFactor = 1
   if (min >= MIN_PACE_MINUTES && totalGoalsSoFar > 0 && baselinePace > 0) {
     const observedFullMatchPace = (totalGoalsSoFar / min) * totalDuration
@@ -1194,14 +1254,20 @@ export function calcLiveProno(homeForm, awayForm, homeGoals, awayGoals, minute, 
   // plus qu'elle est plus forte que l'adversaire (une grosse équipe a les moyens de revenir, une petite
   // beaucoup moins). Son rythme de buts est augmenté jusqu'à +28 % selon l'écart de niveau
   // d'avant-match ; l'adversaire, qui recule, marque un peu plus en contre (+5 %).
-  const CHASE_MAX = 0.20  // 23/11 : 0,30 → 0,20 (grosse équipe menée tôt : ~2,1 au lieu de 1,92, plus proche des bookmakers)
+  const CHASE_MAX = 0.2 // 23/11 : 0,30 → 0,20 (grosse équipe menée tôt : ~2,1 au lieu de 1,92, plus proche des bookmakers)
   if (diff !== 0) {
     const trailingIsHome = diff < 0
     const lt = trailingIsHome ? baseLambdaHome : baseLambdaAway
     const ll = trailingIsHome ? baseLambdaAway : baseLambdaHome
-    const gap = ll > 0 ? Math.max(0, Math.min(1, (lt / ll - 1) / 2)) : 0   // 0 = niveau égal, 1 = 3× plus fort
+    const gap = ll > 0 ? Math.max(0, Math.min(1, (lt / ll - 1) / 2)) : 0 // 0 = niveau égal, 1 = 3× plus fort
     const boost = 1 + 0.08 + CHASE_MAX * gap
-    if (trailingIsHome) { lambdaHome *= boost; lambdaAway *= 1.05 } else { lambdaAway *= boost; lambdaHome *= 1.05 }
+    if (trailingIsHome) {
+      lambdaHome *= boost
+      lambdaAway *= 1.05
+    } else {
+      lambdaAway *= boost
+      lambdaHome *= 1.05
+    }
   }
 
   // ── Lissage de la bascule en fin de match (retour utilisateur, 10/09 :
@@ -1256,8 +1322,8 @@ export function calcLiveProno(homeForm, awayForm, homeGoals, awayGoals, minute, 
   // appliqués ici en ajustement direct sur le résultat de la projection,
   // logique de pondération inchangée (déjà éprouvée, testée ci-dessous).
   let swing = 0
-  const redDiff = (awayRedCards ?? 0) - (homeRedCards ?? 0)   // >0 = domicile en supériorité numérique
-  swing += Math.max(-2, Math.min(2, redDiff)) * 14            // jusqu'à ±28 pts pour 2 cartons d'écart
+  const redDiff = (awayRedCards ?? 0) - (homeRedCards ?? 0) // >0 = domicile en supériorité numérique
+  swing += Math.max(-2, Math.min(2, redDiff)) * 14 // jusqu'à ±28 pts pour 2 cartons d'écart
   // Possession / tirs cadrés / corners : poids qui monte PROGRESSIVEMENT sur les 30 premières
   // minutes (19/11) — à la 2e minute, « 70 % de possession » ne veut rien dire et faisait sauter la
   // cote dès le coup d'envoi. Les cartons rouges (ci-dessus) comptent tout de suite.
@@ -1343,12 +1409,12 @@ export function calcLiveProno(homeForm, awayForm, homeGoals, awayGoals, minute, 
   // (moins probable) que celle du nul, jamais identique.
   if (diff <= -2 && result.home >= result.draw) {
     const target = Math.max(1, result.draw - 1)
-    const shift  = result.home - target
+    const shift = result.home - target
     result.home = target
     result.away += shift
   } else if (diff >= 2 && result.away >= result.draw) {
     const target = Math.max(1, result.draw - 1)
-    const shift  = result.away - target
+    const shift = result.away - target
     result.away = target
     result.home += shift
   }

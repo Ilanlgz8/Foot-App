@@ -53,19 +53,23 @@ try {
 
 const API_KEY = process.env.FOOTBALL_DATA_API_KEY || process.env.API_KEY
 if (!API_KEY) {
-  console.error('Clé API manquante — export FOOTBALL_DATA_API_KEY=... (ou API_KEY, voir .env.local) avant de lancer ce script.')
+  console.error(
+    'Clé API manquante — export FOOTBALL_DATA_API_KEY=... (ou API_KEY, voir .env.local) avant de lancer ce script.',
+  )
   process.exit(1)
 }
 
 const compCode = process.argv[2] || 'PL'
-const season   = process.argv[3] || String(new Date().getFullYear() - 1)
+const season = process.argv[3] || String(new Date().getFullYear() - 1)
 
 // ── Fetch ────────────────────────────────────────────────────────────────
 async function fetchSeason(code, yr) {
   const url = `https://api.football-data.org/v4/competitions/${code}/matches?season=${yr}`
   const res = await fetch(url, { headers: { 'X-Auth-Token': API_KEY } })
   if (!res.ok) {
-    throw new Error(`football-data.org a répondu ${res.status} — vérifie le code compétition/saison ou le quota de la clé.`)
+    throw new Error(
+      `football-data.org a répondu ${res.status} — vérifie le code compétition/saison ou le quota de la clé.`,
+    )
   }
   const json = await res.json()
   return json.matches ?? []
@@ -77,8 +81,12 @@ async function fetchSeason(code, yr) {
 // n'aurait jamais eues au moment réel du match (biais de anticipation).
 function recentForm(teamId, priorMatches, beforeDate) {
   return priorMatches
-    .filter(m => m.status === 'FINISHED' && new Date(m.utcDate) < beforeDate
-      && (m.homeTeam?.id === teamId || m.awayTeam?.id === teamId))
+    .filter(
+      m =>
+        m.status === 'FINISHED' &&
+        new Date(m.utcDate) < beforeDate &&
+        (m.homeTeam?.id === teamId || m.awayTeam?.id === teamId),
+    )
     .sort((a, b) => new Date(b.utcDate) - new Date(a.utcDate))
     .slice(0, 5)
     .map(m => outcomeForTeam(m, teamId))
@@ -98,14 +106,12 @@ function actualOutcome(match) {
 async function run() {
   console.log(`Récupération de ${compCode} saison ${season}...`)
   const all = await fetchSeason(compCode, season)
-  const finished = all
-    .filter(m => m.status === 'FINISHED')
-    .sort((a, b) => new Date(a.utcDate) - new Date(b.utcDate))
+  const finished = all.filter(m => m.status === 'FINISHED').sort((a, b) => new Date(a.utcDate) - new Date(b.utcDate))
 
   console.log(`${finished.length} matchs terminés trouvés.\n`)
 
   let brierSum = 0
-  let nScored  = 0
+  let nScored = 0
   let correctFavorite = 0
   // Calibration : 10 tranches de probabilité (0-10%, 10-20%, ... 90-100%)
   // — une par issue (domicile/nul/extérieur). Jusqu'ici on ne vérifiait QUE
@@ -159,12 +165,12 @@ async function run() {
 
     if (pred.away >= 50 && pred._debug?.path === 'poisson') {
       awayHighDebug.push({
-        finalAway:   pred.away,
+        finalAway: pred.away,
         poissonAway: pred._debug.poisson.away,
         afterH2HAway: pred._debug.afterH2H.away,
-        h2hCount:    pred._debug.h2hCount,
-        hCount:      pred._debug.homeAwaySplits.hCount,
-        aCount:      pred._debug.homeAwaySplits.aCount,
+        h2hCount: pred._debug.h2hCount,
+        hCount: pred._debug.homeAwaySplits.hCount,
+        aCount: pred._debug.homeAwaySplits.aCount,
         actual,
       })
     }
@@ -175,32 +181,36 @@ async function run() {
     brierSum += (p.home - a.home) ** 2 + (p.draw - a.draw) ** 2 + (p.away - a.away) ** 2
     nScored++
 
-    const favorite = pred.home >= pred.draw && pred.home >= pred.away ? 'home'
-      : pred.away >= pred.draw ? 'away' : 'draw'
+    const favorite =
+      pred.home >= pred.draw && pred.home >= pred.away ? 'home' : pred.away >= pred.draw ? 'away' : 'draw'
     if (favorite === actual) correctFavorite++
 
     const homeIdx = Math.min(9, Math.floor(pred.home / 10))
     bucketsHome[homeIdx].predictedSum += pred.home
-    bucketsHome[homeIdx].actualWins   += actual === 'home' ? 1 : 0
+    bucketsHome[homeIdx].actualWins += actual === 'home' ? 1 : 0
     bucketsHome[homeIdx].n++
 
     const drawIdx = Math.min(9, Math.floor(pred.draw / 10))
     bucketsDraw[drawIdx].predictedSum += pred.draw
-    bucketsDraw[drawIdx].actualWins   += actual === 'draw' ? 1 : 0
+    bucketsDraw[drawIdx].actualWins += actual === 'draw' ? 1 : 0
     bucketsDraw[drawIdx].n++
 
     const awayIdx = Math.min(9, Math.floor(pred.away / 10))
     bucketsAway[awayIdx].predictedSum += pred.away
-    bucketsAway[awayIdx].actualWins   += actual === 'away' ? 1 : 0
+    bucketsAway[awayIdx].actualWins += actual === 'away' ? 1 : 0
     bucketsAway[awayIdx].n++
   }
 
   if (nScored === 0) {
-    console.log('Pas assez de matchs avec historique suffisant pour évaluer — essaie une saison/compétition avec plus de données.')
+    console.log(
+      'Pas assez de matchs avec historique suffisant pour évaluer — essaie une saison/compétition avec plus de données.',
+    )
     return
   }
 
-  console.log(`── Résultat sur ${nScored} matchs évalués (${fellBackToBase} ont dû retomber sur le modèle de base, pas assez de données saison) ──\n`)
+  console.log(
+    `── Résultat sur ${nScored} matchs évalués (${fellBackToBase} ont dû retomber sur le modèle de base, pas assez de données saison) ──\n`,
+  )
   console.log(`Brier score (multi-classe) : ${(brierSum / nScored).toFixed(4)}`)
   console.log(`  Repères : 0 = parfait, 0.667 = un modèle "33/33/33 toujours" (aucune info), plus bas = mieux.\n`)
   console.log(`Favori du modèle a gagné : ${((correctFavorite / nScored) * 100).toFixed(1)}% des matchs\n`)
@@ -214,15 +224,15 @@ async function run() {
       const realPct = (b.actualWins / b.n) * 100
       const gap = realPct - predAvg
       console.log(
-        `${String(i * 10).padStart(3)}-${String(i * 10 + 10).padEnd(3)}%  ${String(b.n).padStart(3)}   `
-        + `${predAvg.toFixed(1).padStart(6)}%          ${realPct.toFixed(1).padStart(6)}%        `
-        + `${gap >= 0 ? '+' : ''}${gap.toFixed(1)}`
+        `${String(i * 10).padStart(3)}-${String(i * 10 + 10).padEnd(3)}%  ${String(b.n).padStart(3)}   ` +
+          `${predAvg.toFixed(1).padStart(6)}%          ${realPct.toFixed(1).padStart(6)}%        ` +
+          `${gap >= 0 ? '+' : ''}${gap.toFixed(1)}`,
       )
     })
   }
 
   printCalibration('domicile gagne', bucketsHome)
-  printCalibration('nul',            bucketsDraw)
+  printCalibration('nul', bucketsDraw)
   printCalibration('extérieur gagne', bucketsAway)
 
   console.log('\nSi "% réel observé" colle bien à "% prédit moyen" tranche par tranche, le modèle est bien calibré.')
@@ -233,16 +243,25 @@ async function run() {
     const n = awayHighDebug.length
     const avg = key => awayHighDebug.reduce((s, d) => s + d[key], 0) / n
     const actualAwayPct = (awayHighDebug.filter(d => d.actual === 'away').length / n) * 100
-    console.log(`\n── Diagnostic : matchs où le Poisson brut (buts marqués/encaissés, AVANT H2H et AVANT shrink) prédit déjà 50%+ extérieur (n=${n}) ──`)
+    console.log(
+      `\n── Diagnostic : matchs où le Poisson brut (buts marqués/encaissés, AVANT H2H et AVANT shrink) prédit déjà 50%+ extérieur (n=${n}) ──`,
+    )
     console.log(`Poisson brut (extérieur)      : ${avg('poissonAway').toFixed(1)}%`)
     console.log(`Après mélange H2H             : ${avg('afterH2HAway').toFixed(1)}%`)
     console.log(`Final (après shrink affiché)  : ${avg('finalAway').toFixed(1)}%`)
     console.log(`Réel observé                  : ${actualAwayPct.toFixed(1)}%`)
     console.log(`Échantillon moyen équipe domicile (matchs domicile dispo) : ${avg('hCount').toFixed(1)}`)
     console.log(`Échantillon moyen équipe extérieur (matchs extérieur dispo) : ${avg('aCount').toFixed(1)}`)
-    console.log('\nSi "Poisson brut" est déjà proche de "Final", le biais vient du modèle buts marqués/encaissés lui-même (pas du H2H).')
-    console.log('Si les échantillons domicile/extérieur sont petits (proches de MIN_TEAM_SPLITS=2), ça pointe vers des estimations bruitées par manque de matchs.')
+    console.log(
+      '\nSi "Poisson brut" est déjà proche de "Final", le biais vient du modèle buts marqués/encaissés lui-même (pas du H2H).',
+    )
+    console.log(
+      'Si les échantillons domicile/extérieur sont petits (proches de MIN_TEAM_SPLITS=2), ça pointe vers des estimations bruitées par manque de matchs.',
+    )
   }
 }
 
-run().catch(e => { console.error('Erreur :', e.message); process.exit(1) })
+run().catch(e => {
+  console.error('Erreur :', e.message)
+  process.exit(1)
+})

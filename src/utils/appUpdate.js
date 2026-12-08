@@ -98,28 +98,40 @@ function readAttempts() {
   try {
     const raw = JSON.parse(localStorage.getItem(ATTEMPTS_KEY) ?? 'null')
     if (raw && typeof raw.n === 'number' && typeof raw.t === 'number') return raw
-  } catch { /* illisible */ }
+  } catch {
+    /* illisible */
+  }
   return { n: 0, t: 0 }
 }
 
 function writeAttempts(n) {
-  try { localStorage.setItem(ATTEMPTS_KEY, JSON.stringify({ n, t: Date.now() })) } catch {}
+  try {
+    localStorage.setItem(ATTEMPTS_KEY, JSON.stringify({ n, t: Date.now() }))
+  } catch {}
 }
 
 function clearAttempts() {
-  try { localStorage.removeItem(ATTEMPTS_KEY) } catch {}
-  try { sessionStorage.removeItem(FLAG) } catch {}
+  try {
+    localStorage.removeItem(ATTEMPTS_KEY)
+  } catch {}
+  try {
+    sessionStorage.removeItem(FLAG)
+  } catch {}
 }
 
 async function purgeAndReload() {
   try {
-    const regs = await navigator.serviceWorker?.getRegistrations?.() ?? []
+    const regs = (await navigator.serviceWorker?.getRegistrations?.()) ?? []
     await Promise.all(regs.map(r => r.unregister()))
-  } catch { /* rien à faire de plus */ }
+  } catch {
+    /* rien à faire de plus */
+  }
   try {
-    const keys = await caches?.keys?.() ?? []
+    const keys = (await caches?.keys?.()) ?? []
     await Promise.all(keys.map(k => caches.delete(k)))
-  } catch { /* idem */ }
+  } catch {
+    /* idem */
+  }
   markReload('mise à jour forcée (caches vidés)')
   window.location.reload()
 }
@@ -134,7 +146,7 @@ export async function checkAppVersion() {
   lastCheck = now
 
   const running = assetsFromDocument()
-  if (running.length === 0) return   // serveur de dev : aucun asset haché
+  if (running.length === 0) return // serveur de dev : aucun asset haché
 
   let deployed
   try {
@@ -142,15 +154,17 @@ export async function checkAppVersion() {
     // service worker (Workbox ne fait correspondre que les URLs qu'il connaît) :
     // sans lui, on comparerait le bundle courant… à la copie périmée que le SW
     // garde justement en cache, et on ne verrait jamais la différence.
-    const res  = await fetch(`/index.html?v=${now}`, { cache: 'no-store' })
+    const res = await fetch(`/index.html?v=${now}`, { cache: 'no-store' })
     if (!res.ok) return
     deployed = assetsFromHtml(await res.text())
   } catch {
-    return   // hors ligne : surtout ne rien casser
+    return // hors ligne : surtout ne rien casser
   }
 
   let alreadyReloaded = false
-  try { alreadyReloaded = sessionStorage.getItem(FLAG) === '1' } catch {}
+  try {
+    alreadyReloaded = sessionStorage.getItem(FLAG) === '1'
+  } catch {}
 
   const action = decideUpdateAction(running, deployed, alreadyReloaded)
 
@@ -166,12 +180,14 @@ export async function checkAppVersion() {
   const attempts = readAttempts()
   const enSommeil = attempts.n >= MAX_ATTEMPTS && Date.now() - attempts.t < COOLDOWN_MS
   if (enSommeil) return
-  if (attempts.n >= MAX_ATTEMPTS) clearAttempts()   // sommeil terminé, on peut réessayer
+  if (attempts.n >= MAX_ATTEMPTS) clearAttempts() // sommeil terminé, on peut réessayer
 
   writeAttempts(readAttempts().n + 1)
 
   if (action === 'reload') {
-    try { sessionStorage.setItem(FLAG, '1') } catch {}
+    try {
+      sessionStorage.setItem(FLAG, '1')
+    } catch {}
     markReload('nouvelle version détectée')
     window.location.reload()
   } else {

@@ -21,7 +21,7 @@ import { useState, useEffect } from 'react'
 // redescend jamais) : dès que les requêtes recommencent à passer, le signal
 // disparaît tout seul en quelques secondes.
 const WINDOW_MS = 30_000
-const THRESHOLD = 2  // 2 échecs réseau en 30s → signal réseau faible
+const THRESHOLD = 2 // 2 échecs réseau en 30s → signal réseau faible
 
 let recentFailures = []
 const listeners = new Set()
@@ -52,7 +52,10 @@ export function useWeakNetwork() {
     // doit pouvoir repasser à false toute seule une fois les 30s écoulées,
     // pas seulement se déclencher sur un nouvel événement.
     const id = setInterval(check, 5_000)
-    return () => { listeners.delete(check); clearInterval(id) }
+    return () => {
+      listeners.delete(check)
+      clearInterval(id)
+    }
   }, [])
 
   return weak

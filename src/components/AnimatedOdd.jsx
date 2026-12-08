@@ -30,11 +30,18 @@ export function AnimatedOdd({ value }) {
       <span className="oddAnim__num" aria-hidden="true">
         {chars.map((ch, i) => {
           const key = `c${chars.length - i}` // clé depuis la droite : les colonnes restent stables
-          if (!/\d/.test(ch)) return <span key={key} className="oddAnim__sep">{ch}</span>
+          if (!/\d/.test(ch))
+            return (
+              <span key={key} className="oddAnim__sep">
+                {ch}
+              </span>
+            )
           return (
             <span key={key} className="oddAnim__col">
               <span className="oddAnim__strip" style={{ transform: `translateY(${-Number(ch)}em)` }}>
-                {DIGITS.map(d => <span key={d}>{d}</span>)}
+                {DIGITS.map(d => (
+                  <span key={d}>{d}</span>
+                ))}
               </span>
             </span>
           )

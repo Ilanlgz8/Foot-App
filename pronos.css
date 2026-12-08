@@ -17,7 +17,10 @@
   gap: 0.6rem;
   padding: 3rem 1rem 1rem;
 }
-.pronos__introIcon { font-size: 2.2rem; margin-bottom: 0.4rem; }
+.pronos__introIcon {
+  font-size: 2.2rem;
+  margin-bottom: 0.4rem;
+}
 .pronos__introTitle {
   font-size: 1.25rem;
   font-weight: 800;
@@ -42,9 +45,13 @@
   font-size: 0.92rem;
   font-weight: 700;
   cursor: pointer;
-  transition: border-color 0.15s, background 0.15s;
+  transition:
+    border-color 0.15s,
+    background 0.15s;
 }
-.pronos__introBtn:hover { border-color: rgba(var(--red-rgb), 0.4); }
+.pronos__introBtn:hover {
+  border-color: rgba(var(--red-rgb), 0.4);
+}
 .pronos__introBtn--primary {
   background: linear-gradient(135deg, var(--red-vivid), var(--red-deep));
   border-color: transparent;
@@ -64,7 +71,10 @@
   font-size: 16px;
   text-align: center;
 }
-.pronos__input:focus { outline: none; border-color: rgba(var(--red-rgb), 0.5); }
+.pronos__input:focus {
+  outline: none;
+  border-color: rgba(var(--red-rgb), 0.5);
+}
 .pronos__input--code {
   letter-spacing: 0.18em;
   text-transform: uppercase;
@@ -105,7 +115,10 @@
   align-items: center;
   gap: 0.7rem;
 }
-.pronos__playerCount { font-size: 0.78rem; color: var(--text-mid); }
+.pronos__playerCount {
+  font-size: 0.78rem;
+  color: var(--text-mid);
+}
 .pronos__leaveBtn {
   background: none;
   border: 1px solid var(--red-vivid);
@@ -116,7 +129,9 @@
   padding: 0.4rem 0.6rem;
   cursor: pointer;
 }
-.pronos__leaveBtn:hover { background: rgba(var(--red-rgb), 0.14); }
+.pronos__leaveBtn:hover {
+  background: rgba(var(--red-rgb), 0.14);
+}
 
 /* ── Onglets (même recette visuelle que .mp__tab) ── */
 .pronos__tabs {
@@ -136,10 +151,17 @@
   font-weight: 700;
   letter-spacing: 0.03em;
   cursor: pointer;
-  transition: color 0.15s, border-color 0.15s;
+  transition:
+    color 0.15s,
+    border-color 0.15s;
 }
-.pronos__tab:hover { color: var(--text-main); }
-.pronos__tab--active { color: var(--red-vivid); border-bottom-color: var(--red-vivid); }
+.pronos__tab:hover {
+  color: var(--text-main);
+}
+.pronos__tab--active {
+  color: var(--red-vivid);
+  border-bottom-color: var(--red-vivid);
+}
 
 /* ── Filtre championnat (demande utilisateur, 21/08, v2 "plus moderne" —
    1ère version en grille de pills wrappées jugée "ancienne") : rangée
@@ -159,7 +181,9 @@
   padding: 0.2rem 0.1rem 0.35rem;
   scrollbar-width: none;
 }
-.pronos__compFilter::-webkit-scrollbar { display: none; }
+.pronos__compFilter::-webkit-scrollbar {
+  display: none;
+}
 
 .pronos__compChip {
   display: flex;
@@ -168,14 +192,23 @@
   padding: 0.46rem 0.9rem;
   border-radius: 999px;
   border: 1px solid rgba(var(--white-rgb, 255, 255, 255), 0.08);
-  background: linear-gradient(180deg, rgba(var(--white-rgb, 255, 255, 255), 0.07), rgba(var(--white-rgb, 255, 255, 255), 0.02));
+  background: linear-gradient(
+    180deg,
+    rgba(var(--white-rgb, 255, 255, 255), 0.07),
+    rgba(var(--white-rgb, 255, 255, 255), 0.02)
+  );
   backdrop-filter: blur(8px);
   -webkit-backdrop-filter: blur(8px);
   color: var(--text-mid);
   font-size: 0.72rem;
   font-weight: 700;
   cursor: pointer;
-  transition: transform 0.12s ease, background 0.15s, box-shadow 0.15s, color 0.15s, border-color 0.15s;
+  transition:
+    transform 0.12s ease,
+    background 0.15s,
+    box-shadow 0.15s,
+    color 0.15s,
+    border-color 0.15s;
   white-space: nowrap;
   letter-spacing: 0.01em;
   flex-shrink: 0;
@@ -184,14 +217,22 @@
 .pronos__compChip:hover:not(.pronos__compChip--active) {
   color: var(--text-main);
   border-color: rgba(var(--white-rgb, 255, 255, 255), 0.18);
-  background: linear-gradient(180deg, rgba(var(--white-rgb, 255, 255, 255), 0.1), rgba(var(--white-rgb, 255, 255, 255), 0.03));
+  background: linear-gradient(
+    180deg,
+    rgba(var(--white-rgb, 255, 255, 255), 0.1),
+    rgba(var(--white-rgb, 255, 255, 255), 0.03)
+  );
 }
-.pronos__compChip:active { transform: scale(0.95); }
+.pronos__compChip:active {
+  transform: scale(0.95);
+}
 .pronos__compChip--active {
   background: linear-gradient(135deg, var(--red-vivid), rgba(var(--red-rgb), 0.7));
   border-color: transparent;
   color: #fff;
-  box-shadow: 0 6px 16px -4px rgba(var(--red-rgb), 0.55), 0 0 0 1px rgba(var(--red-rgb), 0.3);
+  box-shadow:
+    0 6px 16px -4px rgba(var(--red-rgb), 0.55),
+    0 0 0 1px rgba(var(--red-rgb), 0.3);
 }
 .pronos__compChip img {
   width: 16px;
@@ -201,12 +242,18 @@
   flex-shrink: 0;
   background: rgba(var(--white-rgb, 255, 255, 255), 0.12);
 }
-.pronos__compChip--active img { background: rgba(255, 255, 255, 0.25); }
+.pronos__compChip--active img {
+  background: rgba(255, 255, 255, 0.25);
+}
 
-.pronos__tabContent { min-height: 200px; }
+.pronos__tabContent {
+  min-height: 200px;
+}
 
 /* ── Liste matchs à venir ── */
-.pronos__day { margin-bottom: 1.1rem; }
+.pronos__day {
+  margin-bottom: 1.1rem;
+}
 .pronos__dayLabel {
   font-size: 0.72rem;
   font-weight: 700;
@@ -330,7 +377,9 @@
   text-align: center;
   line-height: 1.35;
 }
-.pronos__saveStatus--error { color: #f87171; }
+.pronos__saveStatus--error {
+  color: #f87171;
+}
 .pronos__pointsHint {
   font-size: 0.62rem;
   font-weight: 600;
@@ -378,9 +427,18 @@
   -moz-appearance: textfield;
 }
 .pronos__scoreInput::-webkit-outer-spin-button,
-.pronos__scoreInput::-webkit-inner-spin-button { -webkit-appearance: none; margin: 0; }
-.pronos__scoreInput:focus { outline: none; border-color: rgba(var(--red-rgb), 0.5); }
-.pronos__scoreSep { color: var(--text-dim); font-size: 0.8rem; }
+.pronos__scoreInput::-webkit-inner-spin-button {
+  -webkit-appearance: none;
+  margin: 0;
+}
+.pronos__scoreInput:focus {
+  outline: none;
+  border-color: rgba(var(--red-rgb), 0.5);
+}
+.pronos__scoreSep {
+  color: var(--text-dim);
+  font-size: 0.8rem;
+}
 
 /* ── Ton prono + pronos du groupe (onglet Résultat) ── */
 .pronos__resultFooter {
@@ -392,15 +450,24 @@
   padding-top: 0.55rem;
   border-top: 1px solid var(--border);
 }
-.pronos__resultFooter--end { justify-content: flex-end; }
+.pronos__resultFooter--end {
+  justify-content: flex-end;
+}
 .pronos__myPredict {
   font-size: 0.72rem;
   font-weight: 600;
   color: var(--text-mid);
 }
-.pronos__myPredict strong { color: var(--text-dim); font-weight: 800; }
-.pronos__myPredict--ok strong { color: var(--sf-gold, #f6c667); }
-.pronos__myPredict--exact strong { color: #4ade80; }
+.pronos__myPredict strong {
+  color: var(--text-dim);
+  font-weight: 800;
+}
+.pronos__myPredict--ok strong {
+  color: var(--sf-gold, #f6c667);
+}
+.pronos__myPredict--exact strong {
+  color: #4ade80;
+}
 .pronos__toggleBtn {
   background: none;
   border: none;
@@ -411,7 +478,9 @@
   padding: 0.2rem 0;
   white-space: nowrap;
 }
-.pronos__toggleBtn:hover { text-decoration: underline; }
+.pronos__toggleBtn:hover {
+  text-decoration: underline;
+}
 
 .pronos__predictList {
   margin-top: 0.5rem;
@@ -429,7 +498,9 @@
   border-radius: 8px;
   background: rgba(255, 255, 255, 0.03);
 }
-.pronos__predictRow--me { background: rgba(var(--red-rgb), 0.08); }
+.pronos__predictRow--me {
+  background: rgba(var(--red-rgb), 0.08);
+}
 .pronos__predictName {
   color: var(--text-main);
   font-weight: 600;
@@ -439,7 +510,10 @@
   text-overflow: ellipsis;
   white-space: nowrap;
 }
-.pronos__predictScore { color: var(--text-main); font-weight: 800; }
+.pronos__predictScore {
+  color: var(--text-main);
+  font-weight: 800;
+}
 .pronos__predictPts {
   font-size: 0.66rem;
   font-weight: 700;
@@ -447,8 +521,12 @@
   min-width: 3rem;
   text-align: right;
 }
-.pronos__predictPts--ok    { color: var(--sf-gold, #f6c667); }
-.pronos__predictPts--exact { color: #4ade80; }
+.pronos__predictPts--ok {
+  color: var(--sf-gold, #f6c667);
+}
+.pronos__predictPts--exact {
+  color: #4ade80;
+}
 .pronos__predictEmpty {
   font-size: 0.7rem;
   color: var(--text-dim);
@@ -470,15 +548,21 @@
   padding: 0.75rem 1rem;
   border-bottom: 1px solid var(--border);
 }
-.pronos__lbRow:last-child { border-bottom: none; }
-.pronos__lbRow--me { background: rgba(var(--red-rgb), 0.08); }
+.pronos__lbRow:last-child {
+  border-bottom: none;
+}
+.pronos__lbRow--me {
+  background: rgba(var(--red-rgb), 0.08);
+}
 .pronos__lbRank {
   width: 1.4rem;
   font-size: 0.78rem;
   font-weight: 800;
   color: var(--text-dim);
 }
-.pronos__lbRow:first-child .pronos__lbRank { color: var(--red-vivid); }
+.pronos__lbRow:first-child .pronos__lbRank {
+  color: var(--red-vivid);
+}
 .pronos__lbName {
   flex: 1;
   font-size: 0.88rem;
@@ -500,5 +584,12 @@
   text-align: center;
   padding: 2.5rem 1rem;
 }
-.pronos__emptyIcon { font-size: 1.8rem; opacity: 0.4; }
-.pronos__emptyTitle { font-size: 0.85rem; color: var(--text-mid); font-weight: 600; }
+.pronos__emptyIcon {
+  font-size: 1.8rem;
+  opacity: 0.4;
+}
+.pronos__emptyTitle {
+  font-size: 0.85rem;
+  color: var(--text-mid);
+  font-weight: 600;
+}
