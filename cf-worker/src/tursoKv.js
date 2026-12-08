@@ -46,7 +46,9 @@
 // au client officiel). @libsql/client reste en dépendance pour ce script.
 import { createTursoHttpClient } from './tursoHttp.js'
 
-function nowSec() { return Math.floor(Date.now() / 1000) }
+function nowSec() {
+  return Math.floor(Date.now() / 1000)
+}
 
 // opts attendues : { ex: secondes } ou { px: millisecondes }, { nx: true }
 // optionnel sur les deux — même forme que l'API @upstash/redis déjà utilisée
@@ -73,17 +75,21 @@ export function createTursoKv({ url, authToken }) {
   // échoue sur une table absente n'a rien écrit (batch 'write' = transaction
   // annulée), la rejouer ne peut pas doubler un effet. Toute autre erreur est
   // propagée exactement comme avant.
-  const isMissingTable = (e) => /no such table/i.test(String(e?.message ?? e))
+  const isMissingTable = e => /no such table/i.test(String(e?.message ?? e))
   const client = {
     async execute(stmt) {
-      try { return await rawClient.execute(stmt) } catch (e) {
+      try {
+        return await rawClient.execute(stmt)
+      } catch (e) {
         if (!isMissingTable(e)) throw e
         await ensureSchema()
         return rawClient.execute(stmt)
       }
     },
     async batch(stmts, mode) {
-      try { return await rawClient.batch(stmts, mode) } catch (e) {
+      try {
+        return await rawClient.batch(stmts, mode)
+      } catch (e) {
         if (!isMissingTable(e)) throw e
         await ensureSchema()
         return rawClient.batch(stmts, mode)
@@ -94,50 +100,53 @@ export function createTursoKv({ url, authToken }) {
   let schemaReady = null
   async function ensureSchema() {
     if (schemaReady) return schemaReady
-    schemaReady = rawClient.batch([
-      `CREATE TABLE IF NOT EXISTS worker_kv (
+    schemaReady = rawClient.batch(
+      [
+        `CREATE TABLE IF NOT EXISTS worker_kv (
          key TEXT PRIMARY KEY, value TEXT NOT NULL, expires_at INTEGER NOT NULL
        )`,
-      `CREATE TABLE IF NOT EXISTS worker_set (
+        `CREATE TABLE IF NOT EXISTS worker_set (
          set_name TEXT NOT NULL, member TEXT NOT NULL, PRIMARY KEY (set_name, member)
        )`,
-      `CREATE TABLE IF NOT EXISTS worker_queue (
+        `CREATE TABLE IF NOT EXISTS worker_queue (
          id INTEGER PRIMARY KEY AUTOINCREMENT, queue_name TEXT NOT NULL,
          value TEXT NOT NULL, created_at INTEGER NOT NULL, expires_at INTEGER
        )`,
-      // ⚠️ AJOUT (02/11, confirmé via "Top Queries" du dashboard Turso, trié par
-      // rows read : la requête n°1 de la journée — le DELETE de ltrim — lisait
-      // 2,39M lignes pour seulement 876 appels, ~2730 lignes/appel en moyenne) —
-      // `worker_queue` n'avait AUCUN index hors de la clé primaire `id` : chaque
-      // requête filtrant sur `queue_name=?` (ltrim, expire, lpop — TOUTES les
-      // opérations de ce fichier sur cette table) forçait SQLite à parcourir la
-      // table ENTIÈRE pour trouver les lignes de cette file précise, coût
-      // proportionnel à la taille de la partition à chaque appel, pas à ce qui
-      // est réellement lu/modifié. Corrigé : index composite (queue_name, id) —
-      // couvre directement le filtre `queue_name=?` ET l'ordre `ORDER BY id
-      // ASC/DESC` déjà utilisé par lpop/ltrim, SQLite peut alors chercher
-      // directement les lignes de cette file sans scanner les autres. Sûr à
-      // 100% : `CREATE INDEX IF NOT EXISTS`, aucune migration de données,
-      // construit automatiquement par SQLite sur les lignes déjà présentes.
-      `CREATE INDEX IF NOT EXISTS idx_worker_queue_qn_id ON worker_queue(queue_name, id)`,
-      // ⚠️ AJOUT (02/11, même jour — après déploiement de l'index ci-dessus,
-      // "Top Queries" montrait toujours ~2870 lignes lues/appel sur `expire()`
-      // (UPDATE ... WHERE queue_name=? AND expires_at IS NULL), quasi identique
-      // à avant l'index. Cause : `expires_at IS NULL` n'est PAS une colonne de
-      // l'index (queue_name, id) — SQLite peut bien sauter direct aux lignes de
-      // la bonne file grâce à l'index, mais doit ENSUITE les lire TOUTES pour
-      // vérifier lesquelles ont `expires_at IS NULL` (en général seulement les
-      // quelques lignes tout juste insérées par le rpush qui précède), coût
-      // proportionnel à la taille de la partition peu importe l'index posé
-      // dessus. Corrigé par un INDEX PARTIEL : ne contient QUE les lignes avec
-      // `expires_at IS NULL` (donc minuscule en régime stable, quasi toujours
-      // juste les quelques lignes tout juste insérées) — le WHERE de `expire()`
-      // correspond exactement à ce prédicat, SQLite peut alors sauter direct
-      // aux lignes à mettre à jour sans toucher aux milliers d'autres déjà
-      // timestampées. Sûr à 100% : ajout pur, aucune migration, construit
-      // automatiquement par SQLite.
-      `CREATE INDEX IF NOT EXISTS idx_worker_queue_pending_expiry ON worker_queue(queue_name) WHERE expires_at IS NULL`,
-    ], 'write')
+        // ⚠️ AJOUT (02/11, confirmé via "Top Queries" du dashboard Turso, trié par
+        // rows read : la requête n°1 de la journée — le DELETE de ltrim — lisait
+        // 2,39M lignes pour seulement 876 appels, ~2730 lignes/appel en moyenne) —
+        // `worker_queue` n'avait AUCUN index hors de la clé primaire `id` : chaque
+        // requête filtrant sur `queue_name=?` (ltrim, expire, lpop — TOUTES les
+        // opérations de ce fichier sur cette table) forçait SQLite à parcourir la
+        // table ENTIÈRE pour trouver les lignes de cette file précise, coût
+        // proportionnel à la taille de la partition à chaque appel, pas à ce qui
+        // est réellement lu/modifié. Corrigé : index composite (queue_name, id) —
+        // couvre directement le filtre `queue_name=?` ET l'ordre `ORDER BY id
+        // ASC/DESC` déjà utilisé par lpop/ltrim, SQLite peut alors chercher
+        // directement les lignes de cette file sans scanner les autres. Sûr à
+        // 100% : `CREATE INDEX IF NOT EXISTS`, aucune migration de données,
+        // construit automatiquement par SQLite sur les lignes déjà présentes.
+        `CREATE INDEX IF NOT EXISTS idx_worker_queue_qn_id ON worker_queue(queue_name, id)`,
+        // ⚠️ AJOUT (02/11, même jour — après déploiement de l'index ci-dessus,
+        // "Top Queries" montrait toujours ~2870 lignes lues/appel sur `expire()`
+        // (UPDATE ... WHERE queue_name=? AND expires_at IS NULL), quasi identique
+        // à avant l'index. Cause : `expires_at IS NULL` n'est PAS une colonne de
+        // l'index (queue_name, id) — SQLite peut bien sauter direct aux lignes de
+        // la bonne file grâce à l'index, mais doit ENSUITE les lire TOUTES pour
+        // vérifier lesquelles ont `expires_at IS NULL` (en général seulement les
+        // quelques lignes tout juste insérées par le rpush qui précède), coût
+        // proportionnel à la taille de la partition peu importe l'index posé
+        // dessus. Corrigé par un INDEX PARTIEL : ne contient QUE les lignes avec
+        // `expires_at IS NULL` (donc minuscule en régime stable, quasi toujours
+        // juste les quelques lignes tout juste insérées) — le WHERE de `expire()`
+        // correspond exactement à ce prédicat, SQLite peut alors sauter direct
+        // aux lignes à mettre à jour sans toucher aux milliers d'autres déjà
+        // timestampées. Sûr à 100% : ajout pur, aucune migration, construit
+        // automatiquement par SQLite.
+        `CREATE INDEX IF NOT EXISTS idx_worker_queue_pending_expiry ON worker_queue(queue_name) WHERE expires_at IS NULL`,
+      ],
+      'write',
+    )
     try {
       await schemaReady
     } catch (e) {
@@ -427,10 +436,22 @@ export function createTursoKv({ url, authToken }) {
   function pipeline() {
     const ops = []
     const builder = {
-      set(key, value, opts) { ops.push({ type: 'set', key, value, opts }); return builder },
-      get(key) { ops.push({ type: 'get', key }); return builder },
-      del(key) { ops.push({ type: 'del', key }); return builder },
-      srem(setName, member) { ops.push({ type: 'srem', setName, member }); return builder },
+      set(key, value, opts) {
+        ops.push({ type: 'set', key, value, opts })
+        return builder
+      },
+      get(key) {
+        ops.push({ type: 'get', key })
+        return builder
+      },
+      del(key) {
+        ops.push({ type: 'del', key })
+        return builder
+      },
+      srem(setName, member) {
+        ops.push({ type: 'srem', setName, member })
+        return builder
+      },
       async exec(options = {}) {
         const allSets = ops.length > 0 && ops.every(op => op.type === 'set')
         if (allSets) {
@@ -495,7 +516,7 @@ export function createTursoKv({ url, authToken }) {
       args,
     })
     const written = new Set(res.rows.map(r => r.key))
-    return ops.map(op => written.has(op.key) ? 'OK' : null)
+    return ops.map(op => (written.has(op.key) ? 'OK' : null))
   }
 
   return { get, mget, set, del, expire, sadd, srem, scard, rpush, lpop, ltrim, pipeline }

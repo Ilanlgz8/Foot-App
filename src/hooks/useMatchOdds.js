@@ -39,22 +39,29 @@ export function useMatchOdds(match, espnScoreArg, opts = {}) {
   const compCode = match?.competition?.code ?? null
   const hasPropsData = opts.formMap !== undefined
   const fetched = useTeamForm(compCode, 0, !hasPropsData)
-  const formMap     = hasPropsData ? opts.formMap : fetched.formMap
+  const formMap = hasPropsData ? opts.formMap : fetched.formMap
   const compMatches = hasPropsData ? (opts.compMatches ?? []) : (fetched.compMatches ?? [])
   const h2hHistory = useH2HHistory(compCode, compMatches)
-  const h2hPool = (compMatches?.length || h2hHistory?.length) ? [...compMatches, ...(h2hHistory ?? [])] : compMatches
+  const h2hPool = compMatches?.length || h2hHistory?.length ? [...compMatches, ...(h2hHistory ?? [])] : compMatches
   const { rows: dedicatedH2H } = useH2HRows(match, h2hPool, 0, { looseTeamMatch: true })
   const fullH2H = dedicatedH2H.length > 0 ? dedicatedH2H : h2hPool
   const lowerDivMatches = useLowerDivisionStats(compCode, compMatches)
 
   const ms = match ? getMatchState(match.id) : {}
-  const espnLive = ms.espnStatus === 'STATUS_IN_PROGRESS' || ms.espnStatus === 'STATUS_HALFTIME' || ms.espnStatus === 'STATUS_END_PERIOD'
+  const espnLive =
+    ms.espnStatus === 'STATUS_IN_PROGRESS' ||
+    ms.espnStatus === 'STATUS_HALFTIME' ||
+    ms.espnStatus === 'STATUS_END_PERIOD'
   const isFinished = !!match && (ms.ft === true || (match.status === 'FINISHED' && !espnLive))
-  const liveMinute = (match && !isFinished) ? calcMinute(match) : null
-  const isLive = !!match && !isFinished && (
-    match.status === 'IN_PLAY' || match.status === 'PAUSED' || match.status === 'HALFTIME' ||
-    espnLive || liveMinute !== null
-  )
+  const liveMinute = match && !isFinished ? calcMinute(match) : null
+  const isLive =
+    !!match &&
+    !isFinished &&
+    (match.status === 'IN_PLAY' ||
+      match.status === 'PAUSED' ||
+      match.status === 'HALFTIME' ||
+      espnLive ||
+      liveMinute !== null)
   const isUpcoming = !!match && !isFinished && !isLive
 
   const { data: espnOdds } = useEspnPregameOdds(match, !!match && !isFinished)
@@ -78,26 +85,35 @@ export function useMatchOdds(match, espnScoreArg, opts = {}) {
   // au rendu suivant.
   if (isLive && !recallPregamePct(match.id) && espnOdds?.pct) rememberPregameOdds(match.id, espnOdds, 'fallback')
   // Elo (19/11) : saison en cours + saison précédente déjà chargée (h2hHistory) — aucune requête en plus.
-  const elo = matchEloProbs(eloTableCached(compMatches, h2hHistory), resolvedHomeId, resolvedAwayId, isNeutralVenueComp(match))
+  const elo = matchEloProbs(
+    eloTableCached(compMatches, h2hHistory),
+    resolvedHomeId,
+    resolvedAwayId,
+    isNeutralVenueComp(match),
+  )
   const st = espnScore?.stats
   const prono = isLive
     ? calcLiveProno(hForm, aForm, homeScore, awayScore, liveMinute, {
-        homeId: resolvedHomeId, awayId: resolvedAwayId, compMatches,
-        fullH2H, lowerDivMatches,
-        neutralVenue:      isNeutralVenueComp(match),
-        homeRedCards:      st?.home?.redCards,
-        awayRedCards:      st?.away?.redCards,
-        homePoss:          st?.home?.poss,
-        awayPoss:          st?.away?.poss,
+        homeId: resolvedHomeId,
+        awayId: resolvedAwayId,
+        compMatches,
+        fullH2H,
+        lowerDivMatches,
+        neutralVenue: isNeutralVenueComp(match),
+        homeRedCards: st?.home?.redCards,
+        awayRedCards: st?.away?.redCards,
+        homePoss: st?.home?.poss,
+        awayPoss: st?.away?.poss,
         homeShotsOnTarget: st?.home?.shotsOnTarget,
         awayShotsOnTarget: st?.away?.shotsOnTarget,
-        homeCorners:       st?.home?.corners,
-        awayCorners:       st?.away?.corners,
-        marketPre:         recallPregamePct(match.id),
+        homeCorners: st?.home?.corners,
+        awayCorners: st?.away?.corners,
+        marketPre: recallPregamePct(match.id),
         elo,
       })
     : calcPronoAdvanced(resolvedHomeId, resolvedAwayId, compMatches, hForm, aForm, {
-        fullH2H, lowerDivMatches,
+        fullH2H,
+        lowerDivMatches,
         neutralVenue: isNeutralVenueComp(match),
         elo,
       })
@@ -144,8 +160,25 @@ export function useMatchOdds(match, espnScoreArg, opts = {}) {
   }
 
   return {
-    displayPct, odds, favorite: pronoFavoriteKey(displayPct), prono, useMarketOdds, qualification,
-    isLive, isFinished, isUpcoming, liveMinute, homeScore, awayScore,
-    hForm, aForm, teamIdPool, h2hPool, resolvedHomeId, resolvedAwayId, compMatches, formMap,
+    displayPct,
+    odds,
+    favorite: pronoFavoriteKey(displayPct),
+    prono,
+    useMarketOdds,
+    qualification,
+    isLive,
+    isFinished,
+    isUpcoming,
+    liveMinute,
+    homeScore,
+    awayScore,
+    hForm,
+    aForm,
+    teamIdPool,
+    h2hPool,
+    resolvedHomeId,
+    resolvedAwayId,
+    compMatches,
+    formMap,
   }
 }

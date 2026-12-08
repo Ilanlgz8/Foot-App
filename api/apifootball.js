@@ -6,7 +6,7 @@ import crypto from 'node:crypto'
 import { withCpuMeter } from './_cpuMeter.js'
 
 const kv = new Redis({
-  url:   process.env.KV_REST_API_URL,
+  url: process.env.KV_REST_API_URL,
   token: process.env.KV_REST_API_TOKEN,
 })
 
@@ -34,10 +34,10 @@ function safeCompare(a, b) {
 // vrai cache (protège le quota api-football, cf. les suspensions de compte
 // déjà rencontrées), mais qui laisse les stats réellement évoluer en direct.
 function cacheTTL(endpoint) {
-  if (endpoint.includes('lineups'))    return 7  * 24 * 3600  // 7 jours — lineups ne changent pas
-  if (endpoint.includes('statistics')) return 60               // 1min — stats live (était 2h, bug)
-  if (endpoint.includes('status'))     return 60               // 1min — quota restant
-  return 6 * 3600                                              // 6h — fixtures et autres
+  if (endpoint.includes('lineups')) return 7 * 24 * 3600 // 7 jours — lineups ne changent pas
+  if (endpoint.includes('statistics')) return 60 // 1min — stats live (était 2h, bug)
+  if (endpoint.includes('status')) return 60 // 1min — quota restant
+  return 6 * 3600 // 6h — fixtures et autres
 }
 
 // ── Budget interne — empêche de redéclencher le blocage anti-abus d'api-football ──
@@ -63,9 +63,9 @@ function cacheTTL(endpoint) {
 // upstream : jamais plus d'1 appel toutes les SPACING_MS, quel que soit le
 // nombre de requêtes qui arrivent en même temps. Lisse mécaniquement toute
 // rafale, en plus du budget par minute/jour (abaissé aussi par prudence).
-const MINUTE_CAP  = 4    // sur 10/min réels — abaissé (7 n'a pas suffi)
-const DAILY_CAP    = 60  // sur 100/jour réels — abaissé (80 n'a pas suffi)
-const SPACING_MS   = 600 // espacement minimum entre 2 appels upstream réels
+const MINUTE_CAP = 4 // sur 10/min réels — abaissé (7 n'a pas suffi)
+const DAILY_CAP = 60 // sur 100/jour réels — abaissé (80 n'a pas suffi)
+const SPACING_MS = 600 // espacement minimum entre 2 appels upstream réels
 
 // ── Circuit breaker anti-gaspillage (constat utilisateur : 8e blocage du
 // compte api-football malgré MINUTE_CAP/DAILY_CAP/SPACING_MS déjà très
@@ -78,22 +78,30 @@ const SPACING_MS   = 600 // espacement minimum entre 2 appels upstream réels
 // corps), on pose ce flag pour couper court aux appels suivants pendant
 // DOWN_TTL. Auto-guérison : le flag expire tout seul, un futur appel retente
 // alors normalement, sans intervention manuelle.
-const DOWN_TTL   = 20 * 60 // 20min — assez long pour épargner du budget, assez court pour retenter vite si débloqué
-const DOWN_KEY   = 'aflcache:down'
+const DOWN_TTL = 20 * 60 // 20min — assez long pour épargner du budget, assez court pour retenter vite si débloqué
+const DOWN_KEY = 'aflcache:down'
 
 async function reserveQuota() {
-  const now       = new Date()
+  const now = new Date()
   const minuteKey = `aflcache:quota:min:${now.toISOString().slice(0, 16)}`
-  const dayKey    = `aflcache:quota:day:${now.toISOString().slice(0, 10)}`
-  const spaceKey  = 'aflcache:quota:spacing'
+  const dayKey = `aflcache:quota:day:${now.toISOString().slice(0, 10)}`
+  const spaceKey = 'aflcache:quota:spacing'
   try {
     const [minuteCount, dayCount, spacingOk] = await Promise.all([
       kv.incr(minuteKey),
       kv.incr(dayKey),
       kv.set(spaceKey, '1', { nx: true, px: SPACING_MS }),
     ])
-    if (minuteCount === 1) { try { await kv.expire(minuteKey, 70) } catch {} }
-    if (dayCount === 1)    { try { await kv.expire(dayKey, 26 * 3600) } catch {} }
+    if (minuteCount === 1) {
+      try {
+        await kv.expire(minuteKey, 70)
+      } catch {}
+    }
+    if (dayCount === 1) {
+      try {
+        await kv.expire(dayKey, 26 * 3600)
+      } catch {}
+    }
     return minuteCount <= MINUTE_CAP && dayCount <= DAILY_CAP && !!spacingOk
   } catch {
     // Redis down → impossible de compter, mais on ne veut pas non plus
@@ -110,7 +118,9 @@ async function reserveQuota() {
 async function trackRealRemaining(remaining) {
   if (remaining == null) return
   try {
-    await kv.set('aflcache:last_remaining', JSON.stringify({ remaining: Number(remaining), at: Date.now() }), { ex: 24 * 3600 })
+    await kv.set('aflcache:last_remaining', JSON.stringify({ remaining: Number(remaining), at: Date.now() }), {
+      ex: 24 * 3600,
+    })
   } catch {}
 }
 
@@ -160,7 +170,7 @@ async function handler(req, res) {
     } catch {}
     return res.status(200).json({
       present: !!key,
-      length:  key.length,
+      length: key.length,
       preview: key ? `${key.slice(0, 4)}…${key.slice(-4)}` : null,
       // Dernier quota RÉEL restant (header api-football), pour diagnostiquer
       // après coup à quel point on était proche d'un blocage sans deviner.
@@ -193,7 +203,9 @@ async function handler(req, res) {
       res.setHeader('x-cache', 'HIT')
       return res.send(typeof cached === 'string' ? cached : JSON.stringify(cached))
     }
-  } catch { /* Redis down → continue */ }
+  } catch {
+    /* Redis down → continue */
+  }
 
   // ── 2. Circuit breaker — voir commentaire DOWN_TTL ci-dessus ──────────────────
   // Vérifié AVANT reserveQuota() : pas la peine de consommer le budget interne
@@ -203,9 +215,14 @@ async function handler(req, res) {
     if (down) {
       res.status(200).setHeader('Content-Type', 'application/json')
       res.setHeader('x-cache', 'DOWN')
-      return res.json({ errors: { down: 'api-football indisponible (bloqué/suspendu), nouvelle tentative automatique plus tard' }, response: [] })
+      return res.json({
+        errors: { down: 'api-football indisponible (bloqué/suspendu), nouvelle tentative automatique plus tard' },
+        response: [],
+      })
     }
-  } catch { /* Redis down → on tente quand même l'appel réel */ }
+  } catch {
+    /* Redis down → on tente quand même l'appel réel */
+  }
 
   // ── 3. Budget interne — voir reserveQuota() ci-dessus ─────────────────────────
   // Réponse dans la MÊME forme qu'une erreur api-football réelle (`errors`
@@ -226,7 +243,7 @@ async function handler(req, res) {
       headers: { 'x-apisports-key': process.env.APIFOOTBALL_KEY ?? '' },
     })
 
-    const body      = await response.text()
+    const body = await response.text()
     const remaining = response.headers.get('x-ratelimit-requests-remaining')
     await trackRealRemaining(remaining)
 
@@ -239,14 +256,19 @@ async function handler(req, res) {
       const parsed = JSON.parse(body)
       bodyErrors = parsed?.errors
     } catch {}
-    const hasBodyErrors = bodyErrors && (Array.isArray(bodyErrors) ? bodyErrors.length > 0 : Object.keys(bodyErrors).length > 0)
+    const hasBodyErrors =
+      bodyErrors && (Array.isArray(bodyErrors) ? bodyErrors.length > 0 : Object.keys(bodyErrors).length > 0)
 
     // ── 5. Stocker en cache si succès ─────────────────────────────────────────
     if (response.ok && !hasBodyErrors) {
       const ttl = cacheTTL(endpoint)
-      try { await kv.set(cacheKey, body, { ex: ttl }) } catch {}
+      try {
+        await kv.set(cacheKey, body, { ex: ttl })
+      } catch {}
     } else if (!response.ok || hasBodyErrors) {
-      try { await kv.set(DOWN_KEY, '1', { ex: DOWN_TTL }) } catch {}
+      try {
+        await kv.set(DOWN_KEY, '1', { ex: DOWN_TTL })
+      } catch {}
     }
 
     res.status(response.status).setHeader('Content-Type', 'application/json')
@@ -257,7 +279,9 @@ async function handler(req, res) {
     // Erreur réseau (timeout, DNS...) : pas forcément un blocage compte, mais
     // le comportement sûr par défaut reste d'armer le circuit breaker plutôt
     // que de retenter en boucle sur une source instable.
-    try { await kv.set(DOWN_KEY, '1', { ex: DOWN_TTL }) } catch {}
+    try {
+      await kv.set(DOWN_KEY, '1', { ex: DOWN_TTL })
+    } catch {}
     res.status(500).json({ error: err.message })
   }
 }

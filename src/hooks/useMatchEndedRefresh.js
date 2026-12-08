@@ -11,7 +11,10 @@ export function useMatchEndedRefresh() {
     const timers = new Set()
     const onEnded = () => {
       setVersion(v => v + 1)
-      const t = setTimeout(() => { timers.delete(t); setVersion(v => v + 1) }, TERMINE_GRACE_MS + 400)
+      const t = setTimeout(() => {
+        timers.delete(t)
+        setVersion(v => v + 1)
+      }, TERMINE_GRACE_MS + 400)
       timers.add(t)
     }
     window.addEventListener(MATCH_ENDED_EVENT, onEnded)

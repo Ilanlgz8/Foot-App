@@ -1,10 +1,5 @@
 import { describe, it, expect } from 'vitest'
-import {
-  normalizeTeamQuery,
-  teamMatchesQuery,
-  teamDisplayName,
-  teamIdentityKey,
-} from './teamSearch'
+import { normalizeTeamQuery, teamMatchesQuery, teamDisplayName, teamIdentityKey } from './teamSearch'
 
 describe('normalizeTeamQuery', () => {
   it('retire les accents, met en minuscule et réduit la ponctuation à des espaces', () => {
@@ -41,7 +36,7 @@ describe('teamMatchesQuery', () => {
 
   it('distingue 2 homonymes par mot entier ("madrid" matche les deux, "real" ne matche que le bon")', () => {
     const realMadrid = { name: 'Real Madrid CF', shortName: 'Real Madrid' }
-    const atletico   = { name: 'Club Atlético de Madrid', shortName: 'Atlético Madrid' }
+    const atletico = { name: 'Club Atlético de Madrid', shortName: 'Atlético Madrid' }
     expect(teamMatchesQuery(realMadrid, normalizeTeamQuery('madrid'))).toBe(true)
     expect(teamMatchesQuery(atletico, normalizeTeamQuery('madrid'))).toBe(true)
     expect(teamMatchesQuery(realMadrid, normalizeTeamQuery('real'))).toBe(true)
@@ -65,8 +60,8 @@ describe('teamMatchesQuery', () => {
 })
 
 describe('teamDisplayName / teamIdentityKey', () => {
-  it('donne le même nom affiché et la même clé d\'identité pour PSG, qu\'il vienne de FD.org ou d\'ESPN', () => {
-    const psgFd   = { name: 'Paris Saint-Germain FC', shortName: 'Paris SG', tla: 'PSG' }
+  it("donne le même nom affiché et la même clé d'identité pour PSG, qu'il vienne de FD.org ou d'ESPN", () => {
+    const psgFd = { name: 'Paris Saint-Germain FC', shortName: 'Paris SG', tla: 'PSG' }
     const psgEspn = { name: 'Paris Saint-Germain', shortName: 'PSG', id: '160' }
     expect(teamDisplayName(psgFd)).toBe('Paris SG')
     expect(teamDisplayName(psgEspn)).toBe('Paris SG')
@@ -75,7 +70,7 @@ describe('teamDisplayName / teamIdentityKey', () => {
 
   it('distingue bien 2 équipes différentes (Real Madrid vs Atlético Madrid)', () => {
     const realMadrid = { name: 'Real Madrid CF', shortName: 'Real Madrid' }
-    const atletico   = { name: 'Club Atlético de Madrid', shortName: 'Atlético Madrid' }
+    const atletico = { name: 'Club Atlético de Madrid', shortName: 'Atlético Madrid' }
     expect(teamIdentityKey(realMadrid)).not.toBe(teamIdentityKey(atletico))
   })
 

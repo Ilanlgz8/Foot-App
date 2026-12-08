@@ -45,10 +45,10 @@ export function liveOutcomeFor(match, teamId) {
   const a = match.score?.fullTime?.away
   if (h == null || a == null) return null
   const chezSoi = match.homeTeam?.id === teamId
-  const dehors  = match.awayTeam?.id === teamId
+  const dehors = match.awayTeam?.id === teamId
   if (!chezSoi && !dehors) return null
-  const pour    = chezSoi ? h : a
-  const contre  = chezSoi ? a : h
+  const pour = chezSoi ? h : a
+  const contre = chezSoi ? a : h
   if (pour > contre) return 'W'
   if (pour < contre) return 'L'
   return 'D'
@@ -68,12 +68,10 @@ export function reconcileRow(row, outcome) {
   if ([won, draw, lost, points].some(v => typeof v !== 'number')) return row
 
   const ecart = points - (3 * won + draw)
-  if (ecart === 0) return row               // ligne saine : on n'y touche pas
+  if (ecart === 0) return row // ligne saine : on n'y touche pas
 
   // Dans quelle case le match en cours a-t-il été rangé, d'après l'écart ?
-  const rangeDans = Object.keys(POINTS).find(
-    issue => POINTS[outcome] - POINTS[issue] === ecart
-  )
+  const rangeDans = Object.keys(POINTS).find(issue => POINTS[outcome] - POINTS[issue] === ecart)
   // Écart inexplicable par un seul match mal rangé (pénalité de points,
   // barème différent, données franchement cassées) : on ne corrige rien.
   if (!rangeDans || rangeDans === outcome) return row
@@ -84,7 +82,7 @@ export function reconcileRow(row, outcome) {
   if (compteur[rangeDans] < 1) return row
 
   compteur[rangeDans] -= 1
-  compteur[outcome]   += 1
+  compteur[outcome] += 1
   return { ...row, won: compteur.W, draw: compteur.D, lost: compteur.L, _liveReconciled: true }
 }
 
@@ -128,11 +126,18 @@ export function reconcileStandings(rows, liveMatches) {
  */
 export function catchUpStandings(rows, compMatches, resolveId) {
   if (!rows?.length || !compMatches?.length) return rows
-  const latest = compMatches.reduce((acc, m) => (m.season?.startDate && m.season.startDate > acc ? m.season.startDate : acc), '')
-  const league = compMatches.filter(m =>
-    m.status === 'FINISHED' && !m.isCup &&
-    (!latest || m.season?.startDate === latest) &&
-    Number.isInteger(m.score?.fullTime?.home) && Number.isInteger(m.score?.fullTime?.away))
+  const latest = compMatches.reduce(
+    (acc, m) => (m.season?.startDate && m.season.startDate > acc ? m.season.startDate : acc),
+    '',
+  )
+  const league = compMatches.filter(
+    m =>
+      m.status === 'FINISHED' &&
+      !m.isCup &&
+      (!latest || m.season?.startDate === latest) &&
+      Number.isInteger(m.score?.fullTime?.home) &&
+      Number.isInteger(m.score?.fullTime?.away),
+  )
   if (!league.length) return rows
   const byTeam = new Map()
   for (const m of [...league].sort((a, b) => Date.parse(a.utcDate) - Date.parse(b.utcDate))) {
@@ -158,18 +163,41 @@ export function catchUpStandings(rows, compMatches, resolveId) {
       const home = m.homeTeam.id === fdId
       const f = home ? m.score.fullTime.home : m.score.fullTime.away
       const a = home ? m.score.fullTime.away : m.score.fullTime.home
-      gf += f; ga += a; playedGames += 1
-      if (f > a) { won += 1; points += 3 } else if (f === a) { draw += 1; points += 1 } else { lost += 1 }
+      gf += f
+      ga += a
+      playedGames += 1
+      if (f > a) {
+        won += 1
+        points += 3
+      } else if (f === a) {
+        draw += 1
+        points += 1
+      } else {
+        lost += 1
+      }
     }
     changed = true
-    return { ...base, playedGames, won, draw, lost, points, goalsFor: gf, goalsAgainst: ga, goalDifference: gf - ga, _caughtUp: true }
+    return {
+      ...base,
+      playedGames,
+      won,
+      draw,
+      lost,
+      points,
+      goalsFor: gf,
+      goalsAgainst: ga,
+      goalDifference: gf - ga,
+      _caughtUp: true,
+    }
   })
   if (!changed) return rows
-  updated.sort((a, b) =>
-    (b.points - a.points) ||
-    ((a._caughtUp || b._caughtUp)
-      ? ((b.goalDifference ?? 0) - (a.goalDifference ?? 0)) || ((b.goalsFor ?? 0) - (a.goalsFor ?? 0)) || (a._idx - b._idx)
-      : (a._idx - b._idx)))
+  updated.sort(
+    (a, b) =>
+      b.points - a.points ||
+      (a._caughtUp || b._caughtUp
+        ? (b.goalDifference ?? 0) - (a.goalDifference ?? 0) || (b.goalsFor ?? 0) - (a.goalsFor ?? 0) || a._idx - b._idx
+        : a._idx - b._idx),
+  )
   return updated.map((r, i) => {
     const { _idx, ...rest } = r
     void _idx
@@ -191,33 +219,41 @@ export function catchUpStandings(rows, compMatches, resolveId) {
  */
 export function withServerResults(compMatches, serverMatches, compCode, resolveId) {
   if (!compMatches?.length || !serverMatches?.length || !compCode) return compMatches
-  const latest = compMatches.reduce((acc, m) => (m.season?.startDate && m.season.startDate > acc ? m.season.startDate : acc), '')
+  const latest = compMatches.reduce(
+    (acc, m) => (m.season?.startDate && m.season.startDate > acc ? m.season.startDate : acc),
+    '',
+  )
   const latestSeason = compMatches.find(m => m.season?.startDate === latest)?.season ?? null
   const extra = []
   for (const s of serverMatches) {
     if (s?.status !== 'FINISHED' || s.isCup || s.competition?.code !== compCode) continue
-    const hs = s.score?.fullTime?.home, as = s.score?.fullTime?.away
+    const hs = s.score?.fullTime?.home,
+      as = s.score?.fullTime?.away
     if (!Number.isInteger(hs) || !Number.isInteger(as)) continue
     const st = Date.parse(s.utcDate)
     if (!Number.isFinite(st)) continue
     const h = resolveId(s.homeTeam, compMatches)
     const a = resolveId(s.awayTeam, compMatches)
     if (h == null || a == null || h === a) continue
-    const known = compMatches.find(m =>
-      m.homeTeam?.id === h && m.awayTeam?.id === a && Math.abs(Date.parse(m.utcDate) - st) <= 6 * 3600_000)
+    const known = compMatches.find(
+      m => m.homeTeam?.id === h && m.awayTeam?.id === a && Math.abs(Date.parse(m.utcDate) - st) <= 6 * 3600_000,
+    )
     if (known?.status === 'FINISHED') continue
-    extra.push({ known, add: {
-      ...(known ?? {}),
-      id: known?.id ?? `srv-${s.id}`,
-      utcDate: known?.utcDate ?? s.utcDate,
-      status: 'FINISHED',
-      isCup: false,
-      season: known?.season ?? latestSeason,
-      homeTeam: known?.homeTeam ?? { ...s.homeTeam, id: h },
-      awayTeam: known?.awayTeam ?? { ...s.awayTeam, id: a },
-      score: { ...(known?.score ?? {}), fullTime: { home: hs, away: as } },
-      _fromServer: true,
-    } })
+    extra.push({
+      known,
+      add: {
+        ...(known ?? {}),
+        id: known?.id ?? `srv-${s.id}`,
+        utcDate: known?.utcDate ?? s.utcDate,
+        status: 'FINISHED',
+        isCup: false,
+        season: known?.season ?? latestSeason,
+        homeTeam: known?.homeTeam ?? { ...s.homeTeam, id: h },
+        awayTeam: known?.awayTeam ?? { ...s.awayTeam, id: a },
+        score: { ...(known?.score ?? {}), fullTime: { home: hs, away: as } },
+        _fromServer: true,
+      },
+    })
   }
   if (!extra.length) return compMatches
   const replaced = new Set(extra.map(e => e.known).filter(Boolean))

@@ -3,14 +3,30 @@ import { normalizeEspnCupEvents } from './espnAdapter'
 import { finalScore, matchOutcome } from './matchUtils'
 
 const ev = (status, h, a, hs, as) => ({
-  id: '1', date: '2026-11-08T12:15Z', season: { year: 2026, slug: 'fourth-round' },
-  competitions: [{
-    status: { type: { name: status, state: 'post', completed: true } },
-    competitors: [
-      { homeAway: 'home', score: h, shootoutScore: hs, winner: hs != null ? hs > as : Number(h) > Number(a), team: { id: '10', displayName: 'Stafford Rangers', name: 'Stafford' } },
-      { homeAway: 'away', score: a, shootoutScore: as, winner: as != null ? as > hs : Number(a) > Number(h), team: { id: '20', displayName: 'Grimsby Town', name: 'Grimsby' } },
-    ],
-  }],
+  id: '1',
+  date: '2026-11-08T12:15Z',
+  season: { year: 2026, slug: 'fourth-round' },
+  competitions: [
+    {
+      status: { type: { name: status, state: 'post', completed: true } },
+      competitors: [
+        {
+          homeAway: 'home',
+          score: h,
+          shootoutScore: hs,
+          winner: hs != null ? hs > as : Number(h) > Number(a),
+          team: { id: '10', displayName: 'Stafford Rangers', name: 'Stafford' },
+        },
+        {
+          homeAway: 'away',
+          score: a,
+          shootoutScore: as,
+          winner: as != null ? as > hs : Number(a) > Number(h),
+          team: { id: '20', displayName: 'Grimsby Town', name: 'Grimsby' },
+        },
+      ],
+    },
+  ],
 })
 
 describe('ESPN : tirs au but séparés du score', () => {

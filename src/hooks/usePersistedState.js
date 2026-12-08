@@ -58,11 +58,15 @@ import { useState, useEffect } from 'react'
 export function readPersisted(raw, defaultValue, ttlMs, now = Date.now()) {
   if (raw == null) return defaultValue
   let parsed
-  try { parsed = JSON.parse(raw) } catch { return defaultValue }
+  try {
+    parsed = JSON.parse(raw)
+  } catch {
+    return defaultValue
+  }
   if (ttlMs == null) return parsed
   // Forme horodatée : { __v: valeur, __t: timestamp }
   const dated = parsed != null && typeof parsed === 'object' && '__t' in parsed
-  if (!dated) return defaultValue                       // écrite avant l'ajout du TTL
+  if (!dated) return defaultValue // écrite avant l'ajout du TTL
   if (now - parsed.__t > ttlMs) return defaultValue
   return parsed.__v
 }
@@ -81,7 +85,9 @@ export function usePersistedState(key, defaultValue, ttlMs = null) {
   })
 
   useEffect(() => {
-    try { sessionStorage.setItem(key, serializePersisted(state, ttlMs)) } catch {}
+    try {
+      sessionStorage.setItem(key, serializePersisted(state, ttlMs))
+    } catch {}
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [state])
 

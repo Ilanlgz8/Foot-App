@@ -57,8 +57,8 @@ const scrollPositions = new Map()
 
 function App() {
   const location = useLocation()
-  const navType  = useNavigationType() // 'PUSH' | 'POP' | 'REPLACE'
-  const online   = useOnline()
+  const navType = useNavigationType() // 'PUSH' | 'POP' | 'REPLACE'
+  const online = useOnline()
   // ⚠️ AJOUTÉ (14/09, refonte structurelle — voir le commentaire détaillé
   // juste avant le JSX retourné, tout en bas de ce fichier) : depuis le
   // passage à une mise en page en colonne flex pleine hauteur, TOUT l'app
@@ -164,7 +164,11 @@ function App() {
         // Double rAF : laisse le temps au contenu (souvent déjà en cache,
         // mais pas garanti) de se poser avant de scroller, sinon la page
         // n'est parfois pas encore assez haute pour atteindre `saved`.
-        requestAnimationFrame(() => requestAnimationFrame(() => { el.scrollTop = saved }))
+        requestAnimationFrame(() =>
+          requestAnimationFrame(() => {
+            el.scrollTop = saved
+          }),
+        )
         return
       }
     }
@@ -267,15 +271,21 @@ function App() {
   useEffect(() => {
     if (!('fonts' in document)) return
     const FACES = [
-      '600 16px "Chakra Petch"', '700 16px "Chakra Petch"', '800 16px "Archivo"', '700 16px "Lexend"',
-      '700 16px "Archivo"', '900 16px "Archivo"',
+      '600 16px "Chakra Petch"',
+      '700 16px "Chakra Petch"',
+      '800 16px "Archivo"',
+      '700 16px "Lexend"',
+      '700 16px "Archivo"',
+      '900 16px "Archivo"',
       '400 16px "Archivo Black"',
       '400 16px "Russo One"',
       '400 16px "Bebas Neue"',
     ]
     const reloadFonts = () => {
       if (document.visibilityState !== 'visible') return
-      FACES.forEach(f => { document.fonts.load(f).catch(() => {}) })
+      FACES.forEach(f => {
+        document.fonts.load(f).catch(() => {})
+      })
     }
     reloadFonts()
     document.addEventListener('visibilitychange', reloadFonts)

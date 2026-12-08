@@ -22,7 +22,9 @@ export function getFavoriteTeams() {
 }
 
 function setFavoriteComps(comps) {
-  try { localStorage.setItem(LS_KEY, JSON.stringify(comps)) } catch {}
+  try {
+    localStorage.setItem(LS_KEY, JSON.stringify(comps))
+  } catch {}
 }
 
 export function useFavoriteTeams() {
@@ -30,12 +32,14 @@ export function useFavoriteTeams() {
 
   // Re-sync si modifié depuis un autre onglet
   useEffect(() => {
-    const onStorage = (e) => { if (e.key === LS_KEY) setFavorites(getFavoriteTeams()) }
+    const onStorage = e => {
+      if (e.key === LS_KEY) setFavorites(getFavoriteTeams())
+    }
     window.addEventListener('storage', onStorage)
     return () => window.removeEventListener('storage', onStorage)
   }, [])
 
-  const toggle = useCallback((slug) => {
+  const toggle = useCallback(slug => {
     setFavorites(prev => {
       const next = prev.includes(slug) ? prev.filter(s => s !== slug) : [...prev, slug]
       setFavoriteComps(next)
@@ -43,7 +47,7 @@ export function useFavoriteTeams() {
     })
   }, [])
 
-  const isFavorite = useCallback((slug) => favorites.includes(slug), [favorites])
+  const isFavorite = useCallback(slug => favorites.includes(slug), [favorites])
 
   return { favorites, toggle, isFavorite }
 }

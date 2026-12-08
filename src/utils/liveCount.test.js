@@ -2,7 +2,9 @@ import { describe, it, expect, beforeEach } from 'vitest'
 import { setEspnData, espnSaysFinal, onMatchStateChange } from './matchStateTracker'
 
 describe('compteur « en direct » : fin sifflée par ESPN (15/11)', () => {
-  beforeEach(() => { localStorage.clear() })
+  beforeEach(() => {
+    localStorage.clear()
+  })
 
   it('sort un match du compte dès le statut final ESPN', () => {
     setEspnData('m1', { espnClock: "90'+4'", espnStatus: 'STATUS_IN_PROGRESS', espnPeriod: 2 })
@@ -20,7 +22,9 @@ describe('compteur « en direct » : fin sifflée par ESPN (15/11)', () => {
 
   it('prévient les abonnés à chaque donnée ESPN', () => {
     let n = 0
-    const off = onMatchStateChange(() => { n++ })
+    const off = onMatchStateChange(() => {
+      n++
+    })
     setEspnData('m4', { espnClock: "10'", espnStatus: 'STATUS_IN_PROGRESS' })
     off()
     setEspnData('m4', { espnClock: "11'", espnStatus: 'STATUS_IN_PROGRESS' })

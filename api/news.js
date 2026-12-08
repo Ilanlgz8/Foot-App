@@ -48,28 +48,34 @@ function safeUrl(url) {
   try {
     const u = new URL(url)
     return u.protocol === 'https:' ? url : null
-  } catch { return null }
+  } catch {
+    return null
+  }
 }
 
 function parseRSS(xml, sourceName) {
   const items = xml.match(/<item[\s\S]*?<\/item>/gi) ?? []
-  return items.map(item => {
-    const url = safeUrl(extractTag(item, 'link') || extractTag(item, 'guid'))
-    const img = safeUrl(extractImage(item))
-    return {
-      title:       extractTag(item, 'title'),
-      url,
-      description: extractTag(item, 'description').replace(/<[^>]+>/g, '').slice(0, 200),
-      image:       img,
-      publishedAt: new Date(extractTag(item, 'pubDate')).toISOString(),
-      source:      sourceName,
-    }
-  }).filter(a => a.title && a.url)
+  return items
+    .map(item => {
+      const url = safeUrl(extractTag(item, 'link') || extractTag(item, 'guid'))
+      const img = safeUrl(extractImage(item))
+      return {
+        title: extractTag(item, 'title'),
+        url,
+        description: extractTag(item, 'description')
+          .replace(/<[^>]+>/g, '')
+          .slice(0, 200),
+        image: img,
+        publishedAt: new Date(extractTag(item, 'pubDate')).toISOString(),
+        source: sourceName,
+      }
+    })
+    .filter(a => a.title && a.url)
 }
 
 function fetchWithTimeout(url, options, ms = 6000) {
   const ctrl = new AbortController()
-  const id   = setTimeout(() => ctrl.abort(), ms)
+  const id = setTimeout(() => ctrl.abort(), ms)
   return fetch(url, { ...options, signal: ctrl.signal }).finally(() => clearTimeout(id))
 }
 
@@ -86,7 +92,7 @@ async function handler(req, res) {
     // sans plafond, un simple curl/bot en boucle pouvait générer un nombre
     // illimité de ces cycles. Même pattern que les autres endpoints
     // (30/min/IP, cohérent avec fifa-lineups.js).
-    const ip    = (req.headers['x-forwarded-for'] ?? '').split(',')[0].trim() || 'unknown'
+    const ip = (req.headers['x-forwarded-for'] ?? '').split(',')[0].trim() || 'unknown'
     const rlKey = `ratelimit:news:${ip}`
     try {
       const count = await redis?.incr(rlKey)
@@ -101,27 +107,34 @@ async function handler(req, res) {
           const articles = typeof cached === 'string' ? JSON.parse(cached) : cached
           return res.status(200).json({ articles })
         }
-      } catch { /* KV indisponible → on retombe sur le fetch direct ci-dessous */ }
+      } catch {
+        /* KV indisponible → on retombe sur le fetch direct ci-dessous */
+      }
     }
 
     const results = await Promise.allSettled(
-      RSS_FEEDS.map(url => fetchWithTimeout(url, { headers: { 'User-Agent': 'Mozilla/5.0' } }))
+      RSS_FEEDS.map(url => fetchWithTimeout(url, { headers: { 'User-Agent': 'Mozilla/5.0' } })),
     )
 
     const articles = []
     for (let i = 0; i < results.length; i++) {
       const result = results[i]
       if (result.status !== 'fulfilled' || !result.value.ok) continue
-      const xml        = await result.value.text()
-      const sourceName = RSS_FEEDS[i].includes('lequipe')     ? "L'Équipe"
-                       : RSS_FEEDS[i].includes('rmc')         ? 'RMC Sport'
-                       : RSS_FEEDS[i].includes('footmercato') ? 'Foot Mercato'
-                       : 'Eurosport'
+      const xml = await result.value.text()
+      const sourceName = RSS_FEEDS[i].includes('lequipe')
+        ? "L'Équipe"
+        : RSS_FEEDS[i].includes('rmc')
+          ? 'RMC Sport'
+          : RSS_FEEDS[i].includes('footmercato')
+            ? 'Foot Mercato'
+            : 'Eurosport'
       articles.push(...parseRSS(xml, sourceName))
     }
 
     if (redis && articles.length > 0) {
-      try { await redis.set(NEWS_CACHE_KEY, JSON.stringify(articles), { ex: NEWS_CACHE_TTL }) } catch {}
+      try {
+        await redis.set(NEWS_CACHE_KEY, JSON.stringify(articles), { ex: NEWS_CACHE_TTL })
+      } catch {}
     }
 
     res.status(200).json({ articles })

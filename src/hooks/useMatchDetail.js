@@ -47,14 +47,14 @@ export function useMatchDetail(matchId) {
       writeCache(key, json, 24 * 60 * 60 * 1000)
       return json
     },
-    enabled:              !!matchId,
+    enabled: !!matchId,
     // readCache (pas readCacheStale) : on ignore les entrées expirées.
     // Un match fetché en live avec goals:[] ne doit pas bloquer le re-fetch.
-    initialData:          readCache(key) ?? undefined,
+    initialData: readCache(key) ?? undefined,
     initialDataUpdatedAt: getCacheSavedAt(key),
-    staleTime:            2 * 60 * 60 * 1000,   // 2h (pas 24h)
-    retry:                1,
-    retryDelay:           2_000,
+    staleTime: 2 * 60 * 60 * 1000, // 2h (pas 24h)
+    retry: 1,
+    retryDelay: 2_000,
   })
 
   return { detail: data ?? null, loading: isLoading }
@@ -89,7 +89,7 @@ export function useMatchDetail(matchId) {
 // quasi gratuite tant que la donnée manque encore vraiment), largement
 // suffisant pour couvrir le pire cas observé.
 const EMPTY_RETRY_INTERVAL_MS = 30_000
-const MAX_EMPTY_RETRIES       = 120   // ~1h avant d'abandonner (était 5min)
+const MAX_EMPTY_RETRIES = 120 // ~1h avant d'abandonner (était 5min)
 
 function retryWhileEmpty(query, isEmpty) {
   if (!isEmpty(query.state.data)) return false
@@ -185,10 +185,7 @@ async function fetchEspnEventsDual(slug, match) {
       fetch(`/espn?slug=${slug}&dates=${date0}`),
       fetch(`/espn?slug=${slug}&dates=${date1}`),
     ])
-    const [board1, board2] = await Promise.all([
-      res1.ok ? res1.json() : null,
-      res2.ok ? res2.json() : null,
-    ])
+    const [board1, board2] = await Promise.all([res1.ok ? res1.json() : null, res2.ok ? res2.json() : null])
     const events = [...(board1?.events ?? []), ...(board2?.events ?? [])]
     espnScoreboardDualCache.set(key, { events, ts: Date.now() })
     return events
@@ -242,7 +239,7 @@ async function findEspnEventId(slug, match, fdHome, fdAway) {
   try {
     const events = await fetchEspnEventsDual(slug, match)
     for (const evt of events) {
-      const comp  = evt.competitions?.[0]
+      const comp = evt.competitions?.[0]
       const homeC = comp?.competitors?.find(c => c.homeAway === 'home')
       const awayC = comp?.competitors?.find(c => c.homeAway === 'away')
       if (!homeC || !awayC) continue
@@ -315,24 +312,24 @@ async function findEspnEventId(slug, match, fdHome, fdAway) {
 // l'approche du coup d'envoi, ce n'est pas figé même côté source) — ce
 // correctif élimine la partie qui NOUS appartenait (perte de la dernière
 // valeur connue à chaque reload), pas l'autre.
-const ESPN_ODDS_TTL = 6 * 3600 * 1000  // 6h — cote pré-match bouge peu à cette échelle, mieux qu'un neutre plat même un peu daté
+const ESPN_ODDS_TTL = 6 * 3600 * 1000 // 6h — cote pré-match bouge peu à cette échelle, mieux qu'un neutre plat même un peu daté
 
 export function useEspnPregameOdds(match, enabled = true) {
   const compId = match?.competition?.id
-  const slug   = COMP_ESPN[compId] ?? espnNativeSlug(match)
-  const date   = matchDateStr(match)
+  const slug = COMP_ESPN[compId] ?? espnNativeSlug(match)
+  const date = matchDateStr(match)
   const fdHome = match?.homeTeam?.name ?? match?.homeTeam?.shortName ?? ''
   const fdAway = match?.awayTeam?.name ?? match?.awayTeam?.shortName ?? ''
-  const cacheKey   = match?.id ? `espnOdds_${match.id}` : null
+  const cacheKey = match?.id ? `espnOdds_${match.id}` : null
   const cachedOdds = cacheKey ? readCacheStale(cacheKey) : null
-  const cachedAt   = cacheKey ? getCacheSavedAt(cacheKey) : 0
+  const cachedAt = cacheKey ? getCacheSavedAt(cacheKey) : 0
 
   return useQuery({
-    queryKey:  ['espnPregameOdds', match?.id],
-    enabled:   enabled && !!slug && !!match?.id && !!date,
-    staleTime: 15 * 60_000,   // pré-match, ligne quasi figée à l'approche du coup d'envoi
+    queryKey: ['espnPregameOdds', match?.id],
+    enabled: enabled && !!slug && !!match?.id && !!date,
+    staleTime: 15 * 60_000, // pré-match, ligne quasi figée à l'approche du coup d'envoi
     retry: 1,
-    initialData:          cachedOdds ?? undefined,
+    initialData: cachedOdds ?? undefined,
     initialDataUpdatedAt: cachedAt,
     queryFn: async () => {
       try {
@@ -350,7 +347,7 @@ export function useEspnPregameOdds(match, enabled = true) {
 async function fetchEspnPregameOddsResult(slug, match, fdHome, fdAway) {
   const events = await fetchEspnEventsDual(slug, match)
   for (const evt of events) {
-    const comp  = evt.competitions?.[0]
+    const comp = evt.competitions?.[0]
     const homeC = comp?.competitors?.find(c => c.homeAway === 'home')
     const awayC = comp?.competitors?.find(c => c.homeAway === 'away')
     if (!homeC || !awayC) continue
@@ -404,13 +401,13 @@ async function fetchEspnPregameOddsResult(slug, match, fdHome, fdAway) {
 // isEspnDetailEmpty()/staleTime dynamique dans useEspnMatchDetail.js.
 async function fetchSharedEspnSummary(queryClient, match, slug, fdHome, fdAway, isFinished) {
   return queryClient.fetchQuery({
-    queryKey:  ['espnSummaryShared2', match?.id, slug], // 2 (20/11) : anciens résumés persistés sans remplacements
-    staleTime: (query) => {
+    queryKey: ['espnSummaryShared2', match?.id, slug], // 2 (20/11) : anciens résumés persistés sans remplacements
+    staleTime: query => {
       const d = query.state.data
       const empty = !d?.eventId || !d?.summary
-      return (isFinished && !empty) ? Infinity : 30_000
+      return isFinished && !empty ? Infinity : 30_000
     },
-    gcTime:    1000 * 60 * 60 * 24,
+    gcTime: 1000 * 60 * 60 * 24,
     queryFn: async () => {
       const { eventId, boardComp } = await findEspnEventId(slug, match, fdHome, fdAway)
       if (!eventId) return { eventId: null, boardComp: null, summary: null }
@@ -445,15 +442,15 @@ async function fetchSharedEspnSummary(queryClient, match, slug, fdHome, fdAway, 
 // fois s'affiche INSTANTANÉMENT au prochain lancement de l'app, sans aucun
 // appel réseau — exactement le même comportement que le déroulement/stats.
 const LINEUPS_DISK_TTL_FINISHED = 90 * 24 * 3600 * 1000
-const LINEUPS_DISK_TTL_LIVE     = 5 * 60_000
+const LINEUPS_DISK_TTL_LIVE = 5 * 60_000
 
 export function useLineups(match, isFinished = false) {
-  const compId     = match?.competition?.id
-  const slug       = COMP_ESPN[compId] ?? espnNativeSlug(match)
-  const date       = matchDateStr(match)
-  const fdHome     = match?.homeTeam?.name ?? match?.homeTeam?.shortName ?? ''
-  const fdAway     = match?.awayTeam?.name ?? match?.awayTeam?.shortName ?? ''
-  const isFifaComp = slug === 'fifa.world'   // WC 2026
+  const compId = match?.competition?.id
+  const slug = COMP_ESPN[compId] ?? espnNativeSlug(match)
+  const date = matchDateStr(match)
+  const fdHome = match?.homeTeam?.name ?? match?.homeTeam?.shortName ?? ''
+  const fdAway = match?.awayTeam?.name ?? match?.awayTeam?.shortName ?? ''
+  const isFifaComp = slug === 'fifa.world' // WC 2026
   const queryClient = useQueryClient()
   // ⚠️ AJOUT "_v2" (constat utilisateur, Lens-PSG toujours cassé après le
   // correctif staleTime ci-dessous) : ce correctif empêche un NOUVEL échec de
@@ -471,13 +468,13 @@ export function useLineups(match, isFinished = false) {
 
   return useQuery({
     queryKey: ['lineups2', match?.id, slug, date],
-    enabled:  !!match?.id && !!slug && !!date,
+    enabled: !!match?.id && !!slug && !!date,
     // Voir le commentaire sur LINEUPS_DISK_TTL_FINISHED ci-dessus : lu au
     // montage, sert de donnée immédiate tant qu'un vrai fetch réseau n'a pas
     // encore répondu (ou jamais, si staleTime Infinity ci-dessous la
     // considère déjà fraîche pour un match terminé — aucun appel réseau du
     // tout dans ce cas).
-    initialData:          readCache(diskCacheKey) ?? undefined,
+    initialData: readCache(diskCacheKey) ?? undefined,
     initialDataUpdatedAt: getCacheSavedAt(diskCacheKey),
     // ⚠️ AJOUT (constat utilisateur : "le match est terminé, la compo va pas
     // changer, pas des appels à chaque fois") : une compo publiée pour un
@@ -511,7 +508,7 @@ export function useLineups(match, isFinished = false) {
     // quelque chose, sinon staleTime court — un résultat vide a une vraie
     // chance d'être retenté à la prochaine visite de la page, pas seulement
     // pendant que le composant reste monté en continu.
-    staleTime: (query) => (isFinished && query.state.data != null) ? Infinity : 2 * 60_000,
+    staleTime: query => (isFinished && query.state.data != null ? Infinity : 2 * 60_000),
     // Plafonné (voir retryWhileEmpty) — avant, ce refetchInterval tournait
     // à 90s SANS AUCUNE limite : un match qui n'a jamais eu de compo publiée
     // (compétition mal couverte, ou match FIFA jamais résolu) le retentait
@@ -519,14 +516,14 @@ export function useLineups(match, isFinished = false) {
     refetchInterval: q => retryWhileEmpty(q, d => !d?.home?.starters?.length),
     retry: 2,
     queryFn: async () => {
-
       // ── WC 2026 : essayer FIFA Redis en premier ──────────────────────────────
       if (isFifaComp) {
         try {
-          const url = `/api/fifa-lineups?fdMatchId=${match.id}`
-            + `&home=${encodeURIComponent(fdHome)}`
-            + `&away=${encodeURIComponent(fdAway)}`
-            + `&utcDate=${encodeURIComponent(match.utcDate ?? '')}`
+          const url =
+            `/api/fifa-lineups?fdMatchId=${match.id}` +
+            `&home=${encodeURIComponent(fdHome)}` +
+            `&away=${encodeURIComponent(fdAway)}` +
+            `&utcDate=${encodeURIComponent(match.utcDate ?? '')}`
           const res = await fetch(url)
           if (res.ok) {
             const data = await res.json()
@@ -561,8 +558,8 @@ export function useLineups(match, isFinished = false) {
 
 export function useEspnMatchStats(match, isFinished = false) {
   const compId = match?.competition?.id
-  const slug   = COMP_ESPN[compId] ?? espnNativeSlug(match)
-  const date   = matchDateStr(match)
+  const slug = COMP_ESPN[compId] ?? espnNativeSlug(match)
+  const date = matchDateStr(match)
   const fdHome = match?.homeTeam?.name ?? match?.homeTeam?.shortName ?? ''
   const fdAway = match?.awayTeam?.name ?? match?.awayTeam?.shortName ?? ''
   const queryClient = useQueryClient()
@@ -577,9 +574,9 @@ export function useEspnMatchStats(match, isFinished = false) {
   const diskCacheKey = `stats_${match?.id}_v3`
 
   return useQuery({
-    queryKey:  ['espnMatchStats2', match?.id],
-    enabled:   !!match?.id && !!slug && !!date,
-    initialData:          readCache(diskCacheKey) ?? undefined,
+    queryKey: ['espnMatchStats2', match?.id],
+    enabled: !!match?.id && !!slug && !!date,
+    initialData: readCache(diskCacheKey) ?? undefined,
     initialDataUpdatedAt: getCacheSavedAt(diskCacheKey),
     // Match terminé : stats définitives, ne changent plus jamais (même
     // raisonnement que useLineups juste au-dessus) — Infinity au lieu de
@@ -589,7 +586,8 @@ export function useEspnMatchStats(match, isFinished = false) {
     // contient vraiment des stats, jamais sur un `null` (échec), sinon un
     // échec ponctuel juste après le passage à "terminé" reste figé pour
     // toujours dès que l'utilisateur quitte puis revient sur la page.
-    staleTime: (query) => (isFinished && query.state.data != null && !isStaleEarlySnapshot(match, query)) ? Infinity : 30 * 60_000,
+    staleTime: query =>
+      isFinished && query.state.data != null && !isStaleEarlySnapshot(match, query) ? Infinity : 30 * 60_000,
     // Retente tant que vide (ex: ESPN pas encore fini de publier son résumé
     // juste après le coup de sifflet) — voir retryWhileEmpty plus haut.
     refetchInterval: q => retryWhileEmpty(q, d => d == null),
@@ -601,7 +599,14 @@ export function useEspnMatchStats(match, isFinished = false) {
       // boardComp (stats scoreboard, filet de sécurité "3." plus bas) n'est
       // renseigné que si le repli complet (scoreboard+fuzzy) a été utilisé
       // — sans conséquence, voir commentaire sur findEspnEventId.
-      const { eventId, boardComp, summary } = await fetchSharedEspnSummary(queryClient, match, slug, fdHome, fdAway, isFinished)
+      const { eventId, boardComp, summary } = await fetchSharedEspnSummary(
+        queryClient,
+        match,
+        slug,
+        fdHome,
+        fdAway,
+        isFinished,
+      )
       if (!eventId || !summary) return null
 
       // 3. Stats — le serveur renvoie déjà summary.stats compacté et
@@ -609,7 +614,7 @@ export function useEspnMatchStats(match, isFinished = false) {
       // espnSummaryParse.js, les 19 mêmes champs que ceux affichés par
       // fifaStatsToRows dans MatchModal.jsx). Plus besoin de parser
       // boxscore.teams/header.competitions ici — le serveur l'a déjà fait.
-      let stats   = summary.stats
+      let stats = summary.stats
       let hasData = !!stats
 
       // ⚠️ Filet de sécurité conservé (constat utilisateur : "stats fausses/
@@ -619,7 +624,10 @@ export function useEspnMatchStats(match, isFinished = false) {
       // fait la même extraction sur le `comp` brut du scoreboard.
       if (!hasData && boardComp) {
         const boardResult = extractMatchDetails(boardComp)
-        if (boardResult.stats) { stats = boardResult.stats; hasData = true }
+        if (boardResult.stats) {
+          stats = boardResult.stats
+          hasData = true
+        }
       }
       // Dernier recours : le mapping rapide Redis a déjà résolu l'eventId
       // (boardComp jamais rempli) ET le summary compacté n'a rien — on
@@ -637,11 +645,16 @@ export function useEspnMatchStats(match, isFinished = false) {
             const espnAway = ac.team?.displayName ?? ac.team?.name ?? ''
             if (fuzzyTeam(fdHome, espnHome) && fuzzyTeam(fdAway, espnAway)) {
               const boardResult = extractMatchDetails(comp)
-              if (boardResult.stats) { stats = boardResult.stats; hasData = true }
+              if (boardResult.stats) {
+                stats = boardResult.stats
+                hasData = true
+              }
               break
             }
           }
-        } catch { /* pas bloquant — on retombe sur le return null ci-dessous */ }
+        } catch {
+          /* pas bloquant — on retombe sur le return null ci-dessous */
+        }
       }
       if (!hasData) return null
 
@@ -657,7 +670,7 @@ export function useEspnMatchStats(match, isFinished = false) {
       // chance de retomber sur une compo entre-temps publiée par ESPN, au
       // lieu de rester bloqué sur ce `lineups: null` pour 90 jours.
       const hasLineups = !!lineups?.home?.starters?.length
-      writeCache(diskCacheKey, result, (isFinished && hasLineups) ? LINEUPS_DISK_TTL_FINISHED : LINEUPS_DISK_TTL_LIVE)
+      writeCache(diskCacheKey, result, isFinished && hasLineups ? LINEUPS_DISK_TTL_FINISHED : LINEUPS_DISK_TTL_LIVE)
       return result
     },
   })
@@ -686,11 +699,11 @@ const MAX_LINEUP_AGE_DAYS = 450
 export function useProbableLineups(match, compMatches) {
   const homeId = match?.homeTeam?.id
   const awayId = match?.awayTeam?.id
-  const slug   = COMP_ESPN[match?.competition?.id] ?? espnNativeSlug(match)   // ex: 'fifa.world'
+  const slug = COMP_ESPN[match?.competition?.id] ?? espnNativeSlug(match) // ex: 'fifa.world'
 
   return useQuery({
-    queryKey:  ['probableLineups3', match?.id, (compMatches ?? []).length],
-    enabled:   !!match?.id && !!(compMatches?.length) && !!slug,
+    queryKey: ['probableLineups3', match?.id, (compMatches ?? []).length],
+    enabled: !!match?.id && !!compMatches?.length && !!slug,
     staleTime: 30 * 60_000,
     retry: 0,
     queryFn: async () => {
@@ -701,18 +714,14 @@ export function useProbableLineups(match, compMatches) {
         .filter(m => (refDate - new Date(m.utcDate).getTime()) / 86_400_000 <= MAX_LINEUP_AGE_DAYS)
         .sort((a, b) => new Date(b.utcDate) - new Date(a.utcDate))
 
-      const lastHome = sorted.find(m =>
-        m.homeTeam?.id === homeId || m.awayTeam?.id === homeId
-      )
-      const lastAway = sorted.find(m =>
-        m.homeTeam?.id === awayId || m.awayTeam?.id === awayId
-      )
+      const lastHome = sorted.find(m => m.homeTeam?.id === homeId || m.awayTeam?.id === homeId)
+      const lastAway = sorted.find(m => m.homeTeam?.id === awayId || m.awayTeam?.id === awayId)
 
       // Fetch rosters ESPN pour un match précédent
       const fetchEspnLineup = async (prevMatch, teamId) => {
         if (!prevMatch) return null
-        const fdH  = prevMatch.homeTeam?.name ?? prevMatch.homeTeam?.shortName ?? ''
-        const fdA  = prevMatch.awayTeam?.name ?? prevMatch.awayTeam?.shortName ?? ''
+        const fdH = prevMatch.homeTeam?.name ?? prevMatch.homeTeam?.shortName ?? ''
+        const fdA = prevMatch.awayTeam?.name ?? prevMatch.awayTeam?.shortName ?? ''
 
         try {
           // 1. Scoreboard ESPN → trouver l'event ID du match précédent
@@ -721,7 +730,7 @@ export function useProbableLineups(match, compMatches) {
 
           let eventId = null
           for (const evt of events) {
-            const comp  = evt.competitions?.[0]
+            const comp = evt.competitions?.[0]
             const homeC = comp?.competitors?.find(c => c.homeAway === 'home')
             const awayC = comp?.competitors?.find(c => c.homeAway === 'away')
             if (!homeC || !awayC) continue
@@ -745,7 +754,7 @@ export function useProbableLineups(match, compMatches) {
 
           // 3. Extraire le roster de l'équipe concernée
           const wasHome = prevMatch.homeTeam?.id === teamId
-          const roster  = wasHome ? summary.lineups.home : summary.lineups.away
+          const roster = wasHome ? summary.lineups.home : summary.lineups.away
           if (!roster?.starters?.length) return null
 
           const opponent = wasHome
@@ -753,7 +762,9 @@ export function useProbableLineups(match, compMatches) {
             : (prevMatch.homeTeam?.shortName ?? prevMatch.homeTeam?.name ?? '?')
 
           return { ...roster, fromMatch: { date: prevMatch.utcDate, opponent } }
-        } catch { return null }
+        } catch {
+          return null
+        }
       }
 
       const [homeLineup, awayLineup] = await Promise.all([
@@ -777,7 +788,7 @@ export function useFifaStats(match, enabled = true, live = true) {
 
   return useQuery({
     queryKey: ['fifaStats', match?.id],
-    enabled:  enabled && !!match?.id,
+    enabled: enabled && !!match?.id,
     // live: 30s (les stats évoluent) — fini: Infinity, ne redemande plus
     // jamais (stats définitives, même raisonnement que useLineups/
     // useEspnMatchStats ci-dessus).
@@ -789,7 +800,7 @@ export function useFifaStats(match, enabled = true, live = true) {
     // prête juste après la fin). Infinity uniquement si le résultat contient
     // vraiment des stats, sinon ce hook reste bloqué indéfiniment dès que le
     // composant se démonte avant l'expiration de MAX_EMPTY_RETRIES.
-    staleTime: (query) => (!live && query.state.data != null && !isStaleEarlySnapshot(match, query)) ? Infinity : 30_000,
+    staleTime: query => (!live && query.state.data != null && !isStaleEarlySnapshot(match, query) ? Infinity : 30_000),
     // Live : poll 45s inchangé (déjà rapide, indépendant de la donnée reçue).
     // Fini : pas de poll normalement (30min de staleTime suffit une fois les
     // stats obtenues), SAUF si toujours vide — l'API FIFA peut avoir eu un
@@ -807,20 +818,22 @@ export function useFifaStats(match, enabled = true, live = true) {
       // Retour d'arrière-plan récent (voir useLiveMinute.js onVisible) : on
       // contourne le cache Redis serveur (120s) pour ne pas réafficher les
       // mêmes stats périmées qu'avant la mise en arrière-plan.
-      const forceFresh = typeof window !== 'undefined'
-        && window.__liveStatsForceFreshUntil
-        && Date.now() < window.__liveStatsForceFreshUntil
+      const forceFresh =
+        typeof window !== 'undefined' &&
+        window.__liveStatsForceFreshUntil &&
+        Date.now() < window.__liveStatsForceFreshUntil
       // finished=1 (quand live=false) : indique au serveur que ce match est
       // terminé, pour qu'il garde les stats en cache longtemps au lieu de
       // 120s (voir STATS_FINISHED_TTL dans api/fifa-lineups.js) — c'est
       // précisément ce qui manquait pour un match vieux d'une semaine+
       // ("Statistiques indisponibles" : chaque consultation retentait un
       // fetch live vers l'API FIFA, qui ne sert plus forcément un vieux match).
-      const url = `/api/fifa-lineups?fdMatchId=${match.id}`
-        + `&home=${encodeURIComponent(fdHome)}`
-        + `&away=${encodeURIComponent(fdAway)}`
-        + (forceFresh ? '&forceFresh=1' : '')
-        + (!live ? '&finished=1' : '')
+      const url =
+        `/api/fifa-lineups?fdMatchId=${match.id}` +
+        `&home=${encodeURIComponent(fdHome)}` +
+        `&away=${encodeURIComponent(fdAway)}` +
+        (forceFresh ? '&forceFresh=1' : '') +
+        (!live ? '&finished=1' : '')
       const res = await fetch(url)
       if (!res.ok) return null
       const data = await res.json()
@@ -833,13 +846,13 @@ export function useFifaStats(match, enabled = true, live = true) {
       // MatchModal.jsx) lit `h.offsides`/`a.offsides` (pluriel) — ce mapping
       // écrivait `offside` (singulier), donc toujours undefined pour ce champ
       // précis, silencieusement filtré par fifaStatsToRows.
-      const mapTeam = (t) => ({
-        poss:          t?.possession       ?? null,
-        shots:         t?.shots            ?? null,
-        shotsOnTarget: t?.shotsOnTarget    ?? null,
-        corners:       t?.corners          ?? null,
-        fouls:         t?.fouls            ?? null,
-        offsides:      t?.offside          ?? null,
+      const mapTeam = t => ({
+        poss: t?.possession ?? null,
+        shots: t?.shots ?? null,
+        shotsOnTarget: t?.shotsOnTarget ?? null,
+        corners: t?.corners ?? null,
+        fouls: t?.fouls ?? null,
+        offsides: t?.offside ?? null,
       })
       return { home: mapTeam(s.home), away: mapTeam(s.away) }
     },
@@ -862,30 +875,30 @@ export function useFifaStats(match, enabled = true, live = true) {
 const FD_POS = {
   // ── Génériques ──
   Goalkeeper: 'GK',
-  Defender:   'DEF',
-  Defence:    'DEF',
+  Defender: 'DEF',
+  Defence: 'DEF',
   Midfielder: 'MID',
-  Midfield:   'MID',
-  Offence:    'FWD',  // football-data.org utilise "Offence" pour les attaquants
-  Forward:    'FWD',
-  Attacker:   'FWD',
+  Midfield: 'MID',
+  Offence: 'FWD', // football-data.org utilise "Offence" pour les attaquants
+  Forward: 'FWD',
+  Attacker: 'FWD',
   // ── Détaillés (schéma connu de l'API football-data.org v4) ──
-  'Centre-Back':       'CB',
-  'Left-Back':          'LB',
-  'Right-Back':         'RB',
-  'Sweeper':            'SW',
-  'Central Midfield':   'CM',
+  'Centre-Back': 'CB',
+  'Left-Back': 'LB',
+  'Right-Back': 'RB',
+  Sweeper: 'SW',
+  'Central Midfield': 'CM',
   'Defensive Midfield': 'CDM',
   'Attacking Midfield': 'CAM',
-  'Left Midfield':      'LM',
-  'Right Midfield':     'RM',
-  'Left-Wing Back':     'LWB',
-  'Right-Wing Back':    'RWB',
-  'Left Winger':        'LW',
-  'Right Winger':       'RW',
-  'Centre-Forward':     'CF',
-  'Second Striker':     'SS',
-  'Striker':            'ST',
+  'Left Midfield': 'LM',
+  'Right Midfield': 'RM',
+  'Left-Wing Back': 'LWB',
+  'Right-Wing Back': 'RWB',
+  'Left Winger': 'LW',
+  'Right Winger': 'RW',
+  'Centre-Forward': 'CF',
+  'Second Striker': 'SS',
+  Striker: 'ST',
 }
 
 // ⚠️ BUG CORRIGÉ (constat utilisateur : compo officielle mal placée alors que
@@ -909,13 +922,13 @@ function mapFdPosition(raw) {
   if (!raw) return ''
   const exact = FD_POS[raw]
   if (exact) return exact
-  const low     = raw.toLowerCase()
-  const isLeft  = /\bleft\b/.test(low)
+  const low = raw.toLowerCase()
+  const isLeft = /\bleft\b/.test(low)
   const isRight = /\bright\b/.test(low)
   if (/goalkeeper|keeper/.test(low)) return 'GK'
-  if (/wing.?back/.test(low))        return isLeft ? 'LWB' : isRight ? 'RWB' : 'DEF'
+  if (/wing.?back/.test(low)) return isLeft ? 'LWB' : isRight ? 'RWB' : 'DEF'
   if (/back|defen[cs]e|defender|sweeper/.test(low)) return isLeft ? 'LB' : isRight ? 'RB' : 'DEF'
-  if (/midfield/.test(low))          return isLeft ? 'LM'  : isRight ? 'RM'  : 'MID'
+  if (/midfield/.test(low)) return isLeft ? 'LM' : isRight ? 'RM' : 'MID'
   if (/wing(er)?|forward|striker|attack/.test(low)) return isLeft ? 'LW' : isRight ? 'RW' : 'FWD'
   return ''
 }
@@ -924,24 +937,24 @@ export function useFdLineups(match) {
   const { detail, loading } = useMatchDetail(match?.id)
 
   const mapPlayer = (p, i) => ({
-    name:         p.name ?? '?',
-    shortName:    p.name ?? '?',
-    number:       p.shirtNumber ?? '',
-    position:     mapFdPosition(p.position),
+    name: p.name ?? '?',
+    shortName: p.name ?? '?',
+    number: p.shirtNumber ?? '',
+    position: mapFdPosition(p.position),
     positionName: p.position ?? '',
-    order:        i,
+    order: i,
   })
 
-  const mapTeam = (team) => {
+  const mapTeam = team => {
     if (!team?.lineup?.length) return null
     return {
-      name:      team.name ?? '?',
+      name: team.name ?? '?',
       shortName: team.tla ?? team.name ?? '?',
-      color:     '#1e40af',
-      altColor:  '#ffffff',
+      color: '#1e40af',
+      altColor: '#ffffff',
       formation: team.formation ?? '',
-      starters:  (team.lineup ?? []).map(mapPlayer),
-      subs:      (team.bench  ?? []).map(mapPlayer),
+      starters: (team.lineup ?? []).map(mapPlayer),
+      subs: (team.bench ?? []).map(mapPlayer),
     }
   }
 
@@ -1005,10 +1018,10 @@ const H2H_TTL = 7 * 24 * 60 * 60 * 1000
 // (comportement inchangé pour MatchDuJourCard.jsx/MatchPoster.jsx/Accueil, qui
 // n'appellent jamais useMatchDetail en parallèle de ceci).
 export function useH2H(match, delayMs = 0, fdMatchIdOverride = null) {
-  const fdMatchId  = fdMatchIdOverride ?? match?.id ?? null
-  const key        = `h2h_${fdMatchId}`
+  const fdMatchId = fdMatchIdOverride ?? match?.id ?? null
+  const key = `h2h_${fdMatchId}`
   const cachedData = fdMatchId ? readCacheStale(key) : null
-  const cachedAt   = fdMatchId ? getCacheSavedAt(key) : 0
+  const cachedAt = fdMatchId ? getCacheSavedAt(key) : 0
 
   // ⚠️ AJOUT (18/08, constat utilisateur : Historique toujours pas à jour à
   // la fin d'un match de championnat classique — La Liga... — même après le
@@ -1032,15 +1045,14 @@ export function useH2H(match, delayMs = 0, fdMatchIdOverride = null) {
   // en continu, juste UNE tentative de plus que l'ancien comportement, par
   // consultation, tant que ce n'est pas résolu.
   const isFinished = match?.status === 'FINISHED' || getMatchState(match?.id)?.ft === true
-  const includesThisMatch = (data) =>
-    Array.isArray(data) && data.some(m => String(m?.id) === String(fdMatchId))
+  const includesThisMatch = data => Array.isArray(data) && data.some(m => String(m?.id) === String(fdMatchId))
 
   return useQuery({
     queryKey: ['h2h-fd', fdMatchId],
-    enabled:  !!fdMatchId && isRealFdMatchId(fdMatchId),
-    staleTime: (query) => (isFinished && !includesThisMatch(query.state.data)) ? 2 * 60_000 : 60 * 60_000,
+    enabled: !!fdMatchId && isRealFdMatchId(fdMatchId),
+    staleTime: query => (isFinished && !includesThisMatch(query.state.data) ? 2 * 60_000 : 60 * 60_000),
     retry: 1,
-    initialData:          cachedData ?? undefined,
+    initialData: cachedData ?? undefined,
     initialDataUpdatedAt: cachedAt,
     queryFn: async () => {
       try {
@@ -1060,7 +1072,7 @@ export function useH2H(match, delayMs = 0, fdMatchIdOverride = null) {
           const stale = readCacheStale(key)
           return stale ?? null
         }
-        const json    = await res.json()
+        const json = await res.json()
         const matches = json.matches ?? []
         if (matches.length > 0) writeCache(key, matches, H2H_TTL)
         return matches.length > 0 ? matches : (readCacheStale(key) ?? matches)
@@ -1082,14 +1094,14 @@ export function useH2H(match, delayMs = 0, fdMatchIdOverride = null) {
 // pas ouvert) — jamais préchargé pour toute une liste de matchs.
 export function useMatchInfo(match, enabled = true) {
   const compId = match?.competition?.id
-  const slug   = COMP_ESPN[compId] ?? espnNativeSlug(match)
+  const slug = COMP_ESPN[compId] ?? espnNativeSlug(match)
   const fdHome = match?.homeTeam?.name ?? match?.homeTeam?.shortName ?? ''
   const fdAway = match?.awayTeam?.name ?? match?.awayTeam?.shortName ?? ''
   const { detail } = useMatchDetail(match?.id)
 
   const { data: venue, isLoading } = useQuery({
-    queryKey:  ['matchVenueInfo', match?.id],
-    enabled:   enabled && !!match?.id && !!slug,
+    queryKey: ['matchVenueInfo', match?.id],
+    enabled: enabled && !!match?.id && !!slug,
     // Match trouvé : le stade/la ville ne changent jamais → Infinity (jamais
     // redemandé). Rien trouvé : voir retryWhileEmpty plus bas — avant, un
     // staleTime fixe de 60min pouvait bloquer un échec initial (match pas
@@ -1101,7 +1113,7 @@ export function useMatchInfo(match, enabled = true) {
     queryFn: async () => {
       const events = await fetchEspnEventsDual(slug, match)
       for (const evt of events) {
-        const comp  = evt.competitions?.[0]
+        const comp = evt.competitions?.[0]
         const homeC = comp?.competitors?.find(c => c.homeAway === 'home')
         const awayC = comp?.competitors?.find(c => c.homeAway === 'away')
         if (!homeC || !awayC) continue
@@ -1122,9 +1134,9 @@ export function useMatchInfo(match, enabled = true) {
         // manque aussi côté comp.
         const v = comp?.venue ?? evt.venue
         return {
-          name:       v?.fullName ?? v?.displayName ?? null,
-          city:       v?.address?.city ?? null,
-          country:    v?.address?.country ?? null,
+          name: v?.fullName ?? v?.displayName ?? null,
+          city: v?.address?.city ?? null,
+          country: v?.address?.country ?? null,
           attendance: comp?.attendance || null,
         }
       }

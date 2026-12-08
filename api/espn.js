@@ -34,26 +34,43 @@ import { espnGetText, espnGetJson } from './_espnHttp.js'
 import { saver } from './_cpuSaver.js'
 
 const kv = new Redis({
-  url:   process.env.KV_REST_API_URL,
+  url: process.env.KV_REST_API_URL,
   token: process.env.KV_REST_API_TOKEN,
 })
 
 const ALLOWED_SLUGS = new Set([
-  'fra.1', 'eng.1', 'esp.1', 'ger.1', 'ita.1',
+  'fra.1',
+  'eng.1',
+  'esp.1',
+  'ger.1',
+  'ita.1',
   'fra.2', // Ligue 2 (12/11)
-  'uefa.champions', 'uefa.europa', 'uefa.europa.conf',
-  'uefa.champions_qual', 'uefa.europa_qual', 'uefa.europa.conf_qual', // qualifications (14/11)
-  'fifa.world', 'uefa.euro',
+  'uefa.champions',
+  'uefa.europa',
+  'uefa.europa.conf',
+  'uefa.champions_qual',
+  'uefa.europa_qual',
+  'uefa.europa.conf_qual', // qualifications (14/11)
+  'fifa.world',
+  'uefa.euro',
   // Ligue des Nations / CAN / Copa America — tournois ponctuels, absents de
   // football-data.org en free tier (voir CLAUDE.md), couverts via ESPN.
-  'uefa.nations', 'caf.nations', 'conmebol.america',
+  'uefa.nations',
+  'caf.nations',
+  'conmebol.america',
   'caf.nations_qual', // Qualifications CAN (14/11)
   // Compléments de saison (14/11) : qualifs Euro, barrages, supercoupes ESP/ITA/ALL
-  'uefa.euroq', 'fra.1.promotion.relegation', 'ger.playoff.relegation',
-  'esp.super_cup', 'ita.super_cup', 'ger.super_cup',
+  'uefa.euroq',
+  'fra.1.promotion.relegation',
+  'ger.playoff.relegation',
+  'esp.super_cup',
+  'ita.super_cup',
+  'ger.super_cup',
   // Coupes nationales — absentes de football-data.org en free tier, fusionnées
   // dans l'onglet du championnat parent (voir espnAdapter.js / useMatchs.js).
-  'fra.coupe_de_france', 'esp.copa_del_rey', 'eng.fa',
+  'fra.coupe_de_france',
+  'esp.copa_del_rey',
+  'eng.fa',
   // ⚠️ AJOUT (16/08, bug réel trouvé en creusant "pourquoi PSG-Lens
   // n'apparaît pas dans Accueil malgré l'intégration ESPN côté client") :
   // supercoupes nationales/européennes à 1 match/an — espnAdapter.js/
@@ -65,7 +82,9 @@ const ALLOWED_SLUGS = new Set([
   // exactement le même problème, resté invisible jusqu'ici faute d'un match
   // suivi de près au bon moment — pas seulement TDC/CS, un vrai bug
   // préexistant révélé par cet ajout.
-  'uefa.super_cup', 'fra.super_cup', 'eng.charity',
+  'uefa.super_cup',
+  'fra.super_cup',
+  'eng.charity',
   // ⚠️ AJOUT (02/11, BUG CRITIQUE TROUVÉ ET CORRIGÉ : ces 2 coupes ajoutées le
   // 28/10 dans EXTRA_NOTIFY_SLUGS/DOMESTIC_CUP_SLUGS (espnSlugs.js) pour le
   // suivi live côté Worker, mais JAMAIS ajoutées ici — même bug exact que
@@ -79,7 +98,8 @@ const ALLOWED_SLUGS = new Set([
   // zéro notif but/carton/KO/mi-temps/fin pendant plusieurs jours (confirmé
   // par /api/debug-push : `[espn:batch:DATE] status=400` sur CHAQUE passe,
   // pour les 2 dates, en continu depuis le 28/10). Les 2 slugs manquants :
-  'ita.coppa_italia', 'ger.dfb_pokal',
+  'ita.coppa_italia',
+  'ger.dfb_pokal',
 ])
 
 // ⚠️ HISTORIQUE (retour utilisateur : "Statistiques indisponibles" sur des
@@ -268,7 +288,7 @@ function splitScoreboardRange(dates) {
   if (!dates.includes('-')) return [dates]
   const [startStr, endStr] = dates.split('-')
   const start = parseYmd(startStr)
-  const end   = parseYmd(endStr)
+  const end = parseYmd(endStr)
   if (!(start <= end)) return [dates] // plage invalide — laisser ESPN renvoyer son erreur telle quelle
 
   const chunks = []
@@ -279,8 +299,6 @@ function splitScoreboardRange(dates) {
   }
   return chunks
 }
-
-
 
 // ⚠️ MIGRÉ vers Turso le 01/10 (src/utils/tursoCache.js) : ce cache précis
 // (résultats de matchs déjà terminés, TTL jusqu'à 365j pour le passé ancien)
@@ -321,33 +339,51 @@ function slimEvent(e) {
     date: e?.date,
     name: e?.name,
     shortName: e?.shortName,
-    season: e?.season ? { year: e.season.year ?? null, slug: e.season.slug ?? null, type: e.season.type ?? null } : null,
-    competitions: c ? [{
-      id: c.id,
-      date: c.date,
-      status: st ? {
-        type: st.type ? {
-          name: st.type.name ?? null, state: st.type.state ?? null, completed: st.type.completed ?? null,
-          detail: st.type.detail ?? null, shortDetail: st.type.shortDetail ?? null,
-        } : null,
-        displayClock: st.displayClock ?? null,
-        period: st.period ?? null,
-      } : null,
-      competitors: (c.competitors ?? []).map(x => ({
-        id: x.id,
-        homeAway: x.homeAway,
-        score: x.score ?? null,
-        shootoutScore: x.shootoutScore ?? null,
-        winner: x.winner ?? null,
-        team: x.team ? {
-          id: x.team.id ?? null, displayName: x.team.displayName ?? null, name: x.team.name ?? null,
-          shortDisplayName: x.team.shortDisplayName ?? null, abbreviation: x.team.abbreviation ?? null,
-          logo: x.team.logo ?? null,
-        } : null,
-      })),
-      ...(c.leg ? { leg: c.leg } : {}),
-      ...(c.series ? { series: c.series } : {}),
-    }] : [],
+    season: e?.season
+      ? { year: e.season.year ?? null, slug: e.season.slug ?? null, type: e.season.type ?? null }
+      : null,
+    competitions: c
+      ? [
+          {
+            id: c.id,
+            date: c.date,
+            status: st
+              ? {
+                  type: st.type
+                    ? {
+                        name: st.type.name ?? null,
+                        state: st.type.state ?? null,
+                        completed: st.type.completed ?? null,
+                        detail: st.type.detail ?? null,
+                        shortDetail: st.type.shortDetail ?? null,
+                      }
+                    : null,
+                  displayClock: st.displayClock ?? null,
+                  period: st.period ?? null,
+                }
+              : null,
+            competitors: (c.competitors ?? []).map(x => ({
+              id: x.id,
+              homeAway: x.homeAway,
+              score: x.score ?? null,
+              shootoutScore: x.shootoutScore ?? null,
+              winner: x.winner ?? null,
+              team: x.team
+                ? {
+                    id: x.team.id ?? null,
+                    displayName: x.team.displayName ?? null,
+                    name: x.team.name ?? null,
+                    shortDisplayName: x.team.shortDisplayName ?? null,
+                    abbreviation: x.team.abbreviation ?? null,
+                    logo: x.team.logo ?? null,
+                  }
+                : null,
+            })),
+            ...(c.leg ? { leg: c.leg } : {}),
+            ...(c.series ? { series: c.series } : {}),
+          },
+        ]
+      : [],
   }
 }
 
@@ -380,7 +416,9 @@ async function getMonthEvents(slug, ym, skipCache = false) {
   const key = `${slug}:${ym}`
   const hit = monthCache.get(key)
   if (!skipCache && hit && hit.exp > Date.now()) return { ok: true, events: hit.events }
-  const r = await espnGetJson(`https://site.api.espn.com/apis/site/v2/sports/soccer/${slug}/scoreboard?dates=${ym}&limit=300`)
+  const r = await espnGetJson(
+    `https://site.api.espn.com/apis/site/v2/sports/soccer/${slug}/scoreboard?dates=${ym}&limit=300`,
+  )
   if (!r.ok || !r.json) return hit ? { ok: true, events: hit.events } : { ok: false, events: [] }
   const events = (r.json.events ?? []).map(slimEvent)
   if (monthCache.size >= MONTH_CACHE_MAX) monthCache.delete(monthCache.keys().next().value)
@@ -435,9 +473,12 @@ async function addShootoutKicks(compact, parsed, slug, eventId) {
     if (!/PEN|SHOOTOUT/i.test(statusName)) return compact
     if ((compact.scorers ?? []).some(s => s.shootout)) return compact
     const d = new Date(comp?.date ?? parsed?.header?.competitions?.[0]?.date ?? Date.now())
-    const ymd = x => `${x.getUTCFullYear()}${String(x.getUTCMonth() + 1).padStart(2, '0')}${String(x.getUTCDate()).padStart(2, '0')}`
+    const ymd = x =>
+      `${x.getUTCFullYear()}${String(x.getUTCMonth() + 1).padStart(2, '0')}${String(x.getUTCDate()).padStart(2, '0')}`
     for (const day of [d, new Date(d.getTime() - 864e5)]) {
-      const r = await fetch(`https://site.api.espn.com/apis/site/v2/sports/soccer/${slug}/scoreboard?dates=${ymd(day)}&limit=300`)
+      const r = await fetch(
+        `https://site.api.espn.com/apis/site/v2/sports/soccer/${slug}/scoreboard?dates=${ymd(day)}&limit=300`,
+      )
       if (!r.ok) continue
       const sb = await r.json()
       const ev = (sb?.events ?? []).find(e => String(e.id) === String(eventId))
@@ -448,13 +489,15 @@ async function addShootoutKicks(compact, parsed, slug, eventId) {
       if (kicks.length) return { ...compact, scorers: [...(compact.scorers ?? []), ...kicks] }
       return compact
     }
-  } catch { /* best-effort : sans les tireurs, le reste du résumé reste valable */ }
+  } catch {
+    /* best-effort : sans les tireurs, le reste du résumé reste valable */
+  }
   return compact
 }
 
 function isMatchFinished(json) {
   const statusName = json?.header?.competitions?.[0]?.status?.type?.name
-  const completed  = json?.header?.competitions?.[0]?.status?.type?.completed
+  const completed = json?.header?.competitions?.[0]?.status?.type?.completed
   return completed === true || statusName === 'STATUS_FULL_TIME' || statusName === 'STATUS_FINAL'
 }
 
@@ -496,7 +539,7 @@ function isMatchFinished(json) {
 // profitent du cache 24h dès le départ.
 function summaryCacheControlFor(hint) {
   if (hint === 'permanent') return 'public, s-maxage=86400, stale-while-revalidate=604800'
-  if (hint === 'pending')   return 'public, s-maxage=300, stale-while-revalidate=900'
+  if (hint === 'pending') return 'public, s-maxage=300, stale-while-revalidate=900'
   return 'public, s-maxage=10, stale-while-revalidate=30'
 }
 
@@ -531,9 +574,14 @@ function hasUsefulData(compact) {
 // compact — auto-réparation progressive au fil des consultations, sans
 // script de migration.
 function isCompactShape(obj) {
-  return !!obj && typeof obj === 'object'
-    && Array.isArray(obj.scorers) && Array.isArray(obj.cards)
-    && !('header' in obj) && !('boxscore' in obj)
+  return (
+    !!obj &&
+    typeof obj === 'object' &&
+    Array.isArray(obj.scorers) &&
+    Array.isArray(obj.cards) &&
+    !('header' in obj) &&
+    !('boxscore' in obj)
+  )
 }
 
 async function handler(req, res) {
@@ -559,7 +607,7 @@ async function handler(req, res) {
   // pour un chargement de page légitime plus chargé qu'avant.
   // Worker Cloudflare (secret partagé, 14/11) : exempté de la limite par IP (ses IP sont partagées).
   const fromWorker = isWorkerRequest(req)
-  const ip    = (req.headers['x-forwarded-for'] ?? '').split(',')[0].trim() || 'unknown'
+  const ip = (req.headers['x-forwarded-for'] ?? '').split(',')[0].trim() || 'unknown'
   const rlKey = `ratelimit:espn:${ip}`
   if (!fromWorker) {
     try {
@@ -578,15 +626,25 @@ async function handler(req, res) {
   // exporté. Hôtes autorisés uniquement ; cache CDN 1 an → presque jamais exécuté.
   if (req.query.crest) {
     let u
-    try { u = new URL(String(req.query.crest)) } catch { return res.status(400).json({ error: 'url invalide' }) }
-    const okHost = ['a.espncdn.com', 'crests.football-data.org', 'flagcdn.com', 'cdn-transverse.azureedge.net'].includes(u.hostname)
+    try {
+      u = new URL(String(req.query.crest))
+    } catch {
+      return res.status(400).json({ error: 'url invalide' })
+    }
+    const okHost = [
+      'a.espncdn.com',
+      'crests.football-data.org',
+      'flagcdn.com',
+      'cdn-transverse.azureedge.net',
+    ].includes(u.hostname)
     if (u.protocol !== 'https:' || !okHost) return res.status(400).json({ error: 'hôte refusé' })
     try {
       const r = await fetch(u.toString(), { signal: AbortSignal.timeout(6000) })
       if (!r.ok) throw new Error(String(r.status))
       const type = r.headers.get('content-type') || 'image/png'
       if (!/^image\//.test(type)) throw new Error('type')
-      return res.status(200)
+      return res
+        .status(200)
         .setHeader('Content-Type', type)
         .setHeader('Cache-Control', 'public, max-age=604800, s-maxage=31536000, immutable')
         .send(Buffer.from(await r.arrayBuffer()))
@@ -603,7 +661,8 @@ async function handler(req, res) {
       const r = await fetch(src)
       if (!r.ok) throw new Error(String(r.status))
       const png = removeWhiteBackground(Buffer.from(await r.arrayBuffer()))
-      return res.status(200)
+      return res
+        .status(200)
         .setHeader('Content-Type', 'image/png')
         .setHeader('Cache-Control', 'public, max-age=604800, s-maxage=31536000, immutable')
         .send(png)
@@ -649,14 +708,18 @@ async function handler(req, res) {
   // retombe sur l'ancienne méthode si ce n'est pas frais ou si une compétition manque.
   if (req.query.feed) {
     const [rawFeed, rawNext, rawEmpty] = await Promise.all([
-      workerKvGet('pub:all'), workerKvGet('cron:nextCheck'), workerKvGet('cron:emptyDay'),
+      workerKvGet('pub:all'),
+      workerKvGet('cron:nextCheck'),
+      workerKvGet('cron:emptyDay'),
     ])
     // Clé commune `pub:all` (06/11, une seule écriture par passe côté Worker — plan gratuit Cloudflare).
     let feed
     try {
       const all = rawFeed ? JSON.parse(rawFeed) : null
       feed = all?.feed ? { ...all.feed, updatedAt: all.updatedAt } : null
-    } catch { feed = null }
+    } catch {
+      feed = null
+    }
     if (!feed?.entries) {
       return res.status(200).setHeader('Cache-Control', 'no-store').json({ ok: false })
     }
@@ -671,14 +734,18 @@ async function handler(req, res) {
       ;(bySlug[s] ??= []).push(...(v?.events ?? []))
       ;(slugDates[s] ??= []).push(d)
     }
-    return res.status(200)
+    return res
+      .status(200)
       .setHeader('Content-Type', 'application/json')
       .setHeader('Cache-Control', 'public, s-maxage=20, stale-while-revalidate=40')
       .json({ ok: true, fresh, updatedAt: feed.updatedAt, dates: feed.dates ?? [], slugDates, bySlug })
   }
 
   if (slugs) {
-    const slugList = String(slugs).split(',').map(s => s.trim()).filter(Boolean)
+    const slugList = String(slugs)
+      .split(',')
+      .map(s => s.trim())
+      .filter(Boolean)
     if (slugList.length === 0) return res.status(400).json({ error: 'Paramètre slugs vide' })
     // 25 → 40 (14/11) : 32 slugs suivis depuis l'ajout des qualifs/barrages/supercoupes — à 25, un
     // passage du Worker avec toutes les compétitions actives aurait été refusé en bloc (plus aucun direct).
@@ -698,31 +765,35 @@ async function handler(req, res) {
     }
     // Une seule date, simple (YYYYMMDD) — ce mode ne sert que le Worker
     // (slugDatePairs, toujours une date unique par appel), jamais le client.
-    if (!dates || !/^\d{8}$/.test(dates)) return res.status(400).json({ error: 'Paramètre dates invalide (YYYYMMDD attendu)' })
+    if (!dates || !/^\d{8}$/.test(dates))
+      return res.status(400).json({ error: 'Paramètre dates invalide (YYYYMMDD attendu)' })
 
     // 19/11 : connexions ESPN réutilisées (api/_espnHttp.js) au lieu d'un nouveau TLS par slug et par minute.
-    const results = await Promise.allSettled(slugList.map(async (s) => {
-      const url = `https://site.api.espn.com/apis/site/v2/sports/soccer/${s}/scoreboard?dates=${dates}&limit=100`
-      const r = await espnGetJson(url)
-      if (!r.ok) return { slug: s, ok: false, error: r.status ? `ESPN a répondu ${r.status}` : (r.error ?? 'erreur') }
-      return { slug: s, ok: true, events: r.json?.events ?? [] }
-    }))
+    const results = await Promise.allSettled(
+      slugList.map(async s => {
+        const url = `https://site.api.espn.com/apis/site/v2/sports/soccer/${s}/scoreboard?dates=${dates}&limit=100`
+        const r = await espnGetJson(url)
+        if (!r.ok) return { slug: s, ok: false, error: r.status ? `ESPN a répondu ${r.status}` : (r.error ?? 'erreur') }
+        return { slug: s, ok: true, events: r.json?.events ?? [] }
+      }),
+    )
 
     const bySlug = {}
     results.forEach((r, i) => {
       bySlug[slugList[i]] = r.status === 'fulfilled' ? r.value : { slug: slugList[i], ok: false, error: 'unknown' }
     })
-    return res.status(200)
-       .setHeader('Content-Type', 'application/json')
-       .setHeader('Cache-Control', 'no-store')
-       .json({ bySlug })
+    return res
+      .status(200)
+      .setHeader('Content-Type', 'application/json')
+      .setHeader('Cache-Control', 'no-store')
+      .json({ bySlug })
   }
 
-  if (!slug)                    return res.status(400).json({ error: 'Paramètre slug manquant' })
+  if (!slug) return res.status(400).json({ error: 'Paramètre slug manquant' })
   if (!ALLOWED_SLUGS.has(slug)) return res.status(400).json({ error: 'Slug non autorisé' })
 
   const controller = new AbortController()
-  const timeoutId  = setTimeout(() => controller.abort(), 8_000)
+  const timeoutId = setTimeout(() => controller.abort(), 8_000)
 
   try {
     // ── Mode standings : classement ESPN — source de secours indépendante de
@@ -742,16 +813,19 @@ async function handler(req, res) {
         if (cached) {
           clearTimeout(timeoutId)
           const cachedObj = typeof cached === 'string' ? JSON.parse(cached) : cached
-          return res.status(200)
+          return res
+            .status(200)
             .setHeader('Content-Type', 'application/json')
             .setHeader('Cache-Control', 'public, s-maxage=300, stale-while-revalidate=150')
             .json(cachedObj)
         }
-      } catch { /* Redis indisponible → on continue vers le fetch direct */ }
+      } catch {
+        /* Redis indisponible → on continue vers le fetch direct */
+      }
 
       const standingsUrl = `https://site.api.espn.com/apis/v2/sports/soccer/${slug}/standings`
       const response = await fetch(standingsUrl, {
-        headers: { 'Cache-Control': 'no-cache', 'Pragma': 'no-cache' },
+        headers: { 'Cache-Control': 'no-cache', Pragma: 'no-cache' },
         signal: controller.signal,
       })
       clearTimeout(timeoutId)
@@ -763,9 +837,12 @@ async function handler(req, res) {
       try {
         compact = compactEspnStandings(JSON.parse(rawBody))
         await kv.set(cacheKey, JSON.stringify(compact), { ex: 300 })
-      } catch { /* JSON invalide ESPN ou KV en erreur → on renvoie quand même le résultat compacté (vide si le parse a échoué) */ }
+      } catch {
+        /* JSON invalide ESPN ou KV en erreur → on renvoie quand même le résultat compacté (vide si le parse a échoué) */
+      }
 
-      return res.status(200)
+      return res
+        .status(200)
         .setHeader('Content-Type', 'application/json')
         .setHeader('Cache-Control', 'public, s-maxage=300, stale-while-revalidate=150')
         .json(compact)
@@ -801,7 +878,8 @@ async function handler(req, res) {
       clearTimeout(timeoutId)
       try {
         const cachedEventId = await kv.get(`espnMap:${safeFdMatchId}`)
-        return res.status(200)
+        return res
+          .status(200)
           .setHeader('Content-Type', 'application/json')
           .setHeader('Cache-Control', 'no-store, no-cache, must-revalidate, s-maxage=0')
           .json({ eventId: cachedEventId ?? null })
@@ -818,7 +896,8 @@ async function handler(req, res) {
       clearTimeout(timeoutId)
       try {
         const text = await kv.get(`recap:${eventId}`)
-        return res.status(200)
+        return res
+          .status(200)
           .setHeader('Content-Type', 'application/json')
           .setHeader('Cache-Control', 'no-store, no-cache, must-revalidate, s-maxage=0')
           .json({ recap: text ?? null })
@@ -895,7 +974,9 @@ async function handler(req, res) {
             const hasLineups = !!cachedObj.lineups?.home?.starters?.length
             let isLegacyPermanentEmpty = false
             if (!hasLineups) {
-              try { isLegacyPermanentEmpty = (await kv.ttl(cacheKey)) === -1 } catch {}
+              try {
+                isLegacyPermanentEmpty = (await kv.ttl(cacheKey)) === -1
+              } catch {}
             }
             if (!isLegacyPermanentEmpty) {
               clearTimeout(timeoutId)
@@ -903,7 +984,8 @@ async function handler(req, res) {
               // Strip _cacheHint avant l'envoi client (voir summaryCacheControlFor
               // plus haut — champ interne, jamais destiné au client).
               const { _cacheHint, ...clientObj } = cachedObj
-              return res.status(200)
+              return res
+                .status(200)
                 .setHeader('Content-Type', 'application/json')
                 .setHeader('Cache-Control', summaryCacheControlFor(_cacheHint))
                 .json(clientObj)
@@ -915,11 +997,13 @@ async function handler(req, res) {
             // progressive au fil des consultations, sans script de purge.
           }
         }
-      } catch { /* KV indisponible/JSON invalide → on retombe sur le fetch direct ci-dessous */ }
+      } catch {
+        /* KV indisponible/JSON invalide → on retombe sur le fetch direct ci-dessous */
+      }
 
       const url = `https://site.api.espn.com/apis/site/v2/sports/soccer/${slug}/summary?event=${eventId}`
       const response = await fetch(url, {
-        headers: { 'Cache-Control': 'no-cache', 'Pragma': 'no-cache' },
+        headers: { 'Cache-Control': 'no-cache', Pragma: 'no-cache' },
         signal: controller.signal,
       })
       clearTimeout(timeoutId)
@@ -948,16 +1032,21 @@ async function handler(req, res) {
           } else {
             // Match en cours : TTL court (LIVE_SUMMARY_CACHE_TTL), les stats évoluent.
             cacheHint = 'live'
-            await kv.set(cacheKey, JSON.stringify({ ...compact, _cacheHint: cacheHint }), { ex: LIVE_SUMMARY_CACHE_TTL })
+            await kv.set(cacheKey, JSON.stringify({ ...compact, _cacheHint: cacheHint }), {
+              ex: LIVE_SUMMARY_CACHE_TTL,
+            })
           }
         }
-      } catch { /* JSON invalide ESPN ou KV en erreur → on renvoie quand même le résultat compacté (vide si le parse a échoué), pas bloquant */ }
+      } catch {
+        /* JSON invalide ESPN ou KV en erreur → on renvoie quand même le résultat compacté (vide si le parse a échoué), pas bloquant */
+      }
       await mapWrite
 
       // Voir summaryCacheControlFor plus haut — cache Edge choisi selon le
       // cycle de vie réel de la donnée (permanent/pending/live), jamais
       // moins frais que ce que le TTL Redis autorisait déjà.
-      return res.status(200)
+      return res
+        .status(200)
         .setHeader('Content-Type', 'application/json')
         .setHeader('Cache-Control', summaryCacheControlFor(cacheHint))
         .json(compact)
@@ -976,7 +1065,8 @@ async function handler(req, res) {
     // réponse fusionnée elle-même l'est aussi, brièvement (voir plus bas,
     // Cache-Control public/s-maxage) — ce mode ne sert jamais le direct,
     // voir le commentaire détaillé à cet endroit.
-    if (dates && !/^\d{8}(-\d{8})?$/.test(dates)) return res.status(400).json({ error: 'Format dates invalide (YYYYMMDD ou YYYYMMDD-YYYYMMDD attendu)' })
+    if (dates && !/^\d{8}(-\d{8})?$/.test(dates))
+      return res.status(400).json({ error: 'Format dates invalide (YYYYMMDD ou YYYYMMDD-YYYYMMDD attendu)' })
     // Sécurité (audit 14/11) : sans plafond, une seule requête « dates=19000101-21001231 » faisait
     // relire ~73 000 jours dans Turso et lancer 60 appels ESPN — quelques requêtes suffisaient à vider
     // le quota du mois. Le client n'utilise jamais plus de ~460 jours (windowRange, espnAdapter.js).
@@ -984,7 +1074,8 @@ async function handler(req, res) {
       const [a, b] = dates.split('-').map(parseYmd)
       const span = (b - a) / 86_400_000
       const yearOk = d => d.getUTCFullYear() >= 2015 && d.getUTCFullYear() <= new Date().getUTCFullYear() + 2
-      if (!(span >= 0 && span <= 480) || !yearOk(a) || !yearOk(b)) return res.status(400).json({ error: 'Plage de dates refusée (480 jours max)' })
+      if (!(span >= 0 && span <= 480) || !yearOk(a) || !yearOk(b))
+        return res.status(400).json({ error: 'Plage de dates refusée (480 jours max)' })
     }
 
     // ⚠️ AJOUT (15/09, durci le 16/09) : ESPN rejette désormais (400) TOUTE
@@ -1006,7 +1097,8 @@ async function handler(req, res) {
       // refaire ces appels à chaque visiteur.
       const months = []
       {
-        const first = parseYmd(chunks[0]); const last = parseYmd(chunks[chunks.length - 1])
+        const first = parseYmd(chunks[0])
+        const last = parseYmd(chunks[chunks.length - 1])
         const d = new Date(Date.UTC(first.getUTCFullYear(), first.getUTCMonth(), 1))
         while (d <= last) {
           months.push(`${d.getUTCFullYear()}${String(d.getUTCMonth() + 1).padStart(2, '0')}`)
@@ -1043,16 +1135,21 @@ async function handler(req, res) {
       // l'heure près) ; si un match tourne vraiment → on retombe sur 90s
       // (fraîcheur quasi temps réel, comme avant ce fix).
       const LIVE_ESPN_TYPE_NAMES = new Set([
-        'STATUS_IN_PROGRESS', 'STATUS_FIRST_HALF', 'STATUS_SECOND_HALF',
-        'STATUS_HALFTIME', 'STATUS_END_PERIOD', 'STATUS_EXTRA_TIME',
-        'STATUS_OVERTIME', 'STATUS_SHOOTOUT',
+        'STATUS_IN_PROGRESS',
+        'STATUS_FIRST_HALF',
+        'STATUS_SECOND_HALF',
+        'STATUS_HALFTIME',
+        'STATUS_END_PERIOD',
+        'STATUS_EXTRA_TIME',
+        'STATUS_OVERTIME',
+        'STATUS_SHOOTOUT',
       ])
       const isAnyEventLive = merged.events.some(e => {
         const type = e?.competitions?.[0]?.status?.type
         return !!type && (LIVE_ESPN_TYPE_NAMES.has(type.name) || type.state === 'in')
       })
       // 19/11 : 90 s → 120 s pendant le direct (le direct lui-même passe par fifa-live, pas par ce calendrier).
-      const scoreboardTtl = (isAnyEventLive || partial) ? saver(120, 480) : saver(3600, 14400)  // ×4 en mode économie (api/_cpuSaver.js)
+      const scoreboardTtl = isAnyEventLive || partial ? saver(120, 480) : saver(3600, 14400) // ×4 en mode économie (api/_cpuSaver.js)
       // ⚠️ AJOUT (21/09, demande explicite utilisateur — "si une seule
       // personne consulte l'app ça utilise trop de commandes Upstash") : le
       // kv.mget (voir readCachedChunks) réduit le coût PAR VISITEUR, mais ne
@@ -1109,12 +1206,15 @@ async function handler(req, res) {
       // par minute (voir le commentaire plus haut) — le cas "1h" ne dégrade
       // donc rien de ce qui compte réellement, et la fenêtre de 400j reste
       // entièrement intacte (aucun sacrifice sur la complétude).
-      return res.status(200)
-        .setHeader('Content-Type', 'application/json')
-        .setHeader('Cache-Control', `public, s-maxage=${scoreboardTtl}, stale-while-revalidate=${scoreboardTtl * 2}`)
-        // Durées (16/11) : lecture du cache Turso, appels ESPN, nombre d'appels ESPN, délais Turso dépassés.
-        .setHeader('Server-Timing', `espn;dur=${tFetch};desc="${fetchList.length}"`)
-        .json({ events: merged.events })
+      return (
+        res
+          .status(200)
+          .setHeader('Content-Type', 'application/json')
+          .setHeader('Cache-Control', `public, s-maxage=${scoreboardTtl}, stale-while-revalidate=${scoreboardTtl * 2}`)
+          // Durées (16/11) : lecture du cache Turso, appels ESPN, nombre d'appels ESPN, délais Turso dépassés.
+          .setHeader('Server-Timing', `espn;dur=${tFetch};desc="${fetchList.length}"`)
+          .json({ events: merged.events })
+      )
     }
 
     // ⚠️ &limit=100 indispensable pour les matchs à élimination directe : sans
@@ -1122,7 +1222,7 @@ async function handler(req, res) {
     // 5 Winner") et un statut/score figés SCHEDULED/0-0 même après le vrai
     // coup d'envoi (bug confirmé en direct sur France-Paraguay, 8e de finale).
     const base = `https://site.api.espn.com/apis/site/v2/sports/soccer/${slug}/scoreboard`
-    const url  = dates ? `${base}?dates=${dates}&limit=100` : `${base}?limit=100`
+    const url = dates ? `${base}?dates=${dates}&limit=100` : `${base}?limit=100`
 
     // 19/11 : connexion ESPN réutilisée (api/_espnHttp.js) ; le texte est renvoyé tel quel, sans relecture.
     const response = await espnGetText(url)
@@ -1193,10 +1293,14 @@ async function handler(req, res) {
     // `skipCache`) permet désormais au Worker de demander explicitement une
     // réponse `no-store`, sans toucher au cache 40s qui profite toujours aux
     // visiteurs normaux (jamais envoyé avec ce paramètre).
-    res.status(200)
-       .setHeader('Content-Type', 'application/json')
-       .setHeader('Cache-Control', skipCache ? 'no-store' : `public, s-maxage=${saver(40, 120)}, stale-while-revalidate=180`)
-       .send(body)
+    res
+      .status(200)
+      .setHeader('Content-Type', 'application/json')
+      .setHeader(
+        'Cache-Control',
+        skipCache ? 'no-store' : `public, s-maxage=${saver(40, 120)}, stale-while-revalidate=180`,
+      )
+      .send(body)
   } catch (err) {
     clearTimeout(timeoutId)
     if (err.name === 'AbortError') return res.status(504).json({ error: 'ESPN timeout (>8s)' })
@@ -1205,4 +1309,23 @@ async function handler(req, res) {
 }
 
 // Compteur de CPU par fonction (19/11, voir api/_cpuMeter.js)
-export default withCpuMeter('espn', handler, req => { const q = req.query || {}; return q.feed ? 'feed' : q.summary || q.eventId ? 'summary' : q.recap ? 'recap' : q.standings ? 'standings' : q.l3logo ? 'l3logo' : q.crest ? 'crest' : q.slugs ? 'slugs' : q.slug ? 'scoreboard' : 'other' })
+export default withCpuMeter('espn', handler, req => {
+  const q = req.query || {}
+  return q.feed
+    ? 'feed'
+    : q.summary || q.eventId
+      ? 'summary'
+      : q.recap
+        ? 'recap'
+        : q.standings
+          ? 'standings'
+          : q.l3logo
+            ? 'l3logo'
+            : q.crest
+              ? 'crest'
+              : q.slugs
+                ? 'slugs'
+                : q.slug
+                  ? 'scoreboard'
+                  : 'other'
+})

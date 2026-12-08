@@ -37,7 +37,7 @@ import { useState, useCallback, useEffect, useMemo, useSyncExternalStore } from 
 import { useQuery, useQueryClient } from '@tanstack/react-query'
 
 const LS_DEVICE = 'pronos_device_id'
-const LS_GROUP  = 'pronos_group' // { code, name }
+const LS_GROUP = 'pronos_group' // { code, name }
 const LS_MY_PREDS = 'pronos_my_preds' // { [code]: { [matchId]: { home, away, at, synced, error } } }
 const RETRY_EVERY_MS = 30_000
 const LOCAL_KEEP_MS = 60 * 24 * 3600 * 1000 // même durée que GROUP_TTL côté serveur
@@ -46,7 +46,7 @@ function getDeviceId() {
   try {
     let id = localStorage.getItem(LS_DEVICE)
     if (!id) {
-      id = (crypto.randomUUID ? crypto.randomUUID() : `${Date.now()}-${Math.random().toString(36).slice(2)}`)
+      id = crypto.randomUUID ? crypto.randomUUID() : `${Date.now()}-${Math.random().toString(36).slice(2)}`
       localStorage.setItem(LS_DEVICE, id)
     }
     return id
@@ -99,7 +99,9 @@ function writeAllMyPreds(next) {
     if (Object.keys(next[code] ?? {}).length === 0) delete next[code]
   }
   myPredsCache = next
-  try { localStorage.setItem(LS_MY_PREDS, JSON.stringify(next)) } catch {}
+  try {
+    localStorage.setItem(LS_MY_PREDS, JSON.stringify(next))
+  } catch {}
   for (const l of listeners) l()
 }
 
@@ -112,9 +114,17 @@ function updateMyPred(code, matchId, patch) {
 
 function subscribe(l) {
   listeners.add(l)
-  const onStorage = (e) => { if (e.key === LS_MY_PREDS) { myPredsCache = null; l() } }
+  const onStorage = e => {
+    if (e.key === LS_MY_PREDS) {
+      myPredsCache = null
+      l()
+    }
+  }
   window.addEventListener('storage', onStorage)
-  return () => { listeners.delete(l); window.removeEventListener('storage', onStorage) }
+  return () => {
+    listeners.delete(l)
+    window.removeEventListener('storage', onStorage)
+  }
 }
 
 function useMyPreds(code) {
@@ -123,14 +133,17 @@ function useMyPreds(code) {
 }
 
 class PulseError extends Error {
-  constructor(message, status) { super(message); this.status = status }
+  constructor(message, status) {
+    super(message)
+    this.status = status
+  }
 }
 
 async function postPulse(body) {
   const res = await fetch('/api/pulse', {
-    method:  'POST',
+    method: 'POST',
     headers: { 'Content-Type': 'application/json' },
-    body:    JSON.stringify(body),
+    body: JSON.stringify(body),
   })
   const json = await res.json().catch(() => ({}))
   if (!res.ok || !json.ok) throw new PulseError(json.error || `Erreur ${res.status}`, res.status)
@@ -140,7 +153,7 @@ async function postPulse(body) {
 // Erreur définitive = la requête ne réussira jamais telle quelle (données
 // refusées, joueur absent du groupe). Tout le reste (réseau, 429, 5xx) se
 // réessaie.
-const isPermanentError = (e) => e?.status === 400 || e?.status === 403 || e?.status === 413
+const isPermanentError = e => e?.status === 400 || e?.status === 403 || e?.status === 413
 
 const inFlight = new Set()
 
@@ -170,12 +183,14 @@ function flushPending(deviceId, code) {
 }
 
 export function usePronosGroup() {
-  const [deviceId]  = useState(getDeviceId)
+  const [deviceId] = useState(getDeviceId)
   const [group, setGroup] = useState(getGroupInfo)
   const myPreds = useMyPreds(group?.code)
 
   useEffect(() => {
-    const onStorage = (e) => { if (e.key === LS_GROUP) setGroup(getGroupInfo()) }
+    const onStorage = e => {
+      if (e.key === LS_GROUP) setGroup(getGroupInfo())
+    }
     window.addEventListener('storage', onStorage)
     return () => window.removeEventListener('storage', onStorage)
   }, [])
@@ -186,7 +201,9 @@ export function usePronosGroup() {
     if (!code) return
     const flush = () => flushPending(deviceId, code)
     flush()
-    const onVisible = () => { if (document.visibilityState === 'visible') flush() }
+    const onVisible = () => {
+      if (document.visibilityState === 'visible') flush()
+    }
     window.addEventListener('online', flush)
     document.addEventListener('visibilitychange', onVisible)
     const timer = setInterval(flush, RETRY_EVERY_MS)
@@ -197,45 +214,54 @@ export function usePronosGroup() {
     }
   }, [deviceId, code])
 
-  const createGroup = useCallback(async (name) => {
-    const json = await postPulse({ action: 'createGroup', deviceId, name })
-    const info = { code: json.code, name }
-    persistGroupInfo(info)
-    setGroup(info)
-    return json.code
-  }, [deviceId])
+  const createGroup = useCallback(
+    async name => {
+      const json = await postPulse({ action: 'createGroup', deviceId, name })
+      const info = { code: json.code, name }
+      persistGroupInfo(info)
+      setGroup(info)
+      return json.code
+    },
+    [deviceId],
+  )
 
-  const joinGroup = useCallback(async (code, name) => {
-    const cleanCode = String(code).toUpperCase().trim()
-    await postPulse({ action: 'join', deviceId, name, code: cleanCode })
-    const info = { code: cleanCode, name }
-    persistGroupInfo(info)
-    setGroup(info)
-    return cleanCode
-  }, [deviceId])
+  const joinGroup = useCallback(
+    async (code, name) => {
+      const cleanCode = String(code).toUpperCase().trim()
+      await postPulse({ action: 'join', deviceId, name, code: cleanCode })
+      const info = { code: cleanCode, name }
+      persistGroupInfo(info)
+      setGroup(info)
+      return cleanCode
+    },
+    [deviceId],
+  )
 
   const leaveGroup = useCallback(() => {
     persistGroupInfo(null)
     setGroup(null)
   }, [])
 
-  const predict = useCallback(async (matchId, home, away) => {
-    if (!group?.code) throw new Error('Aucun groupe actif')
-    const mid = String(matchId)
-    const prev = readAllMyPreds()[group.code]?.[mid]
-    // Rien à faire si c'est exactement le prono déjà enregistré.
-    if (prev && prev.home === home && prev.away === away && prev.synced) return { ok: true }
-    // 1) copie locale d'abord — survit à un rechargement pendant l'envoi
-    updateMyPred(group.code, mid, { home, away, at: Date.now(), synced: false, error: null })
-    // 2) envoi ; en cas d'échec réseau/serveur, le renvoi automatique prend le relais
-    return sendPred(deviceId, group.code, mid, { home, away })
-  }, [deviceId, group])
+  const predict = useCallback(
+    async (matchId, home, away) => {
+      if (!group?.code) throw new Error('Aucun groupe actif')
+      const mid = String(matchId)
+      const prev = readAllMyPreds()[group.code]?.[mid]
+      // Rien à faire si c'est exactement le prono déjà enregistré.
+      if (prev && prev.home === home && prev.away === away && prev.synced) return { ok: true }
+      // 1) copie locale d'abord — survit à un rechargement pendant l'envoi
+      updateMyPred(group.code, mid, { home, away, at: Date.now(), synced: false, error: null })
+      // 2) envoi ; en cas d'échec réseau/serveur, le renvoi automatique prend le relais
+      return sendPred(deviceId, group.code, mid, { home, away })
+    },
+    [deviceId, group],
+  )
 
   return {
     deviceId,
     groupCode: group?.code ?? null,
-    pseudo:    group?.name ?? null,
-    hasGroup:  !!group?.code,
+    pseudo: group?.name ?? null,
+    hasGroup: !!group?.code,
     myPreds,
     createGroup,
     joinGroup,
@@ -258,8 +284,8 @@ export function usePronosGroupData(code, enabled = true, deviceId = null, myPred
       if (!res.ok || !json.ok) throw new Error(json.error || `groupe ${res.status}`)
       return json
     },
-    enabled:        !!code && enabled,
-    staleTime:      15_000,
+    enabled: !!code && enabled,
+    staleTime: 15_000,
     refetchInterval: 30_000,
     retry: false,
   })
@@ -281,7 +307,7 @@ export function usePronosGroupData(code, enabled = true, deviceId = null, myPred
   }, [serverPredictions, deviceId, myPreds])
 
   return {
-    players:     data?.players ?? {},
+    players: data?.players ?? {},
     predictions,
     isLoading,
     error: error?.message ?? null,

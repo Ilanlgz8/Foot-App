@@ -10,8 +10,16 @@ import './WeakNetworkBanner.css'
 export function WeakNetworkBanner() {
   return (
     <div className="weak-network-banner" role="status" aria-live="polite">
-      <svg width="16" height="16" viewBox="0 0 24 24" fill="none"
-        stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
+      <svg
+        width="16"
+        height="16"
+        viewBox="0 0 24 24"
+        fill="none"
+        stroke="currentColor"
+        strokeWidth="2.5"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+      >
         <path d="M2 20h.01" />
         <path d="M7 20v-4" />
         <path d="M12 20v-8" />

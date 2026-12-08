@@ -16,7 +16,15 @@ import { translateTeam } from '../data/teamNames'
 import { getMatchTeamColors } from '../data/teamPhotos'
 import { FormDiamonds } from './FormDiamonds'
 import { TEAM_SHORT } from '../data/teamShortNames'
-import { calcMinute, getMatchPeriod, mergeScore, finalScore, isNationalTeamComp, resolveFdTeamId, resolveFdCrest } from '../utils/matchUtils'
+import {
+  calcMinute,
+  getMatchPeriod,
+  mergeScore,
+  finalScore,
+  isNationalTeamComp,
+  resolveFdTeamId,
+  resolveFdCrest,
+} from '../utils/matchUtils'
 import { getMatchState } from '../utils/matchStateTracker'
 import { halftimeLabel } from '../utils/halftimeCountdown'
 import { pronoIntensity, pronoGlowShadow } from '../utils/calcProno'
@@ -70,7 +78,7 @@ export function MatchDuJourCard({ match, espnScore = null, onClick }) {
   // comble exactement ce trou — combiné à compMatches AVANT d'être transmis
   // à useH2HRows (plus seulement en repli pour le prono comme avant), pour
   // que le head2head AFFICHÉ en profite aussi, pas seulement le calcul de cote.
-  const h2hPool = (compMatches?.length || h2hHistory?.length) ? [...compMatches, ...h2hHistory] : compMatches
+  const h2hPool = compMatches?.length || h2hHistory?.length ? [...compMatches, ...h2hHistory] : compMatches
   // `{ looseTeamMatch: true }` (02/08, même fix que MatchPoster.jsx — voir son
   // commentaire détaillé) : sans ça, resolveFdMatchId (appelé en interne par
   // useH2HRows pour retrouver le head2head dédié) échoue en mode strict sur
@@ -80,19 +88,16 @@ export function MatchDuJourCard({ match, espnScore = null, onClick }) {
   // Repli "club promu" — voir commentaire détaillé dans MatchPoster.jsx.
 
   // ── État live/terminé — même logique que accueil/MatchCard.jsx ──
-  const _ms       = match ? getMatchState(match.id) : null
-  const _espnLive = _ms && (
-    _ms.espnStatus === 'STATUS_IN_PROGRESS' ||
-    _ms.espnStatus === 'STATUS_HALFTIME'    ||
-    _ms.espnStatus === 'STATUS_END_PERIOD'
-  )
+  const _ms = match ? getMatchState(match.id) : null
+  const _espnLive =
+    _ms &&
+    (_ms.espnStatus === 'STATUS_IN_PROGRESS' ||
+      _ms.espnStatus === 'STATUS_HALFTIME' ||
+      _ms.espnStatus === 'STATUS_END_PERIOD')
   const isFinished = !!match && (_ms?.ft === true || (match.status === 'FINISHED' && !_espnLive))
-  const liveMinute = (match && !isFinished) ? calcMinute(match) : null
-  const isLive     = !!match && !isFinished && (
-    match.status === 'IN_PLAY' ||
-    match.status === 'PAUSED'  ||
-    liveMinute !== null
-  )
+  const liveMinute = match && !isFinished ? calcMinute(match) : null
+  const isLive =
+    !!match && !isFinished && (match.status === 'IN_PLAY' || match.status === 'PAUSED' || liveMinute !== null)
 
   // Countdown mi-temps "Reprise dans X min" → "Reprise imminente" (demande
   // explicite, 02/10 : "dans la card du match du jour [...] quand c la mi
@@ -105,7 +110,10 @@ export function MatchDuJourCard({ match, espnScore = null, onClick }) {
   // réelle une fois la 2ème mi-temps commencée.
   const [htLabel, setHtLabel] = useState(null)
   useEffect(() => {
-    if (liveMinute !== 'MT') { setHtLabel(null); return }
+    if (liveMinute !== 'MT') {
+      setHtLabel(null)
+      return
+    }
     const compute = () => setHtLabel(halftimeLabel(match))
     compute()
     const id = setInterval(compute, 60_000)
@@ -134,7 +142,7 @@ export function MatchDuJourCard({ match, espnScore = null, onClick }) {
 
   const homeName = shortenName(translateTeam(match.homeTeam?.shortName || match.homeTeam?.name || '?'))
   const awayName = shortenName(translateTeam(match.awayTeam?.shortName || match.awayTeam?.name || '?'))
-  const kickoff  = formatHour(match.utcDate)
+  const kickoff = formatHour(match.utcDate)
   // Blason (club, pas de cercle forcé) vs drapeau (pays, cercle) — voir index.css
   const isWC = isNationalTeamComp(match)
 
@@ -144,7 +152,7 @@ export function MatchDuJourCard({ match, espnScore = null, onClick }) {
   const teamColors = getMatchTeamColors(match.homeTeam?.name, match.awayTeam?.name)
 
   const fsCard = finalScore(match.score)
-  const hs  = isFinished
+  const hs = isFinished
     ? (fsCard.home ?? match.score?.halfTime?.home ?? 0)
     : mergeScore(espnScore?.home, fsCard.home ?? match.score?.halfTime?.home)
   const as_ = isFinished
@@ -152,12 +160,18 @@ export function MatchDuJourCard({ match, espnScore = null, onClick }) {
     : mergeScore(espnScore?.away, fsCard.away ?? match.score?.halfTime?.away)
 
   const rawPeriod = getMatchPeriod(match)
-  const livePeriodLabel = rawPeriod === '1ère MT'       ? '1ère mi-temps'
-    : rawPeriod === '2ème MT'       ? '2ème mi-temps'
-    : rawPeriod === 'Mi-temps'      ? 'Mi-temps'
-    : rawPeriod === 'Prolongations' ? 'Prolongations'
-    : rawPeriod === 'T.A.B.'        ? 'T.A.B.'
-    : null
+  const livePeriodLabel =
+    rawPeriod === '1ère MT'
+      ? '1ère mi-temps'
+      : rawPeriod === '2ème MT'
+        ? '2ème mi-temps'
+        : rawPeriod === 'Mi-temps'
+          ? 'Mi-temps'
+          : rawPeriod === 'Prolongations'
+            ? 'Prolongations'
+            : rawPeriod === 'T.A.B.'
+              ? 'T.A.B.'
+              : null
 
   const mdjComp = compForMatch(match)
   const mdjCompEmblem = mdjComp?.emblem ?? match.competition?.emblem
@@ -165,7 +179,9 @@ export function MatchDuJourCard({ match, espnScore = null, onClick }) {
   // MatchPoster.jsx) : un match de coupe domestique garde le `code` du
   // championnat parent côté données — sans ce garde-fou, "Match du jour"
   // afficherait le nom du championnat au lieu du vrai nom de la coupe.
-  const mdjCompName   = match.isCup ? (match.competition?.name ?? mdjComp?.name ?? '') : (mdjComp?.name ?? match.competition?.name ?? '')
+  const mdjCompName = match.isCup
+    ? (match.competition?.name ?? mdjComp?.name ?? '')
+    : (mdjComp?.name ?? match.competition?.name ?? '')
 
   // ── Pronostic — même modèle que MatchPoster.jsx (cote de marché ESPN en
   // priorité pré-match, sinon calcProno/calcLiveProno). ──
@@ -202,10 +218,10 @@ export function MatchDuJourCard({ match, espnScore = null, onClick }) {
   const hForm = formMap?.[formKey(match, formHomeId)] ?? []
   const aForm = formMap?.[formKey(match, formAwayId)] ?? []
   // Prolongations / tab : 2 cotes de qualification (plus de nul), comme la page du direct.
-  const qualif        = matchOdds?.qualification
-  const displayPct    = qualif ? qualif.pct : matchOdds?.displayPct
+  const qualif = matchOdds?.qualification
+  const displayPct = qualif ? qualif.pct : matchOdds?.displayPct
   const pronoFavorite = qualif ? qualif.favorite : matchOdds?.favorite
-  const oddsShown     = qualif ? { ...matchOdds.odds, ...qualif.odds } : matchOdds?.odds
+  const oddsShown = qualif ? { ...matchOdds.odds, ...qualif.odds } : matchOdds?.odds
 
   const homeCode = (homeName || match.homeTeam?.tla || '').slice(0, 3).toUpperCase()
   const awayCode = (awayName || match.awayTeam?.tla || '').slice(0, 3).toUpperCase()
@@ -255,9 +271,7 @@ export function MatchDuJourCard({ match, espnScore = null, onClick }) {
   // sources ESPN — d'où l'affichage conditionnel plutôt qu'un "Journée
   // undefined". `stage` n'est utilisé que pour ne PAS écrire "Journée" sur
   // un tour de coupe, où le numéro ne veut rien dire.
-  const matchdayLabel = (match.matchday != null && match.stage === 'REGULAR_SEASON')
-    ? `Journée ${match.matchday}`
-    : null
+  const matchdayLabel = match.matchday != null && match.stage === 'REGULAR_SEASON' ? `Journée ${match.matchday}` : null
 
   // (plus de modificateur --home/--away : depuis que les couleurs de camp sont
   // portées par les calques de fond, aucun style ne dépend plus du côté.)
@@ -279,24 +293,20 @@ export function MatchDuJourCard({ match, espnScore = null, onClick }) {
   // bas) n'est donc plus transmis à renderSide.
   const renderSide = (name, crest, rawName, form) => (
     <div className="accueil__mdjSide">
-      {crest
-        ? (
-          <div className="accueil__mdjCrestWrap" data-crest={isWC ? 'country' : 'club'}>
-            <img src={crest} alt="" className="accueil__mdjCrest" data-team={rawName} />
-          </div>
-        )
-        : <div className="accueil__mdjCrestSpacer" aria-hidden="true" />}
+      {crest ? (
+        <div className="accueil__mdjCrestWrap" data-crest={isWC ? 'country' : 'club'}>
+          <img src={crest} alt="" className="accueil__mdjCrest" data-team={rawName} />
+        </div>
+      ) : (
+        <div className="accueil__mdjCrestSpacer" aria-hidden="true" />
+      )}
       <span className="accueil__mdjTeamName">{name}</span>
       <FormDiamonds form={form} />
     </div>
   )
 
   return (
-    <button
-      className="accueil__mdj"
-      onClick={onClick}
-      style={{ '--hc': homeColor, '--ac': awayColor }}
-    >
+    <button className="accueil__mdj" onClick={onClick} style={{ '--hc': homeColor, '--ac': awayColor }}>
       {/* Camps colorés : deux moitiés en diagonale, chacune teintée de la
           couleur de son équipe. Éléments séparés (pas un background unique)
           pour pouvoir les animer en transform/opacity seulement — les 2
@@ -362,9 +372,7 @@ export function MatchDuJourCard({ match, espnScore = null, onClick }) {
               maintenant le coin laissé libre par la pastille de statut
               supprimée, ce qui équilibre le bandeau au lieu d'ajouter une
               ligne au milieu de l'affiche. */}
-          {isLive && livePeriodLabel && (
-            <span className="accueil__mdjPeriod">{livePeriodLabel}</span>
-          )}
+          {isLive && livePeriodLabel && <span className="accueil__mdjPeriod">{livePeriodLabel}</span>}
         </div>
 
         <div className="accueil__mdjDuel">
@@ -386,32 +394,32 @@ export function MatchDuJourCard({ match, espnScore = null, onClick }) {
             elle apparaissait deux fois. Hors live, ce même emplacement
             affiche "Aujourd'hui" ou "Terminé". */}
         <div className="accueil__mdjWhen">
-          {isLive
-            ? (
-              /* Le point rouge qui pulse suit la minute plutôt que de rester
+          {isLive ? (
+            /* Le point rouge qui pulse suit la minute plutôt que de rester
                  dans l'ancienne pastille de statut (supprimée, voir bandeau
                  haut) : c'est le signal "ça bouge en ce moment", il a plus de
                  sens collé au chrono que perdu dans un coin. */
-              liveMinute === 'MT' ? (
-                // Même traitement que MatchPoster.jsx (voir htLabel plus haut) :
-                // "MT" en évidence + countdown "Reprise dans X min" juste en
-                // dessous, au lieu de remplacer la minute par le countdown.
-                <div className="poster__min-labelCol">
-                  <span className="accueil__mdjMinute">
-                    <span className="accueil__mdjLiveDot" aria-hidden="true" />
-                    MT
-                  </span>
-                  <div className="poster__reprise-label">{htLabel ?? 'Mi-temps'}</div>
-                </div>
-              ) : (
+            liveMinute === 'MT' ? (
+              // Même traitement que MatchPoster.jsx (voir htLabel plus haut) :
+              // "MT" en évidence + countdown "Reprise dans X min" juste en
+              // dessous, au lieu de remplacer la minute par le countdown.
+              <div className="poster__min-labelCol">
                 <span className="accueil__mdjMinute">
                   <span className="accueil__mdjLiveDot" aria-hidden="true" />
-                  {liveMinute ?? 'En cours'}
+                  MT
                 </span>
-              )
+                <div className="poster__reprise-label">{htLabel ?? 'Mi-temps'}</div>
+              </div>
+            ) : (
+              <span className="accueil__mdjMinute">
+                <span className="accueil__mdjLiveDot" aria-hidden="true" />
+                {liveMinute ?? 'En cours'}
+              </span>
             )
-            : <span className="accueil__mdjWhenLabel">{isFinished ? 'Terminé' : "Aujourd'hui"}</span>}
-          {(isLive || isFinished) ? (
+          ) : (
+            <span className="accueil__mdjWhenLabel">{isFinished ? 'Terminé' : "Aujourd'hui"}</span>
+          )}
+          {isLive || isFinished ? (
             <div className="accueil__mdjScore">
               <span className="accueil__mdjBigNum">{hs ?? 0}</span>
               <span className="accueil__mdjScoreSep">–</span>
@@ -430,19 +438,64 @@ export function MatchDuJourCard({ match, espnScore = null, onClick }) {
             les cards de la liste (demande explicite après les avoir vues
             rétrécies) — plus aucune surcharge de dimension ici. */}
         <div className="poster__prono-row">
-          <div className="poster__prono-pill" style={pronoFavorite === 'home' ? { borderColor: `rgba(159,30,52,${pronoIntensity(displayPct.home)})`, boxShadow: pronoGlowShadow(displayPct.home), backgroundClip: 'border-box' } : { borderColor: 'transparent' }}>
-            <span className="poster__prono-pillLabel" data-long={oddsLabel(homeName)}>{homeCode}</span>
-            <span className="poster__prono-pillVal has-anim" data-comma={frOdd(oddsShown.home)}><AnimatedOdd value={oddsShown.home} /></span>
+          <div
+            className="poster__prono-pill"
+            style={
+              pronoFavorite === 'home'
+                ? {
+                    borderColor: `rgba(159,30,52,${pronoIntensity(displayPct.home)})`,
+                    boxShadow: pronoGlowShadow(displayPct.home),
+                    backgroundClip: 'border-box',
+                  }
+                : { borderColor: 'transparent' }
+            }
+          >
+            <span className="poster__prono-pillLabel" data-long={oddsLabel(homeName)}>
+              {homeCode}
+            </span>
+            <span className="poster__prono-pillVal has-anim" data-comma={frOdd(oddsShown.home)}>
+              <AnimatedOdd value={oddsShown.home} />
+            </span>
           </div>
           {!qualif && (
-            <div className="poster__prono-pill" style={pronoFavorite === 'draw' ? { borderColor: `rgba(159,30,52,${pronoIntensity(displayPct.draw)})`, boxShadow: pronoGlowShadow(displayPct.draw), backgroundClip: 'border-box' } : { borderColor: 'transparent' }}>
-            <span className="poster__prono-pillLabel" data-long="Nul">Nul</span>
-            <span className="poster__prono-pillVal has-anim" data-comma={frOdd(oddsShown.draw)}><AnimatedOdd value={oddsShown.draw} /></span>
-          </div>
+            <div
+              className="poster__prono-pill"
+              style={
+                pronoFavorite === 'draw'
+                  ? {
+                      borderColor: `rgba(159,30,52,${pronoIntensity(displayPct.draw)})`,
+                      boxShadow: pronoGlowShadow(displayPct.draw),
+                      backgroundClip: 'border-box',
+                    }
+                  : { borderColor: 'transparent' }
+              }
+            >
+              <span className="poster__prono-pillLabel" data-long="Nul">
+                Nul
+              </span>
+              <span className="poster__prono-pillVal has-anim" data-comma={frOdd(oddsShown.draw)}>
+                <AnimatedOdd value={oddsShown.draw} />
+              </span>
+            </div>
           )}
-          <div className="poster__prono-pill" style={pronoFavorite === 'away' ? { borderColor: `rgba(159,30,52,${pronoIntensity(displayPct.away)})`, boxShadow: pronoGlowShadow(displayPct.away), backgroundClip: 'border-box' } : { borderColor: 'transparent' }}>
-            <span className="poster__prono-pillLabel" data-long={oddsLabel(awayName)}>{awayCode}</span>
-            <span className="poster__prono-pillVal has-anim" data-comma={frOdd(oddsShown.away)}><AnimatedOdd value={oddsShown.away} /></span>
+          <div
+            className="poster__prono-pill"
+            style={
+              pronoFavorite === 'away'
+                ? {
+                    borderColor: `rgba(159,30,52,${pronoIntensity(displayPct.away)})`,
+                    boxShadow: pronoGlowShadow(displayPct.away),
+                    backgroundClip: 'border-box',
+                  }
+                : { borderColor: 'transparent' }
+            }
+          >
+            <span className="poster__prono-pillLabel" data-long={oddsLabel(awayName)}>
+              {awayCode}
+            </span>
+            <span className="poster__prono-pillVal has-anim" data-comma={frOdd(oddsShown.away)}>
+              <AnimatedOdd value={oddsShown.away} />
+            </span>
           </div>
         </div>
       </div>

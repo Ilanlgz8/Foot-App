@@ -23,11 +23,13 @@
 // un seul point de consommation de ce flag dans toute l'app (useLiveMatches.js),
 // vérifié.
 let _espnWorking = true
-export const setEspnWorking = (v) => { _espnWorking = v }
-export const isEspnWorking  = ()  => _espnWorking
+export const setEspnWorking = v => {
+  _espnWorking = v
+}
+export const isEspnWorking = () => _espnWorking
 // ─────────────────────────────────────────────────────────────────────────────
 
-const key = (id) => `foot_ms_${id}`
+const key = id => `foot_ms_${id}`
 
 // Abonnement aux changements d'état (15/11) : le compteur « en direct » de la barre du bas se recalcule
 // dès qu'un poll ESPN écrit une donnée, au lieu d'attendre un autre rendu (constat utilisateur : le
@@ -38,7 +40,13 @@ export function onMatchStateChange(cb) {
   return () => _stateListeners.delete(cb)
 }
 export function emitMatchStateChange() {
-  for (const cb of _stateListeners) { try { cb() } catch { /* ignore */ } }
+  for (const cb of _stateListeners) {
+    try {
+      cb()
+    } catch {
+      /* ignore */
+    }
+  }
 }
 
 // ESPN annonce le match fini (coup de sifflet final), donnée récente. Plus rapide que la fin
@@ -98,9 +106,9 @@ export function getLiveState(matchId) {
   try {
     const stored = readState(matchId)
     return {
-      state:       stored.liveState    ?? 'unknown',
-      since:       stored.pendingEndSince ?? null,
-      endedAt:     stored.endedAt      ?? null,
+      state: stored.liveState ?? 'unknown',
+      since: stored.pendingEndSince ?? null,
+      endedAt: stored.endedAt ?? null,
       espnEventId: stored.endedEspnEventId ?? null,
     }
   } catch {
@@ -194,8 +202,8 @@ export function setKickoffAt(matchId, kickoffAt, { force = false } = {}) {
 export function setEspnData(matchId, { espnClock, espnStatus, espnPeriod }) {
   if (!matchId) return
   const stored = readState(matchId)
-  stored.espnClock      = espnClock
-  stored.espnStatus     = espnStatus
+  stored.espnClock = espnClock
+  stored.espnStatus = espnStatus
   stored.espnCapturedAt = Date.now()
   stored.espnMissStreak = 0
   if (espnPeriod != null) stored.espnPeriod = espnPeriod
@@ -329,7 +337,7 @@ export function clearFtFlags(matchId) {
   _dismissedFt.delete(matchId)
   try {
     const stored = readState(matchId)
-    if (!stored.ft && !stored.termineAt) return  // rien à faire
+    if (!stored.ft && !stored.termineAt) return // rien à faire
     delete stored.ft
     delete stored.termineAt
     localStorage.setItem(key(matchId), JSON.stringify(stored))
@@ -354,11 +362,14 @@ export function clearMatchState(matchId, { preserveEnded = false } = {}) {
         // etc. endedEspnEventId conservé : sans lui, isFalseEndedReversal
         // (useLiveMinute.js) ne pourrait plus détecter un faux FT au-delà de
         // ce nettoyage à 5min (bien avant REVERSAL_GRACE_MS, 20min).
-        localStorage.setItem(key(matchId), JSON.stringify({
-          liveState:        'ended',
-          endedAt:           stored.endedAt ?? Date.now(),
-          endedEspnEventId:  stored.endedEspnEventId ?? null,
-        }))
+        localStorage.setItem(
+          key(matchId),
+          JSON.stringify({
+            liveState: 'ended',
+            endedAt: stored.endedAt ?? Date.now(),
+            endedEspnEventId: stored.endedEspnEventId ?? null,
+          }),
+        )
         return
       }
     } catch {}
@@ -393,41 +404,48 @@ export function clearAllMatchStates() {
 // l'attente — indépendant de `foot_ms_{id}` (qui, lui, reste sur son propre
 // cycle de vie 5min/3h, utilisé ailleurs pour d'autres besoins).
 const RECENT_FT_PREFIX = 'foot_recentft_'
-const RECENT_FT_TTL    = 45 * 60_000
+const RECENT_FT_TTL = 45 * 60_000
 
 export function markRecentlyFinished(match) {
   if (!match?.id) return
   try {
-    localStorage.setItem(`${RECENT_FT_PREFIX}${match.id}`, JSON.stringify({
-      match: {
-        id:          match.id,
-        utcDate:     match.utcDate,
-        homeTeam:    match.homeTeam,
-        awayTeam:    match.awayTeam,
-        competition: match.competition,
-        score:       match.score,
-        // ⚠️ AJOUT (constat utilisateur : un match passé par ce pont — voir
-        // Resultat.jsx, "extra" — apparaissait dans SA PROPRE case "15 août"
-        // au lieu de rejoindre "Journée 1", avec un score figé au moment du
-        // pont) : ce snapshot ne portait ni matchday ni stage, alors que
-        // `match` (déjà chargé côté FD.org à ce stade — voir allMatches dans
-        // useLiveMinute.js) les a presque toujours. groupRounds (useMatchs.js)
-        // classe tout objet SANS matchday/stage dans un groupe "par jour" à
-        // part entière — exactement ce qui donnait cette 2e entrée confuse.
-        // Les reporter ici suffit à ce que ce match rejoigne directement la
-        // bonne "Journée X" dès sa création, sans attendre que FD.org
-        // confirme FINISHED.
-        matchday:    match.matchday ?? null,
-        stage:       match.stage ?? null,
-      },
-      ts: Date.now(),
-    }))
+    localStorage.setItem(
+      `${RECENT_FT_PREFIX}${match.id}`,
+      JSON.stringify({
+        match: {
+          id: match.id,
+          utcDate: match.utcDate,
+          homeTeam: match.homeTeam,
+          awayTeam: match.awayTeam,
+          competition: match.competition,
+          score: match.score,
+          // ⚠️ AJOUT (constat utilisateur : un match passé par ce pont — voir
+          // Resultat.jsx, "extra" — apparaissait dans SA PROPRE case "15 août"
+          // au lieu de rejoindre "Journée 1", avec un score figé au moment du
+          // pont) : ce snapshot ne portait ni matchday ni stage, alors que
+          // `match` (déjà chargé côté FD.org à ce stade — voir allMatches dans
+          // useLiveMinute.js) les a presque toujours. groupRounds (useMatchs.js)
+          // classe tout objet SANS matchday/stage dans un groupe "par jour" à
+          // part entière — exactement ce qui donnait cette 2e entrée confuse.
+          // Les reporter ici suffit à ce que ce match rejoigne directement la
+          // bonne "Journée X" dès sa création, sans attendre que FD.org
+          // confirme FINISHED.
+          matchday: match.matchday ?? null,
+          stage: match.stage ?? null,
+        },
+        ts: Date.now(),
+      }),
+    )
   } catch {}
   // 06/11 (constat utilisateur : « la card d'un match fini reste, je dois changer de page pour qu'elle
   // parte ») : prévient les pages affichées qu'un match vient de finir, pour qu'elles se mettent à jour
   // tout de suite puis à la fin de la fenêtre « Terminé » (TERMINE_GRACE_MS), sans attendre de
   // nouvelles données. Voir Accueil.jsx / Live.jsx (useMatchEndedRefresh).
-  try { window.dispatchEvent(new CustomEvent(MATCH_ENDED_EVENT, { detail: { id: match.id } })) } catch { /* hors navigateur */ }
+  try {
+    window.dispatchEvent(new CustomEvent(MATCH_ENDED_EVENT, { detail: { id: match.id } }))
+  } catch {
+    /* hors navigateur */
+  }
 }
 
 export const MATCH_ENDED_EVENT = 'sf:matchEnded'
@@ -444,7 +462,10 @@ export function getRecentlyFinishedMatches(competitionCode) {
     if (!k.startsWith(RECENT_FT_PREFIX)) continue
     try {
       const entry = JSON.parse(localStorage.getItem(k) || 'null')
-      if (!entry || now - entry.ts > RECENT_FT_TTL) { localStorage.removeItem(k); continue }
+      if (!entry || now - entry.ts > RECENT_FT_TTL) {
+        localStorage.removeItem(k)
+        continue
+      }
       if (competitionCode && entry.match?.competition?.code !== competitionCode) continue
       out.push(entry.match)
     } catch {}
@@ -458,5 +479,7 @@ export function getRecentlyFinishedMatches(competitionCode) {
  */
 export function clearRecentlyFinished(matchId) {
   if (!matchId) return
-  try { localStorage.removeItem(`${RECENT_FT_PREFIX}${matchId}`) } catch {}
+  try {
+    localStorage.removeItem(`${RECENT_FT_PREFIX}${matchId}`)
+  } catch {}
 }

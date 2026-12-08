@@ -28,7 +28,9 @@ async function flush() {
     }
     p.expire(key, 40 * 86400)
     await p.exec()
-  } catch { /* mesure seulement : jamais bloquant */ }
+  } catch {
+    /* mesure seulement : jamais bloquant */
+  }
 }
 
 // 22/11 : compteur COUPÉ par défaut. Chaque écriture (jusqu'à 1×/min par instance Vercel, ~2 commandes
@@ -48,14 +50,20 @@ export function withCpuMeter(name, handler, modeOf = null) {
       try {
         const d = process.cpuUsage(t0)
         let mode = ''
-        try { mode = modeOf ? String(modeOf(req) ?? '') : '' } catch { mode = '' }
+        try {
+          mode = modeOf ? String(modeOf(req) ?? '') : ''
+        } catch {
+          mode = ''
+        }
         const field = mode ? `${name}:${mode.replace(/[^a-z0-9_.-]/gi, '').slice(0, 40)}` : name
         const cur = pending.get(field) ?? { ms: 0, n: 0 }
         cur.ms += (d.user + d.system) / 1000
         cur.n += 1
         pending.set(field, cur)
         if (Date.now() - lastFlush >= FLUSH_MS) await flush()
-      } catch { /* ignore */ }
+      } catch {
+        /* ignore */
+      }
     }
   }
 }
@@ -74,7 +82,12 @@ export async function readCpuStats(days = 3) {
       rows[m[1]][m[2]] = Number(v)
     }
     out[day] = Object.entries(rows)
-      .map(([fn, r]) => ({ fn, cpuSec: Math.round(r.ms / 100) / 10, calls: r.n, msPerCall: r.n ? Math.round(r.ms / r.n) : 0 }))
+      .map(([fn, r]) => ({
+        fn,
+        cpuSec: Math.round(r.ms / 100) / 10,
+        calls: r.n,
+        msPerCall: r.n ? Math.round(r.ms / r.n) : 0,
+      }))
       .sort((a, b) => b.cpuSec - a.cpuSec)
   }
   return out

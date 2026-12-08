@@ -10,9 +10,8 @@
   padding: 2.5rem 1.25rem 4rem;
   color: #e5e7eb;
   background:
-    radial-gradient(ellipse 60% 40% at 15% 0%, rgba(var(--red-rgb),0.09) 0%, transparent 60%),
-    radial-gradient(ellipse 50% 50% at 85% 70%, rgba(22,163,74,0.05) 0%, transparent 60%),
-    var(--bg-page-grad);
+    radial-gradient(ellipse 60% 40% at 15% 0%, rgba(var(--red-rgb), 0.09) 0%, transparent 60%),
+    radial-gradient(ellipse 50% 50% at 85% 70%, rgba(22, 163, 74, 0.05) 0%, transparent 60%), var(--bg-page-grad);
 }
 
 .classement::before {
@@ -22,8 +21,8 @@
   pointer-events: none;
   z-index: 0;
   background:
-    conic-gradient(from -20deg at 15% -10%, transparent, rgba(255,230,180,0.035) 10%, transparent 20%),
-    conic-gradient(from -20deg at 85% -10%, transparent, rgba(255,230,180,0.035) 10%, transparent 20%);
+    conic-gradient(from -20deg at 15% -10%, transparent, rgba(255, 230, 180, 0.035) 10%, transparent 20%),
+    conic-gradient(from -20deg at 85% -10%, transparent, rgba(255, 230, 180, 0.035) 10%, transparent 20%);
 }
 
 .classement__backdrop {
@@ -34,16 +33,20 @@
 }
 
 .classement__backdrop--one {
-  top: -2rem; right: -6rem;
-  width: 28rem; height: 28rem;
-  background: radial-gradient(circle, rgba(var(--red-rgb),0.1) 0%, transparent 70%);
+  top: -2rem;
+  right: -6rem;
+  width: 28rem;
+  height: 28rem;
+  background: radial-gradient(circle, rgba(var(--red-rgb), 0.1) 0%, transparent 70%);
   animation: float 9s ease-in-out infinite;
 }
 
 .classement__backdrop--two {
-  bottom: -4rem; left: -8rem;
-  width: 34rem; height: 34rem;
-  background: radial-gradient(circle, rgba(22,163,74,0.06) 0%, transparent 70%);
+  bottom: -4rem;
+  left: -8rem;
+  width: 34rem;
+  height: 34rem;
+  background: radial-gradient(circle, rgba(22, 163, 74, 0.06) 0%, transparent 70%);
   animation: float 12s ease-in-out infinite reverse;
 }
 
@@ -62,20 +65,22 @@
   flex: 0 0 13.5rem;
   position: sticky;
   top: 1.5rem;
-  border: 1px solid rgba(var(--white-rgb),0.07);
-  background: rgba(8,12,20,0.97);
+  border: 1px solid rgba(var(--white-rgb), 0.07);
+  background: rgba(8, 12, 20, 0.97);
   border-radius: 1.2rem;
   padding: 1rem;
-  box-shadow: 0 20px 60px rgba(var(--black-rgb),0.4);
+  box-shadow: 0 20px 60px rgba(var(--black-rgb), 0.4);
   overflow: hidden;
 }
 
 .classement__sidebar::before {
   content: '';
   position: absolute;
-  left: 0; top: 0; bottom: 0;
+  left: 0;
+  top: 0;
+  bottom: 0;
   width: 2px;
-  background: linear-gradient(180deg, transparent, rgba(var(--red-rgb),0.5), transparent);
+  background: linear-gradient(180deg, transparent, rgba(var(--red-rgb), 0.5), transparent);
   border-radius: var(--radius-pill);
 }
 
@@ -89,7 +94,11 @@
   color: var(--red);
 }
 
-.classement__sidebarNav { display: flex; flex-direction: column; gap: 0.2rem; }
+.classement__sidebarNav {
+  display: flex;
+  flex-direction: column;
+  gap: 0.2rem;
+}
 
 .classement__sidebarItem {
   display: flex;
@@ -110,18 +119,18 @@
 }
 
 .classement__sidebarItem:hover {
-  background: rgba(var(--red-rgb),0.07);
+  background: rgba(var(--red-rgb), 0.07);
   color: #f1f5f9;
-  border-color: rgba(var(--red-rgb),0.12);
+  border-color: rgba(var(--red-rgb), 0.12);
   transform: translateX(2px);
 }
 
 .classement__sidebarItem--active {
-  background: rgba(var(--red-rgb),0.12);
+  background: rgba(var(--red-rgb), 0.12);
   color: #fff;
-  border-color: rgba(var(--red-rgb),0.25);
+  border-color: rgba(var(--red-rgb), 0.25);
   font-weight: 700;
-  box-shadow: 0 2px 12px rgba(var(--red-rgb),0.1);
+  box-shadow: 0 2px 12px rgba(var(--red-rgb), 0.1);
 }
 
 .classement__sidebarLogo {
@@ -139,7 +148,9 @@
   text-overflow: ellipsis;
   white-space: nowrap;
 }
-.classement__sidebarName--short { display: none; }
+.classement__sidebarName--short {
+  display: none;
+}
 
 .classement__sidebarDot {
   width: 0.4rem;
@@ -147,20 +158,23 @@
   border-radius: 50%;
   background: var(--red);
   flex-shrink: 0;
-  box-shadow: 0 0 6px rgba(var(--red-rgb),0.7);
+  box-shadow: 0 0 6px rgba(var(--red-rgb), 0.7);
 }
 
-.classement__main { flex: 1; min-width: 0; }
+.classement__main {
+  flex: 1;
+  min-width: 0;
+}
 
 /* ── Panel principal ── */
 .classement__panel {
   position: relative;
   z-index: 1;
-  border: 1px solid rgba(var(--white-rgb),0.07);
-  background: rgba(8,12,20,0.97);
+  border: 1px solid rgba(var(--white-rgb), 0.07);
+  background: rgba(8, 12, 20, 0.97);
   border-radius: 1.4rem;
   padding: 1.5rem;
-  box-shadow: 0 24px 70px rgba(var(--black-rgb),0.45);
+  box-shadow: 0 24px 70px rgba(var(--black-rgb), 0.45);
   overflow: hidden;
 }
 
@@ -168,13 +182,16 @@
 .classement__panel::before {
   content: '';
   position: absolute;
-  top: 0; left: 0; right: 0;
+  top: 0;
+  left: 0;
+  right: 0;
   height: 2px;
-  background: linear-gradient(90deg,
+  background: linear-gradient(
+    90deg,
     transparent 0%,
-    rgba(var(--red-rgb),0.5) 30%,
-    rgba(255,80,80,0.8) 50%,
-    rgba(var(--red-rgb),0.5) 70%,
+    rgba(var(--red-rgb), 0.5) 30%,
+    rgba(255, 80, 80, 0.8) 50%,
+    rgba(var(--red-rgb), 0.5) 70%,
     transparent 100%
   );
 }
@@ -202,8 +219,8 @@
 }
 .classement__searchInput {
   width: 100%;
-  background: rgba(var(--white-rgb),0.04);
-  border: 1px solid rgba(var(--white-rgb),0.09);
+  background: rgba(var(--white-rgb), 0.04);
+  border: 1px solid rgba(var(--white-rgb), 0.09);
   border-radius: var(--radius-pill);
   padding: 0.55rem 2.2rem 0.55rem 1rem;
   /* 16px minimum : en dessous, iOS Safari zoome automatiquement la page au
@@ -211,13 +228,17 @@
   font-size: 16px;
   color: #f5f5f5;
   font-family: inherit;
-  transition: border-color 0.15s, background 0.15s;
+  transition:
+    border-color 0.15s,
+    background 0.15s;
 }
-.classement__searchInput::placeholder { color: rgba(var(--white-rgb),0.32); }
+.classement__searchInput::placeholder {
+  color: rgba(var(--white-rgb), 0.32);
+}
 .classement__searchInput:focus {
   outline: none;
-  border-color: rgba(var(--red-rgb),0.4);
-  background: rgba(var(--white-rgb),0.06);
+  border-color: rgba(var(--red-rgb), 0.4);
+  background: rgba(var(--white-rgb), 0.06);
 }
 .classement__searchClear {
   position: absolute;
@@ -232,7 +253,9 @@
   padding: 0.3rem;
   line-height: 1;
 }
-.classement__searchClear:hover { color: var(--red-light); }
+.classement__searchClear:hover {
+  color: var(--red-light);
+}
 
 .classement__panelKicker {
   display: block;
@@ -258,16 +281,17 @@
 
 .classement__competitionLogo {
   box-sizing: border-box;
-  width: 5rem; height: 3rem;
+  width: 5rem;
+  height: 3rem;
   padding: 0.25rem 0.3rem;
-  border: 1px solid rgba(var(--white-rgb),0.14);
+  border: 1px solid rgba(var(--white-rgb), 0.14);
   border-radius: 0.55rem;
-  background: rgba(var(--white-rgb),0.06);
+  background: rgba(var(--white-rgb), 0.06);
   box-shadow:
-    inset 0 1px 0 rgba(var(--white-rgb),0.1),
-    0 4px 16px rgba(var(--black-rgb),0.3),
-    0 0 20px rgba(var(--white-rgb),0.06);
-  filter: drop-shadow(0 0 5px rgba(var(--white-rgb),0.15));
+    inset 0 1px 0 rgba(var(--white-rgb), 0.1),
+    0 4px 16px rgba(var(--black-rgb), 0.3),
+    0 0 20px rgba(var(--white-rgb), 0.06);
+  filter: drop-shadow(0 0 5px rgba(var(--white-rgb), 0.15));
   object-fit: contain;
   flex-shrink: 0;
 }
@@ -279,8 +303,10 @@
 
 .classement__selectIcon {
   position: absolute;
-  right: 1rem; top: 50%;
-  width: 0.6rem; height: 0.6rem;
+  right: 1rem;
+  top: 50%;
+  width: 0.6rem;
+  height: 0.6rem;
   border-right: 2px solid var(--red);
   border-bottom: 2px solid var(--red);
   transform: translateY(-70%) rotate(45deg);
@@ -289,23 +315,25 @@
 
 .classement__select {
   width: 100%;
-  border: 1px solid rgba(var(--white-rgb),0.08);
+  border: 1px solid rgba(var(--white-rgb), 0.08);
   border-radius: 0.9rem;
   padding: 0.8rem 2.5rem 0.8rem 1rem;
   font: inherit;
   font-weight: 700;
   font-size: 0.88rem;
   color: #f1f5f9;
-  background: rgba(var(--white-rgb),0.04);
+  background: rgba(var(--white-rgb), 0.04);
   outline: none;
   appearance: none;
   cursor: pointer;
-  transition: border-color 0.2s, box-shadow 0.2s;
+  transition:
+    border-color 0.2s,
+    box-shadow 0.2s;
 }
 
 .classement__select:focus {
-  border-color: rgba(var(--red-rgb),0.4);
-  box-shadow: 0 0 0 3px rgba(var(--red-rgb),0.1);
+  border-color: rgba(var(--red-rgb), 0.4);
+  box-shadow: 0 0 0 3px rgba(var(--red-rgb), 0.1);
 }
 
 /* ── Strip zones de qualification ── */
@@ -325,8 +353,8 @@
   gap: 0.3rem;
   padding: 0.25rem 0.55rem;
   border-radius: 0.5rem;
-  background: rgba(var(--white-rgb),0.03);
-  border: 1px solid rgba(var(--white-rgb),0.05);
+  background: rgba(var(--white-rgb), 0.03);
+  border: 1px solid rgba(var(--white-rgb), 0.05);
   flex: 0 0 auto;
 }
 
@@ -340,20 +368,38 @@
 /* ── Points de couleur ── */
 .classement__zoneDot {
   flex: 0 0 auto;
-  width: 0.6rem; height: 0.6rem;
+  width: 0.6rem;
+  height: 0.6rem;
   border-radius: 50%;
 }
 
-.classement__zoneDot--spacer   { opacity: 0; }
-.classement__zoneDot--ucl      { background: #22c55e; box-shadow: 0 0 6px rgba(34,197,94,0.5); }
-.classement__zoneDot--uel      { background: #f59e0b; box-shadow: 0 0 6px rgba(245,158,11,0.5); }
-.classement__zoneDot--uecl     { background: #3b82f6; box-shadow: 0 0 6px rgba(59,130,246,0.5); }
-.classement__zoneDot--barrage  { background: #6366f1; box-shadow: 0 0 6px rgba(99,102,241,0.5); }
-.classement__zoneDot--elimine  { background: var(--red); box-shadow: 0 0 6px rgba(var(--red-rgb),0.5); }
+.classement__zoneDot--spacer {
+  opacity: 0;
+}
+.classement__zoneDot--ucl {
+  background: #22c55e;
+  box-shadow: 0 0 6px rgba(34, 197, 94, 0.5);
+}
+.classement__zoneDot--uel {
+  background: #f59e0b;
+  box-shadow: 0 0 6px rgba(245, 158, 11, 0.5);
+}
+.classement__zoneDot--uecl {
+  background: #3b82f6;
+  box-shadow: 0 0 6px rgba(59, 130, 246, 0.5);
+}
+.classement__zoneDot--barrage {
+  background: #6366f1;
+  box-shadow: 0 0 6px rgba(99, 102, 241, 0.5);
+}
+.classement__zoneDot--elimine {
+  background: var(--red);
+  box-shadow: 0 0 6px rgba(var(--red-rgb), 0.5);
+}
 
 .classement__L1__zoneDot--barrage {
   background: #16a34a;
-  box-shadow: 0 0 6px rgba(22,163,74,0.5);
+  box-shadow: 0 0 6px rgba(22, 163, 74, 0.5);
 }
 
 /* ── Étoile favori + ligne mise en avant ── */
@@ -367,28 +413,41 @@
   padding: 0;
   background: none;
   border: none;
-  color: rgba(var(--white-rgb),0.28);
+  color: rgba(var(--white-rgb), 0.28);
   cursor: pointer;
-  transition: color 0.15s, transform 0.1s;
+  transition:
+    color 0.15s,
+    transform 0.1s;
 }
-.classement__favStar:hover        { color: rgba(var(--white-rgb),0.5); }
-.classement__favStar:active       { transform: scale(0.85); }
+.classement__favStar:hover {
+  color: rgba(var(--white-rgb), 0.5);
+}
+.classement__favStar:active {
+  transform: scale(0.85);
+}
 /* Repli ambre si jamais aucune couleur d'équipe n'est fournie en inline style
    (color prop null) — en pratique toujours écrasé par le style inline par équipe. */
-.classement__favStar--active      { color: #f59e0b; }
-.classement__favStar--active:hover { color: #f59e0b; }
-.classement__favStar:disabled     { cursor: not-allowed; opacity: 0.35; }
+.classement__favStar--active {
+  color: #f59e0b;
+}
+.classement__favStar--active:hover {
+  color: #f59e0b;
+}
+.classement__favStar:disabled {
+  cursor: not-allowed;
+  opacity: 0.35;
+}
 
 /* Ligne favorite : couleur réelle de l'équipe (--fav-color-rgb posé en inline
    style sur <tr> par StandingsTable), avec un liseré latéral pour bien la
    distinguer sans alourdir la ligne — plus de rouge/ambre plat identique
    pour toutes les équipes suivies. */
 .classement__row--favorite {
-  background: rgba(var(--fav-color-rgb, 239,68,68), 0.07);
-  box-shadow: inset 3px 0 0 0 rgba(var(--fav-color-rgb, 239,68,68), 0.55);
+  background: rgba(var(--fav-color-rgb, 239, 68, 68), 0.07);
+  box-shadow: inset 3px 0 0 0 rgba(var(--fav-color-rgb, 239, 68, 68), 0.55);
 }
 .classement__row--favorite:hover {
-  background: rgba(var(--fav-color-rgb, 239,68,68), 0.12);
+  background: rgba(var(--fav-color-rgb, 239, 68, 68), 0.12);
 }
 .classement__row--favorite td:first-child .classement__position {
   color: var(--fav-color, var(--red-light, #ef4444));
@@ -403,14 +462,26 @@
 #root .classement__row.classement__row--highlight:hover {
   background: rgba(244, 63, 94, 0.24);
 }
-.classement__row--highlight .classement__teamName { color: #fff; }
+.classement__row--highlight .classement__teamName {
+  color: #fff;
+}
 
 /* ── Variantes des zones ── */
-.classement__zoneCard--ucl    { border-color: rgba(34,197,94,0.12); }
-.classement__zoneCard--uel    { border-color: rgba(245,158,11,0.12); }
-.classement__zoneCard--uecl   { border-color: rgba(59,130,246,0.12); }
-.classement__zoneCard--barrage{ border-color: rgba(99,102,241,0.12); }
-.classement__zoneCard--elimine{ border-color: rgba(var(--red-rgb),0.12); }
+.classement__zoneCard--ucl {
+  border-color: rgba(34, 197, 94, 0.12);
+}
+.classement__zoneCard--uel {
+  border-color: rgba(245, 158, 11, 0.12);
+}
+.classement__zoneCard--uecl {
+  border-color: rgba(59, 130, 246, 0.12);
+}
+.classement__zoneCard--barrage {
+  border-color: rgba(99, 102, 241, 0.12);
+}
+.classement__zoneCard--elimine {
+  border-color: rgba(var(--red-rgb), 0.12);
+}
 
 /* ── État ── */
 .classement__state {
@@ -420,16 +491,18 @@
   font-weight: 500;
 }
 
-.classement__state--error { color: var(--red-light); }
+.classement__state--error {
+  color: var(--red-light);
+}
 
 /* ── Tableau ── */
 .classement__tableWrap {
   overflow-x: auto;
   border-radius: 1rem;
-  border: 1px solid rgba(var(--white-rgb),0.07);
+  border: 1px solid rgba(var(--white-rgb), 0.07);
   /* Scrollbar custom */
   scrollbar-width: thin;
-  scrollbar-color: rgba(var(--red-rgb),0.3) transparent;
+  scrollbar-color: rgba(var(--red-rgb), 0.3) transparent;
 }
 
 .classement__table {
@@ -450,12 +523,15 @@
   font-weight: 800;
   letter-spacing: 0.16em;
   text-transform: uppercase;
-  color: rgba(var(--red-rgb),0.75);
-  background: rgba(6,9,16,0.99);
-  border-bottom: 1px solid rgba(var(--white-rgb),0.06);
+  color: rgba(var(--red-rgb), 0.75);
+  background: rgba(6, 9, 16, 0.99);
+  border-bottom: 1px solid rgba(var(--white-rgb), 0.06);
 }
 
-.classement__table thead th:first-child { width: 2.2rem; text-align: center; }
+.classement__table thead th:first-child {
+  width: 2.2rem;
+  text-align: center;
+}
 
 /* ── Lignes ── */
 .classement__row {
@@ -463,47 +539,61 @@
 }
 
 .classement__row:nth-child(even) {
-  background: rgba(var(--white-rgb),0.015);
+  background: rgba(var(--white-rgb), 0.015);
 }
 
 .classement__row:hover {
-  background: rgba(var(--red-rgb),0.045);
+  background: rgba(var(--red-rgb), 0.045);
 }
 
 .classement__row td {
   padding: 0.85rem 0.9rem;
-  border-bottom: 1px solid rgba(var(--white-rgb),0.04);
+  border-bottom: 1px solid rgba(var(--white-rgb), 0.04);
   color: #94a3b8;
   font-size: 0.88rem;
   font-variant-numeric: tabular-nums;
 }
 
-.classement__row td:first-child { padding-left: 0.75rem; text-align: center; }
+.classement__row td:first-child {
+  padding-left: 0.75rem;
+  text-align: center;
+}
 
-.classement__row:last-child td { border-bottom: none; }
+.classement__row:last-child td {
+  border-bottom: none;
+}
 
 /* Top 3 — mise en lumière */
 .classement__row--top1 {
-  background: rgba(245,158,11,0.05);
+  background: rgba(245, 158, 11, 0.05);
 }
-.classement__row--top1:hover { background: rgba(245,158,11,0.09); }
-.classement__row--top1 td:first-child .classement__position { color: #f59e0b; }
+.classement__row--top1:hover {
+  background: rgba(245, 158, 11, 0.09);
+}
+.classement__row--top1 td:first-child .classement__position {
+  color: #f59e0b;
+}
 
 .classement__row--top2 {
-  background: rgba(148,163,184,0.04);
+  background: rgba(148, 163, 184, 0.04);
 }
-.classement__row--top2 td:first-child .classement__position { color: #94a3b8; }
+.classement__row--top2 td:first-child .classement__position {
+  color: #94a3b8;
+}
 
 .classement__row--top3 {
-  background: rgba(180,100,40,0.04);
+  background: rgba(180, 100, 40, 0.04);
 }
-.classement__row--top3 td:first-child .classement__position { color: #cd7f32; }
+.classement__row--top3 td:first-child .classement__position {
+  color: #cd7f32;
+}
 
 .classement__position {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  min-width: 1.3rem; min-height: 1.3rem;
+  min-width: 1.3rem;
+  min-height: 1.3rem;
   font-size: 0.82rem;
   font-weight: 800;
   color: #475569;
@@ -523,15 +613,22 @@
   line-height: 1;
 }
 /* 06/12 : flèche + nombre de places, l'un sous l'autre pour ne pas élargir la colonne Pos. */
-.classement__rankChange:has(.classement__rankChangeN) { flex-direction: column; gap: 1px; }
+.classement__rankChange:has(.classement__rankChangeN) {
+  flex-direction: column;
+  gap: 1px;
+}
 .classement__rankChangeN {
   font-family: var(--sf-font-ui, inherit);
   font-size: 0.58rem;
   font-weight: 800;
   font-variant-numeric: tabular-nums;
 }
-.classement__rankChange--up { color: #4ade80; }
-.classement__rankChange--down { color: var(--red); }
+.classement__rankChange--up {
+  color: #4ade80;
+}
+.classement__rankChange--down {
+  color: var(--red);
+}
 .classement__rankChange--flat {
   width: 7px;
   height: 2px;
@@ -573,7 +670,8 @@
 }
 
 .classement__formeBadge {
-  width: 1.35rem; height: 1.35rem;
+  width: 1.35rem;
+  height: 1.35rem;
   border-radius: 0.3rem;
   font-size: 0.58rem;
   font-weight: 900;
@@ -583,7 +681,9 @@
   transition: transform 0.15s;
 }
 
-.classement__formeBadge:hover { transform: scale(1.2); }
+.classement__formeBadge:hover {
+  transform: scale(1.2);
+}
 
 .classement__formeBadge--W {
   background: #166534;
@@ -614,7 +714,7 @@
   border-radius: 50%;
   overflow: hidden;
   flex-shrink: 0;
-  filter: drop-shadow(0 1px 4px rgba(var(--black-rgb),0.5));
+  filter: drop-shadow(0 1px 4px rgba(var(--black-rgb), 0.5));
 }
 
 .classement__teamCrest {
@@ -640,12 +740,13 @@
 }
 
 .classement__spinner {
-  width: 1.3rem; height: 1.3rem;
-  border: 2px solid rgba(var(--red-rgb),0.15);
+  width: 1.3rem;
+  height: 1.3rem;
+  border: 2px solid rgba(var(--red-rgb), 0.15);
   border-top-color: var(--red);
   border-radius: 50%;
   animation: spin 0.7s linear infinite;
-  box-shadow: 0 0 8px rgba(var(--red-rgb),0.2);
+  box-shadow: 0 0 8px rgba(var(--red-rgb), 0.2);
   flex-shrink: 0;
 }
 
@@ -657,10 +758,10 @@
 }
 
 .classement__groupBlock {
-  border: 1px solid rgba(var(--white-rgb),0.07);
+  border: 1px solid rgba(var(--white-rgb), 0.07);
   border-radius: 1rem;
   overflow: hidden;
-  background: rgba(var(--white-rgb),0.015);
+  background: rgba(var(--white-rgb), 0.015);
 }
 
 .classement__groupHeader {
@@ -668,8 +769,8 @@
   align-items: center;
   gap: 0.55rem;
   padding: 0.75rem 1rem;
-  background: rgba(var(--red-rgb),0.06);
-  border-bottom: 1px solid rgba(var(--red-rgb),0.12);
+  background: rgba(var(--red-rgb), 0.06);
+  border-bottom: 1px solid rgba(var(--red-rgb), 0.12);
 }
 
 .classement__groupBall {
@@ -709,15 +810,34 @@
 }
 
 /* Largeurs % : identiques dans tous les groupes → colonnes alignées */
-.classement__table--compact thead th:nth-child(1) { width: 5%; text-align: center; }   /* Pos  */
-.classement__table--compact thead th:nth-child(2) { width: auto; }                        /* Équipe — prend le reste */
-.classement__table--compact thead th:nth-child(3) { width: 7%; text-align: center; }   /* MJ   */
-.classement__table--compact thead th:nth-child(4) { width: 8%; text-align: center; }   /* Pts  */
+.classement__table--compact thead th:nth-child(1) {
+  width: 5%;
+  text-align: center;
+} /* Pos  */
+.classement__table--compact thead th:nth-child(2) {
+  width: auto;
+} /* Équipe — prend le reste */
+.classement__table--compact thead th:nth-child(3) {
+  width: 7%;
+  text-align: center;
+} /* MJ   */
+.classement__table--compact thead th:nth-child(4) {
+  width: 8%;
+  text-align: center;
+} /* Pts  */
 .classement__table--compact thead th:nth-child(5),
 .classement__table--compact thead th:nth-child(6),
-.classement__table--compact thead th:nth-child(7) { width: 7%; text-align: center; }   /* V N D */
-.classement__table--compact thead th:nth-child(8) { width: 8%; text-align: center; }   /* Diff */
-.classement__table--compact thead th:last-child   { width: 16%; }                         /* Forme */
+.classement__table--compact thead th:nth-child(7) {
+  width: 7%;
+  text-align: center;
+} /* V N D */
+.classement__table--compact thead th:nth-child(8) {
+  width: 8%;
+  text-align: center;
+} /* Diff */
+.classement__table--compact thead th:last-child {
+  width: 16%;
+} /* Forme */
 
 /* Centrer les cellules numériques dans les lignes aussi */
 .classement__table--compact .classement__row td:nth-child(1),
@@ -726,7 +846,9 @@
 .classement__table--compact .classement__row td:nth-child(5),
 .classement__table--compact .classement__row td:nth-child(6),
 .classement__table--compact .classement__row td:nth-child(7),
-.classement__table--compact .classement__row td:nth-child(8) { text-align: center; }
+.classement__table--compact .classement__row td:nth-child(8) {
+  text-align: center;
+}
 
 .classement__table--compact thead th,
 .classement__table--compact .classement__row td {
@@ -766,8 +888,8 @@
 .classement__viewToggle {
   display: flex;
   gap: 0.3rem;
-  background: rgba(var(--white-rgb),0.04);
-  border: 1px solid rgba(var(--white-rgb),0.07);
+  background: rgba(var(--white-rgb), 0.04);
+  border: 1px solid rgba(var(--white-rgb), 0.07);
   border-radius: 0.75rem;
   padding: 0.22rem;
 }
@@ -788,14 +910,14 @@
 
 .classement__viewBtn:hover:not(.classement__viewBtn--active) {
   color: #94a3b8;
-  background: rgba(var(--white-rgb),0.04);
+  background: rgba(var(--white-rgb), 0.04);
 }
 
 .classement__viewBtn--active {
-  background: rgba(var(--red-rgb),0.14);
-  border-color: rgba(var(--red-rgb),0.3);
+  background: rgba(var(--red-rgb), 0.14);
+  border-color: rgba(var(--red-rgb), 0.3);
   color: #f9fafb;
-  box-shadow: 0 2px 8px rgba(var(--red-rgb),0.12);
+  box-shadow: 0 2px 8px rgba(var(--red-rgb), 0.12);
 }
 
 /* ── Liste des buteurs ── */
@@ -821,16 +943,18 @@
   width: 2rem;
   height: 2rem;
   border-radius: 50%;
-  background: rgba(var(--white-rgb),0.05);
-  border: 1px solid rgba(var(--white-rgb),0.1);
+  background: rgba(var(--white-rgb), 0.05);
+  border: 1px solid rgba(var(--white-rgb), 0.1);
   color: #f5f5f5;
   font-size: 1rem;
   cursor: pointer;
-  transition: background 0.15s, border-color 0.15s;
+  transition:
+    background 0.15s,
+    border-color 0.15s;
 }
 .classement__scorersPageBtn:hover:not(:disabled) {
-  background: rgba(var(--red-rgb),0.12);
-  border-color: rgba(var(--red-rgb),0.35);
+  background: rgba(var(--red-rgb), 0.12);
+  border-color: rgba(var(--red-rgb), 0.35);
 }
 .classement__scorersPageBtn:disabled {
   opacity: 0.35;
@@ -839,7 +963,7 @@
 .classement__scorersPageLabel {
   font-size: 0.78rem;
   font-weight: 700;
-  color: rgba(var(--white-rgb),0.6);
+  color: rgba(var(--white-rgb), 0.6);
   font-variant-numeric: tabular-nums;
 }
 
@@ -848,16 +972,26 @@
   align-items: center;
   gap: 0.75rem;
   padding: 0.6rem 0.75rem;
-  border-bottom: 1px solid rgba(var(--white-rgb),0.04);
+  border-bottom: 1px solid rgba(var(--white-rgb), 0.04);
   transition: background 0.15s;
 }
-.classement__scorerRow:last-child { border-bottom: none; }
-.classement__scorerRow:hover { background: rgba(var(--white-rgb),0.03); }
+.classement__scorerRow:last-child {
+  border-bottom: none;
+}
+.classement__scorerRow:hover {
+  background: rgba(var(--white-rgb), 0.03);
+}
 
 /* Top 3 accent gauche */
-.classement__scorerRow--top1 { border-left: 2px solid #f59e0b; }
-.classement__scorerRow--top2 { border-left: 2px solid #94a3b8; }
-.classement__scorerRow--top3 { border-left: 2px solid #cd7f32; }
+.classement__scorerRow--top1 {
+  border-left: 2px solid #f59e0b;
+}
+.classement__scorerRow--top2 {
+  border-left: 2px solid #94a3b8;
+}
+.classement__scorerRow--top3 {
+  border-left: 2px solid #cd7f32;
+}
 
 /* Rang */
 .classement__scorerRankWrap {
@@ -873,13 +1007,23 @@
   color: #475569;
   font-variant-numeric: tabular-nums;
 }
-.classement__scorerRow--top1 .classement__scorerRank { color: #f59e0b; }
-.classement__scorerRow--top2 .classement__scorerRank { color: #94a3b8; }
-.classement__scorerRow--top3 .classement__scorerRank { color: #cd7f32; }
+.classement__scorerRow--top1 .classement__scorerRank {
+  color: #f59e0b;
+}
+.classement__scorerRow--top2 .classement__scorerRank {
+  color: #94a3b8;
+}
+.classement__scorerRow--top3 .classement__scorerRank {
+  color: #cd7f32;
+}
 
 /* Avatar — caché (pas de photo dispo) */
-.classement__scorerAvatar { display: none; }
-.classement__scorerAvatarImg { display: none; }
+.classement__scorerAvatar {
+  display: none;
+}
+.classement__scorerAvatarImg {
+  display: none;
+}
 
 /* Info nom + équipe */
 .classement__scorerInfo {
@@ -946,14 +1090,14 @@
   box-sizing: border-box;
 }
 .classement__scorerStatItem--goals {
-  background: rgba(var(--red-rgb),0.1);
-  border: 1px solid rgba(var(--red-rgb),0.2);
+  background: rgba(var(--red-rgb), 0.1);
+  border: 1px solid rgba(var(--red-rgb), 0.2);
   border-radius: 0.4rem;
   padding: 0.15rem 0.5rem;
 }
 .classement__scorerStatItem--assists {
-  background: rgba(var(--white-rgb),0.04);
-  border: 1px solid rgba(var(--white-rgb),0.07);
+  background: rgba(var(--white-rgb), 0.04);
+  border: 1px solid rgba(var(--white-rgb), 0.07);
   border-radius: 0.4rem;
   padding: 0.15rem 0.5rem;
 }
@@ -979,7 +1123,7 @@
   font-size: 0.58rem;
   font-weight: 700;
   letter-spacing: 0.04em;
-  color: rgba(var(--white-rgb),0.3);
+  color: rgba(var(--white-rgb), 0.3);
   line-height: 1;
 }
 
@@ -1021,11 +1165,13 @@
 /* ── Groupe cliquable ── */
 .classement__groupBlock--clickable {
   cursor: pointer;
-  transition: border-color 0.18s, transform 0.18s;
+  transition:
+    border-color 0.18s,
+    transform 0.18s;
 }
 
 .classement__groupBlock--clickable:hover {
-  border-color: rgba(var(--red-deep-rgb),0.45);
+  border-color: rgba(var(--red-deep-rgb), 0.45);
   transform: translateY(-2px);
 }
 /* Le hover ci-dessus ne se déclenche jamais sur mobile — sans :active,
@@ -1050,7 +1196,7 @@
 .classement__modalOverlay {
   position: fixed;
   inset: 0;
-  background: rgba(var(--black-rgb),0.75);
+  background: rgba(var(--black-rgb), 0.75);
   z-index: 1000;
   display: flex;
   align-items: center;
@@ -1062,8 +1208,12 @@
 }
 
 @keyframes fadeIn {
-  from { opacity: 0; }
-  to   { opacity: 1; }
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
 }
 
 .classement__modalBox {
@@ -1077,12 +1227,18 @@
   overflow-y: auto;
   animation: slideUp 0.2s ease;
   scrollbar-width: thin;
-  scrollbar-color: rgba(var(--white-rgb),0.08) transparent;
+  scrollbar-color: rgba(var(--white-rgb), 0.08) transparent;
 }
 
 @keyframes slideUp {
-  from { transform: translateY(16px); opacity: 0; }
-  to   { transform: translateY(0);    opacity: 1; }
+  from {
+    transform: translateY(16px);
+    opacity: 0;
+  }
+  to {
+    transform: translateY(0);
+    opacity: 1;
+  }
 }
 
 .classement__modalHeader {
@@ -1127,15 +1283,32 @@
 
 /* ── Responsive ── */
 @media (min-width: 768px) {
-  .classement { padding: 2.5rem 2rem 4rem; }
+  .classement {
+    padding: 2.5rem 2rem 4rem;
+  }
 }
 
 @media (max-width: 767px) {
-  .classement__panel { padding: 1rem; border-radius: 1.1rem; }
-  .classement__panelTitle { font-size: 1rem; }
-  .classement__groups { grid-template-columns: 1fr; gap: 1.25rem; }
-  .classement__panelHeader { flex-wrap: wrap; gap: 0.75rem; }
-  .classement__viewToggle { order: 3; width: 100%; justify-content: center; }
+  .classement__panel {
+    padding: 1rem;
+    border-radius: 1.1rem;
+  }
+  .classement__panelTitle {
+    font-size: 1rem;
+  }
+  .classement__groups {
+    grid-template-columns: 1fr;
+    gap: 1.25rem;
+  }
+  .classement__panelHeader {
+    flex-wrap: wrap;
+    gap: 0.75rem;
+  }
+  .classement__viewToggle {
+    order: 3;
+    width: 100%;
+    justify-content: center;
+  }
 }
 
 /* =========================================================
@@ -1144,7 +1317,9 @@
 
 /* Tablette (< 900px) */
 @media (max-width: 900px) {
-  .classement { padding: 1.75rem 1rem 3rem; }
+  .classement {
+    padding: 1.75rem 1rem 3rem;
+  }
 
   .classement__layout {
     flex-direction: column;
@@ -1160,12 +1335,14 @@
     padding: 0.55rem 0;
     border-radius: 0;
     background: transparent;
-    border-bottom: 1px solid rgba(var(--red-rgb),0.13);
+    border-bottom: 1px solid rgba(var(--red-rgb), 0.13);
     box-shadow: none;
     margin: 0;
   }
 
-  .classement__sidebarLabel { display: none; }
+  .classement__sidebarLabel {
+    display: none;
+  }
 
   .classement__sidebarNav {
     display: flex;
@@ -1177,7 +1354,9 @@
     -webkit-overflow-scrolling: touch;
     padding-bottom: 2px;
   }
-  .classement__sidebarNav::-webkit-scrollbar { display: none; }
+  .classement__sidebarNav::-webkit-scrollbar {
+    display: none;
+  }
 
   .classement__sidebarItem {
     flex: 0 0 auto;
@@ -1187,8 +1366,8 @@
     gap: 0.4rem;
     padding: 0.38rem 0.75rem;
     border-radius: var(--radius-pill);
-    border: 1px solid rgba(var(--white-rgb),0.09);
-    background: rgba(var(--white-rgb),0.05);
+    border: 1px solid rgba(var(--white-rgb), 0.09);
+    background: rgba(var(--white-rgb), 0.05);
     transform: none !important;
     min-width: 0;
     width: auto;
@@ -1196,25 +1375,31 @@
     transition: all 0.15s;
   }
   .classement__sidebarItem--active {
-    background: rgba(var(--red-rgb),0.18) !important;
-    border-color: rgba(var(--red-rgb),0.5) !important;
-    box-shadow: 0 0 0 2px rgba(var(--red-rgb),0.1), 0 2px 8px rgba(var(--red-rgb),0.2);
+    background: rgba(var(--red-rgb), 0.18) !important;
+    border-color: rgba(var(--red-rgb), 0.5) !important;
+    box-shadow:
+      0 0 0 2px rgba(var(--red-rgb), 0.1),
+      0 2px 8px rgba(var(--red-rgb), 0.2);
   }
 
-  .classement__sidebarName--full { display: none; }
+  .classement__sidebarName--full {
+    display: none;
+  }
   .classement__sidebarName--short {
     display: block;
     font-size: 0.62rem;
     font-weight: 700;
     letter-spacing: 0.03em;
-    color: rgba(var(--white-rgb),0.5);
+    color: rgba(var(--white-rgb), 0.5);
     white-space: nowrap;
     text-transform: uppercase;
   }
   .classement__sidebarItem--active .classement__sidebarName--short {
     color: #fff;
   }
-  .classement__sidebarDot { display: none; }
+  .classement__sidebarDot {
+    display: none;
+  }
 
   .classement__sidebarLogo {
     width: 1.3rem;
@@ -1222,15 +1407,23 @@
     flex-shrink: 0;
   }
 
-  .classement__panel { padding: 1.1rem; border-radius: 1.1rem; }
-  .classement__panelTitle { font-size: 1rem; }
+  .classement__panel {
+    padding: 1.1rem;
+    border-radius: 1.1rem;
+  }
+  .classement__panelTitle {
+    font-size: 1rem;
+  }
 }
-
 
 /* Mobile (< 640px) */
 @media (max-width: 640px) {
-  .classement { padding: 1.25rem 0.75rem 2.5rem; }
-  .classement__panel { padding: 0.85rem 0.6rem; }
+  .classement {
+    padding: 1.25rem 0.75rem 2.5rem;
+  }
+  .classement__panel {
+    padding: 0.85rem 0.6rem;
+  }
 
   .classement__panelHeader {
     flex-direction: column;
@@ -1244,10 +1437,22 @@
     justify-content: center;
   }
 
-  .classement__teamName { font-size: 0.72rem; }
-  .classement__crest    { width: 1.3rem; height: 1.3rem; }
-  .classement__teamCrestWrap { width: 1.2rem; height: 1.2rem; }
-  .classement__formeBadge { width: 1.1rem; height: 1.1rem; font-size: 0.5rem; }
+  .classement__teamName {
+    font-size: 0.72rem;
+  }
+  .classement__crest {
+    width: 1.3rem;
+    height: 1.3rem;
+  }
+  .classement__teamCrestWrap {
+    width: 1.2rem;
+    height: 1.2rem;
+  }
+  .classement__formeBadge {
+    width: 1.1rem;
+    height: 1.1rem;
+    font-size: 0.5rem;
+  }
 
   /* ── Table normale (non-compact) : scroll horizontal, toutes colonnes visibles ── */
   /* Le tableWrap a déjà overflow-x: auto — on force un min-width pour que tout tienne */
@@ -1259,11 +1464,15 @@
     padding: 0.5rem 0.5rem;
     font-size: 0.8rem;
   }
-  .classement__table:not(.classement__table--compact) thead th { font-size: 0.65rem; }
+  .classement__table:not(.classement__table--compact) thead th {
+    font-size: 0.65rem;
+  }
 
   /* Toutes les colonnes restent visibles (on scrolle) */
   .classement__table:not(.classement__table--compact) thead th,
-  .classement__table:not(.classement__table--compact) tbody td { display: table-cell; }
+  .classement__table:not(.classement__table--compact) tbody td {
+    display: table-cell;
+  }
 
   /* Équipe : nom raisonnablement court */
   .classement__table:not(.classement__table--compact) .classement__teamName {
@@ -1285,7 +1494,9 @@
   }
   /* Masquer Forme sur la grille — elle reste dans le modal */
   .classement__table--compact thead th:last-child,
-  .classement__table--compact tbody td:last-child { display: none; }
+  .classement__table--compact tbody td:last-child {
+    display: none;
+  }
 
   /* Padding serré pour que tout rentre sans scroll */
   .classement__table--compact thead th,
@@ -1293,30 +1504,50 @@
     padding: 0.55rem 0.3rem;
     font-size: 0.82rem;
   }
-  .classement__table--compact thead th { font-size: 0.62rem; }
-  .classement__table--compact .classement__teamName { max-width: 7rem; font-size: 0.82rem; }
-  .classement__table--compact .classement__teamCrestWrap { width: 1.2rem; height: 1.2rem; }
+  .classement__table--compact thead th {
+    font-size: 0.62rem;
+  }
+  .classement__table--compact .classement__teamName {
+    max-width: 7rem;
+    font-size: 0.82rem;
+  }
+  .classement__table--compact .classement__teamCrestWrap {
+    width: 1.2rem;
+    height: 1.2rem;
+  }
 
   /* Grille groupes */
-  .classement__groups { grid-template-columns: 1fr; gap: 1rem; }
+  .classement__groups {
+    grid-template-columns: 1fr;
+    gap: 1rem;
+  }
 }
 
 /* Mobile S (< 400px) */
 @media (max-width: 400px) {
-  .classement { padding: 1rem 0.5rem 2rem; }
-  .classement__sidebarLogo { width: 1.9rem; height: 1.9rem; }
+  .classement {
+    padding: 1rem 0.5rem 2rem;
+  }
+  .classement__sidebarLogo {
+    width: 1.9rem;
+    height: 1.9rem;
+  }
   /* Masquer V, N, D sur très petits écrans */
   .classement__table--compact thead th:nth-child(5),
   .classement__table--compact thead th:nth-child(6),
   .classement__table--compact thead th:nth-child(7),
   .classement__table--compact tbody td:nth-child(5),
   .classement__table--compact tbody td:nth-child(6),
-  .classement__table--compact tbody td:nth-child(7) { display: none; }
+  .classement__table--compact tbody td:nth-child(7) {
+    display: none;
+  }
 }
 
 /* Modal groupe — table scrollable horizontalement dans le modal (comme ESPN/SofaScore) */
 @media (max-width: 640px) {
-  .classement__modalOverlay { padding: 0.4rem; }
+  .classement__modalOverlay {
+    padding: 0.4rem;
+  }
   .classement__modalBox {
     border-radius: 0.85rem;
     max-height: 94dvh;
@@ -1330,7 +1561,9 @@
     -webkit-overflow-scrolling: touch;
     scrollbar-width: none;
   }
-  .classement__modalBox .classement__tableWrap::-webkit-scrollbar { display: none; }
+  .classement__modalBox .classement__tableWrap::-webkit-scrollbar {
+    display: none;
+  }
 
   /* Table à taille naturelle compacte — pas de min-width forcé */
   .classement__modalBox .classement__table {
@@ -1347,11 +1580,15 @@
   .classement__modalBox .classement__table tbody td:nth-child(5),
   .classement__modalBox .classement__table tbody td:nth-child(6),
   .classement__modalBox .classement__table tbody td:nth-child(7),
-  .classement__modalBox .classement__table tbody td:nth-child(8) { display: table-cell; }
+  .classement__modalBox .classement__table tbody td:nth-child(8) {
+    display: table-cell;
+  }
 
   /* Masquer BM (col 9 — moins utile) */
   .classement__modalBox .classement__table thead th:nth-child(9),
-  .classement__modalBox .classement__table tbody td:nth-child(9) { display: none; }
+  .classement__modalBox .classement__table tbody td:nth-child(9) {
+    display: none;
+  }
 
   /* Cellules compactes mais lisibles */
   .classement__modalBox .classement__table thead th,
@@ -1360,7 +1597,9 @@
     font-size: 0.75rem;
     white-space: nowrap;
   }
-  .classement__modalBox .classement__table thead th { font-size: 0.58rem; }
+  .classement__modalBox .classement__table thead th {
+    font-size: 0.58rem;
+  }
 
   /* Centrer les colonnes numériques (Pos, MJ, Pts, V, N, D, Diff, Forme) */
   .classement__modalBox .classement__table thead th:nth-child(1),
@@ -1378,7 +1617,9 @@
   .classement__modalBox .classement__table tbody td:nth-child(6),
   .classement__modalBox .classement__table tbody td:nth-child(7),
   .classement__modalBox .classement__table tbody td:nth-child(8),
-  .classement__modalBox .classement__table tbody td:last-child { text-align: center; }
+  .classement__modalBox .classement__table tbody td:last-child {
+    text-align: center;
+  }
 
   /* Nom d'équipe : tronqué à 6rem max */
   .classement__modalBox .classement__teamName {
@@ -1388,9 +1629,17 @@
     white-space: nowrap;
     font-size: 0.75rem;
   }
-  .classement__modalBox .classement__teamCrestWrap { width: 1.1rem; height: 1.1rem; }
-  .classement__modalBox .classement__teamTopLine { gap: 0.3rem; }
-  .classement__modalBox .classement__zoneDot { width: 0.45rem; height: 0.45rem; }
+  .classement__modalBox .classement__teamCrestWrap {
+    width: 1.1rem;
+    height: 1.1rem;
+  }
+  .classement__modalBox .classement__teamTopLine {
+    gap: 0.3rem;
+  }
+  .classement__modalBox .classement__zoneDot {
+    width: 0.45rem;
+    height: 0.45rem;
+  }
 
   /* Badges Forme compacts */
   .classement__modalBox .classement__formeBadge {
@@ -1399,13 +1648,16 @@
     font-size: 0.4rem;
     border-radius: 0.15rem;
   }
-  .classement__modalBox .classement__forme { gap: 0.1rem; flex-wrap: nowrap; }
+  .classement__modalBox .classement__forme {
+    gap: 0.1rem;
+    flex-wrap: nowrap;
+  }
 
   /* Sidebar active state plus visible */
   .classement__sidebarItem--active {
-    background: rgba(var(--red-rgb),0.2) !important;
-    border-color: rgba(var(--red-rgb),0.45) !important;
-    box-shadow: 0 0 12px rgba(var(--red-rgb),0.18);
+    background: rgba(var(--red-rgb), 0.2) !important;
+    border-color: rgba(var(--red-rgb), 0.45) !important;
+    box-shadow: 0 0 12px rgba(var(--red-rgb), 0.18);
   }
 }
 
@@ -1431,18 +1683,22 @@
   background: none;
   border: none;
   border-bottom: 2px solid transparent;
-  color: rgba(var(--white-rgb),0.4);
+  color: rgba(var(--white-rgb), 0.4);
   font-size: 0.78rem;
   font-weight: 700;
   letter-spacing: 0.05em;
   text-transform: uppercase;
   padding: 0.7rem 1.1rem;
   cursor: pointer;
-  transition: color 0.15s, border-color 0.15s;
+  transition:
+    color 0.15s,
+    border-color 0.15s;
   white-space: nowrap;
 }
 
-.gm__tab:hover { color: rgba(var(--white-rgb),0.75); }
+.gm__tab:hover {
+  color: rgba(var(--white-rgb), 0.75);
+}
 
 .gm__tab--active {
   color: var(--red);
@@ -1473,14 +1729,19 @@
   filter: grayscale(1);
 }
 .gm__emptyTitle {
-  color: rgba(var(--white-rgb),0.4);
+  color: rgba(var(--white-rgb), 0.4);
   font-size: 0.85rem;
   font-weight: 600;
 }
 
 @media (max-width: 640px) {
-  .classement__modalBox--tabs { max-width: 100%; }
-  .gm__tab { font-size: 0.7rem; padding: 0.6rem 0.8rem; }
+  .classement__modalBox--tabs {
+    max-width: 100%;
+  }
+  .gm__tab {
+    font-size: 0.7rem;
+    padding: 0.6rem 0.8rem;
+  }
 }
 
 /* ── Zones de relégation (02/09) ───────────────────────────────────────────
@@ -1489,7 +1750,17 @@
    différent de l'ambre des places européennes (#f59e0b, .--uel) — les deux
    sont aux extrémités opposées du tableau, mais autant qu'ils ne se
    ressemblent pas dans la légende où ils voisinent. */
-.classement__zoneDot--relegation    { background: var(--red);  box-shadow: 0 0 6px rgba(var(--red-rgb),0.55); }
-.classement__zoneDot--relegBarrage  { background: #f97316;     box-shadow: 0 0 6px rgba(249,115,22,0.5); }
-.classement__zoneCard--relegation   { border-color: rgba(var(--red-rgb),0.35); }
-.classement__zoneCard--relegBarrage { border-color: rgba(249,115,22,0.35); }
+.classement__zoneDot--relegation {
+  background: var(--red);
+  box-shadow: 0 0 6px rgba(var(--red-rgb), 0.55);
+}
+.classement__zoneDot--relegBarrage {
+  background: #f97316;
+  box-shadow: 0 0 6px rgba(249, 115, 22, 0.5);
+}
+.classement__zoneCard--relegation {
+  border-color: rgba(var(--red-rgb), 0.35);
+}
+.classement__zoneCard--relegBarrage {
+  border-color: rgba(249, 115, 22, 0.35);
+}

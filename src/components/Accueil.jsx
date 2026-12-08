@@ -41,7 +41,7 @@ const ACCUEIL_COMP_IDS = COMPETITIONS.map(c => c.id)
 // Persisté au niveau module pour survivre aux navigations (remounts)
 // On sauvegarde aussi la date du jour pour détecter le passage de minuit
 let _savedDayOffset = 0
-let _savedDate = getTargetDate(0)  // date locale au moment de la dernière sauvegarde
+let _savedDate = getTargetDate(0) // date locale au moment de la dernière sauvegarde
 
 function Accueil() {
   const todayDateStr = getTargetDate(0)
@@ -63,10 +63,10 @@ function Accueil() {
     }
     return _savedDayOffset
   })
-  const targetDate   = getTargetDate(dayOffset)
+  const targetDate = getTargetDate(dayOffset)
 
   // ── Filtres compétition ──
-  const [compFilterMatch,  setCompFilterMatch]  = useState(null)
+  const [compFilterMatch, setCompFilterMatch] = useState(null)
   // ⚠️ RETIRÉ (retour utilisateur : les chips de filtre par compétition sur
   // "Résultats récents" faisaient doublon avec le toggle "Tous"/"Par
   // compétition" juste à côté (resultView ci-dessous) — 2 façons différentes
@@ -96,7 +96,7 @@ function Accueil() {
   // en gardant par ailleurs le style poster désormais commun à toutes les
   // largeurs (voir accueil__posterList).
   const [isDesktop, setIsDesktop] = useState(
-    () => typeof window !== 'undefined' && window.matchMedia('(min-width: 1025px)').matches
+    () => typeof window !== 'undefined' && window.matchMedia('(min-width: 1025px)').matches,
   )
   useEffect(() => {
     const mq = window.matchMedia('(min-width: 1025px)')
@@ -106,7 +106,10 @@ function Accueil() {
   }, [])
 
   // Sync les valeurs dans les variables module à chaque changement
-  useEffect(() => { _savedDayOffset = dayOffset; _savedDate = getTargetDate(0) }, [dayOffset])
+  useEffect(() => {
+    _savedDayOffset = dayOffset
+    _savedDate = getTargetDate(0)
+  }, [dayOffset])
 
   // Détecter le passage de minuit → réinitialiser dayOffset au nouveau "aujourd'hui"
   // (le module-level check ne suffit pas car useState ignore les changements de sa valeur initiale)
@@ -116,8 +119,8 @@ function Accueil() {
       const newDate = getTargetDate(0)
       if (newDate !== lastDate) {
         lastDate = newDate
-        _savedDayOffset    = 0
-        _savedDate         = newDate
+        _savedDayOffset = 0
+        _savedDate = newDate
         setDayOffset(0)
       }
     }
@@ -136,7 +139,9 @@ function Accueil() {
     // façon fiable par le navigateur au moment exact où l'app redevient
     // visible, suspendue ou pas — vérification immédiate au lieu d'attendre
     // jusqu'à 30s (ou de dépendre d'un remount qui n'arrive pas dans ce cas).
-    const onVisible = () => { if (document.visibilityState === 'visible') checkDateChange() }
+    const onVisible = () => {
+      if (document.visibilityState === 'visible') checkDateChange()
+    }
     document.addEventListener('visibilitychange', onVisible)
 
     return () => {
@@ -150,7 +155,8 @@ function Accueil() {
   const { matches: rawMatches, loading: matchesLoading } = useTodayMatches(targetDate)
   // Diagnostic (06/11, voir LiveDiag.jsx) : instant du 1er affichage des matchs depuis le lancement.
   useEffect(() => {
-    if (rawMatches.length > 0 && window.__sfAccueilReadyAt == null) window.__sfAccueilReadyAt = Math.round(performance.now())
+    if (rawMatches.length > 0 && window.__sfAccueilReadyAt == null)
+      window.__sfAccueilReadyAt = Math.round(performance.now())
   }, [rawMatches.length])
 
   // Remonté ici (était plus bas, juste avant la nav cartes) pour être
@@ -275,10 +281,7 @@ function Accueil() {
   // retrouve seul dans `todayMatchesForResults` (15/09, correctif dédié).
   const matchDuJour = useMemo(() => pickMatchDuJour(todayMatchesForResults), [todayMatchesForResults])
 
-  const results = useMemo(
-    () => resultsSourceMatches.filter(m => m.status === 'FINISHED'),
-    [resultsSourceMatches]
-  )
+  const results = useMemo(() => resultsSourceMatches.filter(m => m.status === 'FINISHED'), [resultsSourceMatches])
   const resultsLoading = recentDaysLoading
 
   // Forme (5 derniers résultats) pour les losanges sous chaque nom d'équipe —
@@ -324,14 +327,8 @@ function Accueil() {
   // à chaque fois, invalidant son propre cache. `navigate` (react-router)
   // est garanti stable entre renders, donc ce tableau de deps ne change
   // jamais en pratique — ces 2 callbacks sont donc, de fait, permanents.
-  const handlePanelMatchClick = useCallback(
-    m => navigate(`/match/${m.id}`, { state: { match: m } }),
-    [navigate]
-  )
-  const handlePanelLiveClick = useCallback(
-    m => navigate(`/live/${m.id}`),
-    [navigate]
-  )
+  const handlePanelMatchClick = useCallback(m => navigate(`/match/${m.id}`, { state: { match: m } }), [navigate])
+  const handlePanelLiveClick = useCallback(m => navigate(`/live/${m.id}`), [navigate])
 
   // ── Bandeau "Mon équipe" ──
   // Cherche un match d'une équipe favorite UNIQUEMENT parmi les données déjà
@@ -345,7 +342,7 @@ function Accueil() {
   const favMatch = useMemo(() => {
     if (favClubs.length === 0) return null
     const favIds = new Set(favClubs.map(t => t.id))
-    const involvesFav = (m) => favIds.has(m.homeTeam?.id) || favIds.has(m.awayTeam?.id)
+    const involvesFav = m => favIds.has(m.homeTeam?.id) || favIds.has(m.awayTeam?.id)
 
     const live = liveMatches.find(involvesFav)
     if (live) return { match: live, isLive: true }
@@ -414,23 +411,30 @@ function Accueil() {
     // demain directement, sans attendre minuit ») : un match dont la fin est déjà confirmée (ft) compte
     // comme terminé même si la liste n'a pas encore reçu FINISHED — on attend juste la fin de sa fenêtre
     // « Terminé » (isRecentlyFinished) pour ne pas couper l'affichage du score final.
-    const hasUpcoming = matches.some(m =>
-      m.status !== 'FINISHED' && !MDJ_STATUSES.DEAD_STATUSES.has(m.status) &&
-      (getMatchState(m.id).ft !== true || isRecentlyFinished(m.id))
+    const hasUpcoming = matches.some(
+      m =>
+        m.status !== 'FINISHED' &&
+        !MDJ_STATUSES.DEAD_STATUSES.has(m.status) &&
+        (getMatchState(m.id).ft !== true || isRecentlyFinished(m.id)),
     )
     if (hasUpcoming) return
 
     const endOfTargetDay = new Date(`${targetDate}T23:59:59`).getTime()
     const next = upcomingAllComps.find(m => new Date(m.utcDate).getTime() > endOfTargetDay)
-    if (!next) return  // rien de connu dans les 30j — on reste où on est
+    if (!next) return // rien de connu dans les 30j — on reste où on est
 
-    const today0 = new Date(); today0.setHours(0, 0, 0, 0)
-    const next0  = new Date(next.utcDate); next0.setHours(0, 0, 0, 0)
+    const today0 = new Date()
+    today0.setHours(0, 0, 0, 0)
+    const next0 = new Date(next.utcDate)
+    next0.setHours(0, 0, 0, 0)
     const diffDays = Math.round((next0 - today0) / 86_400_000)
-    if (diffDays <= dayOffset) return  // ne recule jamais
+    if (diffDays <= dayOffset) return // ne recule jamais
 
     // Petit délai pour éviter un flash si les données arrivent en deux temps
-    const id = setTimeout(() => { wasAutoJumped.current = true; setDayOffset(diffDays) }, 800)
+    const id = setTimeout(() => {
+      wasAutoJumped.current = true
+      setDayOffset(diffDays)
+    }, 800)
     return () => clearTimeout(id)
   }, [matches, matchesLoading, dayOffset, targetDate, upcomingAllComps, endedVersion])
 
@@ -454,12 +458,16 @@ function Accueil() {
     const earliest = upcomingAllComps.find(m => new Date(m.utcDate).getTime() > endOfToday)
     if (!earliest) return
 
-    const today0    = new Date(); today0.setHours(0, 0, 0, 0)
-    const earliest0 = new Date(earliest.utcDate); earliest0.setHours(0, 0, 0, 0)
-    const diffDays  = Math.round((earliest0 - today0) / 86_400_000)
-    if (diffDays <= 0 || diffDays >= dayOffset) return  // rien de plus tôt à corriger
+    const today0 = new Date()
+    today0.setHours(0, 0, 0, 0)
+    const earliest0 = new Date(earliest.utcDate)
+    earliest0.setHours(0, 0, 0, 0)
+    const diffDays = Math.round((earliest0 - today0) / 86_400_000)
+    if (diffDays <= 0 || diffDays >= dayOffset) return // rien de plus tôt à corriger
 
-    const id = setTimeout(() => { setDayOffset(diffDays) }, 800)
+    const id = setTimeout(() => {
+      setDayOffset(diffDays)
+    }, 800)
     return () => clearTimeout(id)
   }, [upcomingAllComps, matchesLoading, dayOffset, todayDateStr])
 
@@ -480,8 +488,7 @@ function Accueil() {
   // pattern dans Live.jsx/LiveSidebar.jsx. S'arrête tout seul.
   useEffect(() => {
     const justEnded = () =>
-      matches.some(m => isRecentlyFinished(m.id)) ||
-      (matchDuJour != null && isRecentlyFinished(matchDuJour.id))
+      matches.some(m => isRecentlyFinished(m.id)) || (matchDuJour != null && isRecentlyFinished(matchDuJour.id))
     if (!justEnded()) return
     const id = setInterval(() => {
       setTick(t => t + 1)
@@ -493,7 +500,7 @@ function Accueil() {
   // ── Compétitions disponibles dans les données actuelles ──
   const matchCompetitions = useMemo(() => {
     const seen = new Set()
-    const out  = []
+    const out = []
     for (const m of matches) {
       const id = m.competition?.id
       if (id && !seen.has(id) && !SINGLE_MATCH_COMPS.has(m.competition?.code)) {
@@ -501,7 +508,11 @@ function Accueil() {
         const meta = COMPETITIONS.find(c => c.id === id)
         // Coupe nationale : son logo, pas celui du championnat parent (12/11).
         const cupEmblem = m.isCup ? DOMESTIC_CUPS[m.competition?.code]?.emblem : null
-        out.push({ id, shortName: meta?.shortName ?? m.competition?.name ?? id, emblem: cupEmblem ?? meta?.emblem ?? null })
+        out.push({
+          id,
+          shortName: meta?.shortName ?? m.competition?.name ?? id,
+          emblem: cupEmblem ?? meta?.emblem ?? null,
+        })
       }
     }
     return out
@@ -518,7 +529,7 @@ function Accueil() {
   // naturellement, exactement l'exemple donné par l'utilisateur.
   const activeCompetitions = useMemo(() => {
     const seen = new Set()
-    const out  = []
+    const out = []
     for (const m of upcomingAllComps) {
       const id = m.competition?.id
       if (id && !seen.has(id)) {
@@ -526,7 +537,11 @@ function Accueil() {
         const meta = COMPETITIONS.find(c => c.id === id)
         // Coupe nationale : son logo, pas celui du championnat parent (12/11).
         const cupEmblem = m.isCup ? DOMESTIC_CUPS[m.competition?.code]?.emblem : null
-        out.push({ id, shortName: meta?.shortName ?? m.competition?.name ?? id, emblem: cupEmblem ?? meta?.emblem ?? null })
+        out.push({
+          id,
+          shortName: meta?.shortName ?? m.competition?.name ?? id,
+          emblem: cupEmblem ?? meta?.emblem ?? null,
+        })
       }
     }
     return out
@@ -548,7 +563,7 @@ function Accueil() {
   }, [matchCompetitions, activeCompetitions, compFilterMatch])
 
   // Matchs + résultats filtrés
-  const filteredMatches = compFilterMatch  ? matches.filter(m => m.competition?.id === compFilterMatch)  : matches
+  const filteredMatches = compFilterMatch ? matches.filter(m => m.competition?.id === compFilterMatch) : matches
   const filteredResults = compFilterResult ? results.filter(r => r.competition?.id === compFilterResult) : results
 
   // ── Live desktop : MÊME fonction que Live.jsx (page /live) — voir
@@ -613,13 +628,13 @@ function Accueil() {
   // conservé tel quel.
   const stillVisibleToday = m =>
     m != null &&
-    m.status !== 'FINISHED' && !isUnfollowedCupMatch(m) &&
+    m.status !== 'FINISHED' &&
+    !isUnfollowedCupMatch(m) &&
     (getMatchState(m.id).ft ? isRecentlyFinished(m.id) : true)
 
   const matchPanelMatches = useMemo(() => {
-    const base = dayOffset === 0
-      ? filteredMatches.filter(m => m.id !== matchDuJour?.id && stillVisibleToday(m))
-      : filteredMatches
+    const base =
+      dayOffset === 0 ? filteredMatches.filter(m => m.id !== matchDuJour?.id && stillVisibleToday(m)) : filteredMatches
     return desktopHasLive ? base.filter(m => !isCardLive(m)) : base
     // `tick`/`endedVersion` : sans eux, une card terminée restait affichée tant qu'aucune nouvelle
     // donnée n'arrivait (06/11, constat utilisateur) — stillVisibleToday dépend de l'heure.
@@ -636,16 +651,17 @@ function Accueil() {
       <div className="accueil__backdrop accueil__backdrop--two" />
 
       <div className="accueil__inner">
-
         {/* ── Mon équipe — au-dessus de tout, mise en avant personnelle ── */}
         {favMatch && (
           <MyTeamBanner
             match={favMatch.match}
             isLive={favMatch.isLive}
             espnScore={espnScores[favMatch.match.id]}
-            onClick={() => favMatch.isLive
-              ? navigate(`/live/${favMatch.match.id}`)
-              : navigate(`/match/${favMatch.match.id}`, { state: { match: favMatch.match } })}
+            onClick={() =>
+              favMatch.isLive
+                ? navigate(`/live/${favMatch.match.id}`)
+                : navigate(`/match/${favMatch.match.id}`, { state: { match: favMatch.match } })
+            }
           />
         )}
 
@@ -681,9 +697,11 @@ function Accueil() {
           <MatchDuJourCard
             match={matchDuJour}
             espnScore={espnScores[matchDuJour.id]}
-            onClick={() => isCardLive(matchDuJour)
-              ? navigate(`/live/${matchDuJour.id}`)
-              : navigate(`/match/${matchDuJour.id}`, { state: { match: matchDuJour } })}
+            onClick={() =>
+              isCardLive(matchDuJour)
+                ? navigate(`/live/${matchDuJour.id}`)
+                : navigate(`/match/${matchDuJour.id}`, { state: { match: matchDuJour } })
+            }
           />
         )}
 
@@ -701,8 +719,9 @@ function Accueil() {
             appliqué : plus de barre de filtres horizontale (retirée, demande
             utilisateur 23/07 — bug d'affichage sur mobile + jugée inutile),
             la grille ne réserve donc plus jamais de ligne "filtres". */}
-        <div className={`accueil__mainGrid accueil__mainGrid--noFilters${desktopHasLive ? ' accueil__mainGrid--live' : ''}`}>
-
+        <div
+          className={`accueil__mainGrid accueil__mainGrid--noFilters${desktopHasLive ? ' accueil__mainGrid--live' : ''}`}
+        >
           {/* Grille "En direct" — desktop uniquement, uniquement s'il y a au
               moins un match en direct (demande utilisateur : "reprendre la
               logique des widget dans la page des widget live"). Réutilise
@@ -718,12 +737,7 @@ function Accueil() {
               <div className="accueil__dashPanelBody accueil__liveWidgetsBody">
                 <div className="accueil__liveWidgetsGrid">
                   {desktopLiveMatches.map(m => (
-                    <LiveCard
-                      key={m.id}
-                      match={m}
-                      espn={espnScores[m.id]}
-                      onClick={() => navigate(`/live/${m.id}`)}
-                    />
+                    <LiveCard key={m.id} match={m} espn={espnScores[m.id]} onClick={() => navigate(`/live/${m.id}`)} />
                   ))}
                 </div>
               </div>
@@ -778,30 +792,42 @@ function Accueil() {
                   {/* Chips par compétition retirées (redondant avec le toggle
                       Tous/Par compétition juste en dessous) — voir compFilterResult. */}
                   <div className="accueil__resultTabs accueil__resultTabs--header">
-                    <button className={'accueil__resultTab' + (resultView === 'chrono' ? ' accueil__resultTab--active' : '')} onClick={() => setResultView('chrono')}>Tous</button>
-                    <button className={'accueil__resultTab' + (resultView === 'comp' ? ' accueil__resultTab--active' : '')} onClick={() => setResultView('comp')}>Par compétition</button>
+                    <button
+                      className={'accueil__resultTab' + (resultView === 'chrono' ? ' accueil__resultTab--active' : '')}
+                      onClick={() => setResultView('chrono')}
+                    >
+                      Tous
+                    </button>
+                    <button
+                      className={'accueil__resultTab' + (resultView === 'comp' ? ' accueil__resultTab--active' : '')}
+                      onClick={() => setResultView('comp')}
+                    >
+                      Par compétition
+                    </button>
                   </div>
                 </div>
               </div>
               <div className="accueil__dashPanelDivider" />
-              <ResultPanel results={resultPanel} loading={resultsLoading} view={resultView} limit={5} onSeeAll={() => navigate('/tous-les-resultats')} />
+              <ResultPanel
+                results={resultPanel}
+                loading={resultsLoading}
+                view={resultView}
+                limit={5}
+                onSeeAll={() => navigate('/tous-les-resultats')}
+              />
             </div>
           )}
 
           {/* Bandeau "résultats masqués" — desktop + live uniquement,
               remplace le panneau Résultats récents ci-dessus (design 4★). */}
           {desktopHasLive && (
-            <div className="accueil__liveCaption">
-              Résultats masqués pendant les matchs en direct.
-            </div>
+            <div className="accueil__liveCaption">Résultats masqués pendant les matchs en direct.</div>
           )}
-
         </div>
 
         {/* ── Actualités — 3/ligne sur desktop (demande utilisateur), 1/page
             inchangé sur mobile ── */}
         <NewsCarousel news={news} loading={newsLoading} error={newsError} perPage={isDesktop ? 3 : 1} />
-
       </div>
     </section>
   )

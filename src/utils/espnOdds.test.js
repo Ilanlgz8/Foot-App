@@ -3,16 +3,18 @@ import { extractPregameOddsFromComp } from './espnOdds'
 
 // Échantillon réel (scoreboard ESPN, Angers–Paris FC, 22/11, DraftKings) réduit aux champs utiles.
 const comp = {
-  odds: [{
-    provider: { name: 'DraftKings' },
-    moneyline: {
-      home: { open: { odds: '-290' }, close: { odds: '-295' } },
-      away: { open: { odds: '+700' }, close: { odds: '+750' } },
-      draw: { open: { odds: '+400' }, close: { odds: '+425' } },
+  odds: [
+    {
+      provider: { name: 'DraftKings' },
+      moneyline: {
+        home: { open: { odds: '-290' }, close: { odds: '-295' } },
+        away: { open: { odds: '+700' }, close: { odds: '+750' } },
+        draw: { open: { odds: '+400' }, close: { odds: '+425' } },
+      },
+      drawOdds: { moneyLine: 425 },
+      overUnder: 2.5,
     },
-    drawOdds: { moneyLine: 425 },
-    overUnder: 2.5,
-  }],
+  ],
 }
 
 describe('extractPregameOddsFromComp (partagé app / Worker, 19/11)', () => {

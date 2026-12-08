@@ -24,11 +24,14 @@ const nbMatchs = n => `${n} match${n > 1 ? 's' : ''}`
 // Un match terminé quitte la liste quelques secondes après son coup de sifflet
 // (même règle que `stillVisibleToday` de l'Accueil).
 const stillVisible = m =>
-  m != null && m.status !== 'FINISHED' && !isUnfollowedCupMatch(m) &&
+  m != null &&
+  m.status !== 'FINISHED' &&
+  !isUnfollowedCupMatch(m) &&
   (getMatchState(m.id).ft ? isRecentlyFinished(m.id) : true)
 
 function dayDateLabel(offset) {
-  const d = new Date(); d.setDate(d.getDate() + offset)
+  const d = new Date()
+  d.setDate(d.getDate() + offset)
   return d.toLocaleDateString('fr-FR', { weekday: 'short', day: 'numeric', month: 'short' })
 }
 
@@ -38,7 +41,7 @@ export default function Live() {
   const location = useLocation()
   const initial = location.state ?? {}
 
-  const [dayOffset, setDayOffset] = useState(() => Number.isInteger(initial.dayOffset) ? initial.dayOffset : 0)
+  const [dayOffset, setDayOffset] = useState(() => (Number.isInteger(initial.dayOffset) ? initial.dayOffset : 0))
   const [closed, setClosed] = useState(() => new Set())
 
   // Données : "En direct" ne dépend pas du jour affiché, on charge alors celles d'aujourd'hui.
@@ -54,10 +57,20 @@ export default function Live() {
   // 06/11 : vrai si l'utilisateur a choisi lui-même un jour (flèches, bouton) — le saut automatique
   // vers le prochain jour de matchs (voir plus bas) ne s'applique alors plus.
   const userPickedDayRef = useRef(Number.isInteger(initial.dayOffset) && initial.dayOffset !== 0)
-  const goToDay = useCallback(offset => { userPickedDayRef.current = true; setTab('prog'); setDayOffset(offset) }, [])
+  const goToDay = useCallback(offset => {
+    userPickedDayRef.current = true
+    setTab('prog')
+    setDayOffset(offset)
+  }, [])
   const {
-    matches: dayMatches, loading, espnScores, liveMatches,
-    formMapByComp, matchesByComp, nextMatchDayOffset, prevMatchDayOffset,
+    matches: dayMatches,
+    loading,
+    espnScores,
+    liveMatches,
+    formMapByComp,
+    matchesByComp,
+    nextMatchDayOffset,
+    prevMatchDayOffset,
   } = useMatchDay(tab === 'prog' ? dayOffset : 0)
 
   // ⚠️ REVU EN PROFONDEUR (constat utilisateur, 20/08 : "quand le match est
@@ -135,7 +148,7 @@ export default function Live() {
   }, [hasTracked])
   useEffect(() => {
     const currentlyLiveIds = new Set(
-      liveMatches.filter(m => isCardLive(m) && !permanentlyEndedIds.has(m.id)).map(m => m.id)
+      liveMatches.filter(m => isCardLive(m) && !permanentlyEndedIds.has(m.id)).map(m => m.id),
     )
     // ⚠️ FIX (05/11, constat utilisateur : « dans En direct j'ai que 4 matchs sur 18, dans Tous les
     // matchs j'ai tout ») : un match qui sortait du direct UNE SEULE FOIS pendant que la page était
@@ -170,10 +183,7 @@ export default function Live() {
   // poll, voir le commentaire ci-dessus.
   useEffect(() => () => timersRef.current.forEach(clearTimeout), [])
 
-  const live = liveMatches.filter(m =>
-    (isCardLive(m) && !permanentlyEndedIds.has(m.id)) || justEndedIds.has(m.id)
-  )
-
+  const live = liveMatches.filter(m => (isCardLive(m) && !permanentlyEndedIds.has(m.id)) || justEndedIds.has(m.id))
 
   // Onglet par défaut : "En direct" s'il y a du direct, sinon le programme.
   const hasLive = live.length > 0
@@ -206,9 +216,8 @@ export default function Live() {
     return () => clearInterval(id)
   }, [dayMatches])
 
-  const progMatches = dayOffset === 0
-    ? dayMatches.filter(stillVisible)
-    : dayMatches.filter(m => m.status !== 'FINISHED')
+  const progMatches =
+    dayOffset === 0 ? dayMatches.filter(stillVisible) : dayMatches.filter(m => m.status !== 'FINISHED')
 
   // 06/11 (demande utilisateur) : la card d'un match fini part toute seule (~8 s après « Terminé »)…
   const endedVersion = useMatchEndedRefresh()
@@ -217,14 +226,17 @@ export default function Live() {
   // 12/11 (demande utilisateur) : aussi quand il n'y a AUCUN match aujourd'hui — on arrive
   // directement sur le prochain jour de matchs (demain, dans 4 jours…), sans devoir appuyer
   // plusieurs fois sur « jour suivant ». Inchangé si l'utilisateur a choisi un jour lui-même.
-  const todayAllDone = dayOffset === 0 && !loading && (
-    dayMatches.length === 0 ||
-    (progMatches.length === 0 && !dayMatches.some(m => isRecentlyFinished(m.id)))
-  )
+  const todayAllDone =
+    dayOffset === 0 &&
+    !loading &&
+    (dayMatches.length === 0 || (progMatches.length === 0 && !dayMatches.some(m => isRecentlyFinished(m.id))))
   useEffect(() => {
     if (!todayAllDone || userPickedDayRef.current || nextMatchDayOffset == null || nextMatchDayOffset <= 0) return
     // setTab('prog') indispensable : sans onglet choisi, useMatchDay reste sur aujourd'hui (voir goToDay).
-    const id = setTimeout(() => { setTab(t => t ?? 'prog'); setDayOffset(nextMatchDayOffset) }, 800)
+    const id = setTimeout(() => {
+      setTab(t => t ?? 'prog')
+      setDayOffset(nextMatchDayOffset)
+    }, 800)
     return () => clearTimeout(id)
   }, [todayAllDone, nextMatchDayOffset, endedVersion])
 
@@ -232,13 +244,15 @@ export default function Live() {
   const onLiveTabTap = useCallback(() => setTab('live'), [])
 
   const onMatchClick = useCallback(m => navigate(`/match/${m.id}`, { state: { match: m } }), [navigate])
-  const onLiveClick  = useCallback(m => navigate(`/live/${m.id}`), [navigate])
+  const onLiveClick = useCallback(m => navigate(`/live/${m.id}`), [navigate])
 
-  const toggleGroup = key => setClosed(prev => {
-    const next = new Set(prev)
-    if (next.has(key)) next.delete(key); else next.add(key)
-    return next
-  })
+  const toggleGroup = key =>
+    setClosed(prev => {
+      const next = new Set(prev)
+      if (next.has(key)) next.delete(key)
+      else next.add(key)
+      return next
+    })
 
   const renderMatches = list => (
     <div className="hubPosters hubPosters--lg">
@@ -261,22 +275,35 @@ export default function Live() {
     <section className="live__page">
       <div className="mh">
         <div className="hubSeg" role="tablist">
-          <button type="button" role="tab" aria-selected={activeTab === 'live'} className={activeTab === 'live' ? 'is-on' : ''} onClick={onLiveTabTap}>
+          <button
+            type="button"
+            role="tab"
+            aria-selected={activeTab === 'live'}
+            className={activeTab === 'live' ? 'is-on' : ''}
+            onClick={onLiveTabTap}
+          >
             En direct{hasLive && <span className="hubSeg__cnt">{live.length}</span>}
           </button>
-          <button type="button" role="tab" aria-selected={activeTab === 'prog'} className={activeTab === 'prog' ? 'is-on' : ''} onClick={() => setTab('prog')}>
+          <button
+            type="button"
+            role="tab"
+            aria-selected={activeTab === 'prog'}
+            className={activeTab === 'prog' ? 'is-on' : ''}
+            onClick={() => setTab('prog')}
+          >
             Tous les matchs
           </button>
         </div>
 
-
-        {activeTab === 'live' && (
-          !hasLive ? (
+        {activeTab === 'live' &&
+          (!hasLive ? (
             <div className="hubEmpty">
               <b>Aucun match en direct</b>
               Reviens à l'heure du coup d'envoi pour suivre les scores en temps réel.
               <br />
-              <button type="button" onClick={() => setTab('prog')}>Voir tous les matchs →</button>
+              <button type="button" onClick={() => setTab('prog')}>
+                Voir tous les matchs →
+              </button>
             </div>
           ) : (
             <>
@@ -286,23 +313,38 @@ export default function Live() {
                 </Cocoon>
               ))}
             </>
-          )
-        )}
+          ))}
 
         {activeTab === 'prog' && (
           <>
             <div className="hubTools">
               <div className="hubDay">
-                <button type="button" className="accueil__dayArrow" aria-label="Jour précédent"
+                <button
+                  type="button"
+                  className="accueil__dayArrow"
+                  aria-label="Jour précédent"
                   disabled={prevMatchDayOffset == null}
-                  onClick={() => { if (prevMatchDayOffset != null) goToDay(prevMatchDayOffset) }}>‹</button>
+                  onClick={() => {
+                    if (prevMatchDayOffset != null) goToDay(prevMatchDayOffset)
+                  }}
+                >
+                  ‹
+                </button>
                 <div className="hubDay__label">
                   {getDayLabel(dayOffset)}
                   <small>{dayDateLabel(dayOffset)}</small>
                 </div>
-                <button type="button" className="accueil__dayArrow" aria-label="Jour suivant"
+                <button
+                  type="button"
+                  className="accueil__dayArrow"
+                  aria-label="Jour suivant"
                   disabled={nextMatchDayOffset == null}
-                  onClick={() => { if (nextMatchDayOffset != null) goToDay(nextMatchDayOffset) }}>›</button>
+                  onClick={() => {
+                    if (nextMatchDayOffset != null) goToDay(nextMatchDayOffset)
+                  }}
+                >
+                  ›
+                </button>
               </div>
             </div>
 
@@ -315,7 +357,9 @@ export default function Live() {
                 {nextMatchDayOffset != null && (
                   <>
                     <br />
-                    <button type="button" onClick={() => goToDay(nextMatchDayOffset)}>Prochain jour de matchs →</button>
+                    <button type="button" onClick={() => goToDay(nextMatchDayOffset)}>
+                      Prochain jour de matchs →
+                    </button>
                   </>
                 )}
               </div>

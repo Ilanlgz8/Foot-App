@@ -29,8 +29,18 @@ export default function TousResultatsPage() {
       <div className="tousRes__inner">
         {/* 17/11 : plus de titre ni de flèche retour (demande utilisateur) — la barre du bas suffit */}
         <div className="accueil__resultTabs tousRes__tabs">
-          <button className={'accueil__resultTab' + (view === 'comp' ? ' accueil__resultTab--active' : '')} onClick={() => setView('comp')}>Par compétition</button>
-          <button className={'accueil__resultTab' + (view === 'chrono' ? ' accueil__resultTab--active' : '')} onClick={() => setView('chrono')}>Tous</button>
+          <button
+            className={'accueil__resultTab' + (view === 'comp' ? ' accueil__resultTab--active' : '')}
+            onClick={() => setView('comp')}
+          >
+            Par compétition
+          </button>
+          <button
+            className={'accueil__resultTab' + (view === 'chrono' ? ' accueil__resultTab--active' : '')}
+            onClick={() => setView('chrono')}
+          >
+            Tous
+          </button>
         </div>
 
         <div className="accueil__dashPanel tousRes__panel">

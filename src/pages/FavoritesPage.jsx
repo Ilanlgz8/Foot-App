@@ -44,10 +44,10 @@ export default function FavoritesPage() {
   const isMultiGroup = groups.length > 1
 
   const isSubscribed = status === 'subscribed'
-  const isLoading    = status === 'loading'
-  const isDenied     = status === 'denied'
+  const isLoading = status === 'loading'
+  const isDenied = status === 'denied'
 
-  const handleToggleComp = (slug) => {
+  const handleToggleComp = slug => {
     toggleComp(slug)
     if (isSubscribed) resyncFavoriteTeams()
   }
@@ -58,7 +58,7 @@ export default function FavoritesPage() {
   // commentaire d'en-tête). Même pattern que handleToggleComp ci-dessus :
   // pousse immédiatement le changement au serveur (au lieu d'attendre le
   // re-sync périodique de 5min) si l'utilisateur est abonné aux notifs.
-  const handleToggleClub = (team) => {
+  const handleToggleClub = team => {
     toggleFavClub(team)
     if (isSubscribed) resyncFavoriteTeams()
   }
@@ -66,7 +66,9 @@ export default function FavoritesPage() {
   return (
     <div className="favPage">
       <div className="favPage__header">
-        <button className="favPage__back" onClick={() => navigate(-1)} aria-label="Retour" type="button">‹</button>
+        <button className="favPage__back" onClick={() => navigate(-1)} aria-label="Retour" type="button">
+          ‹
+        </button>
         <h1 className="favPage__title">Favoris &amp; notifications</h1>
       </div>
 
@@ -74,9 +76,16 @@ export default function FavoritesPage() {
         <h2 className="favPage__sectionTitle">Notifications</h2>
         <p className="favPage__hint">Reçois une notification à chaque but, mi-temps et fin de match.</p>
         {isDenied ? (
-          <p className="favPage__hint favPage__hint--warn">Notifications bloquées — active-les dans les réglages de ton navigateur.</p>
+          <p className="favPage__hint favPage__hint--warn">
+            Notifications bloquées — active-les dans les réglages de ton navigateur.
+          </p>
         ) : isSubscribed ? (
-          <button className="favPage__btn favPage__btn--danger" onClick={unsubscribe} disabled={isLoading} type="button">
+          <button
+            className="favPage__btn favPage__btn--danger"
+            onClick={unsubscribe}
+            disabled={isLoading}
+            type="button"
+          >
             Désactiver les notifications
           </button>
         ) : (
@@ -89,16 +98,14 @@ export default function FavoritesPage() {
             plutôt que seulement en console (inaccessible depuis un vrai
             téléphone sans DevTools branchés). Retiré uniquement au prochain
             clic sur Activer ou à un succès (voir usePushNotifications.js). */}
-        {errorMessage && (
-          <p className="favPage__hint favPage__hint--warn">Erreur : {errorMessage}</p>
-        )}
+        {errorMessage && <p className="favPage__hint favPage__hint--warn">Erreur : {errorMessage}</p>}
       </section>
 
       <section className="favPage__section">
         <h2 className="favPage__sectionTitle">Championnats suivis</h2>
         <p className="favPage__hint">
           {favComps.length === 0
-            ? "Aucune sélection = tu reçois les notifs de tous les championnats."
+            ? 'Aucune sélection = tu reçois les notifs de tous les championnats.'
             : `Tu ne recevras les notifs que pour ces ${favComps.length} championnat${favComps.length > 1 ? 's' : ''}.`}
         </p>
         <div className="favPage__chipGrid">
@@ -154,7 +161,9 @@ export default function FavoritesPage() {
                 >
                   {t.crest && <img src={t.crest} alt="" data-team={t.name} />}
                   <span>{translateTeam(t.shortName || t.name)}</span>
-                  <span className="favPage__clubChipX" aria-hidden="true">×</span>
+                  <span className="favPage__clubChipX" aria-hidden="true">
+                    ×
+                  </span>
                 </button>
               )
             })}

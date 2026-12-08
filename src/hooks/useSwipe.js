@@ -22,10 +22,10 @@ function findHScrollParent(el) {
 }
 
 export function useSwipe(onSwipeLeft, onSwipeRight, threshold = 50) {
-  const startX      = useRef(null)
-  const startY      = useRef(null)
-  const scrollEl    = useRef(null)
-  const lockedAxis  = useRef(null)   // 'h' | 'v' | null — verrouillé dès qu'on sait
+  const startX = useRef(null)
+  const startY = useRef(null)
+  const scrollEl = useRef(null)
+  const lockedAxis = useRef(null) // 'h' | 'v' | null — verrouillé dès qu'on sait
 
   // BUG CORRIGÉ : certains consommateurs (ex. NewsCarousel) mettent un
   // `key={page}` sur le conteneur swipable pour forcer un remount à chaque
@@ -44,20 +44,24 @@ export function useSwipe(onSwipeLeft, onSwipeRight, threshold = 50) {
   const [isDragging, setIsDragging] = useState(false)
 
   // Refs pour les callbacks (évite les stale closures dans les listeners)
-  const onLeftRef  = useRef(onSwipeLeft)
+  const onLeftRef = useRef(onSwipeLeft)
   const onRightRef = useRef(onSwipeRight)
-  useEffect(() => { onLeftRef.current  = onSwipeLeft  }, [onSwipeLeft])
-  useEffect(() => { onRightRef.current = onSwipeRight }, [onSwipeRight])
+  useEffect(() => {
+    onLeftRef.current = onSwipeLeft
+  }, [onSwipeLeft])
+  useEffect(() => {
+    onRightRef.current = onSwipeRight
+  }, [onSwipeRight])
 
-  const handleTouchStart = useCallback((e) => {
-    startX.current    = e.touches[0].clientX
-    startY.current    = e.touches[0].clientY
+  const handleTouchStart = useCallback(e => {
+    startX.current = e.touches[0].clientX
+    startY.current = e.touches[0].clientY
     lockedAxis.current = null
-    scrollEl.current   = findHScrollParent(e.target)
+    scrollEl.current = findHScrollParent(e.target)
     setDragOffset(0)
   }, [])
 
-  const handleTouchMove = useCallback((e) => {
+  const handleTouchMove = useCallback(e => {
     if (startX.current === null) return
     const dx = e.touches[0].clientX - startX.current
     const dy = e.touches[0].clientY - startY.current
@@ -68,15 +72,15 @@ export function useSwipe(onSwipeLeft, onSwipeRight, threshold = 50) {
       lockedAxis.current = Math.abs(dx) >= Math.abs(dy) * 0.8 ? 'h' : 'v'
     }
 
-    if (lockedAxis.current === 'v') return  // scroll vertical → on ne fait rien
+    if (lockedAxis.current === 'v') return // scroll vertical → on ne fait rien
 
     // Vérification butée scroll horizontal
     if (scrollEl.current) {
-      const el     = scrollEl.current
-      const atLeft  = el.scrollLeft <= 2
+      const el = scrollEl.current
+      const atLeft = el.scrollLeft <= 2
       const atRight = el.scrollLeft + el.clientWidth >= el.scrollWidth - 2
       if (dx < 0 && !atRight) return
-      if (dx > 0 && !atLeft)  return
+      if (dx > 0 && !atLeft) return
     }
 
     // Bloquer le scroll de la page pendant le swipe horizontal
@@ -84,7 +88,7 @@ export function useSwipe(onSwipeLeft, onSwipeRight, threshold = 50) {
 
     // Résistance légère aux bords (si on est au premier ou dernier onglet)
     setIsDragging(true)
-    setDragOffset(dx * 0.82)  // légère résistance
+    setDragOffset(dx * 0.82) // légère résistance
   }, [])
 
   const handleTouchEnd = useCallback(() => {
@@ -106,9 +110,9 @@ export function useSwipe(onSwipeLeft, onSwipeRight, threshold = 50) {
       }
     }
 
-    startX.current     = null
-    startY.current     = null
-    scrollEl.current   = null
+    startX.current = null
+    startY.current = null
+    scrollEl.current = null
     lockedAxis.current = null
   }, [dragOffset, threshold])
 
@@ -119,12 +123,12 @@ export function useSwipe(onSwipeLeft, onSwipeRight, threshold = 50) {
     const el = node
     if (!el) return
     el.addEventListener('touchstart', handleTouchStart, { passive: true })
-    el.addEventListener('touchmove',  handleTouchMove,  { passive: false })
-    el.addEventListener('touchend',   handleTouchEnd,   { passive: true })
+    el.addEventListener('touchmove', handleTouchMove, { passive: false })
+    el.addEventListener('touchend', handleTouchEnd, { passive: true })
     return () => {
       el.removeEventListener('touchstart', handleTouchStart)
-      el.removeEventListener('touchmove',  handleTouchMove)
-      el.removeEventListener('touchend',   handleTouchEnd)
+      el.removeEventListener('touchmove', handleTouchMove)
+      el.removeEventListener('touchend', handleTouchEnd)
     }
   }, [node, handleTouchStart, handleTouchMove, handleTouchEnd])
 

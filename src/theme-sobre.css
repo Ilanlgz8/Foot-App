@@ -11,257 +11,345 @@
    • petits titres en gris (plus de rouge en majuscules espacées).
    ════════════════════════════════════════════════════════════════════════════ */
 
-:root[data-theme="sobre"] {
+:root[data-theme='sobre'] {
   --sf-font-ui: 'Inter', system-ui, -apple-system, 'Segoe UI', sans-serif;
 
-  --bg-deep:       #0f1115;
-  --bg-dark:       #101216;
-  --bg-mid:        #13161b;
-  --bg-card:       #181b21;
-  --bg-panel:      #181b21;
+  --bg-deep: #0f1115;
+  --bg-dark: #101216;
+  --bg-mid: #13161b;
+  --bg-card: #181b21;
+  --bg-panel: #181b21;
   --bg-panel-grad: linear-gradient(160deg, #191c22 0%, #16191f 100%);
-  --bg-page-grad:  linear-gradient(180deg, #101216 0%, #101216 100%);
-  --bg-detail:     #13161b;
-  --sf-bg:         #101216;
-  --sf-surface:    #181b21;
-  --sf-surface-2:  #1d2026;
-  --sf-surface-3:  #24282f;
-  --sf-border:     #23262d;
-  --border:        #23262d;
-  --border-red:    #23262d;
-  --sf-muted:      #9aa0ab;
-  --text-mid:      #9aa0ab;
+  --bg-page-grad: linear-gradient(180deg, #101216 0%, #101216 100%);
+  --bg-detail: #13161b;
+  --sf-bg: #101216;
+  --sf-surface: #181b21;
+  --sf-surface-2: #1d2026;
+  --sf-surface-3: #24282f;
+  --sf-border: #23262d;
+  --border: #23262d;
+  --border-red: #23262d;
+  --sf-muted: #9aa0ab;
+  --text-mid: #9aa0ab;
 }
 
 /* ── Cartes de match (Programme, Résultats) : plates, bordure grise, sans lueur ── */
-:root[data-theme="sobre"] #root .matchs__match,
-:root[data-theme="sobre"] #root .resultats__card {
+:root[data-theme='sobre'] #root .matchs__match,
+:root[data-theme='sobre'] #root .resultats__card {
   border-color: #23262d;
   box-shadow: none;
   background: #181b21;
 }
-:root[data-theme="sobre"] #root .matchs__match:hover,
-:root[data-theme="sobre"] #root .resultats__card:hover {
+:root[data-theme='sobre'] #root .matchs__match:hover,
+:root[data-theme='sobre'] #root .resultats__card:hover {
   border-color: #2f333b;
   box-shadow: none;
 }
 
 /* ── Chiffres : mêmes polices, sans lueur (sauf direct) ── */
-:root[data-theme="sobre"] #root .matchs__scoreHour,
-:root[data-theme="sobre"] #root .matchs__match:hover .matchs__scoreHour,
-:root[data-theme="sobre"] #root .poster__time,
-:root[data-theme="sobre"] #root .resultats__scoreNum {
+:root[data-theme='sobre'] #root .matchs__scoreHour,
+:root[data-theme='sobre'] #root .matchs__match:hover .matchs__scoreHour,
+:root[data-theme='sobre'] #root .poster__time,
+:root[data-theme='sobre'] #root .resultats__scoreNum {
   text-shadow: none;
 }
 
 /* ── Écussons et boutons : plus de halo rouge ── */
-:root[data-theme="sobre"] #root .matchs__crestWrap,
-:root[data-theme="sobre"] #root .resultats__crestWrap,
-:root[data-theme="sobre"] #root .resultHero__team--winner .resultHero__crestWrap,
-:root[data-theme="sobre"] #root .matchs__navBtn:hover:not(:disabled),
-:root[data-theme="sobre"] #root .resultats__navBtn:hover:not(:disabled),
-:root[data-theme="sobre"] #root .matchs__wcCard:hover,
-:root[data-theme="sobre"] #root .matchs__wcGroupCard:hover,
-:root[data-theme="sobre"] #root .matchs__wcToggleBtn--active,
-:root[data-theme="sobre"] #root .matchs__wcToggleBtn--active .matchs__wcToggleIcon,
-:root[data-theme="sobre"] #root .matchs__sidebarItem--active,
-:root[data-theme="sobre"] #root .resultats__sidebarItem--active,
-:root[data-theme="sobre"] #root .accueil__compChip--active,
-:root[data-theme="sobre"] #root .accueil__resultTab--active {
+:root[data-theme='sobre'] #root .matchs__crestWrap,
+:root[data-theme='sobre'] #root .resultats__crestWrap,
+:root[data-theme='sobre'] #root .resultHero__team--winner .resultHero__crestWrap,
+:root[data-theme='sobre'] #root .matchs__navBtn:hover:not(:disabled),
+:root[data-theme='sobre'] #root .resultats__navBtn:hover:not(:disabled),
+:root[data-theme='sobre'] #root .matchs__wcCard:hover,
+:root[data-theme='sobre'] #root .matchs__wcGroupCard:hover,
+:root[data-theme='sobre'] #root .matchs__wcToggleBtn--active,
+:root[data-theme='sobre'] #root .matchs__wcToggleBtn--active .matchs__wcToggleIcon,
+:root[data-theme='sobre'] #root .matchs__sidebarItem--active,
+:root[data-theme='sobre'] #root .resultats__sidebarItem--active,
+:root[data-theme='sobre'] #root .accueil__compChip--active,
+:root[data-theme='sobre'] #root .accueil__resultTab--active {
   box-shadow: none;
 }
 
 /* ── Petits titres : gris au lieu de rouge (le direct garde son rouge) ── */
-:root[data-theme="sobre"] #root .matchs__kicker,
-:root[data-theme="sobre"] #root .resultats__kicker,
-:root[data-theme="sobre"] #root .matchs__sidebarLabel,
-:root[data-theme="sobre"] #root .resultats__sidebarLabel,
-:root[data-theme="sobre"] #root .classement__sidebarLabel,
-:root[data-theme="sobre"] #root .classement__panelKicker,
-:root[data-theme="sobre"] #root .classement__table thead th,
-:root[data-theme="sobre"] #root .matchs__scoreDate,
-:root[data-theme="sobre"] #root .matchs__wcGroupCard__label,
-:root[data-theme="sobre"] #root .accueil__cardSource,
-:root[data-theme="sobre"] #root .resultats__ftBadge,
-:root[data-theme="sobre"] #root .lmp__teamXg,
-:root[data-theme="sobre"] #root .mentions__section h2,
-:root[data-theme="sobre"] #root .footer__modalBody h3 {
+:root[data-theme='sobre'] #root .matchs__kicker,
+:root[data-theme='sobre'] #root .resultats__kicker,
+:root[data-theme='sobre'] #root .matchs__sidebarLabel,
+:root[data-theme='sobre'] #root .resultats__sidebarLabel,
+:root[data-theme='sobre'] #root .classement__sidebarLabel,
+:root[data-theme='sobre'] #root .classement__panelKicker,
+:root[data-theme='sobre'] #root .classement__table thead th,
+:root[data-theme='sobre'] #root .matchs__scoreDate,
+:root[data-theme='sobre'] #root .matchs__wcGroupCard__label,
+:root[data-theme='sobre'] #root .accueil__cardSource,
+:root[data-theme='sobre'] #root .resultats__ftBadge,
+:root[data-theme='sobre'] #root .lmp__teamXg,
+:root[data-theme='sobre'] #root .mentions__section h2,
+:root[data-theme='sobre'] #root .footer__modalBody h3 {
   color: #9aa0ab;
   text-shadow: none;
 }
-:root[data-theme="sobre"] #root .classement__panelTitle,
-:root[data-theme="sobre"] #root .classement__groupTitle,
-:root[data-theme="sobre"] #root .accueil__compGroupTitle,
-:root[data-theme="sobre"] #root .accueil__liveSectionTitle,
-:root[data-theme="sobre"] #root .resultats__pouleGroupTitle,
-:root[data-theme="sobre"] #root .matchs__wcGroupTitle,
-:root[data-theme="sobre"] #root .pm__sectionTitle {
+:root[data-theme='sobre'] #root .classement__panelTitle,
+:root[data-theme='sobre'] #root .classement__groupTitle,
+:root[data-theme='sobre'] #root .accueil__compGroupTitle,
+:root[data-theme='sobre'] #root .accueil__liveSectionTitle,
+:root[data-theme='sobre'] #root .resultats__pouleGroupTitle,
+:root[data-theme='sobre'] #root .matchs__wcGroupTitle,
+:root[data-theme='sobre'] #root .pm__sectionTitle {
   color: #eceef2;
   text-shadow: none;
 }
 
 /* ── Bouton « Match » de la barre du bas : en direct, anneau rouge fixe (plus de néon qui respire) ── */
-:root[data-theme="sobre"] #root .sfTabLive__orb {
+:root[data-theme='sobre'] #root .sfTabLive__orb {
   background: #1f2228;
 }
-:root[data-theme="sobre"] #root .sfTabLive--hasLive .sfTabLive__orb::before {
+:root[data-theme='sobre'] #root .sfTabLive--hasLive .sfTabLive__orb::before {
   animation: none;
   box-shadow: none;
 }
-:root[data-theme="sobre"] #root .sfTabLive--hasLive .sfTabLive__orb::after {
+:root[data-theme='sobre'] #root .sfTabLive--hasLive .sfTabLive__orb::after {
   animation: none;
 }
 
 /* ── Logo du haut : rouge franc, sans halo ── */
-:root[data-theme="sobre"] #root .sfHeader__brand span {
+:root[data-theme='sobre'] #root .sfHeader__brand span {
   text-shadow: none;
 }
 
 /* ── Cartes de l'Accueil (posters) : couleur du championnat gardée, en version douce (~40 %) ──
    Fond graphite, la teinte n'est plus qu'un voile ; contour fin teinté, plus d'ombre portée. */
-:root[data-theme="sobre"] #root .poster__frame {
+:root[data-theme='sobre'] #root .poster__frame {
   background: color-mix(in srgb, var(--poster-comp, #23262d) 35%, #23262d);
   box-shadow: none;
 }
-:root[data-theme="sobre"] #root .poster {
+:root[data-theme='sobre'] #root .poster {
   background: #181b21;
 }
-:root[data-theme="sobre"] #root .poster__bg--gradient,
-:root[data-theme="sobre"] #root .poster__bg--gradientAlt,
-:root[data-theme="sobre"] #root .poster__bg--gradientTri {
+:root[data-theme='sobre'] #root .poster__bg--gradient,
+:root[data-theme='sobre'] #root .poster__bg--gradientAlt,
+:root[data-theme='sobre'] #root .poster__bg--gradientTri {
   opacity: 0.42;
 }
-:root[data-theme="sobre"] #root .poster__overlay {
+:root[data-theme='sobre'] #root .poster__overlay {
   opacity: 0.45;
 }
 
 /* ═══ 17/11, 2e passe (retour « t'as rien changé ») : les blocs les plus visibles n'étaient pas couverts ═══ */
 
 /* ── Fond des pages : graphite uni, plus de halos rouges/verts ── */
-:root[data-theme="sobre"] body { background: #101216; }
-:root[data-theme="sobre"] #root .accueil,
-:root[data-theme="sobre"] #root .matchs,
-:root[data-theme="sobre"] #root .resultats,
-:root[data-theme="sobre"] #root .classement,
-:root[data-theme="sobre"] #root .mentions { background: #101216; }
-:root[data-theme="sobre"] #root [class*="__backdrop"] { display: none; }
+:root[data-theme='sobre'] body {
+  background: #101216;
+}
+:root[data-theme='sobre'] #root .accueil,
+:root[data-theme='sobre'] #root .matchs,
+:root[data-theme='sobre'] #root .resultats,
+:root[data-theme='sobre'] #root .classement,
+:root[data-theme='sobre'] #root .mentions {
+  background: #101216;
+}
+:root[data-theme='sobre'] #root [class*='__backdrop'] {
+  display: none;
+}
 
 /* ── Match du jour (Accueil) : fond graphite, couleurs des 2 camps en voile léger ── */
-:root[data-theme="sobre"] #root .accueil__mdj {
+:root[data-theme='sobre'] #root .accueil__mdj {
   background: #181b21;
   border: 1px solid #23262d;
   box-shadow: none;
   animation: none;
 }
-:root[data-theme="sobre"] #root .accueil__mdjCamp { opacity: 0.3; animation: none; }
-:root[data-theme="sobre"] #root .accueil__mdjClash,
-:root[data-theme="sobre"] #root .accueil__mdjVeil,
-:root[data-theme="sobre"] #root .accueil__mdjVsGlow,
-:root[data-theme="sobre"] #root .accueil__mdjVsOutline { display: none; }
-:root[data-theme="sobre"] #root .accueil__mdjLeagueIcon,
-:root[data-theme="sobre"] #root .accueil__mdjCrestWrap { box-shadow: none; }
-:root[data-theme="sobre"] #root .accueil__mdjCrestWrap { background: #1d2026; border-color: #2a2e36; }
-:root[data-theme="sobre"] #root .accueil__mdjLeagueName,
-:root[data-theme="sobre"] #root .accueil__mdjTeamName,
-:root[data-theme="sobre"] #root .accueil__mdjWhenLabel,
-:root[data-theme="sobre"] #root .accueil__mdjVsCore,
-:root[data-theme="sobre"] #root .accueil__mdjBigNum,
-:root[data-theme="sobre"] #root .accueil__mdjClockSep { text-shadow: none; filter: none; }
-:root[data-theme="sobre"] #root .accueil__mdjLeagueName,
-:root[data-theme="sobre"] #root .accueil__mdjWhenLabel { color: #9aa0ab; }
-:root[data-theme="sobre"] #root .accueil__mdjVsCore { color: #6f7682; }
+:root[data-theme='sobre'] #root .accueil__mdjCamp {
+  opacity: 0.3;
+  animation: none;
+}
+:root[data-theme='sobre'] #root .accueil__mdjClash,
+:root[data-theme='sobre'] #root .accueil__mdjVeil,
+:root[data-theme='sobre'] #root .accueil__mdjVsGlow,
+:root[data-theme='sobre'] #root .accueil__mdjVsOutline {
+  display: none;
+}
+:root[data-theme='sobre'] #root .accueil__mdjLeagueIcon,
+:root[data-theme='sobre'] #root .accueil__mdjCrestWrap {
+  box-shadow: none;
+}
+:root[data-theme='sobre'] #root .accueil__mdjCrestWrap {
+  background: #1d2026;
+  border-color: #2a2e36;
+}
+:root[data-theme='sobre'] #root .accueil__mdjLeagueName,
+:root[data-theme='sobre'] #root .accueil__mdjTeamName,
+:root[data-theme='sobre'] #root .accueil__mdjWhenLabel,
+:root[data-theme='sobre'] #root .accueil__mdjVsCore,
+:root[data-theme='sobre'] #root .accueil__mdjBigNum,
+:root[data-theme='sobre'] #root .accueil__mdjClockSep {
+  text-shadow: none;
+  filter: none;
+}
+:root[data-theme='sobre'] #root .accueil__mdjLeagueName,
+:root[data-theme='sobre'] #root .accueil__mdjWhenLabel {
+  color: #9aa0ab;
+}
+:root[data-theme='sobre'] #root .accueil__mdjVsCore {
+  color: #6f7682;
+}
 
 /* ── Blocs par compétition (Accueil) : carte graphite, la couleur reste sur les matchs ── */
-:root[data-theme="sobre"] #root .hubCocoon { background: #181b21; border-color: #23262d; box-shadow: none; }
-:root[data-theme="sobre"] #root .poster__crestWrap { box-shadow: none; }
-:root[data-theme="sobre"] #root .poster__name { text-shadow: none; }
+:root[data-theme='sobre'] #root .hubCocoon {
+  background: #181b21;
+  border-color: #23262d;
+  box-shadow: none;
+}
+:root[data-theme='sobre'] #root .poster__crestWrap {
+  box-shadow: none;
+}
+:root[data-theme='sobre'] #root .poster__name {
+  text-shadow: none;
+}
 
 /* ── Haut d'écran ── */
-:root[data-theme="sobre"] #root .sfHeader { background: rgba(16, 18, 22, 0.92); border-bottom-color: #23262d; box-shadow: none; }
+:root[data-theme='sobre'] #root .sfHeader {
+  background: rgba(16, 18, 22, 0.92);
+  border-bottom-color: #23262d;
+  box-shadow: none;
+}
 
 /* ── Bandeau compétition + menus (Programme, Résultats, Classement) : gris, rouge seulement sur l'élément actif ── */
-:root[data-theme="sobre"] #root .compHeader { border-bottom-color: #23262d; background: #181b21; box-shadow: none; }
-:root[data-theme="sobre"] #root .compHeader::before { display: none; }
-:root[data-theme="sobre"] #root .compHeader__logo { border-color: #2a2e36; box-shadow: none; }
-:root[data-theme="sobre"] #root .compHeader__btn { background: #1d2026; border-color: #2a2e36; color: #eceef2; box-shadow: none; }
-:root[data-theme="sobre"] #root .compHeader__dot--active,
-:root[data-theme="sobre"] #root [class*="__sidebarDot"] { box-shadow: none; }
-:root[data-theme="sobre"] #root .compFamily__btn { border-color: #2a2e36; }
-:root[data-theme="sobre"] #root [class*="__sidebar"] { border-color: #23262d; }
-:root[data-theme="sobre"] #root [class*="__sidebarItem--active"],
-:root[data-theme="sobre"] #root [class*="ToggleBtn--active"],
-:root[data-theme="sobre"] #root [class*="__viewBtn--active"] {
+:root[data-theme='sobre'] #root .compHeader {
+  border-bottom-color: #23262d;
+  background: #181b21;
+  box-shadow: none;
+}
+:root[data-theme='sobre'] #root .compHeader::before {
+  display: none;
+}
+:root[data-theme='sobre'] #root .compHeader__logo {
+  border-color: #2a2e36;
+  box-shadow: none;
+}
+:root[data-theme='sobre'] #root .compHeader__btn {
+  background: #1d2026;
+  border-color: #2a2e36;
+  color: #eceef2;
+  box-shadow: none;
+}
+:root[data-theme='sobre'] #root .compHeader__dot--active,
+:root[data-theme='sobre'] #root [class*='__sidebarDot'] {
+  box-shadow: none;
+}
+:root[data-theme='sobre'] #root .compFamily__btn {
+  border-color: #2a2e36;
+}
+:root[data-theme='sobre'] #root [class*='__sidebar'] {
+  border-color: #23262d;
+}
+:root[data-theme='sobre'] #root [class*='__sidebarItem--active'],
+:root[data-theme='sobre'] #root [class*='ToggleBtn--active'],
+:root[data-theme='sobre'] #root [class*='__viewBtn--active'] {
   background: #24282f;
   border-color: #2f333b;
   color: #fff;
   box-shadow: none;
 }
-:root[data-theme="sobre"] #root [class*="__navBtn"] { color: #eceef2; }
-:root[data-theme="sobre"] #root .classement__panel { background: #181b21; border-color: #23262d; box-shadow: none; }
+:root[data-theme='sobre'] #root [class*='__navBtn'] {
+  color: #eceef2;
+}
+:root[data-theme='sobre'] #root .classement__panel {
+  background: #181b21;
+  border-color: #23262d;
+  box-shadow: none;
+}
 
 /* ═══ 17/11, 3e passe (retour « les cotes, fond noir, on voit pas trop ») ═══ */
 
 /* Match du jour un peu plus clair : couleurs des camps à 50 %, contour blanc léger */
-:root[data-theme="sobre"] #root .accueil__mdjCamp { opacity: 0.5; }
-:root[data-theme="sobre"] #root .accueil__mdj { border-color: rgba(255, 255, 255, 0.14); }
-:root[data-theme="sobre"] #root .accueil__mdjVsCore { color: #9aa0ab; }
-:root[data-theme="sobre"] #root .accueil__mdjLeagueName,
-:root[data-theme="sobre"] #root .accueil__mdjWhenLabel { color: #c9ccd3; }
+:root[data-theme='sobre'] #root .accueil__mdjCamp {
+  opacity: 0.5;
+}
+:root[data-theme='sobre'] #root .accueil__mdj {
+  border-color: rgba(255, 255, 255, 0.14);
+}
+:root[data-theme='sobre'] #root .accueil__mdjVsCore {
+  color: #9aa0ab;
+}
+:root[data-theme='sobre'] #root .accueil__mdjLeagueName,
+:root[data-theme='sobre'] #root .accueil__mdjWhenLabel {
+  color: #c9ccd3;
+}
 
 /* ═══ 17/11, 4e passe (retour : « pas l'impression qu'il y ait trop de changements », détails) ═══ */
 
 /* Cotes : on garde le style d'origine (pastilles blanches, chiffres rouges) dans les deux thèmes — choix utilisateur 17/11. */
 
-:root[data-theme="sobre"] #root .modal__liveProno__dot { box-shadow: none; }
+:root[data-theme='sobre'] #root .modal__liveProno__dot {
+  box-shadow: none;
+}
 
 /* ── Accueil : plus de rouge sur les boutons et cadres ── */
-:root[data-theme="sobre"] #root .hubCta {
+:root[data-theme='sobre'] #root .hubCta {
   background: rgba(255, 255, 255, 0.06);
   border-color: #2f333b;
   color: #eceef2;
   box-shadow: none;
 }
-:root[data-theme="sobre"] #root .accueil__dashPanel--result {
+:root[data-theme='sobre'] #root .accueil__dashPanel--result {
   border-color: #23262d;
   box-shadow: none;
   animation: none;
 }
-:root[data-theme="sobre"] #root .accueil__dashPanel::before { display: none; }
-:root[data-theme="sobre"] #root .accueil__resultTab--active {
+:root[data-theme='sobre'] #root .accueil__dashPanel::before {
+  display: none;
+}
+:root[data-theme='sobre'] #root .accueil__resultTab--active {
   background: #24282f;
   border-color: #2f333b;
   color: #fff;
 }
 /* Onglet « En direct » de la page Match : fond gris, le compteur rouge reste */
-:root[data-theme="sobre"] #root .hubSeg .is-on { background: #24282f; box-shadow: none; }
+:root[data-theme='sobre'] #root .hubSeg .is-on {
+  background: #24282f;
+  box-shadow: none;
+}
 /* Direct : le rouge reste (point et minute), mais sans halo */
-:root[data-theme="sobre"] #root .accueil__mdjMinute,
-:root[data-theme="sobre"] #root .poster__min-label,
-:root[data-theme="sobre"] #root .poster__score { text-shadow: none; }
-:root[data-theme="sobre"] #root .accueil__mdjLiveDot,
-:root[data-theme="sobre"] #root .poster__live-dot,
-:root[data-theme="sobre"] #root .lmp__heroLiveDot { box-shadow: none; text-shadow: none; }
+:root[data-theme='sobre'] #root .accueil__mdjMinute,
+:root[data-theme='sobre'] #root .poster__min-label,
+:root[data-theme='sobre'] #root .poster__score {
+  text-shadow: none;
+}
+:root[data-theme='sobre'] #root .accueil__mdjLiveDot,
+:root[data-theme='sobre'] #root .poster__live-dot,
+:root[data-theme='sobre'] #root .lmp__heroLiveDot {
+  box-shadow: none;
+  text-shadow: none;
+}
 
 /* ── Pages match (direct / avant / après) : plus de contour néon qui tourne ── */
-:root[data-theme="sobre"] #root .sf-liveBorder::before,
-:root[data-theme="sobre"] #root .sf-liveBorder::after { display: none; }
-:root[data-theme="sobre"] #root .lmp__hero {
+:root[data-theme='sobre'] #root .sf-liveBorder::before,
+:root[data-theme='sobre'] #root .sf-liveBorder::after {
+  display: none;
+}
+:root[data-theme='sobre'] #root .lmp__hero {
   border-color: rgba(255, 255, 255, 0.14);
   box-shadow: none;
 }
-:root[data-theme="sobre"] #root .mp__tab--active {
+:root[data-theme='sobre'] #root .mp__tab--active {
   color: #fff;
   border-bottom-color: #eceef2;
   text-shadow: none;
 }
-:root[data-theme="sobre"] #root .tabDots__dot--active { background: #eceef2; box-shadow: none; }
-:root[data-theme="sobre"] #root .statsSubTabs__btn--active {
+:root[data-theme='sobre'] #root .tabDots__dot--active {
+  background: #eceef2;
+  box-shadow: none;
+}
+:root[data-theme='sobre'] #root .statsSubTabs__btn--active {
   background: #2a2e36;
   color: #fff;
   box-shadow: none;
 }
-:root[data-theme="sobre"] #root .modal__espnStats::before { display: none; }
-:root[data-theme="sobre"] #root .lmpSide__row--active {
+:root[data-theme='sobre'] #root .modal__espnStats::before {
+  display: none;
+}
+:root[data-theme='sobre'] #root .lmpSide__row--active {
   background: #24282f;
   border-color: #2f333b;
 }
@@ -271,16 +359,16 @@
    data-theme="sobre"). Cotes : jaune doux, nom de l'équipe en entier (data-long), gros chiffres
    noirs en italique avec virgule (data-comma), bord du haut légèrement en biais ; les trois
    cotes dans le même jaune vif (17/11 : plus de favorite marquée, la cote la plus basse suffit). */
-:root[data-odds="jaune"] #root .poster__prono-pill,
-:root[data-odds="jaune"] #root .modal__liveProno__pill {
+:root[data-odds='jaune'] #root .poster__prono-pill,
+:root[data-odds='jaune'] #root .modal__liveProno__pill {
   background: #f6d43f !important;
   border: none !important;
   box-shadow: none !important;
   color: #111; /* 18/11 : plus de biseau — forme « Penché » commune à tous les thèmes (accueil.css / matchModal.css) */
 }
 /* Libellé : le nom en entier remplace le code (PAY → Pays de Galles) */
-:root[data-odds="jaune"] #root .poster__prono-pillLabel[data-long],
-:root[data-odds="jaune"] #root .modal__liveProno__pillLabel[data-long] {
+:root[data-odds='jaune'] #root .poster__prono-pillLabel[data-long],
+:root[data-odds='jaune'] #root .modal__liveProno__pillLabel[data-long] {
   font-size: 0;
   letter-spacing: 0;
   color: #111;
@@ -291,21 +379,21 @@
   white-space: nowrap;
   text-overflow: ellipsis;
 }
-:root[data-odds="jaune"] #root .poster__prono-pillLabel[data-long]::after,
-:root[data-odds="jaune"] #root .modal__liveProno__pillLabel[data-long]::after {
+:root[data-odds='jaune'] #root .poster__prono-pillLabel[data-long]::after,
+:root[data-odds='jaune'] #root .modal__liveProno__pillLabel[data-long]::after {
   content: attr(data-long);
   font-size: 10px;
   font-weight: 500;
   text-transform: none;
 }
 /* Cote : gros chiffres noirs en italique, virgule française */
-:root[data-odds="jaune"] #root .poster__prono-pillVal[data-comma],
-:root[data-odds="jaune"] #root .modal__liveProno__pillVal[data-comma] {
+:root[data-odds='jaune'] #root .poster__prono-pillVal[data-comma],
+:root[data-odds='jaune'] #root .modal__liveProno__pillVal[data-comma] {
   font-size: 0;
   text-shadow: none;
 }
-:root[data-odds="jaune"] #root .poster__prono-pillVal[data-comma]::after,
-:root[data-odds="jaune"] #root .modal__liveProno__pillVal[data-comma]::after {
+:root[data-odds='jaune'] #root .poster__prono-pillVal[data-comma]::after,
+:root[data-odds='jaune'] #root .modal__liveProno__pillVal[data-comma]::after {
   content: attr(data-comma);
   font-family: 'Inter', system-ui, sans-serif;
   font-size: 18px; /* même taille que les autres thèmes (forme « Penché », 18/11) */
@@ -318,38 +406,66 @@
 
 /* ── Grand bloc du haut des pages match (17/11) : couleurs de la compétition adoucies, comme les
       cartes de l'Accueil (avant : à fond, plus fort que tout le reste de l'écran). Sobre et Jaune. ── */
-:root[data-theme="sobre"] #root .lmp__hero { background-color: #181b21; }
-:root[data-theme="sobre"] #root .lmp__hero > [class*="lmp__heroTint"] { filter: brightness(0.5) saturate(0.8); }
+:root[data-theme='sobre'] #root .lmp__hero {
+  background-color: #181b21;
+}
+:root[data-theme='sobre'] #root .lmp__hero > [class*='lmp__heroTint'] {
+  filter: brightness(0.5) saturate(0.8);
+}
 
 /* Thème Jaune + forme « Penché » des pages de match (18/11) : pas de biseau en plus du penché,
    même taille de chiffres que les autres thèmes, chiffres noirs. */
-:root[data-odds="jaune"] #root .modal__liveProno__pill { clip-path: none; }
-:root[data-odds="jaune"] #root .modal__liveProno__pillVal[data-comma]::after { font-size: 19px; color: #111; }
-:root[data-odds="jaune"] #root .modal__liveProno__pillLabel[data-long]::after { font-size: 10.5px; color: #111; }
+:root[data-odds='jaune'] #root .modal__liveProno__pill {
+  clip-path: none;
+}
+:root[data-odds='jaune'] #root .modal__liveProno__pillVal[data-comma]::after {
+  font-size: 19px;
+  color: #111;
+}
+:root[data-odds='jaune'] #root .modal__liveProno__pillLabel[data-long]::after {
+  font-size: 10.5px;
+  color: #111;
+}
 
 /* Thème Jaune : la cote la plus basse reste écrite en NOIR comme les autres (18/11, demande
    utilisateur) — la règle « favorite en blanc » des autres thèmes ne s'applique pas ici. */
-:root[data-odds="jaune"] #root .poster__prono-pill[style*="box-shadow"] .poster__prono-pillLabel[data-long]::after,
-:root[data-odds="jaune"] #root .poster__prono-pill[style*="box-shadow"] .poster__prono-pillVal[data-comma]::after,
-:root[data-odds="jaune"] #root .modal__liveProno__pill[style*="box-shadow"] .modal__liveProno__pillLabel[data-long]::after,
-:root[data-odds="jaune"] #root .modal__liveProno__pill[style*="box-shadow"] .modal__liveProno__pillVal[data-comma]::after { color: #111; }
+:root[data-odds='jaune'] #root .poster__prono-pill[style*='box-shadow'] .poster__prono-pillLabel[data-long]::after,
+:root[data-odds='jaune'] #root .poster__prono-pill[style*='box-shadow'] .poster__prono-pillVal[data-comma]::after,
+:root[data-odds='jaune']
+  #root
+  .modal__liveProno__pill[style*='box-shadow']
+  .modal__liveProno__pillLabel[data-long]::after,
+:root[data-odds='jaune']
+  #root
+  .modal__liveProno__pill[style*='box-shadow']
+  .modal__liveProno__pillVal[data-comma]::after {
+  color: #111;
+}
 /* Thème Jaune : pas de liseré non plus — les 3 cotes identiques. */
-:root[data-odds="jaune"] #root .poster__prono-pill[style*="box-shadow"],
-:root[data-odds="jaune"] #root .modal__liveProno__pill[style*="box-shadow"] { box-shadow: none !important; }
+:root[data-odds='jaune'] #root .poster__prono-pill[style*='box-shadow'],
+:root[data-odds='jaune'] #root .modal__liveProno__pill[style*='box-shadow'] {
+  box-shadow: none !important;
+}
 
 /* Thème Jaune + cote animée (AnimatedOdd, 19/11) : le chiffre est affiché par .oddAnim → on coupe
    le ::after du thème Jaune (plus spécifique que la règle générale d'index.css), sinon la cote
    apparaît en double (« 2,20 2,20 »). */
-:root[data-odds="jaune"] #root .poster__prono-pillVal.has-anim::after,
-:root[data-odds="jaune"] #root .poster__prono-pill[style*="box-shadow"] .poster__prono-pillVal.has-anim::after,
-:root[data-odds="jaune"] #root .modal__liveProno__pillVal.has-anim::after,
-:root[data-odds="jaune"] #root .modal__liveProno__pill[style*="box-shadow"] .modal__liveProno__pillVal.has-anim::after,
-:root[data-odds="jaune"] #root .hubPosters .poster__prono-pillVal.has-anim::after { content: none; }
-:root[data-odds="jaune"] #root .has-anim .oddAnim:not(.oddAnim--up):not(.oddAnim--down) { color: #111; }
+:root[data-odds='jaune'] #root .poster__prono-pillVal.has-anim::after,
+:root[data-odds='jaune'] #root .poster__prono-pill[style*='box-shadow'] .poster__prono-pillVal.has-anim::after,
+:root[data-odds='jaune'] #root .modal__liveProno__pillVal.has-anim::after,
+:root[data-odds='jaune'] #root .modal__liveProno__pill[style*='box-shadow'] .modal__liveProno__pillVal.has-anim::after,
+:root[data-odds='jaune'] #root .hubPosters .poster__prono-pillVal.has-anim::after {
+  content: none;
+}
+:root[data-odds='jaune'] #root .has-anim .oddAnim:not(.oddAnim--up):not(.oddAnim--down) {
+  color: #111;
+}
 /* Même garde pour Sobre / Néon (règles [data-comma]::after d'accueil.css et matchModal.css, même
    spécificité que celle d'index.css : l'ordre des fichiers ne doit pas décider). */
 #root .poster__prono-pill .poster__prono-pillVal.has-anim::after,
-#root .modal__liveProno__pill .modal__liveProno__pillVal.has-anim::after { content: none; }
+#root .modal__liveProno__pill .modal__liveProno__pillVal.has-anim::after {
+  content: none;
+}
 
 /* Cotes (19/11, demandes utilisateur) :
    • thème Néon : fond gris clair (#dee1e6, piste « B » de l'aperçu) au lieu du blanc pur, moins
@@ -357,25 +473,31 @@
    • tous les thèmes : plus de contour rouge sur la cote la plus basse — il rognait l'intérieur de la case,
      qui paraissait plus petite que les deux autres. Les 3 cases sont identiques.
    Cartes (Accueil, Match, Match du jour) ET pages de match. */
-:root[data-theme="neon"]:not([data-odds="jaune"]) #root .poster__prono-pill,
-:root[data-theme="neon"]:not([data-odds="jaune"]) #root .modal__liveProno__pill { background: #dee1e6; }
-:root #root .poster__prono-pill[style*="box-shadow"],
-:root #root .modal__liveProno__pill[style*="box-shadow"] { box-shadow: none !important; }
+:root[data-theme='neon']:not([data-odds='jaune']) #root .poster__prono-pill,
+:root[data-theme='neon']:not([data-odds='jaune']) #root .modal__liveProno__pill {
+  background: #dee1e6;
+}
+:root #root .poster__prono-pill[style*='box-shadow'],
+:root #root .modal__liveProno__pill[style*='box-shadow'] {
+  box-shadow: none !important;
+}
 /* Chiffres des cotes (19/11, demande utilisateur) : rouge vif un peu plus foncé (#d9101f) — ni le rouge
    de l'en-tête (#fb3b4e, trop clair sur le gris) ni l'ancien bordeaux (#9f1e34). Thèmes Néon et Sobre ;
    Jaune reste en noir. */
-:root:not([data-odds="jaune"]) #root .poster__prono-pillVal[data-comma]::after,
-:root:not([data-odds="jaune"]) #root .modal__liveProno__pillVal[data-comma]::after,
-:root:not([data-odds="jaune"]) #root .has-anim .oddAnim:not(.oddAnim--up):not(.oddAnim--down) { color: #d9101f; }
+:root:not([data-odds='jaune']) #root .poster__prono-pillVal[data-comma]::after,
+:root:not([data-odds='jaune']) #root .modal__liveProno__pillVal[data-comma]::after,
+:root:not([data-odds='jaune']) #root .has-anim .oddAnim:not(.oddAnim--up):not(.oddAnim--down) {
+  color: #d9101f;
+}
 
 /* ═══ Thèmes Sobre ET Néon : cotes en « typo pure » (19/11, piste 6 de l'aperçu « silhouettes », demande utilisateur) ═══
    Aucune case : nom en petites capitales, gros chiffres italiques blancs, séparés par de fins traits
    penchés ; les 3 cotes identiques (plus de mise en avant de la favorite). Cartes (Accueil, Match, Match du jour)
    ET pages de match. Thème Jaune : inchangé (cases jaunes). */
-:root:not([data-odds="jaune"]) #root .poster__prono-pill,
-:root:not([data-odds="jaune"]) #root .modal__liveProno__pill,
-:root:not([data-odds="jaune"]) #root .poster__prono-pill[style*="box-shadow"],
-:root:not([data-odds="jaune"]) #root .modal__liveProno__pill[style*="box-shadow"] {
+:root:not([data-odds='jaune']) #root .poster__prono-pill,
+:root:not([data-odds='jaune']) #root .modal__liveProno__pill,
+:root:not([data-odds='jaune']) #root .poster__prono-pill[style*='box-shadow'],
+:root:not([data-odds='jaune']) #root .modal__liveProno__pill[style*='box-shadow'] {
   background: none !important;
   box-shadow: none !important;
   border-radius: 0;
@@ -384,35 +506,69 @@
   position: relative;
   gap: 4px;
 }
-:root:not([data-odds="jaune"]) #root .poster__prono-pill > *,
-:root:not([data-odds="jaune"]) #root .modal__liveProno__pill > * { transform: none; }
-:root:not([data-odds="jaune"]) #root .poster__prono-pill::after,
-:root:not([data-odds="jaune"]) #root .modal__liveProno__pill::after { content: none; }
+:root:not([data-odds='jaune']) #root .poster__prono-pill > *,
+:root:not([data-odds='jaune']) #root .modal__liveProno__pill > * {
+  transform: none;
+}
+:root:not([data-odds='jaune']) #root .poster__prono-pill::after,
+:root:not([data-odds='jaune']) #root .modal__liveProno__pill::after {
+  content: none;
+}
 /* Trait penché entre deux cotes */
-:root:not([data-odds="jaune"]) #root .poster__prono-pill + .poster__prono-pill::before,
-:root:not([data-odds="jaune"]) #root .modal__liveProno__pill + .modal__liveProno__pill::before {
-  content: ""; position: absolute; left: -5px; top: 50%; width: 2px; height: 34px; margin-top: -17px;
-  background: rgba(255, 255, 255, 0.18); transform: skewX(-18deg); pointer-events: none;
+:root:not([data-odds='jaune']) #root .poster__prono-pill + .poster__prono-pill::before,
+:root:not([data-odds='jaune']) #root .modal__liveProno__pill + .modal__liveProno__pill::before {
+  content: '';
+  position: absolute;
+  left: -5px;
+  top: 50%;
+  width: 2px;
+  height: 34px;
+  margin-top: -17px;
+  background: rgba(255, 255, 255, 0.18);
+  transform: skewX(-18deg);
+  pointer-events: none;
 }
 /* Nom : petites capitales en blanc transparent (19/11 : le gris #8e97ad se perdait sur les cartes bleues/rouges ;
    un blanc à 72 % prend la teinte de chaque carte et reste lisible partout) */
-:root:not([data-odds="jaune"]) #root .poster__prono-pillLabel[data-long]::after,
-:root:not([data-odds="jaune"]) #root .modal__liveProno__pillLabel[data-long]::after,
-:root:not([data-odds="jaune"]) #root .poster__prono-pill[style*="box-shadow"] .poster__prono-pillLabel[data-long]::after,
-:root:not([data-odds="jaune"]) #root .modal__liveProno__pill[style*="box-shadow"] .modal__liveProno__pillLabel[data-long]::after {
-  color: rgba(255, 255, 255, 0.72); text-transform: uppercase; letter-spacing: 0.1em; font-size: 9px; font-weight: 700;
+:root:not([data-odds='jaune']) #root .poster__prono-pillLabel[data-long]::after,
+:root:not([data-odds='jaune']) #root .modal__liveProno__pillLabel[data-long]::after,
+:root:not([data-odds='jaune'])
+  #root
+  .poster__prono-pill[style*='box-shadow']
+  .poster__prono-pillLabel[data-long]::after,
+:root:not([data-odds='jaune'])
+  #root
+  .modal__liveProno__pill[style*='box-shadow']
+  .modal__liveProno__pillLabel[data-long]::after {
+  color: rgba(255, 255, 255, 0.72);
+  text-transform: uppercase;
+  letter-spacing: 0.1em;
+  font-size: 9px;
+  font-weight: 700;
   text-shadow: 0 1px 2px rgba(0, 0, 0, 0.35);
 }
 /* Cote : gros chiffres italiques blancs */
-:root:not([data-odds="jaune"]) #root .poster__prono-pillVal[data-comma]::after,
-:root:not([data-odds="jaune"]) #root .poster__prono-pillVal.has-anim .oddAnim { font-size: 24px; font-weight: 900; font-style: italic; }
-:root:not([data-odds="jaune"]) #root .modal__liveProno__pillVal[data-comma]::after,
-:root:not([data-odds="jaune"]) #root .modal__liveProno__pillVal.has-anim .oddAnim { font-size: 26px; font-weight: 900; font-style: italic; }
-:root:not([data-odds="jaune"]) #root .hubPosters .poster__prono-pillVal[data-comma]::after,
-:root:not([data-odds="jaune"]) #root .hubPosters .poster__prono-pillVal.has-anim .oddAnim { font-size: 22px; }
-:root:not([data-odds="jaune"]) #root .poster__prono-pillVal[data-comma]::after,
-:root:not([data-odds="jaune"]) #root .modal__liveProno__pillVal[data-comma]::after,
-:root:not([data-odds="jaune"]) #root .has-anim .oddAnim:not(.oddAnim--up):not(.oddAnim--down) { color: #ffffff; }
+:root:not([data-odds='jaune']) #root .poster__prono-pillVal[data-comma]::after,
+:root:not([data-odds='jaune']) #root .poster__prono-pillVal.has-anim .oddAnim {
+  font-size: 24px;
+  font-weight: 900;
+  font-style: italic;
+}
+:root:not([data-odds='jaune']) #root .modal__liveProno__pillVal[data-comma]::after,
+:root:not([data-odds='jaune']) #root .modal__liveProno__pillVal.has-anim .oddAnim {
+  font-size: 26px;
+  font-weight: 900;
+  font-style: italic;
+}
+:root:not([data-odds='jaune']) #root .hubPosters .poster__prono-pillVal[data-comma]::after,
+:root:not([data-odds='jaune']) #root .hubPosters .poster__prono-pillVal.has-anim .oddAnim {
+  font-size: 22px;
+}
+:root:not([data-odds='jaune']) #root .poster__prono-pillVal[data-comma]::after,
+:root:not([data-odds='jaune']) #root .modal__liveProno__pillVal[data-comma]::after,
+:root:not([data-odds='jaune']) #root .has-anim .oddAnim:not(.oddAnim--up):not(.oddAnim--down) {
+  color: #ffffff;
+}
 /* Favorite (19/11, 3e version, demande utilisateur) : plus aucune distinction — les 3 cotes identiques
    (la plus basse se lit déjà au chiffre, comme sur les sites de paris). Seules les flèches de variation
    en direct (oddAnim--up/--down) colorent une cote. */

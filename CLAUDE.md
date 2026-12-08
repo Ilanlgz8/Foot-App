@@ -182,6 +182,7 @@ Historique complet de chaque problème/correction : `docs/HISTORIQUE.md` (dépla
 - Journal de l'ancienne logique du direct (`noteLegacyFt` → `sf_legacy_ft`, useLiveMinute.js ; plus affiché depuis le retrait de LiveDiag le 24/11, lisible dans localStorage) : chaque fin de match décidée par le TÉLÉPHONE (garde-fous 1-4, double confirmation locale, repli 10 min). S'il reste vide pendant une semaine de matchs, désactiver ces chemins (code gardé) — étape prévue après validation.
 
 ### Déploiement
+- **Usine logicielle (08/12)** : `.github/workflows/ci.yml`. Sur chaque PR et push sur `main` : job Front (`npm ci`, `lint`, `format:check`, `test`, `build`) + job Worker (`wrangler deploy --dry-run`). Sur push sur `main` seulement, si tout est vert et la variable GitHub `ENABLE_WORKER_DEPLOY=true` : déploiement du Worker (`cloudflare/wrangler-action`, secrets GitHub `CLOUDFLARE_API_TOKEN` / `CLOUDFLARE_ACCOUNT_ID`). Travail par branche + PR, `main` protégée. Avant de committer : `npm run format` (Prettier, config `.prettierrc.json`). ⚠️ `index.html` exclu de Prettier : ses scripts inline ont leur empreinte sha256 figée dans la CSP de vercel.json. Règles ESLint react-hooks récentes en avertissement (eslint.config.js).
 - App : push sur `main` → Vercel. Dire à l'utilisateur de recharger l'app 2 fois.
 - Worker : l'utilisateur lance lui-même `cd cf-worker && npm run deploy` ; retour arrière `npx wrangler rollback`.
 - Observability Cloudflare activée (gratuit) : CPU réel par passe.

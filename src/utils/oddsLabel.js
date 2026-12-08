@@ -4,8 +4,33 @@
 // « Stuttgart ». Jamais de mot distinctif retiré (Real, Inter, Manchester… restent) ; si rien de
 // générique, le nom reste entier. Le nom sous le logo, lui, ne change pas.
 const FILLER = new Set([
-  'fc', 'afc', 'cf', 'sc', 'ac', 'as', 'ss', 'ssc', 'rc', 'rcd', 'ogc', 'us', 'usl', 'sv', 'vfb', 'vfl',
-  'tsg', 'fsv', '1.', 'cd', 'ud', 'sd', 'club', 'foot', 'football', 'calcio', 'stade',
+  'fc',
+  'afc',
+  'cf',
+  'sc',
+  'ac',
+  'as',
+  'ss',
+  'ssc',
+  'rc',
+  'rcd',
+  'ogc',
+  'us',
+  'usl',
+  'sv',
+  'vfb',
+  'vfl',
+  'tsg',
+  'fsv',
+  '1.',
+  'cd',
+  'ud',
+  'sd',
+  'club',
+  'foot',
+  'football',
+  'calcio',
+  'stade',
 ])
 const LONG = 13
 

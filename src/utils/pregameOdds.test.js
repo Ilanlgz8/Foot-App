@@ -8,7 +8,11 @@ describe('pregameOdds — priorité des sources (19/11)', () => {
     expect(recallPregame('m1').source).toBe('server')
     expect(recallPregame('m1').decimal.home).toBe(2.3)
 
-    rememberPregameOdds('m2', { pct: { home: 40, draw: 30, away: 30 }, decimal: { home: 2.4, draw: 3.2, away: 3.2 } }, 'display')
+    rememberPregameOdds(
+      'm2',
+      { pct: { home: 40, draw: 30, away: 30 }, decimal: { home: 2.4, draw: 3.2, away: 3.2 } },
+      'display',
+    )
     rememberServerPregameOdds('m2', [2.0, 3.5, 3.9])
     expect(recallPregame('m2').source).toBe('display')
     expect(recallPregame('m2').decimal.home).toBe(2.4)

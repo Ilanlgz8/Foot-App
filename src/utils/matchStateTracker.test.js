@@ -9,7 +9,16 @@
 // test unitaire simple — seule la plomberie de stockage (matchStateTracker.js,
 // consommée directement par isFalseEndedReversal) est testée.
 import { describe, it, expect, beforeEach } from 'vitest'
-import { getLiveState, setLiveState, clearMatchState, getMatchState, markRecentlyFinished, getRecentlyFinishedMatches, shouldShowLiveWidget, clearFtFlags } from './matchStateTracker'
+import {
+  getLiveState,
+  setLiveState,
+  clearMatchState,
+  getMatchState,
+  markRecentlyFinished,
+  getRecentlyFinishedMatches,
+  shouldShowLiveWidget,
+  clearFtFlags,
+} from './matchStateTracker'
 
 const MID = 1
 
@@ -51,10 +60,16 @@ describe('setLiveState / getLiveState — espnEventId', () => {
 describe('clearMatchState({ preserveEnded: true })', () => {
   it('conserve endedEspnEventId (pas seulement liveState/endedAt) au nettoyage 5min post-FT', () => {
     setLiveState(MID, 'ended', { endedAt: 1000, espnEventId: '401882918' })
-    localStorage.setItem(`foot_ms_${MID}`, JSON.stringify({
-      ...getMatchState(MID),
-      kickoffAt: 500, espnClock: '90:00', ft: true, termineAt: 1000,
-    }))
+    localStorage.setItem(
+      `foot_ms_${MID}`,
+      JSON.stringify({
+        ...getMatchState(MID),
+        kickoffAt: 500,
+        espnClock: '90:00',
+        ft: true,
+        termineAt: 1000,
+      }),
+    )
     clearMatchState(MID, { preserveEnded: true })
     const st = getMatchState(MID)
     // Tout le reste (kickoffAt, espnClock, ft...) doit bien être effacé
@@ -81,7 +96,7 @@ describe('shouldShowLiveWidget — décision unique Live.jsx/Accueil.jsx (anti-r
     expect(shouldShowLiveWidget({ id: 501, status: 'IN_PLAY' })).toBe(true)
   })
 
-  it('match PAUSED/SCHEDULED sans ft : visible (coup d\'envoi imminent/mi-temps)', () => {
+  it("match PAUSED/SCHEDULED sans ft : visible (coup d'envoi imminent/mi-temps)", () => {
     expect(shouldShowLiveWidget({ id: 502, status: 'PAUSED' })).toBe(true)
     expect(shouldShowLiveWidget({ id: 502, status: 'SCHEDULED' })).toBe(true)
   })

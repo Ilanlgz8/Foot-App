@@ -8,14 +8,14 @@
 //   • VAPID configuré ?
 //   • Dernière exécution du cron (clé KV)
 
-import { Redis }  from '@upstash/redis'
-import webpush    from 'web-push'
-import crypto     from 'crypto'
+import { Redis } from '@upstash/redis'
+import webpush from 'web-push'
+import crypto from 'crypto'
 import { isTursoConfigured, getWorkerKv, getWorkerQueueAll } from '../src/utils/tursoCache.js'
 import { withCpuMeter, readCpuStats } from './_cpuMeter.js'
 
 const kv = new Redis({
-  url:   process.env.KV_REST_API_URL,
+  url: process.env.KV_REST_API_URL,
   token: process.env.KV_REST_API_TOKEN,
 })
 
@@ -36,8 +36,11 @@ async function handler(req, res) {
   // (noms de fonctions, secondes de CPU, nombre d'appels) — rien de sensible.
   if (req.query?.cpu) {
     res.setHeader('Cache-Control', 'no-store')
-    try { return res.status(200).json(await readCpuStats(Math.min(7, Number(req.query.cpu) || 3))) }
-    catch (e) { return res.status(500).json({ error: String(e?.message ?? e) }) }
+    try {
+      return res.status(200).json(await readCpuStats(Math.min(7, Number(req.query.cpu) || 3)))
+    } catch (e) {
+      return res.status(500).json({ error: String(e?.message ?? e) })
+    }
   }
   // Auth
   const secret = req.headers['x-cron-secret'] ?? req.query.secret ?? ''
@@ -62,8 +65,8 @@ async function handler(req, res) {
   const { VAPID_SUBJECT, VAPID_PUBLIC_KEY, VAPID_PRIVATE_KEY } = process.env
   info.vapid = {
     configured: !!(VAPID_SUBJECT && VAPID_PUBLIC_KEY && VAPID_PRIVATE_KEY),
-    subject:    VAPID_SUBJECT ?? null,
-    publicKey:  VAPID_PUBLIC_KEY ? VAPID_PUBLIC_KEY.slice(0, 12) + '…' : null,
+    subject: VAPID_SUBJECT ?? null,
+    publicKey: VAPID_PUBLIC_KEY ? VAPID_PUBLIC_KEY.slice(0, 12) + '…' : null,
   }
 
   // 2. Subscriptions dans Redis
@@ -78,19 +81,18 @@ async function handler(req, res) {
   // "migration pas encore déclenchée"). `legacyPendingMigration` expose
   // maintenant les 2 compteurs séparément pour lever l'ambiguïté sans deviner.
   try {
-    const [hashObj, legacyCount] = await Promise.all([
-      kv.hgetall('push:subs'),
-      kv.scard('push:subscriptions'),
-    ])
+    const [hashObj, legacyCount] = await Promise.all([kv.hgetall('push:subs'), kv.scard('push:subscriptions')])
     const subs = Object.values(hashObj ?? {})
     info.subscriptions = {
-      count:     subs.length,
+      count: subs.length,
       endpoints: subs.map(s => {
         try {
           const parsed = typeof s === 'string' ? JSON.parse(s) : s
           const url = new URL(parsed.endpoint)
           return url.hostname // ex: fcm.googleapis.com
-        } catch { return '(parse error)' }
+        } catch {
+          return '(parse error)'
+        }
       }),
       legacyPendingMigration: legacyCount ?? 0,
     }
@@ -111,15 +113,13 @@ async function handler(req, res) {
   // table différente — voir getWorkerKv), repli sur Redis pour ne rien casser
   // pendant la transition (ou si le Worker reste sur Redis, cas par défaut).
   try {
-    const lastRun    = (await getWorkerKv('cron:goals:lastRun'))    ?? (await kv.get('cron:goals:lastRun'))
+    const lastRun = (await getWorkerKv('cron:goals:lastRun')) ?? (await kv.get('cron:goals:lastRun'))
     const lastResult = (await getWorkerKv('cron:goals:lastResult')) ?? (await kv.get('cron:goals:lastResult'))
-    const parsedResult = lastResult
-      ? (typeof lastResult === 'string' ? JSON.parse(lastResult) : lastResult)
-      : null
+    const parsedResult = lastResult ? (typeof lastResult === 'string' ? JSON.parse(lastResult) : lastResult) : null
     const ageSec = lastRun ? Math.round((Date.now() - Number(lastRun)) / 1000) : null
     info.cron = {
-      reachable:   true,
-      lastRunAgo:  ageSec != null ? `${ageSec}s` : 'jamais',
+      reachable: true,
+      lastRunAgo: ageSec != null ? `${ageSec}s` : 'jamais',
       // ⚠️ SEUIL CORRIGÉ (01/10, faux "stale:true" constaté juste après la
       // migration Turso du Worker alors que `wrangler tail` confirmait des
       // passes "Ok" chaque minute) : le Worker Cloudflare (cf-worker/,
@@ -132,9 +132,9 @@ async function handler(req, res) {
       // d'espacement réel, pour ne déclencher une vraie alerte que si le
       // Worker s'est effectivement arrêté, pas à cause de cet espacement
       // volontaire.
-      stale:       ageSec == null || ageSec > 1200,
-      lastResult:  parsedResult,
-      source:      isTursoConfigured() ? 'turso (repli redis si absent)' : 'redis',
+      stale: ageSec == null || ageSec > 1200,
+      lastResult: parsedResult,
+      source: isTursoConfigured() ? 'turso (repli redis si absent)' : 'redis',
     }
   } catch (e) {
     info.cron = { reachable: false, error: e.message }
@@ -154,7 +154,9 @@ async function handler(req, res) {
     // ("France", "Paraguay"...), donc chercher "france" en minuscule ne
     // matchait jamais RIEN (constat utilisateur : plusieurs essais à vide
     // avec un mot-clé pourtant correct). Comparaison insensible à la casse.
-    const filter = String(req.query.match ?? '').trim().toLowerCase()
+    const filter = String(req.query.match ?? '')
+      .trim()
+      .toLowerCase()
     info.logHistory = {
       totalLines: raw.length,
       lines: filter ? raw.filter(l => l.toLowerCase().includes(filter)) : raw.slice(-200),

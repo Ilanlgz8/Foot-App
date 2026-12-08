@@ -21,7 +21,10 @@ function openDb() {
       req.onupgradeneeded = () => req.result.createObjectStore(STORE)
       req.onsuccess = () => resolve(req.result)
       req.onerror = () => reject(req.error)
-    }).catch(e => { dbPromise = null; throw e })
+    }).catch(e => {
+      dbPromise = null
+      throw e
+    })
   }
   return dbPromise
 }
@@ -55,8 +58,14 @@ export async function readBigCache(key) {
     if (e && Date.now() <= e.exp) return e.data
     const legacy = readCache(key)
     if (legacy != null) {
-      const raw = (() => { try { return JSON.parse(localStorage.getItem('foot_' + key)) } catch { return null } })()
-      if (raw && await idbPut(key, raw)) removeCache(key)
+      const raw = (() => {
+        try {
+          return JSON.parse(localStorage.getItem('foot_' + key))
+        } catch {
+          return null
+        }
+      })()
+      if (raw && (await idbPut(key, raw))) removeCache(key)
       return legacy
     }
     return null
@@ -66,7 +75,10 @@ export async function readBigCache(key) {
 }
 
 export async function writeBigCache(key, data, ttlMs) {
-  if (!hasIdb) { writeCache(key, data, ttlMs); return }
+  if (!hasIdb) {
+    writeCache(key, data, ttlMs)
+    return
+  }
   try {
     const ok = await idbPut(key, { data, exp: Date.now() + ttlMs, savedAt: Date.now() })
     if (!ok) writeCache(key, data, ttlMs)
@@ -87,8 +99,14 @@ export async function migrateBigCachesToIdb() {
     }
     for (const k of keys) {
       let raw = null
-      try { raw = JSON.parse(localStorage.getItem(k)) } catch { /* illisible */ }
-      if (raw && typeof raw.exp === 'number' && await idbPut(k.slice(5), raw)) localStorage.removeItem(k)
+      try {
+        raw = JSON.parse(localStorage.getItem(k))
+      } catch {
+        /* illisible */
+      }
+      if (raw && typeof raw.exp === 'number' && (await idbPut(k.slice(5), raw))) localStorage.removeItem(k)
     }
-  } catch { /* pas bloquant */ }
+  } catch {
+    /* pas bloquant */
+  }
 }

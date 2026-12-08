@@ -14,14 +14,14 @@ import { registerFdCallAttempt, waitForFdSpacing } from '../utils/fdSpacingTrack
 // Aligné sur le cache serveur (api/football.js retourne déjà ce endpoint avec un
 // TTL de 2min par défaut) — 30min côté client empêchait de profiter d'une donnée
 // pourtant déjà plus fraîche côté serveur.
-const FORM_STALE = 1000 * 60 * 2  // 2min (était 30min)
+const FORM_STALE = 1000 * 60 * 2 // 2min (était 30min)
 
 // Voir le commentaire détaillé dans useTeamFormMulti (même principe EXACT
 // qu'EMPTY_LOWER_DIV_STATS, useMatchs.js, plus tôt cette session) : repli
 // stable pour formMapByComp/matchesByComp, jamais un littéral {}/[] recréé à
 // chaque appel du hook.
 const EMPTY_FORM_MAP = {}
-const EMPTY_MATCHES  = []
+const EMPTY_MATCHES = []
 
 // ⚠️ BUG CORRIGÉ (constat utilisateur : "es-tu sûr que c'est la bonne logique
 // pour VRAIMENT tous les matchs ?") : Ligue des Nations/CAN/Copa America ne
@@ -54,7 +54,27 @@ const EMPTY_MATCHES  = []
 // différente, corrigée séparément — mais même trou de données sous-jacent).
 // COMPETITION_ESPN_SLUG (competitions.js) couvre déjà ces 3 codes depuis le
 // 16/08 — seule cette liste n'avait pas été mise à jour en même temps.
-const ESPN_SOURCED_FORM_COMPS = new Set(['FL2', 'NL', 'CAN', 'CANQ', 'COPA', 'UEL', 'UECL', 'CLQ', 'UELQ', 'UECLQ', 'ECQ', 'BARL1', 'BARBL', 'SCE', 'SCI', 'DSC', 'TDC', 'CS', 'USC'])
+const ESPN_SOURCED_FORM_COMPS = new Set([
+  'FL2',
+  'NL',
+  'CAN',
+  'CANQ',
+  'COPA',
+  'UEL',
+  'UECL',
+  'CLQ',
+  'UELQ',
+  'UECLQ',
+  'ECQ',
+  'BARL1',
+  'BARBL',
+  'SCE',
+  'SCI',
+  'DSC',
+  'TDC',
+  'CS',
+  'USC',
+])
 
 // ⚠️ AJOUT (01/10, demande explicite utilisateur après un push Vercel qui a
 // réinitialisé le cache ESPN sporadique — "nn 5 a 10min c beaucoup trop
@@ -104,8 +124,8 @@ const ESPN_SOURCED_FORM_COMPS = new Set(['FL2', 'NL', 'CAN', 'CANQ', 'COPA', 'UE
 // problème : staleTime 15s→30s + plafond 8→4 tentatives, même durée totale de
 // convergence pour un visiteur isolé (4×30s = 2min, identique à 8×15s=2min),
 // mais 2x moins de requêtes concurrentes possibles dans la fenêtre à risque.
-const ESPN_FORM_STALE = 1000 * 30  // 30s (comps ESPN-only, jamais FD.org — aucun risque de suspension)
-const ESPN_FORM_POLL_MAX_ATTEMPTS = 4  // même convergence totale (~2min) que l'ancien 8×15s, moitié moins de requêtes concurrentes
+const ESPN_FORM_STALE = 1000 * 30 // 30s (comps ESPN-only, jamais FD.org — aucun risque de suspension)
+const ESPN_FORM_POLL_MAX_ATTEMPTS = 4 // même convergence totale (~2min) que l'ancien 8×15s, moitié moins de requêtes concurrentes
 
 // ⚠️ AJOUT (01/10, même jour, retour utilisateur juste après le fix ci-dessus
 // : "faudrait juste regarder les championnats actifs d'abord en premier et
@@ -129,7 +149,7 @@ const ESPN_FORM_POLL_MAX_ATTEMPTS = 4  // même convergence totale (~2min) que l
 // d'aller jusqu'à 8 — elle retombe sur le comportement normal (refetch au
 // remount/re-render, staleTime 15s toujours appliqué, juste sans sondage
 // automatique en tâche de fond).
-const ESPN_FORM_ACTIVE_WINDOW_MS = 20 * 24 * 3600 * 1000  // ±20j
+const ESPN_FORM_ACTIVE_WINDOW_MS = 20 * 24 * 3600 * 1000 // ±20j
 
 function formStaleFor(comp) {
   return ESPN_SOURCED_FORM_COMPS.has(comp) ? ESPN_FORM_STALE : FORM_STALE
@@ -197,9 +217,7 @@ async function fetchFinishedSeasonMatches(selectedComp, seasonParam) {
   // Enregistré AVANT le await (voir fdSpacingTracker.js) — permet à
   // useScorers (voisin, même page) d'attendre CET appel-ci s'il a démarré
   // après celui de useStandings.
-  const fetchPromise = fdFetch(
-    fdUrl(`/api/v4/competitions/${selectedComp}/matches${seasonParam}`)
-  )
+  const fetchPromise = fdFetch(fdUrl(`/api/v4/competitions/${selectedComp}/matches${seasonParam}`))
   registerFdCallAttempt(fetchPromise.then(r => !r.headers.get('X-Cache')).catch(() => false))
   const res = await fetchPromise
   // 429 → throw pour que React Query retente (rate limit temporaire)
@@ -308,9 +326,7 @@ async function fetchTeamForm(selectedComp) {
     // pu tout changer entre 2 saisons (raison d'origine du fix du 25/07).
     const seasonYears = all.map(m => m.seasonYear).filter(y => y != null)
     const latestSeasonYear = seasonYears.length ? Math.max(...seasonYears) : null
-    const currentEdition = latestSeasonYear != null
-      ? all.filter(m => m.seasonYear === latestSeasonYear)
-      : all
+    const currentEdition = latestSeasonYear != null ? all.filter(m => m.seasonYear === latestSeasonYear) : all
     // Ligue 2 (06/12, constat utilisateur : forme à moins de 5 matchs sur les cards / pages de match) :
     // la fenêtre ESPN ne couvre que ~30 jours — on complète avec toute la saison FFF (ligue2Rounds.js,
     // équipes ramenées aux ids ESPN), comme Programme/Résultats/Classement le font déjà.
@@ -397,7 +413,7 @@ async function fetchTeamForm(selectedComp) {
       return s && s > max ? s : max
     }, '')
     const currentLeague = leagueMatches.filter(m => m.season?.startDate === latestStart)
-    const olderLeague   = leagueMatches.filter(m => m.season?.startDate !== latestStart)
+    const olderLeague = leagueMatches.filter(m => m.season?.startDate !== latestStart)
     const current = [...currentLeague, ...cupMatches]
     const matches = current.filter(m => m.status === 'FINISHED')
 
@@ -433,8 +449,8 @@ async function fetchTeamForm(selectedComp) {
         const t = new Date(m.utcDate).getTime()
         return Number.isFinite(t) ? Math.max(max, t) : max
       }, 0)
-      const fallbackIsRecent = newestFallbackTs > 0
-        && (Date.now() - newestFallbackTs) / 86_400_000 <= MAX_FALLBACK_AGE_DAYS
+      const fallbackIsRecent =
+        newestFallbackTs > 0 && (Date.now() - newestFallbackTs) / 86_400_000 <= MAX_FALLBACK_AGE_DAYS
       if (fallbackMatches.length >= MIN_LEAGUE_GAMES && fallbackIsRecent) {
         // formMap (losanges "forme récente") ne doit PAS venir de la saison
         // précédente — le mercato a pu tout changer entre-temps (demande
@@ -492,9 +508,8 @@ async function fetchTeamForm(selectedComp) {
   // useTodayMatches...) qui viendrait de taper FD.org — voir fdSpacingTracker.js.
   await waitForFdSpacing()
 
-  const seasonParam = selectedComp === 'WC' ? '?season=2026'
-    : selectedComp === 'EC' ? `?season=${new Date().getFullYear()}`
-    : ''
+  const seasonParam =
+    selectedComp === 'WC' ? '?season=2026' : selectedComp === 'EC' ? `?season=${new Date().getFullYear()}` : ''
   const primary = await fetchFinishedSeasonMatches(selectedComp, seasonParam)
   const matches = primary.matches
 
@@ -540,10 +555,14 @@ export function useTeamForm(selectedComp, delayMs = 0, enabled = true) {
       // console. Le `.catch(() => {})` ne fait qu'absorber CETTE promesse
       // dérivée précise (write en cache, best-effort) — ne change rien au
       // `result` original ni à sa gestion d'erreur/retry par React Query.
-      result.then(r => { if (hasForm(r)) writeCache(cacheKey, r, FORM_STALE) }).catch(() => {})
+      result
+        .then(r => {
+          if (hasForm(r)) writeCache(cacheKey, r, FORM_STALE)
+        })
+        .catch(() => {})
       return result
     },
-    enabled:              !!selectedComp && enabled,
+    enabled: !!selectedComp && enabled,
     // ⚠️ BUG CORRIGÉ (21/09, constat utilisateur : colonne "Forme" vide pour
     // certaines compétitions dans Classement — Ligue 1 à zéro entièrement,
     // alors que le classement lui-même s'affichait bien) : `readCache` (strict,
@@ -558,19 +577,19 @@ export function useTeamForm(selectedComp, delayMs = 0, enabled = true) {
     // dernier résultat connu — `initialDataUpdatedAt` (déjà en place)
     // continue de le marquer périmé et de déclencher un refetch en arrière-
     // plan normalement, la donnée affichée se met à jour dès qu'il réussit.
-    initialData:          readCacheStale(cacheKey) ?? undefined,
+    initialData: readCacheStale(cacheKey) ?? undefined,
     initialDataUpdatedAt: getCacheSavedAt(cacheKey),
-    staleTime:            formStaleFor(selectedComp),
+    staleTime: formStaleFor(selectedComp),
     // Voir le commentaire de ESPN_FORM_STALE/formRefetchIntervalFor plus haut
     // — polling borné UNIQUEMENT pour les 8 comps ESPN-only, `false` (aucun
     // changement de comportement) pour toutes les autres.
-    refetchInterval:      formRefetchWhenEmpty(selectedComp),
-    retry:                2,
-    retryDelay:           attempt => Math.min(1000 * 2 ** attempt, 15_000)
+    refetchInterval: formRefetchWhenEmpty(selectedComp),
+    retry: 2,
+    retryDelay: attempt => Math.min(1000 * 2 ** attempt, 15_000),
   })
 
   return {
-    formMap:     data?.formMap  ?? {},
+    formMap: data?.formMap ?? {},
     // Matches bruts — utilisés pour extraire le H2H en modal
     compMatches: data?.matches ?? [],
     // ⚠️ AJOUT (bug réel trouvé le 27/07, demande explicite utilisateur :
@@ -644,8 +663,8 @@ export function useTeamFormMulti(compCodes) {
     queries: codes.map((code, i) => {
       const cacheKey = `teamform3_${code}`
       return {
-        queryKey:             ['teamForm2', code, code === 'WC' ? '2026' : 'cur'],
-        queryFn:              async () => {
+        queryKey: ['teamForm2', code, code === 'WC' ? '2026' : 'cur'],
+        queryFn: async () => {
           if (i > 0) await new Promise(r => setTimeout(r, i * STAGGER_MS))
           const result = await fetchTeamForm(code)
           // Voir le commentaire équivalent dans useTeamForm ci-dessus. Jamais un résultat vide (06/11).
@@ -658,15 +677,15 @@ export function useTeamFormMulti(compCodes) {
         // ⚠️ PERF (05/11) : forme FONCTION — évalué seulement quand la requête est créée
         // (React Query l'ignore ensuite), au lieu d'un JSON.parse du cache localStorage
         // (x2 : donnée + date) pour CHAQUE compétition à CHAQUE rendu de la page.
-        initialData:          () => readCacheStale(cacheKey) ?? undefined,
+        initialData: () => readCacheStale(cacheKey) ?? undefined,
         initialDataUpdatedAt: () => getCacheSavedAt(cacheKey),
-        staleTime:            formStaleFor(code),
+        staleTime: formStaleFor(code),
         // Voir le commentaire de ESPN_FORM_STALE/formRefetchIntervalFor plus
         // haut dans ce fichier — polling borné uniquement pour les 8 comps
         // ESPN-only (NL/CAN/COPA/UEL/UECL/TDC/CS/USC).
-        refetchInterval:      formRefetchWhenEmpty(code),
-        retry:                2,
-        retryDelay:           attempt => Math.min(1000 * 2 ** attempt, 15_000),
+        refetchInterval: formRefetchWhenEmpty(code),
+        retry: 2,
+        retryDelay: attempt => Math.min(1000 * 2 ** attempt, 15_000),
       }
     }),
   })
@@ -722,147 +741,149 @@ export function useTeamFormMulti(compCodes) {
   // etc.) ne se relancent plus à vide.
   const derivedKey = codes.join(',') + '#' + results.map(r => r.dataUpdatedAt).join(',')
   const derived = useMemo(() => {
-  const formMap    = {}
-  const resultByCode = Object.fromEntries(codes.map((c, i) => [c, results[i]]))
-  const fdCodes   = codes.filter(c => !ESPN_SOURCED_FORM_COMPS.has(c))
-  const espnCodes = codes.filter(c => ESPN_SOURCED_FORM_COMPS.has(c))
-  for (const c of fdCodes) Object.assign(formMap, resultByCode[c]?.data?.formMap ?? {})
-  // Capturé par code (voir `formMapByComp` plus bas) — même formMap résolu
-  // que celui fusionné dans `formMap` juste en dessous, juste gardé SÉPARÉ
-  // par compétition plutôt qu'aplati dans un seul objet partagé.
-  // ⚠️ BUG CORRIGÉ (constat utilisateur, 29/09 : "sur les matchs d'aujourd'hui
-  // on voit pas la forme récente... alors qu'ils ont tous joué des matchs" —
-  // repro sur un jour de trêve internationale, Ligue des Nations) : le
-  // `if (homeId == null && awayId == null) return null` ci-dessous (ajouté
-  // pour le bug Deportivo au-dessus) DROPAIT ENTIÈREMENT tout match dont
-  // AUCUN des 2 camps ne se résolvait contre `fdTeamPool` — correct pour
-  // UEL/UECL/TDC/CS/USC (compétitions de CLUBS, un vrai club a normalement
-  // une correspondance dans les championnats domestiques affichés le même
-  // jour), mais absurde pour NL/CAN/COPA (compétitions d'ÉQUIPES NATIONALES) :
-  // `fdTeamPool` ne contient QUE des matchs de club (fdCodes exclut déjà les
-  // comps ESPN-only) — l'Espagne ou la Croatie ne "matchent" JAMAIS un nom de
-  // club. Un jour de trêve internationale (aucun championnat club ne joue),
-  // fdTeamPool est même totalement VIDE : 100% des matchs NL échouaient donc
-  // la résolution des DEUX côtés, étaient filtrés, et `formMapByComp['NL']`
-  // (la table réellement consommée par Accueil/MatchPoster depuis le 12/09)
-  // restait vide en permanence pour cette compétition — pas de bug occasionnel,
-  // un vide garanti à chaque fois. Fix : `formMapByComp` (indexé PAR
-  // compétition, jamais partagé) garde désormais TOUJOURS le match, avec
-  // repli sur l'id ESPN natif de chaque équipe quand la résolution par nom
-  // échoue — sans risque de collision propre à cette table (elle n'est jamais
-  // fusionnée avec une autre compétition). Le `formMap` LEGACY fusionné
-  // (toujours exposé pour compat, plus consommé par aucun appelant réel)
-  // reste protégé à l'identique qu'avant : n'y entrent que les matchs où AU
-  // MOINS un des 2 camps a été identifié avec certitude par nom — pour ne
-  // jamais réintroduire le bug Deportivo sur cette table partagée.
-  const espnFormMapByCode = {}
-  if (espnCodes.length) {
-    const fdTeamPool = fdCodes.flatMap(c => resultByCode[c]?.data?.matches ?? [])
-    // ⚠️ PERF (05/11, "la page Pronos est innavigable") : mesuré avec un processeur
-    // de téléphone, ~96 % du rendu de Pronos (et d'Accueil) passait ICI —
-    // resolveFdTeamId parcourt TOUT fdTeamPool (1 800+ matchs) en normalisant les
-    // noms à chaque comparaison, pour chaque équipe de chaque match européen,
-    // et ça se refaisait à CHAQUE rendu. Le résultat ne dépend que de l'équipe
-    // (id + noms) et du pool : on le calcule une fois par équipe distincte, et
-    // tout ce bloc est mémoïsé plus bas (useMemo).
-    const resolveCache = new Map()
-    const resolveCached = (team) => {
-      const k = `${team?.id}|${team?.name}|${team?.shortName}`
-      if (resolveCache.has(k)) return resolveCache.get(k)
-      const id = resolveFdTeamId(team, fdTeamPool, { loose: true, strict: true })
-      resolveCache.set(k, id)
-      return id
-    }
-    for (const c of espnCodes) {
-      const espnMatches = resultByCode[c]?.data?.matches ?? []
-      const resolved = espnMatches
-        .filter(m => m.status === 'FINISHED')
-        .map(m => {
-          const homeId = resolveCached(m.homeTeam)
-          const awayId = resolveCached(m.awayTeam)
-          return {
-            bothUnresolved: homeId == null && awayId == null,
-            match: {
-              ...m,
-              homeTeam: { ...m.homeTeam, id: homeId ?? m.homeTeam.id },
-              awayTeam: { ...m.awayTeam, id: awayId ?? m.awayTeam.id },
-            },
-          }
-        })
-      // ⚠️ BUG CORRIGÉ (05/11, constat utilisateur : forme récente absente sur les
-      // cards Ligue Europa de l'Accueil, présente en Conférence) : cette table
-      // était construite avec les ids FD.org résolus par nom. Or CHAQUE lecteur de
-      // `formMapByComp` (MatchPoster, MatchCard, Pronos) résout l'id du club
-      // contre `matchesByComp[code]`, c'est-à-dire les matchs ESPN de la
-      // compétition → il cherche avec l'id ESPN natif. Un club d'un grand
-      // championnat (Real Sociedad, Lyon…) était donc rangé sous son id FD.org
-      // (ex. 92) et jamais retrouvé avec son id ESPN (89). La Conférence marchait
-      // parce que ses clubs, absents des championnats du jour, gardaient leur id
-      // ESPN. Cette table est propre à UNE compétition (jamais fusionnée) : on la
-      // clé donc sur les ids natifs, sans résolution. La résolution par nom ne
-      // sert plus qu'au `formMap` fusionné (`safeFormMap` ci-dessous).
-      espnFormMapByCode[c] = buildFormMap(espnMatches.filter(m => m.status === 'FINISHED'))
-      const safeFormMap = buildFormMap(resolved.filter(r => !r.bothUnresolved).map(r => r.match))
-      for (const [id, form] of Object.entries(safeFormMap)) {
-        if (!(id in formMap)) formMap[id] = form
+    const formMap = {}
+    const resultByCode = Object.fromEntries(codes.map((c, i) => [c, results[i]]))
+    const fdCodes = codes.filter(c => !ESPN_SOURCED_FORM_COMPS.has(c))
+    const espnCodes = codes.filter(c => ESPN_SOURCED_FORM_COMPS.has(c))
+    for (const c of fdCodes) Object.assign(formMap, resultByCode[c]?.data?.formMap ?? {})
+    // Capturé par code (voir `formMapByComp` plus bas) — même formMap résolu
+    // que celui fusionné dans `formMap` juste en dessous, juste gardé SÉPARÉ
+    // par compétition plutôt qu'aplati dans un seul objet partagé.
+    // ⚠️ BUG CORRIGÉ (constat utilisateur, 29/09 : "sur les matchs d'aujourd'hui
+    // on voit pas la forme récente... alors qu'ils ont tous joué des matchs" —
+    // repro sur un jour de trêve internationale, Ligue des Nations) : le
+    // `if (homeId == null && awayId == null) return null` ci-dessous (ajouté
+    // pour le bug Deportivo au-dessus) DROPAIT ENTIÈREMENT tout match dont
+    // AUCUN des 2 camps ne se résolvait contre `fdTeamPool` — correct pour
+    // UEL/UECL/TDC/CS/USC (compétitions de CLUBS, un vrai club a normalement
+    // une correspondance dans les championnats domestiques affichés le même
+    // jour), mais absurde pour NL/CAN/COPA (compétitions d'ÉQUIPES NATIONALES) :
+    // `fdTeamPool` ne contient QUE des matchs de club (fdCodes exclut déjà les
+    // comps ESPN-only) — l'Espagne ou la Croatie ne "matchent" JAMAIS un nom de
+    // club. Un jour de trêve internationale (aucun championnat club ne joue),
+    // fdTeamPool est même totalement VIDE : 100% des matchs NL échouaient donc
+    // la résolution des DEUX côtés, étaient filtrés, et `formMapByComp['NL']`
+    // (la table réellement consommée par Accueil/MatchPoster depuis le 12/09)
+    // restait vide en permanence pour cette compétition — pas de bug occasionnel,
+    // un vide garanti à chaque fois. Fix : `formMapByComp` (indexé PAR
+    // compétition, jamais partagé) garde désormais TOUJOURS le match, avec
+    // repli sur l'id ESPN natif de chaque équipe quand la résolution par nom
+    // échoue — sans risque de collision propre à cette table (elle n'est jamais
+    // fusionnée avec une autre compétition). Le `formMap` LEGACY fusionné
+    // (toujours exposé pour compat, plus consommé par aucun appelant réel)
+    // reste protégé à l'identique qu'avant : n'y entrent que les matchs où AU
+    // MOINS un des 2 camps a été identifié avec certitude par nom — pour ne
+    // jamais réintroduire le bug Deportivo sur cette table partagée.
+    const espnFormMapByCode = {}
+    if (espnCodes.length) {
+      const fdTeamPool = fdCodes.flatMap(c => resultByCode[c]?.data?.matches ?? [])
+      // ⚠️ PERF (05/11, "la page Pronos est innavigable") : mesuré avec un processeur
+      // de téléphone, ~96 % du rendu de Pronos (et d'Accueil) passait ICI —
+      // resolveFdTeamId parcourt TOUT fdTeamPool (1 800+ matchs) en normalisant les
+      // noms à chaque comparaison, pour chaque équipe de chaque match européen,
+      // et ça se refaisait à CHAQUE rendu. Le résultat ne dépend que de l'équipe
+      // (id + noms) et du pool : on le calcule une fois par équipe distincte, et
+      // tout ce bloc est mémoïsé plus bas (useMemo).
+      const resolveCache = new Map()
+      const resolveCached = team => {
+        const k = `${team?.id}|${team?.name}|${team?.shortName}`
+        if (resolveCache.has(k)) return resolveCache.get(k)
+        const id = resolveFdTeamId(team, fdTeamPool, { loose: true, strict: true })
+        resolveCache.set(k, id)
+        return id
+      }
+      for (const c of espnCodes) {
+        const espnMatches = resultByCode[c]?.data?.matches ?? []
+        const resolved = espnMatches
+          .filter(m => m.status === 'FINISHED')
+          .map(m => {
+            const homeId = resolveCached(m.homeTeam)
+            const awayId = resolveCached(m.awayTeam)
+            return {
+              bothUnresolved: homeId == null && awayId == null,
+              match: {
+                ...m,
+                homeTeam: { ...m.homeTeam, id: homeId ?? m.homeTeam.id },
+                awayTeam: { ...m.awayTeam, id: awayId ?? m.awayTeam.id },
+              },
+            }
+          })
+        // ⚠️ BUG CORRIGÉ (05/11, constat utilisateur : forme récente absente sur les
+        // cards Ligue Europa de l'Accueil, présente en Conférence) : cette table
+        // était construite avec les ids FD.org résolus par nom. Or CHAQUE lecteur de
+        // `formMapByComp` (MatchPoster, MatchCard, Pronos) résout l'id du club
+        // contre `matchesByComp[code]`, c'est-à-dire les matchs ESPN de la
+        // compétition → il cherche avec l'id ESPN natif. Un club d'un grand
+        // championnat (Real Sociedad, Lyon…) était donc rangé sous son id FD.org
+        // (ex. 92) et jamais retrouvé avec son id ESPN (89). La Conférence marchait
+        // parce que ses clubs, absents des championnats du jour, gardaient leur id
+        // ESPN. Cette table est propre à UNE compétition (jamais fusionnée) : on la
+        // clé donc sur les ids natifs, sans résolution. La résolution par nom ne
+        // sert plus qu'au `formMap` fusionné (`safeFormMap` ci-dessous).
+        espnFormMapByCode[c] = buildFormMap(espnMatches.filter(m => m.status === 'FINISHED'))
+        const safeFormMap = buildFormMap(resolved.filter(r => !r.bothUnresolved).map(r => r.match))
+        for (const [id, form] of Object.entries(safeFormMap)) {
+          if (!(id in formMap)) formMap[id] = form
+        }
       }
     }
-  }
 
-  // matchesByComp : nécessaire à calcPronoAdvanced (calcProno.js) pour le
-  // modèle buts marqués/encaissés — contrairement à formMap (fusionné, une
-  // seule table id équipe → forme), les matchs saison doivent rester séparés
-  // PAR compétition (la moyenne du championnat n'a de sens que dans une
-  // seule compétition à la fois).
-  const matchesByComp = {}
-  codes.forEach((code, i) => { matchesByComp[code] = results[i]?.data?.matches ?? EMPTY_MATCHES })
+    // matchesByComp : nécessaire à calcPronoAdvanced (calcProno.js) pour le
+    // modèle buts marqués/encaissés — contrairement à formMap (fusionné, une
+    // seule table id équipe → forme), les matchs saison doivent rester séparés
+    // PAR compétition (la moyenne du championnat n'a de sens que dans une
+    // seule compétition à la fois).
+    const matchesByComp = {}
+    codes.forEach((code, i) => {
+      matchesByComp[code] = results[i]?.data?.matches ?? EMPTY_MATCHES
+    })
 
-  // ⚠️ AJOUT `formMapByComp` (constat utilisateur, 12/09 : "real madrid a
-  // joué quatre match déjà et la sur la card dans accueil ya que un losange
-  // vert [...] alors que lorsque l'on va dans livematchpage [...] y'a bien
-  // quatre losange [...] ça le fait pas à toutes les équipes") : bug réel
-  // trouvé dans `formMap` (fusionné) ci-dessus — `Object.assign(formMap,
-  // resultByCode[c]?.data?.formMap ?? {})` ÉCRASE purement et simplement
-  // l'entrée d'une équipe déjà présente dès qu'un CODE SUIVANT dans `codes`
-  // contient aussi cette équipe. Réel Madrid joue à la fois en Liga (PD) et
-  // en Ligue des Champions (CL) : si l'Accueil affiche des matchs des deux
-  // compétitions le même jour, `codes` contient ['PD', ..., 'CL'] — le
-  // formMap de 'CL' (peu de matchs joués en tout début de phase de ligue)
-  // écrase alors intégralement celui de 'PD' (Liga + Copa del Rey fusionnées,
-  // voir fetchTeamForm plus haut) pour l'id partagé de Real Madrid, même si
-  // la card affichée est un match DE LIGA. Vérifié en direct sur la prod
-  // (navigateur intégré, lecture des props réelles via fiber React) :
-  // `accueilFormMapForHome` valait `['W']` (1 seul résultat, cohérent avec un
-  // tout début de campagne C1) alors que `matchesByComp.PD` contenait bien 45
-  // matchs — la carte Real Madrid-Rayo (Liga) affichait donc la forme
-  // Champions League de Real Madrid, pas sa forme Liga. N'affecte QUE les
-  // équipes jouant simultanément dans ≥2 compétitions affichées le même jour
-  // sur l'Accueil (explique "ça le fait pas à toutes les équipes") — une
-  // équipe dans une seule compétition n'a jamais de collision d'id à
-  // résoudre, `formMap` fusionné et `formMapByComp[soncode]` sont alors
-  // strictement identiques pour elle.
-  //
-  // Plutôt que de fusionner "intelligemment" les tableaux (mélanger la forme
-  // Liga et la forme C1 d'un même club n'aurait pas de sens sportif clair, et
-  // risquerait de réintroduire le bug Deportivo du 16/08 sur le repli saison
-  // précédente — voir le commentaire détaillé dans fetchTeamForm plus haut),
-  // ce nouveau champ expose le formMap DE CHAQUE compétition séparément,
-  // jamais fusionné entre elles — exactement ce que `useTeamForm(compCode)`
-  // (MatchPage.jsx/LiveMatchPage.jsx, appelé UNE compétition à la fois)
-  // retourne déjà pour cette compétition précise. Les appelants (Accueil.jsx/
-  // MatchCard.jsx/Pronos.jsx) piochent maintenant `formMapByComp[match.
-  // competition.code]` au lieu du `formMap` fusionné pour choisir/afficher la
-  // forme d'un match précis — la carte Accueil affiche alors EXACTEMENT la
-  // même donnée que MatchPage/LiveMatchPage pour ce même match, par
-  // construction (même fonction fetchTeamForm, même queryKey React Query).
-  // `formMap` (fusionné) est conservé tel quel ci-dessus pour compat/tests
-  // existants, mais n'est plus utilisé par aucun appelant depuis ce fix.
-  const formMapByComp = {}
-  for (const c of fdCodes) formMapByComp[c] = resultByCode[c]?.data?.formMap ?? EMPTY_FORM_MAP
-  for (const c of espnCodes) formMapByComp[c] = espnFormMapByCode[c] ?? EMPTY_FORM_MAP
+    // ⚠️ AJOUT `formMapByComp` (constat utilisateur, 12/09 : "real madrid a
+    // joué quatre match déjà et la sur la card dans accueil ya que un losange
+    // vert [...] alors que lorsque l'on va dans livematchpage [...] y'a bien
+    // quatre losange [...] ça le fait pas à toutes les équipes") : bug réel
+    // trouvé dans `formMap` (fusionné) ci-dessus — `Object.assign(formMap,
+    // resultByCode[c]?.data?.formMap ?? {})` ÉCRASE purement et simplement
+    // l'entrée d'une équipe déjà présente dès qu'un CODE SUIVANT dans `codes`
+    // contient aussi cette équipe. Réel Madrid joue à la fois en Liga (PD) et
+    // en Ligue des Champions (CL) : si l'Accueil affiche des matchs des deux
+    // compétitions le même jour, `codes` contient ['PD', ..., 'CL'] — le
+    // formMap de 'CL' (peu de matchs joués en tout début de phase de ligue)
+    // écrase alors intégralement celui de 'PD' (Liga + Copa del Rey fusionnées,
+    // voir fetchTeamForm plus haut) pour l'id partagé de Real Madrid, même si
+    // la card affichée est un match DE LIGA. Vérifié en direct sur la prod
+    // (navigateur intégré, lecture des props réelles via fiber React) :
+    // `accueilFormMapForHome` valait `['W']` (1 seul résultat, cohérent avec un
+    // tout début de campagne C1) alors que `matchesByComp.PD` contenait bien 45
+    // matchs — la carte Real Madrid-Rayo (Liga) affichait donc la forme
+    // Champions League de Real Madrid, pas sa forme Liga. N'affecte QUE les
+    // équipes jouant simultanément dans ≥2 compétitions affichées le même jour
+    // sur l'Accueil (explique "ça le fait pas à toutes les équipes") — une
+    // équipe dans une seule compétition n'a jamais de collision d'id à
+    // résoudre, `formMap` fusionné et `formMapByComp[soncode]` sont alors
+    // strictement identiques pour elle.
+    //
+    // Plutôt que de fusionner "intelligemment" les tableaux (mélanger la forme
+    // Liga et la forme C1 d'un même club n'aurait pas de sens sportif clair, et
+    // risquerait de réintroduire le bug Deportivo du 16/08 sur le repli saison
+    // précédente — voir le commentaire détaillé dans fetchTeamForm plus haut),
+    // ce nouveau champ expose le formMap DE CHAQUE compétition séparément,
+    // jamais fusionné entre elles — exactement ce que `useTeamForm(compCode)`
+    // (MatchPage.jsx/LiveMatchPage.jsx, appelé UNE compétition à la fois)
+    // retourne déjà pour cette compétition précise. Les appelants (Accueil.jsx/
+    // MatchCard.jsx/Pronos.jsx) piochent maintenant `formMapByComp[match.
+    // competition.code]` au lieu du `formMap` fusionné pour choisir/afficher la
+    // forme d'un match précis — la carte Accueil affiche alors EXACTEMENT la
+    // même donnée que MatchPage/LiveMatchPage pour ce même match, par
+    // construction (même fonction fetchTeamForm, même queryKey React Query).
+    // `formMap` (fusionné) est conservé tel quel ci-dessus pour compat/tests
+    // existants, mais n'est plus utilisé par aucun appelant depuis ce fix.
+    const formMapByComp = {}
+    for (const c of fdCodes) formMapByComp[c] = resultByCode[c]?.data?.formMap ?? EMPTY_FORM_MAP
+    for (const c of espnCodes) formMapByComp[c] = espnFormMapByCode[c] ?? EMPTY_FORM_MAP
 
-  return { formMap, formMapByComp, matchesByComp }
-  // eslint-disable-next-line react-hooks/exhaustive-deps
+    return { formMap, formMapByComp, matchesByComp }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [derivedKey])
 
   return { ...derived, isLoading: results.some(r => r.isLoading) }

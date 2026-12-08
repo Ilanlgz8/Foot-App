@@ -7,7 +7,7 @@ import { classifyFetchError } from '../utils/fetchErrors'
 import { shouldQueryWcEcWithMeta } from '../utils/wcEcGate'
 import { registerFdCallAttempt, waitForFdSpacing } from '../utils/fdSpacingTracker'
 
-const STALE_MS = 1000 * 60 * 10  // 10min
+const STALE_MS = 1000 * 60 * 10 // 10min
 
 // football-data.org v4 n'utilise PAS "ROUND_OF_32" (cette valeur n'existe pas
 // dans leur enum `stage`) : la bonne valeur est "LAST_32". Avec l'ancienne
@@ -56,21 +56,21 @@ export const KNOCKOUT_ORDER = [
 ]
 
 export const KNOCKOUT_LABELS = {
-  PRELIMINARY_ROUND:     'Tour préliminaire',
-  QUALIFICATION:         'Qualifications',
+  PRELIMINARY_ROUND: 'Tour préliminaire',
+  QUALIFICATION: 'Qualifications',
   QUALIFICATION_ROUND_1: '1er tour qualificatif',
   QUALIFICATION_ROUND_2: '2e tour qualificatif',
   QUALIFICATION_ROUND_3: '3e tour qualificatif',
-  PLAYOFF_ROUND_1:       'Barrages',
-  PLAYOFF_ROUND_2:       'Barrages',
-  PLAYOFFS:              'Barrages',
-  LAST_64:               'Trente-deuxièmes de finale',
-  LAST_32:               'Seizièmes de finale',
-  LAST_16:               'Huitièmes de finale',
-  QUARTER_FINALS:        'Quarts de finale',
-  SEMI_FINALS:           'Demi-finales',
-  THIRD_PLACE:            'Petite finale',
-  FINAL:                 'Finale',
+  PLAYOFF_ROUND_1: 'Barrages',
+  PLAYOFF_ROUND_2: 'Barrages',
+  PLAYOFFS: 'Barrages',
+  LAST_64: 'Trente-deuxièmes de finale',
+  LAST_32: 'Seizièmes de finale',
+  LAST_16: 'Huitièmes de finale',
+  QUARTER_FINALS: 'Quarts de finale',
+  SEMI_FINALS: 'Demi-finales',
+  THIRD_PLACE: 'Petite finale',
+  FINAL: 'Finale',
 }
 
 const EMPTY_ROUNDS = []
@@ -92,7 +92,7 @@ function getWinnerTeamId(m) {
   // besoin (et pas fiable) de comparer home/away dans ce cas.
   if (m.winnerTeamId) return m.winnerTeamId
 
-  const hs  = m.score?.fullTime?.home
+  const hs = m.score?.fullTime?.home
   const as_ = m.score?.fullTime?.away
   if (hs == null || as_ == null) return null
   if (m.score?.duration === 'PENALTY_SHOOTOUT') {
@@ -115,15 +115,16 @@ function reorderRoundsByTopology(rounds) {
   // On part de la fin vers le début : pour réordonner le tour N, il faut
   // déjà connaître l'ordre définitif (corrigé) du tour N+1.
   for (let ri = chain.length - 2; ri >= 0; ri--) {
-    const round     = chain[ri]
+    const round = chain[ri]
     const nextRound = chain[ri + 1]
-    const used       = new Set()
-    const reordered  = new Array(round.matches.length).fill(null)
+    const used = new Set()
+    const reordered = new Array(round.matches.length).fill(null)
 
     nextRound.matches.forEach((nm, ni) => {
       const needHome = nm.homeTeam?.id
       const needAway = nm.awayTeam?.id
-      let slotHome = null, slotAway = null
+      let slotHome = null,
+        slotAway = null
       round.matches.forEach((m, mi) => {
         if (used.has(mi)) return
         const w = getWinnerTeamId(m)
@@ -131,8 +132,14 @@ function reorderRoundsByTopology(rounds) {
         if (needHome != null && w === needHome) slotHome = mi
         else if (needAway != null && w === needAway) slotAway = mi
       })
-      if (slotHome != null) { reordered[ni * 2]     = round.matches[slotHome]; used.add(slotHome) }
-      if (slotAway != null) { reordered[ni * 2 + 1] = round.matches[slotAway]; used.add(slotAway) }
+      if (slotHome != null) {
+        reordered[ni * 2] = round.matches[slotHome]
+        used.add(slotHome)
+      }
+      if (slotAway != null) {
+        reordered[ni * 2 + 1] = round.matches[slotAway]
+        used.add(slotAway)
+      }
     })
 
     // Matchs pas encore joués/appariés (pas de vainqueur connu, ou pas encore
@@ -140,7 +147,9 @@ function reorderRoundsByTopology(rounds) {
     // leur ordre d'origine — on ne perd jamais un match, on améliore juste
     // l'ordre de ceux qu'on peut tracer.
     const leftovers = []
-    round.matches.forEach((m, mi) => { if (!used.has(mi)) leftovers.push(m) })
+    round.matches.forEach((m, mi) => {
+      if (!used.has(mi)) leftovers.push(m)
+    })
     for (let i = 0; i < reordered.length; i++) {
       if (reordered[i] == null) reordered[i] = leftovers.shift() ?? null
     }
@@ -256,17 +265,17 @@ export function useWcKnockout(compCode = 'WC') {
       writeCache(cacheKey, rounds, STALE_MS)
       return rounds
     },
-    initialData:          readCacheStale(cacheKey) ?? undefined,
+    initialData: readCacheStale(cacheKey) ?? undefined,
     initialDataUpdatedAt: getCacheSavedAt(cacheKey),
-    staleTime:            STALE_MS,
+    staleTime: STALE_MS,
     retry: false,
   })
 
   return {
-    rounds:  data ?? EMPTY_ROUNDS,
+    rounds: data ?? EMPTY_ROUNDS,
     loading: isLoading,
     // Voir classifyFetchError (utils/fetchErrors.js).
-    error:   classifyFetchError(error?.message),
+    error: classifyFetchError(error?.message),
   }
 }
 
@@ -335,16 +344,16 @@ export function useCupKnockout(parentCode) {
       writeCache(cacheKey, rounds, STALE_MS)
       return rounds
     },
-    initialData:          readCacheStale(cacheKey) ?? undefined,
+    initialData: readCacheStale(cacheKey) ?? undefined,
     initialDataUpdatedAt: getCacheSavedAt(cacheKey),
-    staleTime:            STALE_MS,
+    staleTime: STALE_MS,
     retry: false,
   })
 
   return {
-    rounds:  data ?? EMPTY_ROUNDS,
+    rounds: data ?? EMPTY_ROUNDS,
     loading: isLoading,
     // Voir classifyFetchError (utils/fetchErrors.js).
-    error:   classifyFetchError(error?.message),
+    error: classifyFetchError(error?.message),
   }
 }

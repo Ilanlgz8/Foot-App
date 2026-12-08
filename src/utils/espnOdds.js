@@ -3,7 +3,7 @@
 // d'avant-match de chaque match pour que toutes les apps repartent du même chiffre au coup d'envoi.
 // Code déplacé tel quel depuis useMatchDetail.js — aucune logique changée.
 export const ODDS_PROVIDER_PRIORITY = ['ESPN BET', 'DraftKings']
-export const ODDS_PROVIDER_SKIP     = p => /live/i.test(p ?? '')
+export const ODDS_PROVIDER_SKIP = p => /live/i.test(p ?? '')
 
 export function americanToDecimal(american) {
   const v = parseFloat(american)
@@ -25,10 +25,10 @@ export function americanToDecimal(american) {
 // fausse cote.
 function extractTotal(oddsEntry) {
   const line = oddsEntry?.overUnder
-  const overRaw  = oddsEntry?.total?.over?.close?.odds  ?? oddsEntry?.total?.over?.open?.odds
+  const overRaw = oddsEntry?.total?.over?.close?.odds ?? oddsEntry?.total?.over?.open?.odds
   const underRaw = oddsEntry?.total?.under?.close?.odds ?? oddsEntry?.total?.under?.open?.odds
   if (line == null || overRaw == null || underRaw == null) return null
-  const over  = americanToDecimal(overRaw)
+  const over = americanToDecimal(overRaw)
   const under = americanToDecimal(underRaw)
   if (!over || !under) return null
   return { line, over, under }
@@ -58,7 +58,6 @@ function extractMoneylines(oddsEntry) {
   return null
 }
 
-
 // Cote 1X2 d'avant-match d'UNE compétition d'événement ESPN (`event.competitions[0]`) :
 // { decimal: {home,draw,away}, pct: {home,draw,away}, total } ou null.
 export function extractPregameOddsFromComp(comp) {
@@ -83,8 +82,10 @@ export function extractPregameOddsFromComp(comp) {
     // vraie cote marché, contrairement à notre modèle) — sert à
     // déterminer le favori/l'intensité du liseré, pas la cote
     // AFFICHÉE (voir decimal).
-    const pHome = 1 / homeOdds, pDraw = 1 / drawOdds, pAway = 1 / awayOdds
-    const sum   = pHome + pDraw + pAway
+    const pHome = 1 / homeOdds,
+      pDraw = 1 / drawOdds,
+      pAway = 1 / awayOdds
+    const sum = pHome + pDraw + pAway
     // Garde-fou anti-mauvais-marché (voir commentaire plus haut) —
     // une vraie cote 1X2 a une marge raisonnable (95%-130%) ; en
     // dehors, on passe au provider suivant plutôt que d'afficher
@@ -93,8 +94,8 @@ export function extractPregameOddsFromComp(comp) {
 
     return {
       decimal: { home: homeOdds, draw: drawOdds, away: awayOdds },
-      pct:     { home: (pHome / sum) * 100, draw: (pDraw / sum) * 100, away: (pAway / sum) * 100 },
-      total:   extractTotal(entry),
+      pct: { home: (pHome / sum) * 100, draw: (pDraw / sum) * 100, away: (pAway / sum) * 100 },
+      total: extractTotal(entry),
     }
   }
   return null

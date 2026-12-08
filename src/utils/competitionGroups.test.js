@@ -2,7 +2,8 @@ import { describe, it, expect } from 'vitest'
 import { groupMatchesByCompetition, pickBestMatch, accentFor } from './competitionGroups'
 
 const mk = (id, code, home, away, utcDate, extra = {}) => ({
-  id, utcDate,
+  id,
+  utcDate,
   competition: { code, name: code },
   homeTeam: { name: home, shortName: home },
   awayTeam: { name: away, shortName: away },
@@ -10,7 +11,7 @@ const mk = (id, code, home, away, utcDate, extra = {}) => ({
 })
 
 describe('groupMatchesByCompetition', () => {
-  it('regroupe par compétition, trie les matchs par coup d\'envoi', () => {
+  it("regroupe par compétition, trie les matchs par coup d'envoi", () => {
     const g = groupMatchesByCompetition([
       mk(1, 'CL', 'A', 'B', '2026-11-04T21:00:00Z'),
       mk(2, 'CL', 'C', 'D', '2026-11-04T18:45:00Z'),
@@ -33,7 +34,10 @@ describe('groupMatchesByCompetition', () => {
   it('une coupe nationale a son propre cocon, juste après son championnat', () => {
     const g = groupMatchesByCompetition([
       mk(1, 'FL1', 'A', 'B', '2026-11-04T21:00:00Z'),
-      mk(2, 'FL1', 'C', 'D', '2026-11-04T18:00:00Z', { isCup: true, competition: { code: 'FL1', name: 'Coupe de France' } }),
+      mk(2, 'FL1', 'C', 'D', '2026-11-04T18:00:00Z', {
+        isCup: true,
+        competition: { code: 'FL1', name: 'Coupe de France' },
+      }),
     ])
     expect(g).toHaveLength(2)
     expect(g[0].isCup).toBe(false)
@@ -45,17 +49,17 @@ describe('groupMatchesByCompetition', () => {
 describe('pickBestMatch', () => {
   it('prend la plus grosse affiche', () => {
     const small = mk(1, 'CL', 'Lens', 'Côme', '2026-11-04T18:45:00Z')
-    const big   = mk(2, 'CL', 'Real Madrid', 'Liverpool', '2026-11-04T21:00:00Z')
+    const big = mk(2, 'CL', 'Real Madrid', 'Liverpool', '2026-11-04T21:00:00Z')
     expect(pickBestMatch([small, big]).id).toBe(2)
   })
-  it('à égalité, prend le premier coup d\'envoi', () => {
+  it("à égalité, prend le premier coup d'envoi", () => {
     const a = mk(1, 'CL', 'X', 'Y', '2026-11-04T21:00:00Z')
     const b = mk(2, 'CL', 'Z', 'W', '2026-11-04T18:45:00Z')
     expect(pickBestMatch([a, b]).id).toBe(2)
   })
   it('un match en direct passe devant', () => {
     const live = mk(1, 'CL', 'X', 'Y', '2026-11-04T21:00:00Z')
-    const big  = mk(2, 'CL', 'Real Madrid', 'Liverpool', '2026-11-04T18:45:00Z')
+    const big = mk(2, 'CL', 'Real Madrid', 'Liverpool', '2026-11-04T18:45:00Z')
     expect(pickBestMatch([big, live], m => m.id === 1).id).toBe(1)
   })
   it('liste vide → null', () => {

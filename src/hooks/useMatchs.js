@@ -21,7 +21,27 @@ import { registerFdCallAttempt, waitForFdSpacing } from '../utils/fdSpacingTrack
 // dont la vue "Par journée" a besoin du champ `matchday` — qu'ESPN ne fournit
 // jamais (toujours `null`). Voir plus bas (opts.preferEspnForMajors) pour le
 // SEUL appelant qui a besoin d'ESPN pour ces 6 comps sans toucher Programme.
-const ESPN_SOURCED_COMPS = new Set(['FL2', 'NL', 'CAN', 'CANQ', 'COPA', 'UEL', 'UECL', 'CLQ', 'UELQ', 'UECLQ', 'ECQ', 'BARL1', 'BARBL', 'SCE', 'SCI', 'DSC', 'USC', 'TDC', 'CS'])
+const ESPN_SOURCED_COMPS = new Set([
+  'FL2',
+  'NL',
+  'CAN',
+  'CANQ',
+  'COPA',
+  'UEL',
+  'UECL',
+  'CLQ',
+  'UELQ',
+  'UECLQ',
+  'ECQ',
+  'BARL1',
+  'BARBL',
+  'SCE',
+  'SCI',
+  'DSC',
+  'USC',
+  'TDC',
+  'CS',
+])
 
 // ⚠️ AJOUT (constat utilisateur, 24/07 : "j'ai des doublons + les matchs
 // avant le 21 août n'apparaissent pas, l'app saute direct au 21 au lieu du
@@ -49,7 +69,7 @@ const MAJOR_LEAGUE_COMPS = new Set(Object.keys(MAJOR_LEAGUE_FD_ID))
 // TTL selon le statut : les matchs à venir/terminés changent rarement → cache long
 // → évite les 429 (free tier football-data.org : 10 req/min)
 export const TTL = {
-  SCHEDULED: 60 * 60 * 1000,   // 1h — calendrier très stable
+  SCHEDULED: 60 * 60 * 1000, // 1h — calendrier très stable
   // ⚠️ ALIGNÉ sur SCHEDULED (1h), après un passage intermédiaire par 2min puis
   // 10min (demande utilisateur, réduire les commandes Redis consommées en
   // visitant les pages) : Resultat.jsx surchage DÉJÀ ce même staleTime à 1h
@@ -60,8 +80,8 @@ export const TTL = {
   // Pas de raison de garder une valeur différente/moins optimisée pour
   // Programme (Match.jsx) et les résolutions H2H (MatchDuJourCard/
   // MatchPoster), qui n'avaient pas cet override explicite jusqu'ici.
-  FINISHED:   60 * 60 * 1000,
-  IN_PLAY:    2 * 60 * 1000,   // 2min — géré ailleurs mais garde un fallback court
+  FINISHED: 60 * 60 * 1000,
+  IN_PLAY: 2 * 60 * 1000, // 2min — géré ailleurs mais garde un fallback court
 }
 
 function cacheKey(comp, status) {
@@ -80,25 +100,27 @@ function cacheKey(comp, status) {
 // inversé si order === 'desc' (utilisé par Résultats : le plus récent d'abord).
 export function groupRounds(matches, order = 'asc') {
   const groupStage = matches.filter(m => m.matchday != null)
-  const knockout    = matches.filter(m => m.matchday == null && m.stage)
+  const knockout = matches.filter(m => m.matchday == null && m.stage)
   // NL/CAN/COPA (source ESPN, voir espnAdapter.js) n'ont ni matchday ni stage
   // exploitable → sans ce 3e groupe, ces matchs ne rentraient dans AUCUNE des
   // 2 listes ci-dessus et disparaissaient silencieusement de Programme/
   // Résultats. On les regroupe par jour calendaire à la place.
-  const ungrouped   = matches.filter(m => m.matchday == null && !m.stage)
+  const ungrouped = matches.filter(m => m.matchday == null && !m.stage)
 
   const mdMap = {}
-  groupStage.forEach(m => { (mdMap[m.matchday] ??= []).push(m) })
+  groupStage.forEach(m => {
+    ;(mdMap[m.matchday] ??= []).push(m)
+  })
   const mdEntries = Object.keys(mdMap)
-    .map(Number).sort((a, b) => a - b)
+    .map(Number)
+    .sort((a, b) => a - b)
     .map(day => ({
       key: `md-${day}`,
       label: `Journée ${day}`,
       matches: [...mdMap[day]].sort((a, b) => new Date(a.utcDate) - new Date(b.utcDate)),
     }))
 
-  const koEntries = KNOCKOUT_ORDER
-    .map(stage => ({ stage, ms: knockout.filter(m => m.stage === stage) }))
+  const koEntries = KNOCKOUT_ORDER.map(stage => ({ stage, ms: knockout.filter(m => m.stage === stage) }))
     .filter(({ ms }) => ms.length > 0)
     .map(({ stage, ms }) => ({
       key: stage,
@@ -112,11 +134,13 @@ export function groupRounds(matches, order = 'asc') {
     const dayKey = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`
     ;(dayMap[dayKey] ??= []).push(m)
   })
-  const dayEntries = Object.keys(dayMap).sort().map(dayKey => ({
-    key: `day-${dayKey}`,
-    label: new Date(`${dayKey}T12:00:00`).toLocaleDateString('fr-FR', { day: 'numeric', month: 'long' }),
-    matches: [...dayMap[dayKey]].sort((a, b) => new Date(a.utcDate) - new Date(b.utcDate)),
-  }))
+  const dayEntries = Object.keys(dayMap)
+    .sort()
+    .map(dayKey => ({
+      key: `day-${dayKey}`,
+      label: new Date(`${dayKey}T12:00:00`).toLocaleDateString('fr-FR', { day: 'numeric', month: 'long' }),
+      matches: [...dayMap[dayKey]].sort((a, b) => new Date(a.utcDate) - new Date(b.utcDate)),
+    }))
 
   // ⚠️ CORRIGÉ (26/09, constat utilisateur : "dans programme on a pas le
   // programme des matchs" — les matchs de coupe domestique en tour
@@ -140,17 +164,20 @@ export function groupRounds(matches, order = 'asc') {
   // compétitions), la boucle ne s'exécute jamais et le résultat est
   // RIGOUREUSEMENT identique à avant — aucune régression possible sur
   // l'ordre déjà en place.
-  const groupDate = (g) => Math.min(...g.matches.map(m => new Date(m.utcDate).getTime()))
+  const groupDate = g => Math.min(...g.matches.map(m => new Date(m.utcDate).getTime()))
   let chrono = [...mdEntries, ...koEntries]
   for (const day of dayEntries) {
     const dayDate = groupDate(day)
     let insertAt = chrono.length
     for (let i = 0; i < chrono.length; i++) {
-      if (groupDate(chrono[i]) > dayDate) { insertAt = i; break }
+      if (groupDate(chrono[i]) > dayDate) {
+        insertAt = i
+        break
+      }
     }
     chrono = [...chrono.slice(0, insertAt), day, ...chrono.slice(insertAt)]
   }
-  const ordered  = order === 'desc' ? [...chrono].reverse() : chrono
+  const ordered = order === 'desc' ? [...chrono].reverse() : chrono
   return ordered.map(g => ({
     ...g,
     matches: order === 'desc' ? [...g.matches].reverse() : g.matches,
@@ -213,7 +240,7 @@ export function getClubSeason() {
 // principe que les autres caches "définitifs" du projet, ex. compos/stats
 // ESPN d'un match terminé).
 const EXTRA_H2H_SEASONS_BACK = 2
-const H2H_HISTORY_CACHE_TTL = 90 * 24 * 3600 * 1000  // 90j — saison figée, jamais besoin de revalider plus souvent
+const H2H_HISTORY_CACHE_TTL = 90 * 24 * 3600 * 1000 // 90j — saison figée, jamais besoin de revalider plus souvent
 
 // ⚠️ AJOUT `currentSeasonYear` (02/08, question utilisateur : "quand le match
 // est terminé faudra mettre à jour après dans le H2H" — en vérifiant la
@@ -272,11 +299,14 @@ async function fetchH2HHistoryInner(selectedComp, baseYear) {
     const year = baseYear - back
     const cacheKey = `h2hHistory_${selectedComp}_${year}`
     const cached = await readBigCache(cacheKey) // IndexedDB (06/11, voir idbCache.js)
-    if (cached != null) { results.push(...cached); continue }
+    if (cached != null) {
+      results.push(...cached)
+      continue
+    }
     await waitForFdSpacing()
     try {
       const matches = await tryFetch(
-        `/api/v4/competitions/${selectedComp}/matches?dateFrom=${year}-07-01&dateTo=${year + 1}-06-30`
+        `/api/v4/competitions/${selectedComp}/matches?dateFrom=${year}-07-01&dateTo=${year + 1}-06-30`,
       )
       if (matches != null && matches.length > 0) {
         // Allégé (06/11, voir compactH2HMatch) — en mémoire comme sur le disque, pour que le 1er
@@ -330,7 +360,7 @@ export function useH2HHistory(selectedComp, compMatches) {
 // figée), best-effort silencieux (LOWER_DIVISION_FD_CODE peut être un code
 // non vérifié, voir son commentaire dans competitions.js — un échec ici ne
 // doit jamais remonter, juste priver ce repli de données).
-const LOWER_DIV_CACHE_TTL = 90 * 24 * 3600 * 1000  // 90j — même raisonnement que H2H_HISTORY_CACHE_TTL
+const LOWER_DIV_CACHE_TTL = 90 * 24 * 3600 * 1000 // 90j — même raisonnement que H2H_HISTORY_CACHE_TTL
 
 // ⚠️ AJOUT (04/11, constat utilisateur : "page prono ça lag/bug énormément à
 // chaque bouton, obligé de quitter l'appli" — persistant MALGRÉ le fix
@@ -379,13 +409,13 @@ async function fetchLowerDivisionStatsInner(lowerCode, baseYear) {
   await waitForFdSpacing()
   try {
     const matches = await tryFetch(
-      `/api/v4/competitions/${lowerCode}/matches?dateFrom=${year}-07-01&dateTo=${year + 1}-06-30`
+      `/api/v4/competitions/${lowerCode}/matches?dateFrom=${year}-07-01&dateTo=${year + 1}-06-30`,
     )
     const finished = (matches ?? []).filter(m => m.status === 'FINISHED')
     if (finished.length > 0) await writeBigCache(cacheKey, finished, LOWER_DIV_CACHE_TTL)
     return finished
   } catch (e) {
-    void e   // code non vérifié ou 429/403 transitoire : best-effort, jamais bloquant
+    void e // code non vérifié ou 429/403 transitoire : best-effort, jamais bloquant
     return []
   }
 }
@@ -436,7 +466,9 @@ export function useLowerDivisionStatsMulti(compCodes, matchesByComp) {
   })
 
   const byComp = {}
-  codes.forEach((code, i) => { byComp[code] = results[i]?.data ?? EMPTY_LOWER_DIV_STATS })
+  codes.forEach((code, i) => {
+    byComp[code] = results[i]?.data ?? EMPTY_LOWER_DIV_STATS
+  })
   return byComp
 }
 
@@ -542,7 +574,9 @@ const inFlightRawFetches = new Map()
 // par une copie de secours est notée ici : pas de réécriture disque, nouvel essai au bout de 90 s.
 const notUpToDate = new Set()
 const NOT_UP_TO_DATE_RETRY_MS = 90 * 1000
-export function isClubDataUpToDate(comp) { return !notUpToDate.has(comp) }
+export function isClubDataUpToDate(comp) {
+  return !notUpToDate.has(comp)
+}
 
 export function fetchClubMatchesRaw(selectedComp) {
   if (inFlightRawFetches.has(selectedComp)) {
@@ -622,7 +656,9 @@ async function fetchClubMatchesRawInner(selectedComp) {
     current = r.matches
     primaryFresh = r.fresh
     upToDate = r.matches != null && !r.stale
-  } catch (e) { lastErr = e /* → repli ci-dessous, ne pas abandonner tout de suite */ }
+  } catch (e) {
+    lastErr = e /* → repli ci-dessous, ne pas abandonner tout de suite */
+  }
 
   // `current` peut légitimement être un tableau vide (vraie info : aucun
   // match programmé actuellement) — seule l'absence de réponse exploitable
@@ -702,10 +738,10 @@ async function fetchClubMatchesRawInner(selectedComp) {
       // perdue). 1er juillet → 30 juin de l'année suivante : large marge avant/
       // après la vraie saison (mi-août → fin mai) pour ne rien couper.
       const seasonDateFrom = `${primarySeasonYear}-07-01`
-      const seasonDateTo   = `${primarySeasonYear + 1}-06-30`
+      const seasonDateTo = `${primarySeasonYear + 1}-06-30`
       try {
         lastSeason = await tryFetch(
-          `/api/v4/competitions/${selectedComp}/matches?dateFrom=${seasonDateFrom}&dateTo=${seasonDateTo}`
+          `/api/v4/competitions/${selectedComp}/matches?dateFrom=${seasonDateFrom}&dateTo=${seasonDateTo}`,
         )
       } catch (e) {
         // ⚠️ NE PLUS PROPAGER via `lastErr` ici (25/07, voir bug détaillé plus
@@ -749,7 +785,7 @@ async function fetchClubMatchesRawInner(selectedComp) {
         await waitForFdSpacing()
         try {
           const olderSeason = await tryFetch(
-            `/api/v4/competitions/${selectedComp}/matches?season=${primarySeasonYear - 1}`
+            `/api/v4/competitions/${selectedComp}/matches?season=${primarySeasonYear - 1}`,
           )
           if (olderSeason != null && olderSeason.length > 0) lastSeason = olderSeason
         } catch (e) {
@@ -865,11 +901,11 @@ async function fetchMatchesForComp(selectedComp, status, opts = {}) {
     if (status === 'FINISHED') return all.filter(m => m.status === 'FINISHED')
     return all.filter(m => m.status === 'TIMED' || m.status === 'POSTPONED')
   }
-  const useEspn = ESPN_SOURCED_COMPS.has(selectedComp) ||
-    (opts.preferEspnForMajors && MAJOR_LEAGUE_COMPS.has(selectedComp))
+  const useEspn =
+    ESPN_SOURCED_COMPS.has(selectedComp) || (opts.preferEspnForMajors && MAJOR_LEAGUE_COMPS.has(selectedComp))
   if (useEspn) {
     const slug = COMPETITION_ESPN_SLUG[selectedComp]
-    let all  = await fetchEspnCompMatches(selectedComp, slug, { compId: MAJOR_LEAGUE_FD_ID[selectedComp] })
+    let all = await fetchEspnCompMatches(selectedComp, slug, { compId: MAJOR_LEAGUE_FD_ID[selectedComp] })
     // Ligue 2 : numéros de journée + reste de la saison repris de la FFF (ligue2Rounds.js) —
     // seulement pour Programme/Résultats/Classement (useMatches). L'Accueil (preferEspnForMajors)
     // n'en a pas besoin : évite ~12 requêtes FFF à chaque ouverture de l'app (12/11).
@@ -963,9 +999,10 @@ async function fetchMatchesForComp(selectedComp, status, opts = {}) {
 
   if (DOMESTIC_CUPS[selectedComp]) {
     const cupMatches = await fetchEspnCupMatches(selectedComp)
-    const cupFiltered = status === 'FINISHED'
-      ? cupMatches.filter(m => m.status === 'FINISHED')
-      : cupMatches.filter(m => m.status !== 'FINISHED')
+    const cupFiltered =
+      status === 'FINISHED'
+        ? cupMatches.filter(m => m.status === 'FINISHED')
+        : cupMatches.filter(m => m.status !== 'FINISHED')
     if (cupFiltered.length > 0) matches = [...(matches ?? []), ...cupFiltered]
   }
 
@@ -994,7 +1031,7 @@ async function fetchMatchesForComp(selectedComp, status, opts = {}) {
 // ajouté en dehors des jours où ça compte vraiment.
 const CLUB_SHARED_HOT_STALE_MS = 2 * 60 * 1000
 function clubSharedStaleTime(fallbackTtl) {
-  return (query) => {
+  return query => {
     if (notUpToDate.has(query.queryKey?.[1])) return NOT_UP_TO_DATE_RETRY_MS
     const data = query.state.data
     if (!Array.isArray(data) || data.length === 0) return fallbackTtl
@@ -1033,14 +1070,15 @@ export function useMatches(selectedComp, status = 'SCHEDULED', order = 'asc', op
   // WC/EC et ESPN_SOURCED_COMPS gardent le comportement historique (clés
   // séparées) : ces branches de fetchMatchesForComp fonctionnent différemment
   // et n'ont pas le même besoin (voir fetchClubMatchesRaw, dédié aux clubs).
-  const isClubShared = selectedComp !== 'WC' && selectedComp !== 'EC' && selectedComp !== L3_ID && !ESPN_SOURCED_COMPS.has(selectedComp)
+  const isClubShared =
+    selectedComp !== 'WC' && selectedComp !== 'EC' && selectedComp !== L3_ID && !ESPN_SOURCED_COMPS.has(selectedComp)
 
-  const key         = cacheKey(selectedComp, isClubShared ? 'RAW' : status)
+  const key = cacheKey(selectedComp, isClubShared ? 'RAW' : status)
   // RAW contient à la fois les matchs à venir et terminés — on aligne le TTL
   // disque sur la catégorie la plus volatile (FINISHED, scores/classement
   // changeants) plutôt que sur SCHEDULED (1h), pour ne pas garder une donnée
   // "à jour" trop longtemps du point de vue de Résultats.
-  const ttl         = options.staleTime ?? (isClubShared ? TTL.FINISHED : (TTL[status] ?? 30 * 60 * 1000))
+  const ttl = options.staleTime ?? (isClubShared ? TTL.FINISHED : (TTL[status] ?? 30 * 60 * 1000))
   // ⚠️ AJOUT (25/07, constat utilisateur : LaLiga "Aucun match à venir" ~2min
   // après un retour sur l'app, seule cette compét, disparu tout seul après).
   // Bug trouvé : `ttl` ci-dessus sert à DEUX choses différentes qui n'ont
@@ -1061,7 +1099,7 @@ export function useMatches(selectedComp, status = 'SCHEDULED', order = 'asc', op
   // n'ai pas pu reproduire ce cas précis en direct pour le confirmer à 100%,
   // mais c'est un vrai bug indépendant de la cause exacte de ce signalement —
   // le TTL disque DOIT être long comme partout ailleurs dans ce fichier.
-  const diskTtl     = isClubShared ? 24 * 3600 * 1000 : ttl
+  const diskTtl = isClubShared ? 24 * 3600 * 1000 : ttl
 
   // ⚠️ BUG CORRIGÉ (constat utilisateur, même jour que le partage de cache :
   // "je relance l'app complètement, je vais dans Programme, ça me met
@@ -1099,7 +1137,7 @@ export function useMatches(selectedComp, status = 'SCHEDULED', order = 'asc', op
   }
 
   const cachedData = readStaleWithMigration()
-  const cachedAt   = getCacheSavedAt(key)
+  const cachedAt = getCacheSavedAt(key)
 
   // _fromLastSeason : voir fetchClubMatchesRawInner plus haut — matchs de la
   // saison précédente injectés dans le RAW partagé UNIQUEMENT pour H2H/prono
@@ -1107,9 +1145,10 @@ export function useMatches(selectedComp, status = 'SCHEDULED', order = 'asc', op
   // pour l'affichage Programme/Résultats (demande explicite utilisateur,
   // 12/08). Chemin isClubShared = les 6 grands championnats (PL/FL1/PD/BL1/
   // SA/CL), voir plus bas.
-  const filterByStatus = list => (list ?? []).filter(m =>
-    !m._fromLastSeason && (status === 'FINISHED' ? m.status === 'FINISHED' : m.status !== 'FINISHED')
-  )
+  const filterByStatus = list =>
+    (list ?? []).filter(
+      m => !m._fromLastSeason && (status === 'FINISHED' ? m.status === 'FINISHED' : m.status !== 'FINISHED'),
+    )
 
   const { data, isLoading, error } = useQuery({
     queryKey: ['matches', selectedComp, isClubShared ? 'RAW' : status],
@@ -1159,7 +1198,7 @@ export function useMatches(selectedComp, status = 'SCHEDULED', order = 'asc', op
     // branches renvoient déjà des données pré-filtrées par status depuis
     // fetchMatchesForComp, comme avant.
     select: isClubShared ? filterByStatus : undefined,
-    initialData:          cachedData ?? undefined,
+    initialData: cachedData ?? undefined,
     initialDataUpdatedAt: cachedAt,
     // ⚠️ `clubSharedStaleTime` (voir son commentaire plus haut) enveloppe `ttl`
     // (déjà résolu avec un éventuel options.staleTime explicite, ex. Resultat.
@@ -1313,7 +1352,7 @@ const ALL_COMPS_TTL = TTL.SCHEDULED
 // useTodayMatches.js, né d'un incident réel de 429 en rafale) — même
 // protection utile, sans le délai artificiel de 800ms qui n'apportait rien
 // de plus qu'un Network tab plus lisible.
-const ALL_COMPS_STAGGER_MS = 150  // 150ms x jusqu'à 13 ≈ 2s pour la dernière compétition
+const ALL_COMPS_STAGGER_MS = 150 // 150ms x jusqu'à 13 ≈ 2s pour la dernière compétition
 
 // ⚠️ AJOUT (04/11, constat utilisateur : "au lancement, j'avais les matchs
 // d'hier au lieu d'aujourd'hui, puis ça sautait direct à vendredi" — mercredi
@@ -1341,8 +1380,8 @@ const ALL_COMPS_STAGGER_MS = 150  // 150ms x jusqu'à 13 ≈ 2s pour la dernièr
 // le prochain montage/retour au premier plan retente sous 3min au lieu
 // d'attendre jusqu'à 1h, sans rien changer au cas normal (aucun échec →
 // staleTime 1h inchangé, zéro requête FD.org/ESPN supplémentaire).
-const PARTIAL_FAILURE_RETRY_MS = 3 * 60 * 1000  // 3min — assez court pour corriger vite, assez long pour ne pas re-rafaler ESPN/FD.org
-const allCompsPartialFailureUntil = new Map()  // queryKey (string) → timestamp jusqu'auquel rester "stale" volontairement
+const PARTIAL_FAILURE_RETRY_MS = 3 * 60 * 1000 // 3min — assez court pour corriger vite, assez long pour ne pas re-rafaler ESPN/FD.org
+const allCompsPartialFailureUntil = new Map() // queryKey (string) → timestamp jusqu'auquel rester "stale" volontairement
 
 // ⚠️ (09/11, suite) Une compétition absente de la liste fusionnée alors que SA PROPRE copie
 // locale (`matches_espn_<code>`, remplie par Programme → la page de la compétition) contient
@@ -1362,16 +1401,16 @@ function fillFromCompCaches(list, compIds, now, windowMs) {
 }
 
 export function useUpcomingMatchesAllComps(compIds, windowDays = 7) {
-  const windowMs   = windowDays * 24 * 60 * 60 * 1000
+  const windowMs = windowDays * 24 * 60 * 60 * 1000
   // ⚠️ V3 (24/07) : bascule des 6 grands championnats FD.org→ESPN pour ce
   // hook (voir preferEspnForMajors, fetchMatchesForComp) — clé de cache
   // bumpée pour que le fix s'applique immédiatement (même raisonnement que
   // le passage V1→V2 documenté juste au-dessus) plutôt que d'attendre
   // jusqu'à 1h (ALL_COMPS_TTL) que l'ancien cache FD.org expire tout seul.
-  const key        = cacheKey(`ALL_V3_${windowDays}`, 'SCHEDULED')
+  const key = cacheKey(`ALL_V3_${windowDays}`, 'SCHEDULED')
   const cachedData = readCacheStale(key)
-  const cachedAt   = getCacheSavedAt(key)
-  const ttl        = ALL_COMPS_TTL
+  const cachedAt = getCacheSavedAt(key)
+  const ttl = ALL_COMPS_TTL
   const queryKeyStr = `ALL_V3|${compIds.join(',')}|${windowDays}`
 
   const { data, isLoading, error } = useQuery({
@@ -1381,7 +1420,7 @@ export function useUpcomingMatchesAllComps(compIds, windowDays = 7) {
         compIds.map(async (id, i) => {
           if (i > 0) await new Promise(r => setTimeout(r, i * ALL_COMPS_STAGGER_MS))
           return fetchMatchesForComp(id, 'SCHEDULED', { preferEspnForMajors: true })
-        })
+        }),
       )
       // Voir le commentaire détaillé au-dessus de PARTIAL_FAILURE_RETRY_MS :
       // un résultat partiel (≥1 compétition en échec transitoire) garde un
@@ -1402,7 +1441,10 @@ export function useUpcomingMatchesAllComps(compIds, windowDays = 7) {
         const got = r?.status === 'fulfilled' && Array.isArray(r.value) && r.value.length > 0
         if (got) return
         const keep = prevList.filter(m => m.competition?.code === id)
-        if (keep.length > 0) { carried.push(...keep); partial = true }
+        if (keep.length > 0) {
+          carried.push(...keep)
+          partial = true
+        }
       })
       if (partial) {
         allCompsPartialFailureUntil.set(queryKeyStr, Date.now() + PARTIAL_FAILURE_RETRY_MS)
@@ -1411,14 +1453,16 @@ export function useUpcomingMatchesAllComps(compIds, windowDays = 7) {
       }
       const merged = filterUpcomingWindow(
         [...results.filter(r => r.status === 'fulfilled' && Array.isArray(r.value)).flatMap(r => r.value), ...carried],
-        now, windowMs
+        now,
+        windowMs,
       )
 
       // Rien à écrire en cache si la fenêtre est vide (ex: creux entre 2
       // journées) — évite d'effacer un cache valide avec un résultat vide.
       // Le fallback est lui aussi re-filtré (même fenêtre) : jamais de vieux
       // match déjà joué réintroduit via le cache stale.
-      if (merged.length === 0) return fillFromCompCaches(filterUpcomingWindow(readCacheStale(key), now, windowMs), compIds, now, windowMs)
+      if (merged.length === 0)
+        return fillFromCompCaches(filterUpcomingWindow(readCacheStale(key), now, windowMs), compIds, now, windowMs)
       const filled = fillFromCompCaches(merged, compIds, now, windowMs)
       if (filled.length > merged.length) {
         // une compétition est revenue vide mais sa propre copie a des matchs → on retente vite
@@ -1427,11 +1471,22 @@ export function useUpcomingMatchesAllComps(compIds, windowDays = 7) {
       try {
         window.__sfAllComps = {
           at: now,
-          byComp: Object.fromEntries(compIds.map((id, i) => [id, results[i]?.status === 'rejected' ? 'échec' : (Array.isArray(results[i]?.value) ? results[i].value.length : 'vide')])),
+          byComp: Object.fromEntries(
+            compIds.map((id, i) => [
+              id,
+              results[i]?.status === 'rejected'
+                ? 'échec'
+                : Array.isArray(results[i]?.value)
+                  ? results[i].value.length
+                  : 'vide',
+            ]),
+          ),
           total: filled.length,
           nl: filled.filter(m => m.competition?.code === 'NL').length,
         }
-      } catch { /* hors navigateur */ }
+      } catch {
+        /* hors navigateur */
+      }
       writeCache(key, filled, ttl)
       return filled
     },
@@ -1440,7 +1495,8 @@ export function useUpcomingMatchesAllComps(compIds, windowDays = 7) {
     // que quand React Query en a réellement besoin (1ère fois pour cette
     // queryKey), pas à chaque render — résout l'appel impur pendant le render
     // sans changer le résultat.
-    initialData:          () => fillFromCompCaches(filterUpcomingWindow(cachedData, Date.now(), windowMs), compIds, Date.now(), windowMs),
+    initialData: () =>
+      fillFromCompCaches(filterUpcomingWindow(cachedData, Date.now(), windowMs), compIds, Date.now(), windowMs),
     initialDataUpdatedAt: cachedAt,
     staleTime: () => {
       const until = allCompsPartialFailureUntil.get(queryKeyStr)
@@ -1448,7 +1504,7 @@ export function useUpcomingMatchesAllComps(compIds, windowDays = 7) {
       // la même query coup sur coup (pas une vraie rafale réseau en plus,
       // React Query déduplique déjà les requêtes concurrentes sur CETTE
       // queryKey — juste évite de retenter à la milliseconde près).
-      return (until && Date.now() < until) ? 15_000 : ttl
+      return until && Date.now() < until ? 15_000 : ttl
     },
     retry: false,
     // ⚠️ AJOUT (04/11, même constat/mécanisme qu'useTodayMatches.js —
@@ -1514,26 +1570,24 @@ export function useUpcomingMatchesAllComps(compIds, windowDays = 7) {
 // grands championnats) valide jusqu'à 10min (staleTime) après le déploiement
 // — donc 0 point compté pendant tout ce temps malgré le fix déjà en place.
 export function useFinishedMatchesAllComps(compIds, enabled = true) {
-  const key        = 'matches_ALL_FINISHED_PRONOS_V2'
+  const key = 'matches_ALL_FINISHED_PRONOS_V2'
   const cachedData = readCacheStale(key)
-  const cachedAt   = getCacheSavedAt(key)
-  const ttl        = 10 * 60 * 1000
+  const cachedAt = getCacheSavedAt(key)
+  const ttl = 10 * 60 * 1000
 
   const { data, isLoading, error } = useQuery({
     queryKey: ['matches', 'ALL', 'FINISHED_PRONOS_V2', compIds.join(',')],
     queryFn: async () => {
       const results = await Promise.allSettled(
-        compIds.map(id => fetchMatchesForComp(id, 'FINISHED', { preferEspnForMajors: true }))
+        compIds.map(id => fetchMatchesForComp(id, 'FINISHED', { preferEspnForMajors: true })),
       )
-      const merged = results
-        .filter(r => r.status === 'fulfilled' && Array.isArray(r.value))
-        .flatMap(r => r.value)
+      const merged = results.filter(r => r.status === 'fulfilled' && Array.isArray(r.value)).flatMap(r => r.value)
 
       if (merged.length === 0) return readCacheStale(key) ?? []
       writeCache(key, merged, ttl)
       return merged
     },
-    initialData:          cachedData ?? undefined,
+    initialData: cachedData ?? undefined,
     initialDataUpdatedAt: cachedAt,
     staleTime: ttl,
     retry: false,

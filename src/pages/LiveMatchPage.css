@@ -53,8 +53,13 @@
   animation: sfLivePulse 1.6s ease-in-out infinite;
 }
 @keyframes sfLivePulse {
-  0%, 100% { opacity: 1; }
-  50%      { opacity: 0.35; }
+  0%,
+  100% {
+    opacity: 1;
+  }
+  50% {
+    opacity: 0.35;
+  }
 }
 .lmpSide__headerTitle {
   font-family: var(--sf-font-display);
@@ -89,7 +94,9 @@
   background: var(--bg-panel);
   cursor: pointer;
   text-align: left;
-  transition: border-color 0.15s, background 0.15s;
+  transition:
+    border-color 0.15s,
+    background 0.15s;
 }
 .lmpSide__row:hover {
   border-color: rgba(var(--red-rgb), 0.35);
@@ -201,8 +208,8 @@
   font-size: 0.58rem;
   font-weight: 700;
   letter-spacing: 0.04em;
-  color: rgba(var(--white-rgb),0.5);
-  text-shadow: 0 1px 4px rgba(var(--black-rgb),0.9);
+  color: rgba(var(--white-rgb), 0.5);
+  text-shadow: 0 1px 4px rgba(var(--black-rgb), 0.9);
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
@@ -211,15 +218,17 @@
      ni un "v" minuscule en début de ligne. */
   text-transform: none;
 }
-.lmp__heroCompSub::first-letter { text-transform: uppercase; }
+.lmp__heroCompSub::first-letter {
+  text-transform: uppercase;
+}
 
 .lmp__heroWhenLabel {
   font-size: 0.6rem;
   font-weight: 800;
   letter-spacing: 0.16em;
   text-transform: uppercase;
-  color: rgba(var(--white-rgb),0.55);
-  text-shadow: 0 1px 5px rgba(var(--black-rgb),0.9);
+  color: rgba(var(--white-rgb), 0.55);
+  text-shadow: 0 1px 5px rgba(var(--black-rgb), 0.9);
   margin-bottom: 6px;
   white-space: nowrap;
 }
@@ -236,7 +245,9 @@
    cartes de l'Accueil (était rouge hors championnats `tintLight`). */
 .lmp__heroWhenLabel--ft {
   color: #fff;
-  text-shadow: 0 1px 6px rgba(var(--black-rgb),0.6), 0 0 10px rgba(var(--black-rgb),0.35);
+  text-shadow:
+    0 1px 6px rgba(var(--black-rgb), 0.6),
+    0 0 10px rgba(var(--black-rgb), 0.35);
 }
 
 .lmp__heroStatus {
@@ -324,7 +335,9 @@
      Une seule ombre noire, discrète, suffit à garder le chiffre lisible sur le
      dégradé ; le halo rouge est conservé, c'est lui qui donne l'effet direct
      et il ne noircit rien. */
-  text-shadow: 0 1px 6px rgba(var(--black-rgb),0.55), 0 0 10px rgba(var(--black-rgb),0.35);
+  text-shadow:
+    0 1px 6px rgba(var(--black-rgb), 0.55),
+    0 0 10px rgba(var(--black-rgb), 0.35);
 }
 /* ⚠️ AJOUT (05/09, demande utilisateur : "fond bleu clair comme Serie A ou
    Ligue 1, la minute doit être en blanc pas en rouge"). Le rouge se noie sur
@@ -334,7 +347,9 @@
    du texte à lire, il ne pose pas le même problème de contraste. */
 .lmp__hero--lightTint .lmp__heroMinute {
   color: #fff;
-  text-shadow: 0 1px 6px rgba(var(--black-rgb),0.55), 0 0 10px rgba(var(--black-rgb),0.35);
+  text-shadow:
+    0 1px 6px rgba(var(--black-rgb), 0.55),
+    0 0 10px rgba(var(--black-rgb), 0.35);
 }
 /* ⚠️ "Terminé" EN BLANC AUSSI (06/09, demande : "pour la Ligue 1 dans
    Résultat/MatchPage mets Terminé en blanc, pareil pour Premier League et
@@ -345,13 +360,15 @@
    leur propre traitement en blanc argenté (`tintSilverText`, plus bas). */
 .lmp__hero--lightTint .lmp__heroWhenLabel--ft {
   color: #fff;
-  text-shadow: 0 1px 6px rgba(var(--black-rgb),0.6), 0 0 10px rgba(var(--black-rgb),0.35);
+  text-shadow:
+    0 1px 6px rgba(var(--black-rgb), 0.6),
+    0 0 10px rgba(var(--black-rgb), 0.35);
 }
 .lmp__heroMinute--ft {
   font-size: 1rem;
   font-weight: 700;
-  color: rgba(var(--white-rgb),0.55);
-  text-shadow: 0 2px 8px rgba(var(--black-rgb),0.5);
+  color: rgba(var(--white-rgb), 0.55);
+  text-shadow: 0 2px 8px rgba(var(--black-rgb), 0.5);
 }
 /* ⚠️ BLANC ARGENTÉ POUR LALIGA ET BUNDESLIGA (06/09, demande explicite : "pour
    la liga et bundesliga uniquement, dans MatchPage/LiveMatchPage/Résultat, le
@@ -372,7 +389,9 @@
 .lmp__hero--silverText .lmp__heroMinute--ft,
 .lmp__hero--silverText .lmp__heroWhenLabel--ft {
   color: #dfe3e8;
-  text-shadow: 0 1px 6px rgba(var(--black-rgb),0.6), 0 0 10px rgba(var(--black-rgb),0.35);
+  text-shadow:
+    0 1px 6px rgba(var(--black-rgb), 0.6),
+    0 0 10px rgba(var(--black-rgb), 0.35);
 }
 
 /* Point live pulsant devant la minute (remplace le fond/bordure rouge) */
@@ -381,7 +400,7 @@
   height: 8px;
   border-radius: 50%;
   background: var(--red);
-  box-shadow: 0 0 8px rgba(var(--red-rgb),0.9);
+  box-shadow: 0 0 8px rgba(var(--red-rgb), 0.9);
   animation: lmpDotPulse 1.6s ease-in-out infinite;
   flex-shrink: 0;
 }
@@ -394,8 +413,15 @@
   box-shadow: none;
 }
 @keyframes lmpDotPulse {
-  0%, 100% { opacity: 1;    transform: scale(1); }
-  50%      { opacity: 0.4;  transform: scale(0.75); }
+  0%,
+  100% {
+    opacity: 1;
+    transform: scale(1);
+  }
+  50% {
+    opacity: 0.4;
+    transform: scale(0.75);
+  }
 }
 
 /* Reprise label */
@@ -406,7 +432,6 @@
    toujours sur les cards de l'Accueil, avec ses propres classes
    (.poster__reprise-label). */
 
-
 /* Period badge (MI-TEMPS, TERMINÉ, etc.) */
 /* ⚠️ Encadré translucide RETIRÉ (04/09, demande utilisateur) — voir le même
    commentaire sur .poster__topbarPeriod (accueil.css). */
@@ -414,7 +439,7 @@
   display: inline-block;
   font-size: 0.62rem;
   font-weight: 800;
-  color: rgba(var(--white-rgb),0.75);
+  color: rgba(var(--white-rgb), 0.75);
   letter-spacing: 0.1em;
   text-transform: uppercase;
 }
@@ -430,7 +455,7 @@
   color: #c8ccd4;
   /* Même allègement que la minute : deux ombres noires quasi opaques
      assombrissaient le fond autour du texte. */
-  text-shadow: 0 1px 5px rgba(var(--black-rgb),0.55);
+  text-shadow: 0 1px 5px rgba(var(--black-rgb), 0.55);
 }
 /* ⚠️ AJOUT (16/09, demande explicite : "pour europa league [...] le statut
    du match en haut a droite la met le en blanc aussi") — le badge de
@@ -440,7 +465,7 @@
    qui toucherait aussi PL/SA/BL1 sans que ça ait été demandé pour eux) :
    2 classes, plus spécifique que la règle grise ci-dessus, l'emporte. */
 .lmp__hero--theme-uel .lmp__heroPeriodBadge--live {
-  color: rgba(var(--white-rgb),0.75);
+  color: rgba(var(--white-rgb), 0.75);
 }
 
 /* 5 pastilles tab par équipe : gris = pas encore tiré, vert = marqué */
@@ -453,8 +478,8 @@
   width: 8px;
   height: 8px;
   border-radius: 50%;
-  background: rgba(var(--white-rgb),0.18);
-  border: 1px solid rgba(var(--white-rgb),0.25);
+  background: rgba(var(--white-rgb), 0.18);
+  border: 1px solid rgba(var(--white-rgb), 0.25);
 }
 .lmp__soDot--scored {
   background: var(--green);
@@ -464,8 +489,12 @@
 /* Score des tab en direct, sous le badge de période */
 /* Tirs au but EN DIRECT, entre « TAB » et le score (18/11) : hors du flux (absolu) → le score ne
    bouge pas ; la minute remonte de 10 px pour lui laisser la place. */
-.lmp__heroStatus--pens { position: relative; }
-#root .lmp__heroStatus--pens .lmp__heroMinute { transform: translate(0.1em, -10px); } /* garde le décalage horizontal d index.css */
+.lmp__heroStatus--pens {
+  position: relative;
+}
+#root .lmp__heroStatus--pens .lmp__heroMinute {
+  transform: translate(0.1em, -10px);
+} /* garde le décalage horizontal d index.css */
 .lmp__heroPensTop {
   position: absolute;
   left: 50%;
@@ -483,7 +512,7 @@
   margin-top: 0.25rem;
   font-size: 0.72rem;
   font-weight: 700;
-  color: rgba(var(--white-rgb),0.85);
+  color: rgba(var(--white-rgb), 0.85);
   letter-spacing: 0.03em;
 }
 
@@ -498,7 +527,7 @@
      les buts multiples (« P. Esposito 26', 75' (pen) ») avant de passer à la ligne. */
   margin: 0.8rem -0.6rem 0; /* déborde un peu dans la marge intérieure de la carte (2e essai) */
   padding-top: 0.65rem;
-  border-top: 1px solid rgba(var(--white-rgb),0.1);
+  border-top: 1px solid rgba(var(--white-rgb), 0.1);
   position: relative;
   z-index: 2;
 }
@@ -518,13 +547,13 @@
 
 .lmp__heroScorersDiv {
   width: 1px;
-  background: rgba(var(--white-rgb),0.12);
+  background: rgba(var(--white-rgb), 0.12);
   align-self: stretch;
 }
 
 .lmp__heroScorerItem {
   font-size: 0.7rem;
-  color: rgba(var(--white-rgb),0.72);
+  color: rgba(var(--white-rgb), 0.72);
   /* 12/11 (demande utilisateur) : un nom trop long passe à la ligne au lieu de déborder sur
      l'autre moitié — coupure UNIQUEMENT entre deux mots (jamais au milieu d'un nom), la
      minute reste attachée au dernier mot. Icône à part, alignée sur la 1re ligne. */
@@ -532,14 +561,18 @@
   max-width: 100%;
   line-height: 1.25;
 }
-.lmp__heroScorersHome .lmp__heroScorerItem { text-align: right; }
+.lmp__heroScorersHome .lmp__heroScorerItem {
+  text-align: right;
+}
 /* Séparation buts / cartons (12/11) : trait fin et discret au-dessus du 1er carton. */
 .lmp__heroScorerItem--sep {
   margin-top: 0.3rem;
   padding-top: 0.35rem;
   border-top: 1px solid rgba(var(--white-rgb), 0.12);
 }
-.lmp__heroScorersAway .lmp__heroScorerItem { text-align: left; }
+.lmp__heroScorersAway .lmp__heroScorerItem {
+  text-align: left;
+}
 .lmp__heroScorerText {
   white-space: normal;
   overflow-wrap: normal;
@@ -577,10 +610,20 @@
 /* Côté domicile (17/11, version validée) : comme le côté extérieur — icône à gauche du nom, texte
    aligné à gauche, mais en partant du bord gauche de la carte (avant : collé au trait du milieu,
    « trop compact », et un nom sur 2 lignes se décalait). Deux colonnes lues de la même façon. */
-.lmp__heroScorersHome { align-items: flex-start; padding-left: 0.15rem; } /* 20/11 : 0.6 → 0.15rem (« encore un peu de vide à gauche ») */
-.lmp__heroScorersHome .lmp__heroScorerItem { justify-content: flex-start; text-align: left; }
-.lmp__heroScorersHome .lmp__heroScorerItem .lmp__heroScorerText { text-align: left; }
-.lmp__heroScorersHome .lmp__heroScorerItem--sep { align-self: stretch; }
+.lmp__heroScorersHome {
+  align-items: flex-start;
+  padding-left: 0.15rem;
+} /* 20/11 : 0.6 → 0.15rem (« encore un peu de vide à gauche ») */
+.lmp__heroScorersHome .lmp__heroScorerItem {
+  justify-content: flex-start;
+  text-align: left;
+}
+.lmp__heroScorersHome .lmp__heroScorerItem .lmp__heroScorerText {
+  text-align: left;
+}
+.lmp__heroScorersHome .lmp__heroScorerItem--sep {
+  align-self: stretch;
+}
 
 .lmp__page {
   min-height: 100vh;
@@ -594,17 +637,19 @@
   gap: 0.3rem;
   margin: 1rem 1rem 0;
   padding: 0.4rem 0.85rem;
-  background: rgba(var(--white-rgb),0.05);
-  border: 1px solid rgba(var(--white-rgb),0.1);
+  background: rgba(var(--white-rgb), 0.05);
+  border: 1px solid rgba(var(--white-rgb), 0.1);
   border-radius: 0.5rem;
-  color: rgba(var(--white-rgb),0.55);
+  color: rgba(var(--white-rgb), 0.55);
   font-size: 0.82rem;
   cursor: pointer;
-  transition: color 0.15s, background 0.15s;
+  transition:
+    color 0.15s,
+    background 0.15s;
 }
 .lmp__backBtn:hover {
   color: #fff;
-  background: rgba(var(--white-rgb),0.09);
+  background: rgba(var(--white-rgb), 0.09);
 }
 
 /* ── Card header (reprend live__card mais non-cliquable) ── */
@@ -615,7 +660,7 @@
 .lmp__headerCard:hover {
   transform: none !important;
   box-shadow: none !important;
-  border-color: rgba(var(--white-rgb),0.07) !important;
+  border-color: rgba(var(--white-rgb), 0.07) !important;
 }
 
 /* ── Header match (legacy — plus utilisé, gardé pour fallback) ── */
@@ -624,10 +669,10 @@
   overflow: hidden;
   margin: 1rem;
   padding: 0.5rem 1rem 1.1rem;
-  background: linear-gradient(160deg, rgba(25,10,10,0.95), rgba(10,10,18,0.98));
-  border: 1px solid rgba(var(--red-deep-rgb),0.18);
+  background: linear-gradient(160deg, rgba(25, 10, 10, 0.95), rgba(10, 10, 18, 0.98));
+  border: 1px solid rgba(var(--red-deep-rgb), 0.18);
   border-radius: 1.1rem;
-  box-shadow: 0 4px 32px rgba(var(--black-rgb),0.45);
+  box-shadow: 0 4px 32px rgba(var(--black-rgb), 0.45);
 }
 
 .lmp__comp {
@@ -637,7 +682,7 @@
   gap: 0.45rem;
   font-size: 0.74rem;
   font-weight: 600;
-  color: rgba(var(--white-rgb),0.45);
+  color: rgba(var(--white-rgb), 0.45);
   letter-spacing: 0.06em;
   text-transform: uppercase;
   margin-bottom: 0.7rem;
@@ -673,19 +718,19 @@
   width: 4rem;
   height: 4rem;
   object-fit: contain;
-  filter: drop-shadow(0 2px 8px rgba(var(--black-rgb),0.5));
+  filter: drop-shadow(0 2px 8px rgba(var(--black-rgb), 0.5));
 }
 .lmp__crestFallback {
   width: 4rem;
   height: 4rem;
   border-radius: 50%;
-  background: rgba(var(--white-rgb),0.06);
+  background: rgba(var(--white-rgb), 0.06);
 }
 
 .lmp__teamName {
   font-size: 0.82rem;
   font-weight: 700;
-  color: rgba(var(--white-rgb),0.85);
+  color: rgba(var(--white-rgb), 0.85);
   text-align: center;
   white-space: nowrap;
   overflow: hidden;
@@ -696,7 +741,7 @@
 .lmp__teamXg {
   font-size: 0.58rem;
   font-weight: 600;
-  color: rgba(var(--red-rgb),0.6);
+  color: rgba(var(--red-rgb), 0.6);
   letter-spacing: 0.05em;
   text-transform: uppercase;
   text-align: center;
@@ -729,13 +774,13 @@
   font-family: var(--sf-font-ui);
   font-size: 0.85rem;
   font-weight: 600;
-  color: rgba(var(--white-rgb),0.4);
+  color: rgba(var(--white-rgb), 0.4);
   letter-spacing: 0.08em;
 }
 .lmp__repriseLabel {
   font-size: 0.78rem;
   font-weight: 700;
-  color: rgba(255,200,50,0.95);
+  color: rgba(255, 200, 50, 0.95);
   letter-spacing: 0.05em;
   white-space: nowrap;
   animation: pulse 1.8s ease-in-out infinite;
@@ -758,8 +803,8 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  background: linear-gradient(135deg, rgba(80,15,15,0.85), rgba(35,6,6,0.95));
-  border: 1px solid rgba(var(--red-deep-rgb),0.22);
+  background: linear-gradient(135deg, rgba(80, 15, 15, 0.85), rgba(35, 6, 6, 0.95));
+  border: 1px solid rgba(var(--red-deep-rgb), 0.22);
   border-radius: 0.65rem;
 }
 .lmp__pill--scored {
@@ -768,7 +813,7 @@
 .lmp__pillBar {
   width: 2px;
   height: 2.4rem;
-  background: rgba(var(--white-rgb),0.35);
+  background: rgba(var(--white-rgb), 0.35);
   border-radius: 1px;
 }
 
@@ -779,7 +824,7 @@
   align-items: start;
   margin-top: 1rem;
   padding-top: 0.8rem;
-  border-top: 1px solid rgba(var(--white-rgb),0.06);
+  border-top: 1px solid rgba(var(--white-rgb), 0.06);
   gap: 0 0.5rem;
 }
 .lmp__scorersHome {
@@ -799,10 +844,15 @@
   align-items: center;
   gap: 0.3rem;
   font-size: 0.73rem;
-  color: rgba(var(--white-rgb),0.65);
+  color: rgba(var(--white-rgb), 0.65);
 }
-.lmp__scorer--home { justify-content: flex-end; flex-direction: row-reverse; }
-.lmp__scorer--away { justify-content: flex-start; }
+.lmp__scorer--home {
+  justify-content: flex-end;
+  flex-direction: row-reverse;
+}
+.lmp__scorer--away {
+  justify-content: flex-start;
+}
 .lmp__scorerMin {
   font-size: 0.68rem;
   color: var(--red);
@@ -811,7 +861,7 @@
 .lmp__scorersGap {
   width: 1px;
   align-self: stretch;
-  background: rgba(var(--white-rgb),0.08);
+  background: rgba(var(--white-rgb), 0.08);
   flex-shrink: 0;
 }
 
@@ -822,7 +872,7 @@
   gap: 0.5rem;
   padding: 0 1rem;
   margin: 1.2rem 0 0;
-  border-bottom: 1px solid rgba(var(--white-rgb),0.07);
+  border-bottom: 1px solid rgba(var(--white-rgb), 0.07);
 }
 .lmp__tabsRow .mp__tabs {
   flex: 1;
@@ -838,7 +888,7 @@
   gap: 0.4rem;
   padding: 0 1rem;
   margin: 1.2rem 0 0;
-  border-bottom: 1px solid rgba(var(--white-rgb),0.07);
+  border-bottom: 1px solid rgba(var(--white-rgb), 0.07);
 }
 .lmp__tab {
   flex: 1;
@@ -846,16 +896,20 @@
   background: transparent;
   border: none;
   border-bottom: 2px solid transparent;
-  color: rgba(var(--white-rgb),0.4);
+  color: rgba(var(--white-rgb), 0.4);
   font-size: 0.8rem;
   font-weight: 600;
   letter-spacing: 0.03em;
   cursor: pointer;
-  transition: color 0.15s, border-color 0.15s;
+  transition:
+    color 0.15s,
+    border-color 0.15s;
   white-space: nowrap;
   text-align: center;
 }
-.lmp__tab:hover { color: rgba(var(--white-rgb),0.7); }
+.lmp__tab:hover {
+  color: rgba(var(--white-rgb), 0.7);
+}
 .lmp__tab--active {
   color: var(--red-light);
   border-bottom-color: var(--red);
@@ -875,24 +929,60 @@
   animation: tabSlideFromLeft 0.2s cubic-bezier(0.25, 0.46, 0.45, 0.94) both;
 }
 @keyframes tabSlideFromRight {
-  from { transform: translateX(22px); opacity: 0.4; }
-  to   { transform: translateX(0);    opacity: 1; }
+  from {
+    transform: translateX(22px);
+    opacity: 0.4;
+  }
+  to {
+    transform: translateX(0);
+    opacity: 1;
+  }
 }
 @keyframes tabSlideFromLeft {
-  from { transform: translateX(-22px); opacity: 0.4; }
-  to   { transform: translateX(0);     opacity: 1; }
+  from {
+    transform: translateX(-22px);
+    opacity: 0.4;
+  }
+  to {
+    transform: translateX(0);
+    opacity: 1;
+  }
 }
 
 /* Animation BUT */
 @keyframes pillGoal {
-  0%   { transform: scale(1);    background: linear-gradient(135deg, rgba(80,15,15,0.85), rgba(35,6,6,0.95)); color: #f0d0d0; }
-  15%  { transform: scale(1.22); background: linear-gradient(135deg, rgba(var(--red-rgb),0.9), rgba(185,28,28,0.95)); color: #fff; border-color: rgba(var(--red-rgb),0.8); box-shadow: 0 0 24px rgba(var(--red-rgb),0.6); }
-  45%  { transform: scale(1.1);  background: linear-gradient(135deg, rgba(var(--red-deep-rgb),0.7), rgba(153,27,27,0.8)); color: #fff; }
-  100% { transform: scale(1);    background: linear-gradient(135deg, rgba(80,15,15,0.85), rgba(35,6,6,0.95)); color: #f0d0d0; border-color: rgba(var(--red-deep-rgb),0.22); }
+  0% {
+    transform: scale(1);
+    background: linear-gradient(135deg, rgba(80, 15, 15, 0.85), rgba(35, 6, 6, 0.95));
+    color: #f0d0d0;
+  }
+  15% {
+    transform: scale(1.22);
+    background: linear-gradient(135deg, rgba(var(--red-rgb), 0.9), rgba(185, 28, 28, 0.95));
+    color: #fff;
+    border-color: rgba(var(--red-rgb), 0.8);
+    box-shadow: 0 0 24px rgba(var(--red-rgb), 0.6);
+  }
+  45% {
+    transform: scale(1.1);
+    background: linear-gradient(135deg, rgba(var(--red-deep-rgb), 0.7), rgba(153, 27, 27, 0.8));
+    color: #fff;
+  }
+  100% {
+    transform: scale(1);
+    background: linear-gradient(135deg, rgba(80, 15, 15, 0.85), rgba(35, 6, 6, 0.95));
+    color: #f0d0d0;
+    border-color: rgba(var(--red-deep-rgb), 0.22);
+  }
 }
 @keyframes pulse {
-  0%, 100% { opacity: 1; }
-  50% { opacity: 0.5; }
+  0%,
+  100% {
+    opacity: 1;
+  }
+  50% {
+    opacity: 0.5;
+  }
 }
 
 /* Loading */
@@ -903,7 +993,7 @@
   justify-content: center;
   gap: 1rem;
   min-height: 60vh;
-  color: rgba(var(--white-rgb),0.4);
+  color: rgba(var(--white-rgb), 0.4);
   font-size: 0.9rem;
 }
 
@@ -929,10 +1019,10 @@
   align-items: center;
   margin-bottom: 0.6rem;
   padding: 6px 13px;
-  border: 1px solid rgba(var(--white-rgb),0.12);
+  border: 1px solid rgba(var(--white-rgb), 0.12);
   border-radius: 20px;
-  background: rgba(var(--white-rgb),0.05);
-  color: rgba(var(--white-rgb),0.85);
+  background: rgba(var(--white-rgb), 0.05);
+  color: rgba(var(--white-rgb), 0.85);
   font-family: inherit;
   font-size: 0.76rem;
   font-weight: 700;
@@ -954,7 +1044,7 @@
      Dosage : 0,42 d'opacité plutôt qu'un rouge plein, qui cerne trop
      durement un panneau sombre, plus un halo extérieur très court qui décolle
      la card du fond de page sans l'entourer d'un néon. */
-  border: 1px solid rgba(var(--red-rgb),0.42);
+  border: 1px solid rgba(var(--red-rgb), 0.42);
   border-radius: 20px;
   /* ⚠️ FOND TEINTÉ AUX COULEURS DU CHAMPIONNAT (05/09, demande utilisateur).
      `--lmp-comp` est posée par les deux pages depuis competitions.js (voir
@@ -971,12 +1061,15 @@
      même bleu au dernier stop → rgb(16,48,108), nettement identifiable.
      Proportions toujours décroissantes (franc en haut, plus discret en bas
      pour laisser les halos d'équipe respirer), juste moins agressives. */
-  background: linear-gradient(158deg,
+  background: linear-gradient(
+    158deg,
     color-mix(in srgb, var(--lmp-comp, #16171f) 85%, #0a0b10) 0%,
     color-mix(in srgb, var(--lmp-comp, #0e0f14) 68%, #08090d) 62%,
-    color-mix(in srgb, var(--lmp-comp, #0b0c10) 48%, #07080b) 100%);
-  box-shadow: 0 18px 40px -20px rgba(var(--black-rgb),0.95),
-              0 0 22px -8px rgba(var(--red-rgb),0.38);
+    color-mix(in srgb, var(--lmp-comp, #0b0c10) 48%, #07080b) 100%
+  );
+  box-shadow:
+    0 18px 40px -20px rgba(var(--black-rgb), 0.95),
+    0 0 22px -8px rgba(var(--red-rgb), 0.38);
   /* ⚠️ BUG CORRIGÉ (constat utilisateur, 02/09 : "en haut de la page, au
      niveau du championnat, la couleur ne s'arrête pas aux arrondis, elle
      continue en angle droit — alors qu'en bas les arrondis sont respectés").
@@ -1044,20 +1137,44 @@
    de base transparaître partout à parts égales — d'où les 3 couleurs
    présentes en même temps et mélangées, au lieu de zones séparées. */
 .lmp__heroTintB {
-  background: linear-gradient(135deg,
+  background: linear-gradient(
+    135deg,
     var(--lmp-comp2, var(--lmp-comp2-auto)) 0%,
-    color-mix(in srgb, var(--lmp-comp2, var(--lmp-comp2-auto)) 55%, var(--lmp-comp3, var(--lmp-comp2, var(--lmp-comp2-auto)))) 30%,
+    color-mix(
+        in srgb,
+        var(--lmp-comp2, var(--lmp-comp2-auto)) 55%,
+        var(--lmp-comp3, var(--lmp-comp2, var(--lmp-comp2-auto)))
+      )
+      30%,
     var(--lmp-comp3, var(--lmp-comp2, var(--lmp-comp2-auto))) 54%,
-    color-mix(in srgb, var(--lmp-comp3, var(--lmp-comp2, var(--lmp-comp2-auto))) 55%, var(--lmp-comp2, var(--lmp-comp2-auto))) 78%,
-    var(--lmp-comp2, var(--lmp-comp2-auto)) 100%);
+    color-mix(
+        in srgb,
+        var(--lmp-comp3, var(--lmp-comp2, var(--lmp-comp2-auto))) 55%,
+        var(--lmp-comp2, var(--lmp-comp2-auto))
+      )
+      78%,
+    var(--lmp-comp2, var(--lmp-comp2-auto)) 100%
+  );
 }
 .lmp__heroTintC {
-  background: linear-gradient(135deg,
+  background: linear-gradient(
+    135deg,
     var(--lmp-comp3, var(--lmp-comp2, var(--lmp-comp2-auto))) 0%,
-    color-mix(in srgb, var(--lmp-comp3, var(--lmp-comp2, var(--lmp-comp2-auto))) 55%, var(--lmp-comp2, var(--lmp-comp2-auto))) 30%,
+    color-mix(
+        in srgb,
+        var(--lmp-comp3, var(--lmp-comp2, var(--lmp-comp2-auto))) 55%,
+        var(--lmp-comp2, var(--lmp-comp2-auto))
+      )
+      30%,
     var(--lmp-comp2, var(--lmp-comp2-auto)) 54%,
-    color-mix(in srgb, var(--lmp-comp2, var(--lmp-comp2-auto)) 55%, var(--lmp-comp3, var(--lmp-comp2, var(--lmp-comp2-auto)))) 78%,
-    var(--lmp-comp3, var(--lmp-comp2, var(--lmp-comp2-auto))) 100%);
+    color-mix(
+        in srgb,
+        var(--lmp-comp2, var(--lmp-comp2-auto)) 55%,
+        var(--lmp-comp3, var(--lmp-comp2, var(--lmp-comp2-auto)))
+      )
+      78%,
+    var(--lmp-comp3, var(--lmp-comp2, var(--lmp-comp2-auto))) 100%
+  );
 }
 .lmp__hero--tinted .lmp__heroTintB {
   opacity: 0.6;
@@ -1068,7 +1185,7 @@
   will-change: transform, opacity;
   animation:
     lmpHeroDrift 18s ease-in-out infinite reverse,
-    lmpHeroMorph  9s ease-in-out infinite;
+    lmpHeroMorph 9s ease-in-out infinite;
 }
 /* ⚠️ VARIANTE "DOUCE" (05/09, `tintSoft` dans competitions.js — LaLiga
    uniquement pour l'instant). Sur une base quasi noire, `mix-blend-mode:
@@ -1119,12 +1236,15 @@
    couleur pour qu'elle occupe une vraie zone au lieu du seul angle. */
 .lmp__hero--softTint .lmp__heroTintB {
   mix-blend-mode: normal;
-  background: linear-gradient(135deg,
+  background: linear-gradient(
+    135deg,
     transparent 0%,
     transparent var(--lmp-stop-base, 48%),
     color-mix(in srgb, var(--lmp-comp2, var(--lmp-comp2-auto)) 85%, transparent) var(--lmp-stop-c2, 77%),
-    color-mix(in srgb, var(--lmp-comp3, var(--lmp-comp2, var(--lmp-comp2-auto))) 70%, transparent) var(--lmp-stop-c3, 100%),
-    color-mix(in srgb, var(--lmp-comp3, var(--lmp-comp2, var(--lmp-comp2-auto))) 90%, transparent) 100%);
+    color-mix(in srgb, var(--lmp-comp3, var(--lmp-comp2, var(--lmp-comp2-auto))) 70%, transparent)
+      var(--lmp-stop-c3, 100%),
+    color-mix(in srgb, var(--lmp-comp3, var(--lmp-comp2, var(--lmp-comp2-auto))) 90%, transparent) 100%
+  );
 }
 .lmp__hero--softTint.lmp__hero--tinted .lmp__heroTintB {
   opacity: 0.9;
@@ -1141,10 +1261,10 @@
   mix-blend-mode: normal;
   inset: 0;
   background:
-    radial-gradient(120% 85% at 18% 10%, rgba(var(--white-rgb),0.15) 0%, transparent 60%),
-    radial-gradient(105% 75% at 84% 28%, rgba(var(--white-rgb),0.11) 0%, transparent 62%),
-    radial-gradient(115% 80% at 42% 92%, rgba(var(--white-rgb),0.10) 0%, transparent 58%),
-    radial-gradient(90%  60% at 65% 62%, rgba(var(--white-rgb),0.07) 0%, transparent 55%);
+    radial-gradient(120% 85% at 18% 10%, rgba(var(--white-rgb), 0.15) 0%, transparent 60%),
+    radial-gradient(105% 75% at 84% 28%, rgba(var(--white-rgb), 0.11) 0%, transparent 62%),
+    radial-gradient(115% 80% at 42% 92%, rgba(var(--white-rgb), 0.1) 0%, transparent 58%),
+    radial-gradient(90% 60% at 65% 62%, rgba(var(--white-rgb), 0.07) 0%, transparent 55%);
 }
 /* Voile nacré appuyé, fonds clairs uniquement — voir le commentaire détaillé
    dans accueil.css (.poster--lightTint .poster__bg--gradientTri). */
@@ -1153,11 +1273,11 @@
   /* `--lmp-pearl` : dose du voile nacré par compétition — voir accueil.css. */
   opacity: var(--lmp-pearl, 1);
   background:
-    radial-gradient(140% 90% at 15% 8%,  rgba(255,255,255,0.30) 0%, transparent 55%),
-    radial-gradient(120% 80% at 88% 22%, rgba(226,240,255,0.24) 0%, transparent 58%),
-    radial-gradient(130% 85% at 35% 95%, rgba(255,250,240,0.20) 0%, transparent 55%),
-    radial-gradient(110% 70% at 72% 70%, rgba(240,235,255,0.18) 0%, transparent 52%),
-    radial-gradient(90%  60% at 50% 40%, rgba(255,255,255,0.12) 0%, transparent 60%);
+    radial-gradient(140% 90% at 15% 8%, rgba(255, 255, 255, 0.3) 0%, transparent 55%),
+    radial-gradient(120% 80% at 88% 22%, rgba(226, 240, 255, 0.24) 0%, transparent 58%),
+    radial-gradient(130% 85% at 35% 95%, rgba(255, 250, 240, 0.2) 0%, transparent 55%),
+    radial-gradient(110% 70% at 72% 70%, rgba(240, 235, 255, 0.18) 0%, transparent 52%),
+    radial-gradient(90% 60% at 50% 40%, rgba(255, 255, 255, 0.12) 0%, transparent 60%);
 }
 
 /* Mouvement et fondu repris À L'IDENTIQUE de l'animation d'origine des
@@ -1165,23 +1285,42 @@
    même courbes, mêmes valeurs. C'est précisément ce que l'utilisateur
    demandait depuis le début ("comme avant dans les cards de l'accueil"). */
 @keyframes lmpHeroDrift {
-  0%, 100% { transform: scale(1.12) translate(0%, 0%); }
-  50%      { transform: scale(1.18) translate(-2%, 2%); }
+  0%,
+  100% {
+    transform: scale(1.12) translate(0%, 0%);
+  }
+  50% {
+    transform: scale(1.18) translate(-2%, 2%);
+  }
 }
 @keyframes lmpHeroMorph {
-  0%, 100% { opacity: 0; }
-  50%      { opacity: 0.9; }
+  0%,
+  100% {
+    opacity: 0;
+  }
+  50% {
+    opacity: 0.9;
+  }
 }
 /* Mouvement volontairement DISCRET pour les fonds sombres (`tintSoft`) :
    amplitude de zoom et de translation réduite de moitié par rapport à
    `lmpHeroDrift` — "juste du mouvement mais léger". N'anime que `transform`,
    donc aucune couleur ne change, seule la position du dégradé glisse. */
 @keyframes lmpHeroDriftLeger {
-  0%, 100% { transform: scale(1.06) translate(0%, 0%); }
-  50%      { transform: scale(1.10) translate(-1.5%, 1.5%); }
+  0%,
+  100% {
+    transform: scale(1.06) translate(0%, 0%);
+  }
+  50% {
+    transform: scale(1.1) translate(-1.5%, 1.5%);
+  }
 }
 @media (prefers-reduced-motion: reduce) {
-  .lmp__heroTintB, .lmp__heroTintC { animation: none !important; opacity: 0; }
+  .lmp__heroTintB,
+  .lmp__heroTintC {
+    animation: none !important;
+    opacity: 0;
+  }
 }
 
 /* ⚠️ HABILLAGE LIGUE DES CHAMPIONS (06/09, révisé 09/09) — même habillage que
@@ -1200,7 +1339,7 @@
    pourrait pas la surcharger, quel que soit son ordre dans le fichier. */
 #root .lmp__hero--theme-ucl {
   background:
-    radial-gradient(50% 70% at 70% 30%, #0232FF 0%, transparent 42%),
+    radial-gradient(50% 70% at 70% 30%, #0232ff 0%, transparent 42%),
     radial-gradient(45% 60% at 92% 92%, #6a1fb0 0%, transparent 55%),
     radial-gradient(45% 65% at 15% 85%, #010056 0%, transparent 60%),
     linear-gradient(160deg, #040a2e 0%, #05103f 45%, #010056 100%);
@@ -1215,11 +1354,11 @@
   animation: none;
   mix-blend-mode: screen;
   background-image:
-    radial-gradient(140% 90% at 15% 8%,  rgba(255,255,255,0.30) 0%, transparent 55%),
-    radial-gradient(120% 80% at 88% 22%, rgba(226,240,255,0.24) 0%, transparent 58%),
-    radial-gradient(130% 85% at 35% 95%, rgba(255,250,240,0.20) 0%, transparent 55%),
-    radial-gradient(110% 70% at 72% 70%, rgba(240,235,255,0.18) 0%, transparent 52%),
-    radial-gradient(90%  60% at 50% 40%, rgba(255,255,255,0.12) 0%, transparent 60%);
+    radial-gradient(140% 90% at 15% 8%, rgba(255, 255, 255, 0.3) 0%, transparent 55%),
+    radial-gradient(120% 80% at 88% 22%, rgba(226, 240, 255, 0.24) 0%, transparent 58%),
+    radial-gradient(130% 85% at 35% 95%, rgba(255, 250, 240, 0.2) 0%, transparent 55%),
+    radial-gradient(110% 70% at 72% 70%, rgba(240, 235, 255, 0.18) 0%, transparent 52%),
+    radial-gradient(90% 60% at 50% 40%, rgba(255, 255, 255, 0.12) 0%, transparent 60%);
 }
 
 /* ⚠️ HABILLAGE LIGUE DES NATIONS "MODE PEINTURE" (10/09, demande utilisateur :
@@ -1306,8 +1445,7 @@
     radial-gradient(48% 30% at 92% 90%, #c1121f 0%, transparent 60%),
     radial-gradient(30% 55% at 100% 72%, #c1121f 0%, transparent 58%),
     radial-gradient(20% 34% at 78% 100%, #e01a2b 0%, transparent 55%),
-    radial-gradient(30% 16% at 62% 96%, #ffe135 0%, transparent 55%),
-    #a87e00;
+    radial-gradient(30% 16% at 62% 96%, #ffe135 0%, transparent 55%), #a87e00;
 }
 
 /* ⚠️ HABILLAGE LIGUE EUROPA / CONFÉRENCE LEAGUE — mirroir exact de
@@ -1327,13 +1465,8 @@
   animation: none;
   mix-blend-mode: normal;
   background:
-    linear-gradient(rgba(0,0,0,0.22), rgba(0,0,0,0.22)),
-    linear-gradient(135deg,
-      #000000 0%, #000000 14%,
-      #8a3c14 36%,
-      #c8551a 54%,
-      #8a3c14 72%,
-      #000000 86%, #000000 100%);
+    linear-gradient(rgba(0, 0, 0, 0.22), rgba(0, 0, 0, 0.22)),
+    linear-gradient(135deg, #000000 0%, #000000 14%, #8a3c14 36%, #c8551a 54%, #8a3c14 72%, #000000 86%, #000000 100%);
 }
 
 #root .lmp__hero--theme-uecl {
@@ -1349,13 +1482,8 @@
   animation: none;
   mix-blend-mode: normal;
   background:
-    linear-gradient(rgba(0,0,0,0.22), rgba(0,0,0,0.22)),
-    linear-gradient(135deg,
-      #000000 0%, #000000 14%,
-      #1c4a26 36%,
-      #2f8a3e 54%,
-      #1c4a26 72%,
-      #000000 86%, #000000 100%);
+    linear-gradient(rgba(0, 0, 0, 0.22), rgba(0, 0, 0, 0.22)),
+    linear-gradient(135deg, #000000 0%, #000000 14%, #1c4a26 36%, #2f8a3e 54%, #1c4a26 72%, #000000 86%, #000000 100%);
 }
 
 /* ⚠️ HABILLAGE LALIGA / BUNDESLIGA (12/09) — mirroir exact de
@@ -1377,11 +1505,7 @@
   opacity: 1;
   animation: none;
   mix-blend-mode: normal;
-  background: linear-gradient(135deg,
-    #000000 0%, #000000 10%,
-    #7a1a1f 28%,
-    #b3242b 46%, #b3242b 70%,
-    #c9932e 100%);
+  background: linear-gradient(135deg, #000000 0%, #000000 10%, #7a1a1f 28%, #b3242b 46%, #b3242b 70%, #c9932e 100%);
 }
 
 #root .lmp__hero--theme-bl1 {
@@ -1397,10 +1521,8 @@
   animation: none;
   mix-blend-mode: normal;
   background:
-    radial-gradient(58% 52% at 15% 15%, rgba(255,255,255,0.36) 0%, transparent 62%),
-    linear-gradient(135deg,
-      #8a0410 0%, #e30613 38%, #e30613 64%,
-      #ffffff 100%);
+    radial-gradient(58% 52% at 15% 15%, rgba(255, 255, 255, 0.36) 0%, transparent 62%),
+    linear-gradient(135deg, #8a0410 0%, #e30613 38%, #e30613 64%, #ffffff 100%);
 }
 
 /* ⚠️ HABILLAGE SERIE A (12/09) — mirroir exact de `.poster--theme-sa`
@@ -1422,9 +1544,9 @@
   animation: none;
   mix-blend-mode: normal;
   background:
-    radial-gradient(45% 40% at 14% 14%, rgba(255,255,255,0.16) 0%, transparent 60%),
-    radial-gradient(55% 50% at 85% 22%, rgba(59,179,199,0.28) 0%, transparent 65%),
-    radial-gradient(50% 45% at 75% 82%, rgba(59,179,199,0.18) 0%, transparent 65%),
+    radial-gradient(45% 40% at 14% 14%, rgba(255, 255, 255, 0.16) 0%, transparent 60%),
+    radial-gradient(55% 50% at 85% 22%, rgba(59, 179, 199, 0.28) 0%, transparent 65%),
+    radial-gradient(50% 45% at 75% 82%, rgba(59, 179, 199, 0.18) 0%, transparent 65%),
     linear-gradient(135deg, #041c2c 0%, #0b3a4d 50%, #0d5a73 100%);
 }
 
@@ -1443,7 +1565,7 @@
   animation: none;
   mix-blend-mode: normal;
   background:
-    radial-gradient(55% 45% at 20% 16%, rgba(255,255,255,0.24) 0%, transparent 62%),
+    radial-gradient(55% 45% at 20% 16%, rgba(255, 255, 255, 0.24) 0%, transparent 62%),
     linear-gradient(135deg, #4d94ff 0%, #085dfe 45%, #04225c 100%);
 }
 
@@ -1464,10 +1586,7 @@
   opacity: 1;
   animation: none;
   mix-blend-mode: normal;
-  background: radial-gradient(145% 145% at 50% 50%,
-    #8a1d92 0%, #8a1d92 68%,
-    #b565c4 86%,
-    #ffffff 100%);
+  background: radial-gradient(145% 145% at 50% 50%, #8a1d92 0%, #8a1d92 68%, #b565c4 86%, #ffffff 100%);
 }
 
 /* ⚠️ HABILLAGE CAN (10/09) — mirroir exact de `.poster--theme-can`
@@ -1497,8 +1616,7 @@
     radial-gradient(26% 38% at 92% 58%, #a88800 0%, transparent 56%),
     radial-gradient(30% 24% at 42% 92%, #d8b400 0%, transparent 55%),
     radial-gradient(22% 34% at 90% 32%, #f0cc20 0%, transparent 52%),
-    radial-gradient(28% 22% at 65% 96%, #00903c 0%, transparent 55%),
-    #0d0d10;
+    radial-gradient(28% 22% at 65% 96%, #00903c 0%, transparent 55%), #0d0d10;
 }
 
 /* Le contour animé du direct (.sf-liveBorder, index.css) est posé en `inset:
@@ -1523,7 +1641,9 @@
      .mp__hero__top hérité) — même équilibre que la carte "Match du jour". */
   margin-bottom: 26px;
 }
-.lmp__heroComp { gap: 9px; }
+.lmp__heroComp {
+  gap: 9px;
+}
 /* Pastille collée au logo — même raison et même recette que
    .accueil__mdjLeagueIcon (voir son commentaire détaillé dans accueil.css). */
 .lmp__heroCompIcon {
@@ -1552,7 +1672,7 @@
 }
 /* Logo à fond plein (Ligue 1, Premier League, Serie A) : la tuile EST la
    pastille — même règle que sur la carte "Match du jour", elle manquait ici. */
-.lmp__heroCompIcon[data-opaque="1"] {
+.lmp__heroCompIcon[data-opaque='1'] {
   padding: 0;
   background: none;
   overflow: hidden;
@@ -1583,7 +1703,7 @@
    ici que ce qui est propre au panneau (ombre, interlignage). */
 #root .lmp__hero .mp__hero__score {
   line-height: 0.9;
-  text-shadow: 0 4px 20px rgba(var(--black-rgb),0.9);
+  text-shadow: 0 4px 20px rgba(var(--black-rgb), 0.9);
 }
 
 /* Heure de coup d'envoi (match à venir) — MÊME police que le score, pour que
@@ -1595,26 +1715,61 @@
    le VS. */
 #root .lmp__hero .mp__hero__time {
   line-height: 0.95;
-  text-shadow: 0 4px 20px rgba(var(--black-rgb),0.9);
+  text-shadow: 0 4px 20px rgba(var(--black-rgb), 0.9);
 }
 
 /* Remplacements dans le déroulement (20/11, maquette validée) : icône double flèche, minute à part
    en gris, entrant en blanc gras (↑ vert), sortant en dessous plus petit et gris (↓ rouge). */
-.lmp__heroScorerItem:has(.lmp__heroSub) { align-items: center; gap: 0.4em; }
-.lmp__heroSubMin { font-size: 0.65rem; font-weight: 700; color: rgba(var(--white-rgb), 0.92); white-space: nowrap; font-variant-numeric: tabular-nums; } /* 20/11 : blanc comme la minute des buts (gris peu lisible) */
-.lmp__heroSub { display: flex; flex-direction: column; line-height: 1.25; min-width: 0; }
-.lmp__heroSubIn { font-size: 0.68rem; font-weight: 700; color: rgba(var(--white-rgb), 0.95); } /* 20/11 : 0.74 → 0.68 (« un peu trop gros ») */
-.lmp__heroSubOut { font-size: 0.66rem; font-weight: 600; color: rgba(var(--white-rgb), 0.72); } /* 20/11 : plus clair (0.45 se voyait à peine) */
-.lmp__heroSub i { font-style: normal; font-weight: 900; margin-right: 0.25em; }
-.lmp__heroSubIn i { color: #22c55e; }
-.lmp__heroSubOut i { color: #ef4444; }
-.lmp__heroScorerIcon svg { display: block; }
+.lmp__heroScorerItem:has(.lmp__heroSub) {
+  align-items: center;
+  gap: 0.4em;
+}
+.lmp__heroSubMin {
+  font-size: 0.65rem;
+  font-weight: 700;
+  color: rgba(var(--white-rgb), 0.92);
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+} /* 20/11 : blanc comme la minute des buts (gris peu lisible) */
+.lmp__heroSub {
+  display: flex;
+  flex-direction: column;
+  line-height: 1.25;
+  min-width: 0;
+}
+.lmp__heroSubIn {
+  font-size: 0.68rem;
+  font-weight: 700;
+  color: rgba(var(--white-rgb), 0.95);
+} /* 20/11 : 0.74 → 0.68 (« un peu trop gros ») */
+.lmp__heroSubOut {
+  font-size: 0.66rem;
+  font-weight: 600;
+  color: rgba(var(--white-rgb), 0.72);
+} /* 20/11 : plus clair (0.45 se voyait à peine) */
+.lmp__heroSub i {
+  font-style: normal;
+  font-weight: 900;
+  margin-right: 0.25em;
+}
+.lmp__heroSubIn i {
+  color: #22c55e;
+}
+.lmp__heroSubOut i {
+  color: #ef4444;
+}
+.lmp__heroScorerIcon svg {
+  display: block;
+}
 
 /* Bouton « Remplacements (5 · 5) » sous le déroulement (22/11) : remplacements repliés par défaut,
    choix retenu sur le téléphone (useShowSubs). */
 .lmp__subsToggle {
-  position: relative; z-index: 2;
-  display: flex; align-items: center; gap: 6px;
+  position: relative;
+  z-index: 2;
+  display: flex;
+  align-items: center;
+  gap: 6px;
   margin: 0.7rem auto 0;
   padding: 6px 12px;
   border-radius: 999px;
@@ -1625,24 +1780,59 @@
   cursor: pointer;
   -webkit-tap-highlight-color: transparent;
 }
-.lmp__subsToggle:active { transform: scale(0.97); }
-.lmp__subsToggleChev { opacity: 0.7; }
+.lmp__subsToggle:active {
+  transform: scale(0.97);
+}
+.lmp__subsToggleChev {
+  opacity: 0.7;
+}
 
 /* Barre du haut des pages de match (22/11) : « Retour » à gauche, actions (partager, calendrier) à
    droite, même style de pastille que « Retour ». */
-.lmp__heroTopBar { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 0.6rem; }
-.lmp__heroTopBar .lmp__heroBack { margin-bottom: 0; }
-.lmp__heroActions { display: flex; gap: 8px; }
-.lmp__heroAction {
-  display: inline-flex; align-items: center; justify-content: center;
-  width: 38px; height: 31px;
-  border: 1px solid rgba(var(--white-rgb),0.12); border-radius: 20px;
-  background: rgba(var(--white-rgb),0.05); color: rgba(var(--white-rgb),0.9);
-  cursor: pointer; -webkit-tap-highlight-color: transparent;
+.lmp__heroTopBar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 0.6rem;
 }
-.lmp__heroAction:active { transform: scale(0.94); }
-.lmp__heroAction--busy { opacity: 0.5; pointer-events: none; }
-.lmp__heroSpin { animation: lmpSpin .8s linear infinite; }
-@keyframes lmpSpin { to { transform: rotate(360deg) } }
-.lmp__heroAction--done { color: #22c55e; border-color: rgba(34,197,94,0.45); background: rgba(34,197,94,0.12); }
-
+.lmp__heroTopBar .lmp__heroBack {
+  margin-bottom: 0;
+}
+.lmp__heroActions {
+  display: flex;
+  gap: 8px;
+}
+.lmp__heroAction {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 38px;
+  height: 31px;
+  border: 1px solid rgba(var(--white-rgb), 0.12);
+  border-radius: 20px;
+  background: rgba(var(--white-rgb), 0.05);
+  color: rgba(var(--white-rgb), 0.9);
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+.lmp__heroAction:active {
+  transform: scale(0.94);
+}
+.lmp__heroAction--busy {
+  opacity: 0.5;
+  pointer-events: none;
+}
+.lmp__heroSpin {
+  animation: lmpSpin 0.8s linear infinite;
+}
+@keyframes lmpSpin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+.lmp__heroAction--done {
+  color: #22c55e;
+  border-color: rgba(34, 197, 94, 0.45);
+  background: rgba(34, 197, 94, 0.12);
+}

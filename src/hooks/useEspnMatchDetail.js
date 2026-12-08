@@ -60,7 +60,7 @@ function isEspnDetailEmpty(d) {
 // appel ESPN ne se déclenche que si la donnée manque encore réellement), et
 // couvre très largement le pire cas observé.
 const EMPTY_RETRY_INTERVAL_MS = 30_000
-const MAX_EMPTY_RETRIES       = 120   // ~1h avant d'abandonner (était 5min)
+const MAX_EMPTY_RETRIES = 120 // ~1h avant d'abandonner (était 5min)
 
 function espnDate(match, offsetDays = 0) {
   if (!match?.utcDate) return null
@@ -102,10 +102,7 @@ async function fetchEspnScoreboardDual(slug, date0, date1) {
       fetch(`/espn?slug=${slug}&dates=${date0}`),
       fetch(`/espn?slug=${slug}&dates=${date1}`),
     ])
-    const [board1, board2] = await Promise.all([
-      sbRes1.ok ? sbRes1.json() : null,
-      sbRes2.ok ? sbRes2.json() : null,
-    ])
+    const [board1, board2] = await Promise.all([sbRes1.ok ? sbRes1.json() : null, sbRes2.ok ? sbRes2.json() : null])
     const events = [...(board1?.events ?? []), ...(board2?.events ?? [])]
     espnScoreboardDualCache.set(key, { events, ts: Date.now() })
     return events
@@ -118,15 +115,15 @@ async function fetchEspnScoreboardDual(slug, date0, date1) {
 /** Passe 1 : trouve l'event ESPN dans le scoreboard et retourne { eventId, homeTeamId, comp }. */
 function findEspnEvent(json, match) {
   for (const evt of json.events ?? []) {
-    const comp  = evt.competitions?.[0]
+    const comp = evt.competitions?.[0]
     if (!comp) continue
     const homeC = (comp.competitors ?? []).find(c => c.homeAway === 'home')
     const awayC = (comp.competitors ?? []).find(c => c.homeAway === 'away')
     if (!homeC || !awayC) continue
     const espnHome = homeC.team?.displayName ?? homeC.team?.name ?? ''
     const espnAway = awayC.team?.displayName ?? awayC.team?.name ?? ''
-    const fdHome   = match.homeTeam?.name ?? match.homeTeam?.shortName ?? ''
-    const fdAway   = match.awayTeam?.name ?? match.awayTeam?.shortName ?? ''
+    const fdHome = match.homeTeam?.name ?? match.homeTeam?.shortName ?? ''
+    const fdAway = match.awayTeam?.name ?? match.awayTeam?.shortName ?? ''
     if (fuzzyTeam(fdHome, espnHome) && fuzzyTeam(fdAway, espnAway)) {
       // `comp` (l'objet competition du SCOREBOARD, pas du summary) remonté
       // avec — voir pourquoi juste en dessous (extractDetails).
@@ -168,7 +165,7 @@ export function useEspnMatchDetail(match, compId, enabled = true) {
       const events = await fetchEspnScoreboardDual(slug, espnDate(match, 0), espnDate(match, -1))
 
       const found = findEspnEvent({ events }, match)
-      if (!found) return null   // match non trouvé dans le scoreboard
+      if (!found) return null // match non trouvé dans le scoreboard
 
       // ── Passe 2 : summary → buts + stats complets ──
       // /espn?eventId=... renvoie désormais directement le JSON compact
@@ -198,10 +195,10 @@ export function useEspnMatchDetail(match, compId, enabled = true) {
       const boardResult = extractMatchDetails(found.comp, found.homeTeamId)
       const result = {
         scorers: summaryResult?.scorers?.length ? summaryResult.scorers : boardResult.scorers,
-        cards:   summaryResult?.cards?.length   ? summaryResult.cards   : boardResult.cards,
-        stats:   summaryResult?.stats ?? boardResult.stats,
+        cards: summaryResult?.cards?.length ? summaryResult.cards : boardResult.cards,
+        stats: summaryResult?.stats ?? boardResult.stats,
         // Remplacements (20/11) : déroulement du hero de MatchPage, avec buts et cartons.
-        subs:    substitutionsFromLineups(summaryResult?.lineups),
+        subs: substitutionsFromLineups(summaryResult?.lineups),
       }
 
       // ⚠️ BUG CORRIGÉ (constat utilisateur : timeline vide sur les 2 derniers
@@ -217,12 +214,16 @@ export function useEspnMatchDetail(match, compId, enabled = true) {
       // résultat contient vraiment quelque chose.
       const isUseful = result.scorers.length > 0 || result.cards.length > 0 || result.stats !== null
       if (isUseful) {
-        try { localStorage.setItem(`foot_espn_${match.id}`, JSON.stringify(result)) } catch { /* quota localStorage plein, tant pis */ }
+        try {
+          localStorage.setItem(`foot_espn_${match.id}`, JSON.stringify(result))
+        } catch {
+          /* quota localStorage plein, tant pis */
+        }
       }
 
       return result
     },
-    enabled:   enabled && !!slug && !!match?.id,
+    enabled: enabled && !!slug && !!match?.id,
     // staleTime dynamique : un résultat VIDE (event trouvé mais ESPN n'a pas
     // encore publié les plays/details) OU NUL (event pas trouvé dans le
     // scoreboard à cet instant — même cause possible : ESPN pas encore à
@@ -235,15 +236,14 @@ export function useEspnMatchDetail(match, compId, enabled = true) {
     // null` comme "falsy" → retombait sur la branche 1h par erreur au lieu de
     // 2 min. `d == null` (avec ==, pas ===) couvre explicitement null ET
     // undefined comme "pas de résultat exploitable, retry vite".
-    staleTime: (query) => isEspnDetailEmpty(query.state.data) ? 2 * 60_000 : 60 * 60_000,
-    refetchInterval: (query) => {
+    staleTime: query => (isEspnDetailEmpty(query.state.data) ? 2 * 60_000 : 60 * 60_000),
+    refetchInterval: query => {
       if (!isEspnDetailEmpty(query.state.data)) return false
       return query.state.dataUpdateCount >= MAX_EMPTY_RETRIES ? false : EMPTY_RETRY_INTERVAL_MS
     },
-    retry:     1,
+    retry: 1,
     retryDelay: 2_000,
   })
 
   return { espnData: data ?? null, loading: isLoading }
 }
-

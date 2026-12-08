@@ -1,5 +1,5 @@
 .footer {
-  border-top: 1px solid rgba(var(--white-rgb),0.05);
+  border-top: 1px solid rgba(var(--white-rgb), 0.05);
   background: #04070c;
   padding: 1.4rem 1.5rem;
 }
@@ -51,10 +51,12 @@
   transition: color 0.15s;
 }
 
-.footer__link:hover { color: var(--red); }
+.footer__link:hover {
+  color: var(--red);
+}
 
 .footer__sep {
-  color: rgba(var(--white-rgb),0.12);
+  color: rgba(var(--white-rgb), 0.12);
   font-size: 0.72rem;
 }
 
@@ -67,7 +69,7 @@
 .footer__modalOverlay {
   position: fixed;
   inset: 0;
-  background: rgba(var(--black-rgb),0.75);
+  background: rgba(var(--black-rgb), 0.75);
   z-index: 9999;
   display: flex;
   align-items: center;
@@ -77,13 +79,13 @@
 
 .footer__modalBox {
   background: var(--bg-mid);
-  border: 1px solid rgba(var(--white-rgb),0.08);
+  border: 1px solid rgba(var(--white-rgb), 0.08);
   border-radius: 1.2rem;
   width: 95vw;
   max-width: 900px;
   height: 90vh;
   overflow-y: auto;
-  box-shadow: 0 24px 80px rgba(var(--black-rgb),0.6);
+  box-shadow: 0 24px 80px rgba(var(--black-rgb), 0.6);
 }
 
 .footer__modalHeader {
@@ -91,7 +93,7 @@
   align-items: center;
   justify-content: space-between;
   padding: 1.25rem 1.5rem;
-  border-bottom: 1px solid rgba(var(--white-rgb),0.06);
+  border-bottom: 1px solid rgba(var(--white-rgb), 0.06);
   position: sticky;
   top: 0;
   background: var(--bg-mid);
@@ -114,12 +116,14 @@
   cursor: pointer;
   padding: 0.25rem 0.5rem;
   border-radius: 0.4rem;
-  transition: color 0.15s, background 0.15s;
+  transition:
+    color 0.15s,
+    background 0.15s;
 }
 
 .footer__modalClose:hover {
   color: #f1f5f9;
-  background: rgba(var(--white-rgb),0.06);
+  background: rgba(var(--white-rgb), 0.06);
 }
 
 .footer__modalBody {
@@ -152,9 +156,16 @@
 
 /* ── Responsive ── */
 @media (max-width: 640px) {
-  .footer { padding: 1.2rem 1rem; }
-  .footer__links { gap: 0.5rem; }
-  .footer__modalOverlay { padding: 0; align-items: flex-end; }
+  .footer {
+    padding: 1.2rem 1rem;
+  }
+  .footer__links {
+    gap: 0.5rem;
+  }
+  .footer__modalOverlay {
+    padding: 0;
+    align-items: flex-end;
+  }
   .footer__modalBox {
     width: 100%;
     height: 85dvh;

@@ -1,7 +1,17 @@
 import { useState, useRef, useEffect, useLayoutEffect, memo } from 'react'
 import { formKey } from '../hooks/useTeamForm'
 import { translateTeam } from '../data/teamNames'
-import { calcMinute, getMatchPeriod, mergeScore, finalScore , isNationalTeamComp, isCardLive, resolveFdTeamId, resolveFdCrest, sameJSON } from '../utils/matchUtils'
+import {
+  calcMinute,
+  getMatchPeriod,
+  mergeScore,
+  finalScore,
+  isNationalTeamComp,
+  isCardLive,
+  resolveFdTeamId,
+  resolveFdCrest,
+  sameJSON,
+} from '../utils/matchUtils'
 import { notifyGoal } from '../utils/notifications'
 import { getMatchState } from '../utils/matchStateTracker'
 import { halftimeLabel } from '../utils/halftimeCountdown'
@@ -13,7 +23,8 @@ import { COMPETITIONS, compForMatch } from '../data/competitions'
 // Formate une date UTC en heure locale "20:45"
 function formatHour(dateStr) {
   return new Date(dateStr).toLocaleTimeString('fr-FR', {
-    hour: '2-digit', minute: '2-digit'
+    hour: '2-digit',
+    minute: '2-digit',
   })
 }
 
@@ -25,7 +36,9 @@ function formatHour(dateStr) {
 // (repère de jour dans une liste multi-jours) sans dupliquer l'heure.
 function formatShortDate(dateStr) {
   return new Date(dateStr).toLocaleDateString('fr-FR', {
-    weekday: 'short', day: 'numeric', month: 'short'
+    weekday: 'short',
+    day: 'numeric',
+    month: 'short',
   })
 }
 
@@ -33,7 +46,7 @@ function formatShortDate(dateStr) {
 // Ex: matchClass('accueil__matchCardName', true, false) → "accueil__matchCardName accueil__matchCardName--winner"
 function matchClass(base, isWinner, isLoser) {
   if (isWinner) return `${base} ${base}--winner`
-  if (isLoser)  return `${base} ${base}--loser`
+  if (isLoser) return `${base} ${base}--loser`
   return base
 }
 
@@ -105,7 +118,16 @@ export function PosterSkeleton() {
 //   noWinnerLoser → si true, pas de style gagnant/perdant (ex: dans le widget live)
 //   espnScore     → { home, away } depuis ESPN (< 10s de délai), ou null
 //   noGradient    → si true, pas de dégradé couleurs équipes en fond (ex: panel Résultats)
-function MatchCardImpl({ match, noWinnerLoser = false, espnScore = null, noAnimation = false, noLive = false, noGradient = false, formMap = null, compMatches = null }) {
+function MatchCardImpl({
+  match,
+  noWinnerLoser = false,
+  espnScore = null,
+  noAnimation = false,
+  noLive = false,
+  noGradient = false,
+  formMap = null,
+  compMatches = null,
+}) {
   // ⚠️ BUG CORRIGÉ (constat utilisateur : losanges "forme récente" vides sur
   // desktop) : même fix que MatchPoster.jsx — id ESPN vs id FD.org pour les
   // 6 grands championnats.
@@ -131,12 +153,11 @@ function MatchCardImpl({ match, noWinnerLoser = false, espnScore = null, noAnima
   // isFinished : ft local (confirmé par ESPN) OU FD.org FINISHED, SAUF si ESPN confirme
   // toujours un match en cours (STATUS_IN_PROGRESS/HALFTIME) → priorité ESPN pour éviter
   // d'afficher "FT" sur un faux STATUS_FINAL FIFA propagé à FD.org en cours de match.
-  const _ms      = getMatchState(match.id)
-  const _espnLive = (
+  const _ms = getMatchState(match.id)
+  const _espnLive =
     _ms.espnStatus === 'STATUS_IN_PROGRESS' ||
-    _ms.espnStatus === 'STATUS_HALFTIME'    ||
+    _ms.espnStatus === 'STATUS_HALFTIME' ||
     _ms.espnStatus === 'STATUS_END_PERIOD'
-  )
   const isFinished = _ms.ft === true || (match.status === 'FINISHED' && !_espnLive)
   const liveMinute = isFinished ? null : calcMinute(match)
   // noLive : gardé pour compat (plus jamais passé à true depuis MatchPanel —
@@ -145,11 +166,8 @@ function MatchCardImpl({ match, noWinnerLoser = false, espnScore = null, noAnima
   // déjà 'Débute' dès l'heure prévue (tant qu'ESPN n'a pas confirmé le KO,
   // jusqu'à 30min après) → liveMinute !== null suffit à couvrir ce cas ici,
   // sans code spécifique en plus.
-  const isLive     = !noLive && !isFinished && (
-    match.status === 'IN_PLAY' ||
-    match.status === 'PAUSED'  ||
-    liveMinute !== null
-  )
+  const isLive =
+    !noLive && !isFinished && (match.status === 'IN_PLAY' || match.status === 'PAUSED' || liveMinute !== null)
 
   // Countdown mi-temps : "Reprise dans 15 min" → ... → "Reprise imminente"
   // ⚠️ AJOUT du filet de sécurité + alignement du texte/de la couleur sur
@@ -164,7 +182,10 @@ function MatchCardImpl({ match, noWinnerLoser = false, espnScore = null, noAnima
   // voir le commentaire détaillé dans MatchPoster.jsx/useLiveMinute.js).
   const [htLabel, setHtLabel] = useState(null)
   useEffect(() => {
-    if (liveMinute !== 'MT') { setHtLabel(null); return }
+    if (liveMinute !== 'MT') {
+      setHtLabel(null)
+      return
+    }
     const compute = () => setHtLabel(halftimeLabel(match))
     compute()
     // Mise à jour chaque minute (le décompte est en minutes)
@@ -191,7 +212,7 @@ function MatchCardImpl({ match, noWinnerLoser = false, espnScore = null, noAnima
   // prod : pour un match aux tab, fullTime = regularTime+extraTime+penalties
   // CUMULÉS, pas le score 120min) — voir finalScore() dans matchUtils.js.
   const fsCard = finalScore(match.score)
-  const hs  = isFinished
+  const hs = isFinished
     ? (fsCard.home ?? match.score?.halfTime?.home ?? 0)
     : mergeScore(espnScore?.home, fsCard.home ?? match.score?.halfTime?.home)
   const as_ = isFinished
@@ -214,8 +235,8 @@ function MatchCardImpl({ match, noWinnerLoser = false, espnScore = null, noAnima
   // Sans persistance, prevHs/prevAs repartent à null au reload → FD.org donne 0,
   // puis ESPN arrive avec score=2 → 2 > 0 → fausse animation de but.
   const scoreKey = `foot_score_${match.id}`
-  const prevHs   = useRef(null)
-  const prevAs   = useRef(null)
+  const prevHs = useRef(null)
+  const prevAs = useRef(null)
 
   // Initialisation one-shot depuis localStorage pour éviter les fausses animations
   // au reload — useLayoutEffect (pas une mutation de ref pendant le render) :
@@ -236,7 +257,9 @@ function MatchCardImpl({ match, noWinnerLoser = false, espnScore = null, noAnima
     if (!isLive) {
       prevHs.current = null
       prevAs.current = null
-      try { localStorage.removeItem(scoreKey) } catch {}
+      try {
+        localStorage.removeItem(scoreKey)
+      } catch {}
       return
     }
     if (prevHs.current !== null && hs != null && hs > prevHs.current) {
@@ -252,11 +275,13 @@ function MatchCardImpl({ match, noWinnerLoser = false, espnScore = null, noAnima
         notifyGoal({ teamName: team, scoreStr: score, minute: liveMinute })
       }
     }
-    if (hs  != null) prevHs.current = hs
+    if (hs != null) prevHs.current = hs
     if (as_ != null) prevAs.current = as_
     // Persister le score pour que le prochain reload initialise les refs correctement
     if (hs != null && as_ != null) {
-      try { localStorage.setItem(scoreKey, JSON.stringify({ home: hs, away: as_ })) } catch {}
+      try {
+        localStorage.setItem(scoreKey, JSON.stringify({ home: hs, away: as_ }))
+      } catch {}
     }
     // Deps volontairement restreintes : détection "le score vient d'augmenter" via
     // comparaison à prevHs/prevAs.current, ne doit se déclencher QUE sur un vrai
@@ -269,12 +294,14 @@ function MatchCardImpl({ match, noWinnerLoser = false, espnScore = null, noAnima
 
   // Qui a gagné ? (uniquement pour les matchs terminés, et si noWinnerLoser est false)
   // Aux tirs au but, fullTime est à égalité → le vainqueur se lit dans penalties.
-  const homeWins = !noWinnerLoser && isFinished && (wentToPens
-    ? (hPens != null && aPens != null && hPens > aPens)
-    : (hs != null && as_ != null && hs > as_))
-  const awayWins = !noWinnerLoser && isFinished && (wentToPens
-    ? (hPens != null && aPens != null && aPens > hPens)
-    : (hs != null && as_ != null && as_ > hs))
+  const homeWins =
+    !noWinnerLoser &&
+    isFinished &&
+    (wentToPens ? hPens != null && aPens != null && hPens > aPens : hs != null && as_ != null && hs > as_)
+  const awayWins =
+    !noWinnerLoser &&
+    isFinished &&
+    (wentToPens ? hPens != null && aPens != null && aPens > hPens : hs != null && as_ != null && as_ > hs)
 
   // Texte affiché au centre (au-dessus de la valeur principale) :
   //   - Match à venir   → date courte (ex: "sam. 15 août") — l'heure est déjà
@@ -282,19 +309,21 @@ function MatchCardImpl({ match, noWinnerLoser = false, espnScore = null, noAnima
   //                        pas besoin/utile de la répéter ici (voir formatShortDate)
   //   - Match terminé   → "Terminé"
   //   - Match en cours  → minute calculée (ex: "73'" ou "MT") via calcMinute()
-  const label     = isFinished ? 'Terminé' : !isLive ? formatShortDate(match.utcDate) : null
+  const label = isFinished ? 'Terminé' : !isLive ? formatShortDate(match.utcDate) : null
 
   // Classes CSS avec modificateur gagnant/perdant sur les noms et blasons
-  const homeNameCls  = matchClass('accueil__matchCardName',  homeWins, awayWins)
-  const awayNameCls  = matchClass('accueil__matchCardName',  awayWins, homeWins)
-  const homeCrestCls = matchClass('accueil__matchCardCrest', false,    awayWins)  // blason perdant → grisé
-  const awayCrestCls = matchClass('accueil__matchCardCrest', false,    homeWins)
+  const homeNameCls = matchClass('accueil__matchCardName', homeWins, awayWins)
+  const awayNameCls = matchClass('accueil__matchCardName', awayWins, homeWins)
+  const homeCrestCls = matchClass('accueil__matchCardCrest', false, awayWins) // blason perdant → grisé
+  const awayCrestCls = matchClass('accueil__matchCardCrest', false, homeWins)
   // Blason (club, pas de cercle forcé) vs drapeau (pays, cercle) — voir index.css
   const isWC = isNationalTeamComp(match)
-  const cardGradient = noGradient ? null : getMatchGradient(
-    match.homeTeam?.name || match.homeTeam?.shortName || '',
-    match.awayTeam?.name || match.awayTeam?.shortName || ''
-  )
+  const cardGradient = noGradient
+    ? null
+    : getMatchGradient(
+        match.homeTeam?.name || match.homeTeam?.shortName || '',
+        match.awayTeam?.name || match.awayTeam?.shortName || '',
+      )
 
   // ── Bandeau live : compétition (haut gauche) + statut période (haut droite) ──
   // Même contenu/logique que le hero de LiveMatchPage (mp__hero__comp +
@@ -317,14 +346,22 @@ function MatchCardImpl({ match, noWinnerLoser = false, espnScore = null, noAnima
   // championnat parent côté données, `liveComp` retombait donc toujours sur
   // le nom du championnat (ex. "LaLiga EA Sports" pour un match de Copa del
   // Rey) au lieu du vrai nom de la coupe (`match.competition?.name`).
-  const liveCompName   = match.isCup ? (match.competition?.name ?? liveComp?.name ?? '') : (liveComp?.name ?? match.competition?.name ?? '')
+  const liveCompName = match.isCup
+    ? (match.competition?.name ?? liveComp?.name ?? '')
+    : (liveComp?.name ?? match.competition?.name ?? '')
   const rawPeriod = getMatchPeriod(match)
-  const livePeriodLabel = rawPeriod === '1ère MT'       ? '1ère mi-temps'
-    : rawPeriod === '2ème MT'       ? '2ème mi-temps'
-    : rawPeriod === 'Mi-temps'      ? 'Mi-temps'
-    : rawPeriod === 'Prolongations' ? 'Prolongations'
-    : rawPeriod === 'T.A.B.'        ? 'T.A.B.'
-    : null
+  const livePeriodLabel =
+    rawPeriod === '1ère MT'
+      ? '1ère mi-temps'
+      : rawPeriod === '2ème MT'
+        ? '2ème mi-temps'
+        : rawPeriod === 'Mi-temps'
+          ? 'Mi-temps'
+          : rawPeriod === 'Prolongations'
+            ? 'Prolongations'
+            : rawPeriod === 'T.A.B.'
+              ? 'T.A.B.'
+              : null
 
   return (
     <div
@@ -340,22 +377,25 @@ function MatchCardImpl({ match, noWinnerLoser = false, espnScore = null, noAnima
           {liveCompEmblem && <img src={liveCompEmblem} alt="" className="accueil__matchCardLiveCompLogo" />}
           <span className="accueil__matchCardLiveCompName">{liveCompName}</span>
         </span>
-        {isLive && livePeriodLabel && (
-          <span className="accueil__matchCardLivePeriod">{livePeriodLabel}</span>
-        )}
+        {isLive && livePeriodLabel && <span className="accueil__matchCardLivePeriod">{livePeriodLabel}</span>}
       </div>
 
       {/* Équipe domicile */}
       <div className="accueil__matchCardTeam">
         <div className="accueil__matchCardCrestWrap" data-crest={isWC ? 'country' : 'club'}>
-          {homeCrest
-            ? <img src={homeCrest} alt="" className={homeCrestCls} data-team={match.homeTeam?.name}
-                onError={e => e.currentTarget.style.display = 'none'} />
-            : <div className="accueil__matchCardCrestEmpty" />}
+          {homeCrest ? (
+            <img
+              src={homeCrest}
+              alt=""
+              className={homeCrestCls}
+              data-team={match.homeTeam?.name}
+              onError={e => (e.currentTarget.style.display = 'none')}
+            />
+          ) : (
+            <div className="accueil__matchCardCrestEmpty" />
+          )}
         </div>
-        <span className={homeNameCls}>
-          {translateTeam(match.homeTeam?.shortName || match.homeTeam?.name || '?')}
-        </span>
+        <span className={homeNameCls}>{translateTeam(match.homeTeam?.shortName || match.homeTeam?.name || '?')}</span>
         <FormDiamonds form={formMap?.[formKey(match, resolvedHomeId)]} />
       </div>
 
@@ -366,37 +406,39 @@ function MatchCardImpl({ match, noWinnerLoser = false, espnScore = null, noAnima
           <span className={`accueil__matchCardLabel${isLive ? ' accueil__matchCardLabel--live' : ''}`}>
             {isLive ? (liveMinute ?? 'En cours') : label}
           </span>
-          {liveMinute === 'MT' && htLabel && (
-            <span className="accueil__matchCardHTCountdown">{htLabel}</span>
-          )}
+          {liveMinute === 'MT' && htLabel && <span className="accueil__matchCardHTCountdown">{htLabel}</span>}
         </div>
         <span className={`accueil__matchCardValue${isLive ? ' accueil__matchCardValue--live' : ''}`}>
           {/* Match en cours ou terminé → score | À venir → heure */}
-          {(isLive || isFinished) ? `${hs ?? 0} – ${as_ ?? 0}` : formatHour(match.utcDate)}
+          {isLive || isFinished ? `${hs ?? 0} – ${as_ ?? 0}` : formatHour(match.utcDate)}
         </span>
         {isFinished && wentToPens && hPens != null && aPens != null && (
           <div className="accueil__matchCardPensBlock">
             <span className="accueil__matchCardPensLabel">T.A.B</span>
-            <span className="accueil__matchCardPensScore">({hPens}-{aPens})</span>
+            <span className="accueil__matchCardPensScore">
+              ({hPens}-{aPens})
+            </span>
           </div>
         )}
-        {isFinished && wentToAet && (
-          <span className="accueil__matchCardAet">Après prolong.</span>
-        )}
-
+        {isFinished && wentToAet && <span className="accueil__matchCardAet">Après prolong.</span>}
       </div>
 
       {/* Équipe extérieure */}
       <div className="accueil__matchCardTeam accueil__matchCardTeam--away">
         <div className="accueil__matchCardCrestWrap" data-crest={isWC ? 'country' : 'club'}>
-          {awayCrest
-            ? <img src={awayCrest} alt="" className={awayCrestCls} data-team={match.awayTeam?.name}
-                onError={e => e.currentTarget.style.display = 'none'} />
-            : <div className="accueil__matchCardCrestEmpty" />}
+          {awayCrest ? (
+            <img
+              src={awayCrest}
+              alt=""
+              className={awayCrestCls}
+              data-team={match.awayTeam?.name}
+              onError={e => (e.currentTarget.style.display = 'none')}
+            />
+          ) : (
+            <div className="accueil__matchCardCrestEmpty" />
+          )}
         </div>
-        <span className={awayNameCls}>
-          {translateTeam(match.awayTeam?.shortName || match.awayTeam?.name || '?')}
-        </span>
+        <span className={awayNameCls}>{translateTeam(match.awayTeam?.shortName || match.awayTeam?.name || '?')}</span>
         <FormDiamonds form={formMap?.[formKey(match, resolvedAwayId)]} />
       </div>
     </div>
@@ -479,7 +521,7 @@ function useWarmOnIntersect(marginPx = 1800) {
           obs.disconnect()
         }
       },
-      { root, rootMargin: `${marginPx}px 0px ${marginPx}px 0px` }
+      { root, rootMargin: `${marginPx}px 0px ${marginPx}px 0px` },
     )
     obs.observe(el)
     return () => obs.disconnect()
@@ -567,10 +609,18 @@ export function LazyPoster({ match, espnScore, live, onMatchClick, onLiveClick, 
 // l'Accueil, ex. Real Madrid Liga+C1, voyait la forme de l'une écraser
 // celle de l'autre) — chaque card pioche `formMapByComp[match.competition.
 // code]` ci-dessous, jamais un objet fusionné entre compétitions.
-export function MatchPanel({ matches: allMatches, loading, espnScores = {}, onMatchClick, onLiveClick, formMapByComp = null, matchesByComp = null }) {
+export function MatchPanel({
+  matches: allMatches,
+  loading,
+  espnScores = {},
+  onMatchClick,
+  onLiveClick,
+  formMapByComp = null,
+  matchesByComp = null,
+}) {
   // Si des matchs sont en cours ou à venir → les afficher en priorité
   // Sinon (tous terminés) → afficher quand même les résultats du jour
-  const active    = allMatches.filter(m => m.status !== 'FINISHED')
+  const active = allMatches.filter(m => m.status !== 'FINISHED')
   const shortlist = active.length > 0 ? active : allMatches
 
   // Priorité aux matchs live (retour utilisateur : "mettre en priorité les
@@ -584,9 +634,7 @@ export function MatchPanel({ matches: allMatches, loading, espnScores = {}, onMa
     <div className="accueil__dashPanelBody">
       {loading && <PosterSkeleton />}
       {loading && <PanelSkeleton />}
-      {!loading && displayed.length === 0 && (
-        <p className="accueil__tickerEmpty">Aucun match aujourd'hui.</p>
-      )}
+      {!loading && displayed.length === 0 && <p className="accueil__tickerEmpty">Aucun match aujourd'hui.</p>}
       {!loading && displayed.length > 0 && (
         <>
           {/* Mobile : affiches poster */}
@@ -626,8 +674,12 @@ export function MatchPanel({ matches: allMatches, loading, espnScores = {}, onMa
           <div className="accueil__matchCards">
             {displayed.map(match => {
               const clickHandler = isCardLive(match)
-                ? (onLiveClick ? () => onLiveClick(match) : undefined)
-                : (onMatchClick ? () => onMatchClick(match) : undefined)
+                ? onLiveClick
+                  ? () => onLiveClick(match)
+                  : undefined
+                : onMatchClick
+                  ? () => onMatchClick(match)
+                  : undefined
               return (
                 <div
                   key={match.id}

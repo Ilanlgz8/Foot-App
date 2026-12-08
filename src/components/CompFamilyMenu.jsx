@@ -39,42 +39,71 @@ export default function CompFamilyMenu({ family, active, onPick, fallbackName, v
         ref={btnRef}
         type="button"
         className={`compFamily__btn compFamily__btn--${variant}${open ? ' compFamily__btn--open' : ''}`}
-        onClick={e => { e.stopPropagation(); setOpen(o => !o) }}
+        onClick={e => {
+          e.stopPropagation()
+          setOpen(o => !o)
+        }}
         aria-haspopup="listbox"
         aria-expanded={open}
       >
         <span className="compFamily__btnName">{active?.name ?? fallbackName}</span>
         <svg className="compFamily__chevron" viewBox="0 0 12 12" width="10" height="10" aria-hidden="true">
-          <path d="M2.5 4.5 6 8l3.5-3.5" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" />
+          <path
+            d="M2.5 4.5 6 8l3.5-3.5"
+            fill="none"
+            stroke="currentColor"
+            strokeWidth="1.8"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+          />
         </svg>
       </button>
-      {open && createPortal(
-        // Le portail remonte quand même les clics dans l'arbre React (jusqu'au bandeau, qui ouvre
-        // « Changer ») → on les arrête ici.
-        <div onClick={e => e.stopPropagation()}>
-          <div className="compFamily__backdrop" onClick={() => setOpen(false)} />
-          {pos && (
-            <div className="compFamily__menu" role="listbox" style={{ top: pos.top, left: pos.left, minWidth: pos.minWidth }}>
-              {family.map(f => (
-                <button
-                  key={f.key}
-                  type="button"
-                  role="option"
-                  aria-selected={f.key === active?.key}
-                  className={`compFamily__item${f.key === active?.key ? ' compFamily__item--active' : ''}`}
-                  onClick={() => { onPick(f.key); setOpen(false) }}
-                >
-                  {f.emblem
-                    ? <img src={f.emblem} alt="" className="compFamily__itemLogo" onError={e => { e.currentTarget.style.visibility = 'hidden' }} />
-                    : <span className="compFamily__itemCup" aria-hidden="true">🏆</span>}
-                  <span className="compFamily__itemName">{f.name}</span>
-                </button>
-              ))}
-            </div>
-          )}
-        </div>,
-        document.body,
-      )}
+      {open &&
+        createPortal(
+          // Le portail remonte quand même les clics dans l'arbre React (jusqu'au bandeau, qui ouvre
+          // « Changer ») → on les arrête ici.
+          <div onClick={e => e.stopPropagation()}>
+            <div className="compFamily__backdrop" onClick={() => setOpen(false)} />
+            {pos && (
+              <div
+                className="compFamily__menu"
+                role="listbox"
+                style={{ top: pos.top, left: pos.left, minWidth: pos.minWidth }}
+              >
+                {family.map(f => (
+                  <button
+                    key={f.key}
+                    type="button"
+                    role="option"
+                    aria-selected={f.key === active?.key}
+                    className={`compFamily__item${f.key === active?.key ? ' compFamily__item--active' : ''}`}
+                    onClick={() => {
+                      onPick(f.key)
+                      setOpen(false)
+                    }}
+                  >
+                    {f.emblem ? (
+                      <img
+                        src={f.emblem}
+                        alt=""
+                        className="compFamily__itemLogo"
+                        onError={e => {
+                          e.currentTarget.style.visibility = 'hidden'
+                        }}
+                      />
+                    ) : (
+                      <span className="compFamily__itemCup" aria-hidden="true">
+                        🏆
+                      </span>
+                    )}
+                    <span className="compFamily__itemName">{f.name}</span>
+                  </button>
+                ))}
+              </div>
+            )}
+          </div>,
+          document.body,
+        )}
     </>
   )
 }

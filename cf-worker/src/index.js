@@ -43,8 +43,11 @@ import { extractPregameOddsFromComp } from '../../src/utils/espnOdds.js'
 import { TEAM_NAMES_FR } from '../../src/data/teamNames.js'
 import { buildMorningMessage, roundFromCalendar } from '../../src/utils/morningMessage.js'
 import {
-  ESPN_SLUG_BY_COMP_ID, EXTRA_NOTIFY_SLUGS,
-  NATIONAL_COMP_SLUGS, EUROPEAN_CUP_SLUGS, NATIONAL_SUPER_CUP_SLUGS,
+  ESPN_SLUG_BY_COMP_ID,
+  EXTRA_NOTIFY_SLUGS,
+  NATIONAL_COMP_SLUGS,
+  EUROPEAN_CUP_SLUGS,
+  NATIONAL_SUPER_CUP_SLUGS,
 } from '../../src/data/espnSlugs.js'
 // ⚠️ Toutes ces fonctions étaient dupliquées ici ET dans api/cron-goals.js —
 // risque de divergence si un futur bug est corrigé d'un seul côté. Extraites
@@ -52,11 +55,21 @@ import {
 // Node/Workers), importées ici ET par Vercel. Voir ce fichier pour le détail
 // et liveDetection.test.js pour les tests.
 import {
-  LIVE_ESPN, FINAL_ESPN, normalizeEspnStatus,
-  fuzzyTeamFifa, fifaTeamNamesAll, fifaEffectiveStatus, fifaConfirmsShootoutOver,
-  extractEspnScorers, extractEspnCards, generateRecap,
-  minuteLabel, dateStr, parseMin,
-  pickScorersForNewGoals, goalSignature,
+  LIVE_ESPN,
+  FINAL_ESPN,
+  normalizeEspnStatus,
+  fuzzyTeamFifa,
+  fifaTeamNamesAll,
+  fifaEffectiveStatus,
+  fifaConfirmsShootoutOver,
+  extractEspnScorers,
+  extractEspnCards,
+  generateRecap,
+  minuteLabel,
+  dateStr,
+  parseMin,
+  pickScorersForNewGoals,
+  goalSignature,
 } from '../../src/utils/liveDetection.js'
 
 // EXTRA_NOTIFY_SLUGS (coupes nationales + NL/CAN/COPA, voir espnSlugs.js) :
@@ -109,7 +122,9 @@ const FIFA_LIVE_URL = 'https://api.fifa.com/api/v3/live/football'
 // complète de l'ancien cron.
 const VERCEL_ESPN_PROXY = 'https://statfootix.vercel.app/api/espn'
 
-function t(name) { return TEAM_NAMES_FR[name] ?? name }
+function t(name) {
+  return TEAM_NAMES_FR[name] ?? name
+}
 
 // Lecture protégée d'une valeur Redis censée être du JSON (goalTrack/cardTrack) :
 // une entrée corrompue (aléa réseau/Upstash, ancien format, tampering externe)
@@ -151,10 +166,13 @@ function safeJsonParse(raw, fallback) {
 async function fetchEspnEvents(slug, date, log) {
   try {
     const r = await fetch(`${VERCEL_ESPN_PROXY}?slug=${slug}&dates=${date}&forceFresh=1`, {
-      headers: { 'Accept': 'application/json' },
+      headers: { Accept: 'application/json' },
       signal: AbortSignal.timeout(8_000),
     })
-    if (!r.ok) { log.push(`[espn:${slug}] status=${r.status}`); return { ok: false, events: [] } }
+    if (!r.ok) {
+      log.push(`[espn:${slug}] status=${r.status}`)
+      return { ok: false, events: [] }
+    }
     const j = await r.json()
     return { ok: true, events: j.events ?? [] }
   } catch (e) {
@@ -203,48 +221,54 @@ async function fetchEspnEventsBatch(pairs, log, env) {
   }
   const out = []
   const jobs = [...byDate.entries()].flatMap(([date, groups]) => groups.map(g => [date, g]))
-  await Promise.all(jobs.map(async ([date, group]) => {
-    const slugsParam = group.map(p => p.slug).join(',')
-    try {
-      const r = await fetch(`${VERCEL_ESPN_PROXY}?slugs=${encodeURIComponent(slugsParam)}&dates=${date}&forceFresh=1`, {
-        // Secret partagé (14/11) : le mode groupé est réservé au Worker côté Vercel.
-        headers: { 'Accept': 'application/json', 'x-cron-secret': env?.CRON_SECRET ?? '' },
-        signal: AbortSignal.timeout(8_000),
-      })
-      if (!r.ok) {
-        log.push(`[espn:batch:${date}] status=${r.status}`)
+  await Promise.all(
+    jobs.map(async ([date, group]) => {
+      const slugsParam = group.map(p => p.slug).join(',')
+      try {
+        const r = await fetch(
+          `${VERCEL_ESPN_PROXY}?slugs=${encodeURIComponent(slugsParam)}&dates=${date}&forceFresh=1`,
+          {
+            // Secret partagé (14/11) : le mode groupé est réservé au Worker côté Vercel.
+            headers: { Accept: 'application/json', 'x-cron-secret': env?.CRON_SECRET ?? '' },
+            signal: AbortSignal.timeout(8_000),
+          },
+        )
+        if (!r.ok) {
+          log.push(`[espn:batch:${date}] status=${r.status}`)
+          for (const p of group) out.push({ pair: p, res: { ok: false, events: [] } })
+          return
+        }
+        const j = await r.json()
+        for (const p of group) {
+          const entry = j.bySlug?.[p.slug]
+          // ⚠️ AJOUT (14/10, trou de visibilité trouvé en diagnostiquant un
+          // silence de 69min sans crash ni erreur loggée pendant un soir à 11
+          // matchs de Ligue des Champions simultanés) : avant ce log, un échec
+          // PAR SLUG à l'intérieur d'une réponse HTTP 200 globale (ESPN qui
+          // timeout/erreur pour CE slug précis côté api/espn.js, voir son mode
+          // `slugs`, chaque slug a son propre timeout de 8s indépendant) était
+          // 100% SILENCIEUX — ni le `if (!r.ok)` ni le `catch` plus bas ne le
+          // voient, puisque la requête vers Vercel elle-même a bien réussi.
+          // Le `{ok:false, events:[]}` qui en résulte tombait alors dans la
+          // branche "rien à pousser" sans laisser la moindre trace, pour un
+          // slug pourtant HOT (match déjà en cours, voir hotSlugs plus bas) —
+          // explique un silence total qui ne crashe jamais (tail montre "Ok")
+          // et ne log jamais d'erreur, qui se résorbe seul dès qu'ESPN répond
+          // de nouveau (hotSlugs force le refetch chaque minute, sans jamais
+          // bloquer). Ce log ne CORRIGE pas la cause (ESPN lent/indisponible
+          // pour ce slug, hors de notre contrôle), il la rend enfin visible —
+          // même philosophie que le fix runOnePass du même jour : transformer
+          // un silence indiagnosticable en une ligne exploitable.
+          if (!entry?.ok)
+            log.push(`[espn:batch:${date}:${p.slug}] ok=false error=${entry?.error ?? 'absent du bySlug'}`)
+          out.push({ pair: p, res: entry?.ok ? { ok: true, events: entry.events ?? [] } : { ok: false, events: [] } })
+        }
+      } catch (e) {
+        log.push(`[espn:batch:${date}] error=${e.message}`)
         for (const p of group) out.push({ pair: p, res: { ok: false, events: [] } })
-        return
       }
-      const j = await r.json()
-      for (const p of group) {
-        const entry = j.bySlug?.[p.slug]
-        // ⚠️ AJOUT (14/10, trou de visibilité trouvé en diagnostiquant un
-        // silence de 69min sans crash ni erreur loggée pendant un soir à 11
-        // matchs de Ligue des Champions simultanés) : avant ce log, un échec
-        // PAR SLUG à l'intérieur d'une réponse HTTP 200 globale (ESPN qui
-        // timeout/erreur pour CE slug précis côté api/espn.js, voir son mode
-        // `slugs`, chaque slug a son propre timeout de 8s indépendant) était
-        // 100% SILENCIEUX — ni le `if (!r.ok)` ni le `catch` plus bas ne le
-        // voient, puisque la requête vers Vercel elle-même a bien réussi.
-        // Le `{ok:false, events:[]}` qui en résulte tombait alors dans la
-        // branche "rien à pousser" sans laisser la moindre trace, pour un
-        // slug pourtant HOT (match déjà en cours, voir hotSlugs plus bas) —
-        // explique un silence total qui ne crashe jamais (tail montre "Ok")
-        // et ne log jamais d'erreur, qui se résorbe seul dès qu'ESPN répond
-        // de nouveau (hotSlugs force le refetch chaque minute, sans jamais
-        // bloquer). Ce log ne CORRIGE pas la cause (ESPN lent/indisponible
-        // pour ce slug, hors de notre contrôle), il la rend enfin visible —
-        // même philosophie que le fix runOnePass du même jour : transformer
-        // un silence indiagnosticable en une ligne exploitable.
-        if (!entry?.ok) log.push(`[espn:batch:${date}:${p.slug}] ok=false error=${entry?.error ?? 'absent du bySlug'}`)
-        out.push({ pair: p, res: entry?.ok ? { ok: true, events: entry.events ?? [] } : { ok: false, events: [] } })
-      }
-    } catch (e) {
-      log.push(`[espn:batch:${date}] error=${e.message}`)
-      for (const p of group) out.push({ pair: p, res: { ok: false, events: [] } })
-    }
-  }))
+    }),
+  )
   return out
 }
 
@@ -259,12 +283,17 @@ async function fetchFifaLiveMatches(kv, log) {
   try {
     const res = await fetch(FIFA_LIVE_URL, {
       headers: { Accept: 'application/json' },
-      signal:  AbortSignal.timeout(8_000),
+      signal: AbortSignal.timeout(8_000),
     })
-    if (!res.ok) { log.push(`[fifa:live] http=${res.status}`); return [] }
+    if (!res.ok) {
+      log.push(`[fifa:live] http=${res.status}`)
+      return []
+    }
     const json = await res.json()
     const data = json.Results ?? []
-    try { await kv.set('fifa:live', JSON.stringify(data), { ex: 6 }) } catch {}
+    try {
+      await kv.set('fifa:live', JSON.stringify(data), { ex: 6 })
+    } catch {}
     return data
   } catch (e) {
     log.push(`[fifa:live] error=${e.message}`)
@@ -341,10 +370,22 @@ const FINAL_DONE_TTL = 54 * 3600
 // FINAL_DONE_TTL.
 const STALE_MATCH_MS = 6 * 3600 * 1000
 
-async function recheckFinalMatch(env, kv, slug, eventId, expectedScore, homeTeam, awayTeam, rawHomeTeam, rawAwayTeam, scoreStr, log) {
+async function recheckFinalMatch(
+  env,
+  kv,
+  slug,
+  eventId,
+  expectedScore,
+  homeTeam,
+  awayTeam,
+  rawHomeTeam,
+  rawAwayTeam,
+  scoreStr,
+  log,
+) {
   await new Promise(resolve => setTimeout(resolve, FINAL_RECHECK_DELAY_MS))
   try {
-    const today     = dateStr(new Date())
+    const today = dateStr(new Date())
     const yesterday = dateStr(new Date(Date.now() - 86_400_000))
     const [resToday, resYesterday] = await Promise.all([
       fetchEspnEvents(slug, today, log),
@@ -358,19 +399,23 @@ async function recheckFinalMatch(env, kv, slug, eventId, expectedScore, homeTeam
     const comp = evt.competitions?.[0]
     if (!comp) return
     const status = normalizeEspnStatus(comp.status)
-    const homeC  = comp.competitors?.find(c => c.homeAway === 'home')
-    const awayC  = comp.competitors?.find(c => c.homeAway === 'away')
+    const homeC = comp.competitors?.find(c => c.homeAway === 'home')
+    const awayC = comp.competitors?.find(c => c.homeAway === 'away')
     if (!homeC || !awayC) return
     const home = parseInt(homeC.score ?? '0', 10) || 0
     const away = parseInt(awayC.score ?? '0', 10) || 0
     const freshScore = `${home}-${away}`
 
     if (!FINAL_ESPN.has(status) || freshScore !== expectedScore) {
-      log.push(`[final-recheck:${slug}:${eventId}] pas confirmé (statut=${status}, score=${freshScore} vs attendu ${expectedScore}) — probable glitch ESPN évité, le tick normal reprendra le suivi normalement`)
+      log.push(
+        `[final-recheck:${slug}:${eventId}] pas confirmé (statut=${status}, score=${freshScore} vs attendu ${expectedScore}) — probable glitch ESPN évité, le tick normal reprendra le suivi normalement`,
+      )
       return
     }
 
-    log.push(`[final-recheck:${slug}:${eventId}] FT confirmé en avance (~${FINAL_RECHECK_DELAY_MS / 1000}s au lieu de jusqu'à 60s)`)
+    log.push(
+      `[final-recheck:${slug}:${eventId}] FT confirmé en avance (~${FINAL_RECHECK_DELAY_MS / 1000}s au lieu de jusqu'à 60s)`,
+    )
     // ⚠️ BUG CORRIGÉ (même investigation que sendToVercel/notifyVercel et le
     // bloc FT de runOnePass, voir leurs commentaires) : finalDoneKey +
     // cron:liveIds étaient touchés AVANT même de savoir si notifyVercel
@@ -383,8 +428,15 @@ async function recheckFinalMatch(env, kv, slug, eventId, expectedScore, homeTeam
     // RIEN (le match reste tel quel dans cron:liveIds, ajouté par le tick
     // normal qui a détecté ce FT potentiel) — le tick normal suivant (60s)
     // retentera tout seul via son propre bloc isFinalConfirmed.
-    const ftSent = await notifyVercel(env, `push:espn:ft:${eventId}`,
-      { title: '🏁 Fin de match', body: `${homeTeam} ${scoreStr} ${awayTeam}`, url: '/live' }, slug, { homeTeam, awayTeam, rawHomeTeam, rawAwayTeam }, log, FINAL_DONE_TTL)
+    const ftSent = await notifyVercel(
+      env,
+      `push:espn:ft:${eventId}`,
+      { title: '🏁 Fin de match', body: `${homeTeam} ${scoreStr} ${awayTeam}`, url: '/live' },
+      slug,
+      { homeTeam, awayTeam, rawHomeTeam, rawAwayTeam },
+      log,
+      FINAL_DONE_TTL,
+    )
     if (!ftSent) {
       log.push(`[final-recheck:${slug}:${eventId}] échec envoi FT — rien de figé, le tick normal (60s) retentera`)
       return
@@ -399,7 +451,8 @@ async function recheckFinalMatch(env, kv, slug, eventId, expectedScore, homeTeam
     const recapKey = `recap:${eventId}`
     let recapAlready = null
     try {
-      const pipeResults = await kv.pipeline()
+      const pipeResults = await kv
+        .pipeline()
         .set(`cron:espn:${eventId}`, `${status}|${freshScore}`, { ex: 12 * 3600 })
         // Clos définitivement — voir finalDoneKey en tête de boucle dans
         // runOnePass (bug corrigé : notifs "Fin de match" répétées des heures
@@ -408,15 +461,15 @@ async function recheckFinalMatch(env, kv, slug, eventId, expectedScore, homeTeam
         .get(recapKey)
         .srem('cron:liveIds', String(eventId))
         .exec({ keepErrors: true })
-      recapAlready = (pipeResults[2] && !pipeResults[2].error) ? pipeResults[2].result : null
+      recapAlready = pipeResults[2] && !pipeResults[2].error ? pipeResults[2].result : null
     } catch (e) {
       log.push(`[final-recheck:${slug}:${eventId}] pipeline error=${e.message}`)
     }
     try {
       if (!recapAlready) {
         const scorers = extractEspnScorers(comp, homeC.team?.id)
-        const cards   = extractEspnCards(comp, homeC.team?.id)
-        const recap   = generateRecap({ homeTeam, awayTeam, home, away, scorers, cards })
+        const cards = extractEspnCards(comp, homeC.team?.id)
+        const recap = generateRecap({ homeTeam, awayTeam, home, away, scorers, cards })
         if (recap) {
           await kv.set(recapKey, recap, { ex: RECAP_TTL })
           log.push(`[recap:${eventId}] généré (via recheck accéléré)`)
@@ -449,7 +502,9 @@ const RECAP_TTL = 60 * 24 * 3600
 async function acquireDedup(kv, dedupKey, ttl) {
   try {
     return await kv.set(dedupKey, '1', { ex: ttl, nx: true })
-  } catch { return null }
+  } catch {
+    return null
+  }
 }
 
 // Envoi réel vers Vercel — extrait de notifyVercel ci-dessous.
@@ -552,7 +607,9 @@ async function notifyVercel(env, dedupKey, payload, slug, options = {}, log = nu
   if (!acquired) return true
   const ok = await sendToVercel(env, payload, slug, options, log)
   if (!ok) {
-    try { await env._kv.del(dedupKey) } catch {}
+    try {
+      await env._kv.del(dedupKey)
+    } catch {}
     return false
   }
   return true
@@ -622,43 +679,62 @@ function compactScoreboardEvent(e) {
     id: e?.id,
     date: e?.date,
     season: e?.season ? { year: e.season.year ?? null, slug: e.season.slug ?? null } : null,
-    competitions: c ? [{
-      status: st ? {
-        type: st.type ? { name: st.type.name ?? null, state: st.type.state ?? null, completed: st.type.completed ?? null } : null,
-        displayClock: st.displayClock ?? null,
-        period: st.period ?? null,
-      } : null,
-      competitors: (c.competitors ?? []).map(x => ({
-        homeAway: x.homeAway,
-        score: x.score ?? null,
-        // 18/11 : score des tirs au but (ESPN le donne à part du score 120 min). Il manquait ici →
-        // Accueil/Résultats/page du match terminé affichaient « 0 – 0 » sans « T.A.B (4-1) ».
-        shootoutScore: x.shootoutScore ?? null,
-        winner: x.winner ?? null,
-        // 24/11 : forme ESPN (« WWDLW ») pour le rappel du matin (série de victoires, morningMessage.js)
-        form: typeof x.form === 'string' ? x.form : null,
-        team: x.team ? {
-          id: x.team.id ?? null,
-          displayName: x.team.displayName ?? null,
-          name: x.team.name ?? null,
-          shortDisplayName: x.team.shortDisplayName ?? null,
-          logo: x.team.logo ?? null,
-        } : null,
-      })),
-    }] : [],
+    competitions: c
+      ? [
+          {
+            status: st
+              ? {
+                  type: st.type
+                    ? { name: st.type.name ?? null, state: st.type.state ?? null, completed: st.type.completed ?? null }
+                    : null,
+                  displayClock: st.displayClock ?? null,
+                  period: st.period ?? null,
+                }
+              : null,
+            competitors: (c.competitors ?? []).map(x => ({
+              homeAway: x.homeAway,
+              score: x.score ?? null,
+              // 18/11 : score des tirs au but (ESPN le donne à part du score 120 min). Il manquait ici →
+              // Accueil/Résultats/page du match terminé affichaient « 0 – 0 » sans « T.A.B (4-1) ».
+              shootoutScore: x.shootoutScore ?? null,
+              winner: x.winner ?? null,
+              // 24/11 : forme ESPN (« WWDLW ») pour le rappel du matin (série de victoires, morningMessage.js)
+              form: typeof x.form === 'string' ? x.form : null,
+              team: x.team
+                ? {
+                    id: x.team.id ?? null,
+                    displayName: x.team.displayName ?? null,
+                    name: x.team.name ?? null,
+                    shortDisplayName: x.team.shortDisplayName ?? null,
+                    logo: x.team.logo ?? null,
+                  }
+                : null,
+            })),
+          },
+        ]
+      : [],
   }
 }
 // Empreinte courte (FNV-1a 32 bits) du contenu, gardée dans la publication : évite de recalculer celle de
 // la version précédente à chaque passe (budget de 10 ms de calcul du plan gratuit).
 function fnv1a(str) {
   let h = 0x811c9dc5
-  for (let i = 0; i < str.length; i++) { h ^= str.charCodeAt(i); h = Math.imul(h, 0x01000193) }
+  for (let i = 0; i < str.length; i++) {
+    h ^= str.charCodeAt(i)
+    h = Math.imul(h, 0x01000193)
+  }
   return (h >>> 0).toString(36)
 }
 function pubSignature(live, feed) {
   // Contenu sans les horodatages qui changent à chaque passe.
-  const l = Object.entries(live).map(([id, e]) => `${id}:${e.state}:${e.status}:${e.clock}:${e.period}:${e.home}:${e.away}:${e.final}`).sort().join('|')
-  const f = Object.entries(feed).map(([k, v]) => `${k}:${JSON.stringify(v.events)}`).sort().join('|')
+  const l = Object.entries(live)
+    .map(([id, e]) => `${id}:${e.state}:${e.status}:${e.clock}:${e.period}:${e.home}:${e.away}:${e.final}`)
+    .sort()
+    .join('|')
+  const f = Object.entries(feed)
+    .map(([k, v]) => `${k}:${JSON.stringify(v.events)}`)
+    .sort()
+    .join('|')
   return `${l}#${f}`
 }
 
@@ -672,10 +748,27 @@ function pubSignature(live, feed) {
 const MORNING_MAX_PER_PASS = 4
 // championnats dont le classement sert au rappel du matin (morningMessage.js)
 const MORNING_STANDINGS_SLUGS = new Set(['fra.1', 'fra.2', 'eng.1', 'esp.1', 'ger.1', 'ita.1', 'uefa.champions'])
-const MORNING_ROUND_SLUGS = new Set(['fra.coupe_de_france', 'esp.copa_del_rey', 'eng.fa', 'ita.coppa_italia', 'ger.dfb_pokal', 'uefa.champions', 'uefa.europa', 'uefa.europa.conf'])
-const parisParts = d => Object.fromEntries(new Intl.DateTimeFormat('fr-FR', {
-  timeZone: 'Europe/Paris', hour: '2-digit', minute: '2-digit', hour12: false,
-}).formatToParts(d).map(p => [p.type, p.value]))
+const MORNING_ROUND_SLUGS = new Set([
+  'fra.coupe_de_france',
+  'esp.copa_del_rey',
+  'eng.fa',
+  'ita.coppa_italia',
+  'ger.dfb_pokal',
+  'uefa.champions',
+  'uefa.europa',
+  'uefa.europa.conf',
+])
+const parisParts = d =>
+  Object.fromEntries(
+    new Intl.DateTimeFormat('fr-FR', {
+      timeZone: 'Europe/Paris',
+      hour: '2-digit',
+      minute: '2-digit',
+      hour12: false,
+    })
+      .formatToParts(d)
+      .map(p => [p.type, p.value]),
+  )
 
 // Rattrapage UNIQUE du 25/11 (rappels de 10h perdus à cause du bug corrigé le jour même) : même envoi
 // entre 12:00 et 12:29, avec sa propre liste « déjà envoyés ». Ne fait plus rien à partir du 26/11.
@@ -692,14 +785,22 @@ async function morningReminders(env, kv, prevPub, now, today, log) {
   // Le rappel n'est pas un événement en direct : il est toujours envoyé, la fenêtre 10:00-10:29 suffit.
   const wasRecovery = env._isRecoveryPass
   env._isRecoveryPass = false
-  try { await morningRemindersInner(env, kv, prevPub, now, today, log, { catchup }) } finally { env._isRecoveryPass = wasRecovery }
+  try {
+    await morningRemindersInner(env, kv, prevPub, now, today, log, { catchup })
+  } finally {
+    env._isRecoveryPass = wasRecovery
+  }
 }
 
 async function morningRemindersInner(env, kv, prevPub, now, today, log, opts = {}) {
   const entries = prevPub?.feed?.entries ?? {}
   const doneKey = opts.catchup ? `morning:catchup:${today}` : `morning:${today}`
   let done = []
-  try { done = JSON.parse((await kv.get(doneKey)) ?? '[]') } catch { done = [] }
+  try {
+    done = JSON.parse((await kv.get(doneKey)) ?? '[]')
+  } catch {
+    done = []
+  }
   if (!Array.isArray(done)) done = []
   const todo = []
   for (const [k, v] of Object.entries(entries)) {
@@ -725,9 +826,14 @@ async function morningRemindersInner(env, kv, prevPub, now, today, log, opts = {
     if (standings.has(slug)) return standings.get(slug)
     let table = null
     try {
-      const r = await fetch(`${VERCEL_ESPN_PROXY}?slug=${slug}&standings=1`, { headers: { Accept: 'application/json' }, signal: AbortSignal.timeout(6_000) })
+      const r = await fetch(`${VERCEL_ESPN_PROXY}?slug=${slug}&standings=1`, {
+        headers: { Accept: 'application/json' },
+        signal: AbortSignal.timeout(6_000),
+      })
       if (r.ok) table = (await r.json())?.table ?? null
-    } catch (e) { log.push(`[morning] standings ${slug} error=${e.message}`) }
+    } catch (e) {
+      log.push(`[morning] standings ${slug} error=${e.message}`)
+    }
     standings.set(slug, table)
     return table
   }
@@ -739,9 +845,14 @@ async function morningRemindersInner(env, kv, prevPub, now, today, log, opts = {
     if (calendars.has(slug)) return calendars.get(slug)
     let cal = null
     try {
-      const r = await fetch(`${VERCEL_ESPN_PROXY}?slug=${slug}&dates=${today}`, { headers: { Accept: 'application/json' }, signal: AbortSignal.timeout(6_000) })
+      const r = await fetch(`${VERCEL_ESPN_PROXY}?slug=${slug}&dates=${today}`, {
+        headers: { Accept: 'application/json' },
+        signal: AbortSignal.timeout(6_000),
+      })
       if (r.ok) cal = (await r.json())?.leagues?.[0]?.calendar ?? null
-    } catch (e) { log.push(`[morning] calendar ${slug} error=${e.message}`) }
+    } catch (e) {
+      log.push(`[morning] calendar ${slug} error=${e.message}`)
+    }
     calendars.set(slug, cal)
     return cal
   }
@@ -750,40 +861,93 @@ async function morningRemindersInner(env, kv, prevPub, now, today, log, opts = {
     const awayC = comp.competitors?.find(c => c.homeAway === 'away')
     const rawHomeTeam = homeC?.team?.shortDisplayName ?? homeC?.team?.displayName ?? ''
     const rawAwayTeam = awayC?.team?.shortDisplayName ?? awayC?.team?.displayName ?? ''
-    const homeTeam = t(rawHomeTeam || '?'), awayTeam = t(rawAwayTeam || '?')
+    const homeTeam = t(rawHomeTeam || '?'),
+      awayTeam = t(rawAwayTeam || '?')
     const kp = parisParts(new Date(kickoff))
     const table = await standingsFor(slug)
     const rowOf = c => (Array.isArray(table) ? table.find(r => String(r?.team?.id) === String(c?.team?.id)) : null)
     const side = (c, name) => {
       const row = rowOf(c)
       return {
-        id: c?.team?.id ?? null, name, form: c?.form ?? null,
+        id: c?.team?.id ?? null,
+        name,
+        form: c?.form ?? null,
         names: [c?.team?.displayName, c?.team?.shortDisplayName, c?.team?.name].filter(Boolean),
         rank: Number.isFinite(row?.position) ? row.position : undefined,
         points: Number.isFinite(row?.points) ? row.points : undefined,
       }
     }
     const roundLabel = roundFromCalendar(await calendarFor(slug), evt.date)
-    const tableRows = Array.isArray(table) ? table.map(r => ({
-      id: r?.team?.id, position: r?.position, points: r?.points, played: r?.playedGames, gd: r?.goalDifference,
-      won: r?.won, lost: r?.lost, name: t(r?.team?.shortName ?? r?.team?.name ?? ''), names: [r?.team?.name, r?.team?.shortName].filter(Boolean),
-    })) : null
+    const tableRows = Array.isArray(table)
+      ? table.map(r => ({
+          id: r?.team?.id,
+          position: r?.position,
+          points: r?.points,
+          played: r?.playedGames,
+          gd: r?.goalDifference,
+          won: r?.won,
+          lost: r?.lost,
+          name: t(r?.team?.shortName ?? r?.team?.name ?? ''),
+          names: [r?.team?.name, r?.team?.shortName].filter(Boolean),
+        }))
+      : null
     // équipes de cette compétition qui jouent aujourd'hui (un enjeu « passe devant X » n'est sûr que si X ne joue pas)
     const playingToday = new Set()
-    for (const e of entries[`${today}|${slug}`]?.events ?? []) for (const c of e?.competitions?.[0]?.competitors ?? []) if (c?.team?.id) playingToday.add(String(c.team.id))
-    const msg = buildMorningMessage({ slug, utcDate: evt.date, hhmm: `${kp.hour}:${kp.minute}`, roundLabel, table: tableRows, playingToday, home: side(homeC, homeTeam), away: side(awayC, awayTeam) })
+    for (const e of entries[`${today}|${slug}`]?.events ?? [])
+      for (const c of e?.competitions?.[0]?.competitors ?? []) if (c?.team?.id) playingToday.add(String(c.team.id))
+    const msg = buildMorningMessage({
+      slug,
+      utcDate: evt.date,
+      hhmm: `${kp.hour}:${kp.minute}`,
+      roundLabel,
+      table: tableRows,
+      playingToday,
+      home: side(homeC, homeTeam),
+      away: side(awayC, awayTeam),
+    })
     // variantes : api/cron-goals.js envoie à chaque abonné celle de l'équipe qu'il suit
-    const ok = await notifyVercel(env, opts.force ? `push:morning:test:${evt.id}:${now.getTime()}` : opts.catchup ? `push:morning:catchup:${evt.id}` : `push:morning:${evt.id}`,
-      { title: msg.home.title, body: msg.home.body, url: '/', tag: `morning-${evt.id}`, variants: { home: msg.home, away: msg.away } },
-      slug, { homeTeam, awayTeam, rawHomeTeam, rawAwayTeam, clubsOnly: true, ttl: 3 * 3600 }, log, 36 * 3600)
+    const ok = await notifyVercel(
+      env,
+      opts.force
+        ? `push:morning:test:${evt.id}:${now.getTime()}`
+        : opts.catchup
+          ? `push:morning:catchup:${evt.id}`
+          : `push:morning:${evt.id}`,
+      {
+        title: msg.home.title,
+        body: msg.home.body,
+        url: '/',
+        tag: `morning-${evt.id}`,
+        variants: { home: msg.home, away: msg.away },
+      },
+      slug,
+      { homeTeam, awayTeam, rawHomeTeam, rawAwayTeam, clubsOnly: true, ttl: 3 * 3600 },
+      log,
+      36 * 3600,
+    )
     log.push(`[morning] ${evt.id} ${msg.kind}`)
     if (ok) done.push(String(evt.id))
   }
-  if (!opts.force) { try { await kv.set(doneKey, JSON.stringify(done), { ex: 36 * 3600 }) } catch {} }
+  if (!opts.force) {
+    try {
+      await kv.set(doneKey, JSON.stringify(done), { ex: 36 * 3600 })
+    } catch {}
+  }
   log.push(`[morning] envoyés=${batch.length} restants=${todo.length - batch.length}`)
 }
 
-async function publishAll(kv, prevParsed, allEvents, allResults, finalIds, today, yesterday, now, log, skippedIdlePairs = 0) {
+async function publishAll(
+  kv,
+  prevParsed,
+  allEvents,
+  allResults,
+  finalIds,
+  today,
+  yesterday,
+  now,
+  log,
+  skippedIdlePairs = 0,
+) {
   // Couples « au repos » sautés (voir pairIsIdle dans runOnePass) : leur version
   // publiée reste valable, on continue donc de rafraîchir updatedAt (sinon
   // l'app jugerait le flux périmé et retomberait sur ~20 appels ESPN).
@@ -810,13 +974,13 @@ async function publishAll(kv, prevParsed, allEvents, allResults, finalIds, today
       }
       live[String(evt.id)] = {
         slug,
-        state:  st.type?.state ?? null,
+        state: st.type?.state ?? null,
         status: st.type?.name ?? null,
-        clock:  st.displayClock ?? null,
+        clock: st.displayClock ?? null,
         period: st.period ?? null,
-        home:   homeC?.score != null ? Number(homeC.score) : null,
-        away:   awayC?.score != null ? Number(awayC.score) : null,
-        final:  finalIds.has(evt.id) || finalIds.has(String(evt.id)),
+        home: homeC?.score != null ? Number(homeC.score) : null,
+        away: awayC?.score != null ? Number(awayC.score) : null,
+        final: finalIds.has(evt.id) || finalIds.has(String(evt.id)),
         seenAt: nowMs,
         ...(po ? { po } : {}),
       }
@@ -833,12 +997,16 @@ async function publishAll(kv, prevParsed, allEvents, allResults, finalIds, today
     }
     const sig = fnv1a(pubSignature(live, feed))
     if (sig === prev.sig && nowMs - (prev.updatedAt ?? 0) < PUB_REFRESH_MS) return
-    await kv.set(PUB_ALL_KEY, JSON.stringify({
-      updatedAt: nowMs,
-      sig,
-      live: { events: live },
-      feed: { dates: [today, yesterday], entries: feed },
-    }), { ex: 36 * 3600 })
+    await kv.set(
+      PUB_ALL_KEY,
+      JSON.stringify({
+        updatedAt: nowMs,
+        sig,
+        live: { events: live },
+        feed: { dates: [today, yesterday], entries: feed },
+      }),
+      { ex: 36 * 3600 },
+    )
   } catch (e) {
     log.push(`[pub:all] error=${e.message}`)
   }
@@ -846,9 +1014,9 @@ async function publishAll(kv, prevParsed, allEvents, allResults, finalIds, today
 
 async function runOnePass(env) {
   const kv = env._kv
-  const log      = []
-  const now       = new Date()
-  const today     = dateStr(now)
+  const log = []
+  const now = new Date()
+  const today = dateStr(now)
   const yesterday = dateStr(new Date(now - 86_400_000))
 
   const emptyDayKey = 'cron:emptyDay'
@@ -867,7 +1035,7 @@ async function runOnePass(env) {
   // la minute près comme avant (on repasse en 1x/min bien avant qu'il ait
   // lieu), seul le polling inutile des ~85min précédentes disparaît.
   const NEXT_CHECK_BUFFER_MS = 5 * 60 * 1000
-  const NEXT_CHECK_MAX_MS    = 25 * 60 * 1000
+  const NEXT_CHECK_MAX_MS = 25 * 60 * 1000
   // ⚠️ AJOUT (question utilisateur : "pourquoi revérifier toutes les 20min si
   // on sait déjà qu'il n'y a aucun match aujourd'hui ?") : emptyDayKey ne
   // s'arme QUE quand le scoreboard ESPN vient de confirmer, À L'INSTANT, zéro
@@ -1019,7 +1187,7 @@ async function runOnePass(env) {
   // bug qui pouvait couper toute notif pendant des heures.
   let trackingLiveAtStart
   let knownEmpty = false
-  let skipUntil  = null
+  let skipUntil = null
   // Lu ici, dans le même mget que le reste (voir emptyDayPendingKey plus
   // haut) : la décision d'armer emptyDayKey (double confirmation) a besoin
   // de savoir si une 1ère passe vide a déjà été vue, AVANT même de refaire le
@@ -1065,11 +1233,18 @@ async function runOnePass(env) {
     log.push(`[cron:liveIds:scard] error=${e.message}`)
   }
   try {
-    const [rawEmpty, rawNextCheck, rawSlugs, rawEmptyPending, rawPub, rawWarm] = await kv.mget(emptyDayKey, nextCheckKey, 'cron:liveSlugs', emptyDayPendingKey, PUB_ALL_KEY, WARM_PLAN_KEY)
+    const [rawEmpty, rawNextCheck, rawSlugs, rawEmptyPending, rawPub, rawWarm] = await kv.mget(
+      emptyDayKey,
+      nextCheckKey,
+      'cron:liveSlugs',
+      emptyDayPendingKey,
+      PUB_ALL_KEY,
+      WARM_PLAN_KEY,
+    )
     rawPubAll = rawPub
     rawWarmPlan = rawWarm
     knownEmpty = !!rawEmpty
-    skipUntil  = rawNextCheck
+    skipUntil = rawNextCheck
     emptyPendingAtStart = rawEmptyPending
     rawLiveSlugs = rawSlugs
   } catch {}
@@ -1077,7 +1252,10 @@ async function runOnePass(env) {
   // 25/11 (bug : rappel du matin jamais reçu) : pendant la fenêtre du rappel (10:00-10:29, heure de
   // Paris), on ne saute AUCUNE passe — sinon un « blackout » de 25 min (nextCheck) pouvait ne laisser
   // passer qu'une ou deux passes dans la fenêtre, et seuls les premiers matchs du jour étaient traités.
-  const inMorningWindow = (() => { const pp = parisParts(now); return (Number(pp.hour) === 10 || isMorningCatchup(today, pp.hour)) && Number(pp.minute) < 30 })()
+  const inMorningWindow = (() => {
+    const pp = parisParts(now)
+    return (Number(pp.hour) === 10 || isMorningCatchup(today, pp.hour)) && Number(pp.minute) < 30
+  })()
   if (trackingLiveAtStart === 0 && !inMorningWindow) {
     if (knownEmpty) {
       return { events: 0, log: [], quiet: true, warmPlan: safeJsonParse(rawWarmPlan, null) }
@@ -1115,14 +1293,14 @@ async function runOnePass(env) {
   // toujours 1 seule sous-requête, même principe que finalDone plus bas).
   // Écriture : 1 seul pipeline groupé en fin de fetch. Gain concret un jour
   // normal : ~34 fetchs ESPN/minute → ~4-8 (après la 2e minute de la journée).
-  const NO_MATCH_TTL      = 20 * 3600
+  const NO_MATCH_TTL = 20 * 3600
   // Voir SPARSE_INTL_SLUGS plus haut : les compétitions internationales
   // sporadiques peuvent publier leur calendrier du jour en retard — un
   // faux-positif "aucun match" n'y bloque la détection que 2h au lieu de 20h.
   const NO_MATCH_TTL_SPARSE = 2 * 3600
   const NO_MATCH_PENDING_TTL = 3 * 60
   const slugDatePairs = ESPN_SLUGS.flatMap(slug => [
-    { slug, date: today,     key: `noMatch:${slug}:${today}`,     pendingKey: `noMatchPending:${slug}:${today}` },
+    { slug, date: today, key: `noMatch:${slug}:${today}`, pendingKey: `noMatchPending:${slug}:${today}` },
     { slug, date: yesterday, key: `noMatch:${slug}:${yesterday}`, pendingKey: `noMatchPending:${slug}:${yesterday}` },
   ])
   let noMatchFlags = new Set()
@@ -1131,7 +1309,7 @@ async function runOnePass(env) {
     const flatKeys = slugDatePairs.flatMap(p => [p.key, p.pendingKey])
     const flags = await kv.mget(...flatKeys)
     slugDatePairs.forEach((p, i) => {
-      if (flags[i * 2])     noMatchFlags.add(p.key)
+      if (flags[i * 2]) noMatchFlags.add(p.key)
       if (flags[i * 2 + 1]) noMatchPending.add(p.pendingKey)
     })
   } catch {}
@@ -1157,9 +1335,11 @@ async function runOnePass(env) {
   // devient "hot" et n'est plus jamais ralenti tant qu'il a un match actif) —
   // largement préférable à zéro notif pendant des heures.
   let hotSlugs = new Set()
-  try { hotSlugs = new Set(JSON.parse(rawLiveSlugs) ?? []) } catch {}
+  try {
+    hotSlugs = new Set(JSON.parse(rawLiveSlugs) ?? [])
+  } catch {}
   const coldMinuteParity = now.getMinutes() % 2
-  const isColdSlugActiveThisMinute = (slug) => (ESPN_SLUGS.indexOf(slug) % 2) === coldMinuteParity
+  const isColdSlugActiveThisMinute = slug => ESPN_SLUGS.indexOf(slug) % 2 === coldMinuteParity
 
   // ⚠️ BUG CRITIQUE CORRIGÉ (constat utilisateur, 05/10 : "aucune notif
   // pendant les matchs, et 2h après je reçois seulement la notif de fin de
@@ -1249,7 +1429,7 @@ async function runOnePass(env) {
   // commence dans moins de 3 h n'est JAMAIS « au repos » → interrogé toutes les 2 min comme
   // avant l'économie (rotation de parité), donc un horaire avancé le jour même est vu en 2 min
   // au plus. Au repos seulement : matchs à plus de 3 h, ou finis depuis plus de 3 h.
-  const pairIsIdle = (p) => {
+  const pairIsIdle = p => {
     const entry = prevFeedEntries[`${p.date}|${p.slug}`]
     if (!entry || !Array.isArray(entry.events) || entry.events.length === 0) return false
     if (nowMsPairs - (entry.at ?? 0) > 60 * 60_000) return false
@@ -1267,7 +1447,10 @@ async function runOnePass(env) {
     if (hotSlugs.has(p.slug)) return true
     if (noMatchFlags.has(p.key)) return now.getMinutes() % NOMATCH_PROBE_EVERY_N_MIN === 0
     if (!isColdSlugActiveThisMinute(p.slug)) return false
-    if (!idleRefreshMinute && pairIsIdle(p)) { skippedIdlePairs++; return false }
+    if (!idleRefreshMinute && pairIsIdle(p)) {
+      skippedIdlePairs++
+      return false
+    }
     return true
   })
   // Voir fetchEspnEventsBatch (plus haut) : regroupe tous les pairsToFetch
@@ -1278,13 +1461,14 @@ async function runOnePass(env) {
   const allResults = (await fetchEspnEventsBatch(pairsToFetch, log, env)).map(v => ({ status: 'fulfilled', value: v }))
 
   const allEvents = []
-  const newlyEmptyKeys   = [] // 2e confirmation consécutive → skip réel (20h, ou 2h si sporadique)
+  const newlyEmptyKeys = [] // 2e confirmation consécutive → skip réel (20h, ou 2h si sporadique)
   const newlyPendingKeys = [] // 1ère confirmation seulement → juste marquer, pas encore skip
   for (const r of allResults) {
     if (r.status !== 'fulfilled') continue
     const { pair, res } = r.value
     if (res.ok && res.events.length === 0) {
-      if (noMatchPending.has(pair.pendingKey)) newlyEmptyKeys.push({ key: pair.key, sparse: SPARSE_INTL_SLUGS.has(pair.slug) })
+      if (noMatchPending.has(pair.pendingKey))
+        newlyEmptyKeys.push({ key: pair.key, sparse: SPARSE_INTL_SLUGS.has(pair.slug) })
       else newlyPendingKeys.push(pair.pendingKey)
     } else {
       for (const evt of res.events) allEvents.push({ slug: pair.slug, evt })
@@ -1406,18 +1590,24 @@ async function runOnePass(env) {
     try {
       const keys = [...allEvents.map(({ evt }) => `finalDone:${evt.id}`), HEARTBEAT_KEY]
       const flags = await kv.mget(...keys)
-      allEvents.forEach(({ evt }, i) => { if (flags[i]) alreadyDoneIds.add(evt.id) })
+      allEvents.forEach(({ evt }, i) => {
+        if (flags[i]) alreadyDoneIds.add(evt.id)
+      })
       const prevHeartbeat = flags[flags.length - 1]
       if (prevHeartbeat) {
         const gapMs = now.getTime() - Number(prevHeartbeat)
         if (Number.isFinite(gapMs) && gapMs > RECOVERY_GAP_MS) isRecoveryPass = true
       }
     } catch {}
-    try { await kv.set(HEARTBEAT_KEY, now.getTime(), { ex: 24 * 3600 }) } catch {}
+    try {
+      await kv.set(HEARTBEAT_KEY, now.getTime(), { ex: 24 * 3600 })
+    } catch {}
   }
   env._isRecoveryPass = isRecoveryPass
   if (isRecoveryPass) {
-    log.push(`[cron] passe de rattrapage (>${RECOVERY_GAP_MS / 60000}min depuis la dernière vérification) — notifs individuelles abandonnées pour cette passe, pas envoyées en retard`)
+    log.push(
+      `[cron] passe de rattrapage (>${RECOVERY_GAP_MS / 60000}min depuis la dernière vérification) — notifs individuelles abandonnées pour cette passe, pas envoyées en retard`,
+    )
   }
 
   // Voir FINAL_SAFE_THRESHOLD plus haut — compteur de matchs qui FINISSENT
@@ -1554,7 +1744,11 @@ async function runOnePass(env) {
   // détection de but sur une simple erreur d'écriture Turso, un risque qui
   // grandit avec le nombre de matchs traités dans la même passe.
   const perMatchReadKeys = allEvents.map(({ evt }) => [
-    `cron:espn:${evt.id}`, `goalTrack:${evt.id}`, `cardTrack:${evt.id}`, `finalDone:${evt.id}`, `recap:${evt.id}`,
+    `cron:espn:${evt.id}`,
+    `goalTrack:${evt.id}`,
+    `cardTrack:${evt.id}`,
+    `finalDone:${evt.id}`,
+    `recap:${evt.id}`,
   ])
   const batchedReads = new Map()
   if (perMatchReadKeys.length > 0) {
@@ -1569,449 +1763,460 @@ async function runOnePass(env) {
   }
 
   for (const { slug, evt } of allEvents) {
-   if (alreadyDoneIds.has(evt.id)) continue
-   try {
-    const comp = evt.competitions?.[0]
-    if (!comp) continue
+    if (alreadyDoneIds.has(evt.id)) continue
+    try {
+      const comp = evt.competitions?.[0]
+      if (!comp) continue
 
-    let   status   = normalizeEspnStatus(comp.status)
-    const homeC    = comp.competitors?.find(c => c.homeAway === 'home')
-    const awayC    = comp.competitors?.find(c => c.homeAway === 'away')
-    if (!homeC || !awayC) continue
+      let status = normalizeEspnStatus(comp.status)
+      const homeC = comp.competitors?.find(c => c.homeAway === 'home')
+      const awayC = comp.competitors?.find(c => c.homeAway === 'away')
+      if (!homeC || !awayC) continue
 
-    let   home     = parseInt(homeC.score ?? '0', 10) || 0
-    let   away     = parseInt(awayC.score ?? '0', 10) || 0
-    const homeTeam = t(homeC.team?.shortDisplayName ?? homeC.team?.displayName ?? '?')
-    const awayTeam = t(awayC.team?.shortDisplayName ?? awayC.team?.displayName ?? '?')
-    // Noms ESPN BRUTS (avant traduction FR) — transmis à Vercel pour le
-    // filtre par club favori (voir matchesFavoriteClub dans api/cron-goals.js).
-    const rawHomeTeam = homeC.team?.shortDisplayName ?? homeC.team?.displayName ?? ''
-    const rawAwayTeam = awayC.team?.shortDisplayName ?? awayC.team?.displayName ?? ''
-    const eventId  = evt.id
+      let home = parseInt(homeC.score ?? '0', 10) || 0
+      let away = parseInt(awayC.score ?? '0', 10) || 0
+      const homeTeam = t(homeC.team?.shortDisplayName ?? homeC.team?.displayName ?? '?')
+      const awayTeam = t(awayC.team?.shortDisplayName ?? awayC.team?.displayName ?? '?')
+      // Noms ESPN BRUTS (avant traduction FR) — transmis à Vercel pour le
+      // filtre par club favori (voir matchesFavoriteClub dans api/cron-goals.js).
+      const rawHomeTeam = homeC.team?.shortDisplayName ?? homeC.team?.displayName ?? ''
+      const rawAwayTeam = awayC.team?.shortDisplayName ?? awayC.team?.displayName ?? ''
+      const eventId = evt.id
 
-    // ⚠️ AJOUT (demande utilisateur, 11/09 : "ça sert à rien de recevoir la
-    // notif si le match est déjà terminé" — après le fix `FINAL_DONE_TTL`
-    // 26h→54h ci-dessus, qui referme la fenêtre de course avec le verrou
-    // Redis mais reste une histoire de TIMING de verrou). Garde-fou
-    // INDÉPENDANT, plus direct : peu importe l'état des verrous Redis, un
-    // match dont le coup d'envoi (`evt.date`, fourni par ESPN) remonte à plus
-    // de `STALE_MATCH_MS` ne peut plus, par construction, être un événement
-    // qui vient RÉELLEMENT de se produire — même le plus long match possible
-    // (prolongations + tirs au but + gros retard) est terminé bien avant ce
-    // délai. Zéro coût Redis (juste une comparaison de date), donc peut
-    // tourner à CHAQUE passe sans se soucier du budget de commandes/
-    // sous-requêtes déjà serré ailleurs dans ce fichier. Complète le fix
-    // TTL au lieu de le remplacer : celui-ci reste utile pour éviter de
-    // retraiter inutilement les matchs récents déjà clos (routine normale,
-    // voir alreadyDoneIds plus haut) — celui-ci n'intervient QUE dans le cas
-    // extrême où, malgré tout, un match visiblement trop vieux se
-    // présenterait encore comme "à notifier".
-    const kickoffMs = Date.parse(evt.date)
-    if (Number.isFinite(kickoffMs) && (now.getTime() - kickoffMs) > STALE_MATCH_MS) {
-      log.push(`[espn:${slug}:${eventId}] match trop vieux (coup d'envoi il y a >${STALE_MATCH_MS / 3_600_000}h) — notif sautée par sécurité`)
-      staleIds.add(eventId)
-      continue
-    }
+      // ⚠️ AJOUT (demande utilisateur, 11/09 : "ça sert à rien de recevoir la
+      // notif si le match est déjà terminé" — après le fix `FINAL_DONE_TTL`
+      // 26h→54h ci-dessus, qui referme la fenêtre de course avec le verrou
+      // Redis mais reste une histoire de TIMING de verrou). Garde-fou
+      // INDÉPENDANT, plus direct : peu importe l'état des verrous Redis, un
+      // match dont le coup d'envoi (`evt.date`, fourni par ESPN) remonte à plus
+      // de `STALE_MATCH_MS` ne peut plus, par construction, être un événement
+      // qui vient RÉELLEMENT de se produire — même le plus long match possible
+      // (prolongations + tirs au but + gros retard) est terminé bien avant ce
+      // délai. Zéro coût Redis (juste une comparaison de date), donc peut
+      // tourner à CHAQUE passe sans se soucier du budget de commandes/
+      // sous-requêtes déjà serré ailleurs dans ce fichier. Complète le fix
+      // TTL au lieu de le remplacer : celui-ci reste utile pour éviter de
+      // retraiter inutilement les matchs récents déjà clos (routine normale,
+      // voir alreadyDoneIds plus haut) — celui-ci n'intervient QUE dans le cas
+      // extrême où, malgré tout, un match visiblement trop vieux se
+      // présenterait encore comme "à notifier".
+      const kickoffMs = Date.parse(evt.date)
+      if (Number.isFinite(kickoffMs) && now.getTime() - kickoffMs > STALE_MATCH_MS) {
+        log.push(
+          `[espn:${slug}:${eventId}] match trop vieux (coup d'envoi il y a >${STALE_MATCH_MS / 3_600_000}h) — notif sautée par sécurité`,
+        )
+        staleIds.add(eventId)
+        continue
+      }
 
-    // ⚠️ BUG CRITIQUE CORRIGÉ (retour utilisateur : notif "🏁 Fin de match"
-    // reçue 3 fois à plusieurs heures d'intervalle sur un match terminé
-    // depuis longtemps) : ESPN continue de lister un match FINAL dans son
-    // scoreboard/dates=... pendant potentiellement des HEURES après la vraie
-    // fin (le reste de la journée, parfois même le lendemain via le fetch
-    // "yesterday"). Or finalConfirmKey (voir plus bas) n'a qu'un TTL de 5min
-    // — pensé pour combler l'écart entre 2 passes consécutives, PAS pour
-    // durer des heures. Une fois ces 5min passées, si ESPN liste TOUJOURS ce
-    // match comme FINAL à la passe suivante, finalConfirmKey se ré-acquiert
-    // (la clé a expiré) → le match repasse en "1ère détection, pas encore
-    // confirmé" comme si c'était un tout nouveau FT → redéclenche tout le
-    // circuit de confirmation (dont recheckFinalMatch) → et une fois que le
-    // dédup de la notif elle-même (push:espn:ft:{id}, TTL 3h par défaut) a
-    // fini par expirer depuis le DERNIER envoi réel, une vraie notif
-    // repart — en boucle, tant qu'ESPN garde le match dans son scoreboard.
-    // finalDoneKey (TTL 26h, largement au-delà de ce qu'ESPN peut lister un
-    // même jour + marge) mémorise "ce match est confirmé clos pour de bon" —
-    // dès qu'il existe, on saute TOUT traitement de cet évènement (buts,
-    // cartons, mi-temps, reprise, FT, recheck), plus aucune notif ne peut
-    // repartir, quel que soit le nombre de fois qu'ESPN le re-liste ensuite.
-    // Lue dans le MÊME pipeline groupé que le reste (voir plus bas, audit
-    // perf limite Cloudflare 50 subrequests/exécution) — PAS un await séparé
-    // ici, qui coûterait 1 subrequest de plus par match à CHAQUE passe,
-    // même pour les matchs encore en cours (le cas de très loin le plus
-    // fréquent) : gaspillage inutile du budget pour une lecture qui n'est
-    // utile QUE pour les quelques matchs déjà terminés depuis longtemps.
-    const finalDoneKey = `finalDone:${eventId}`
+      // ⚠️ BUG CRITIQUE CORRIGÉ (retour utilisateur : notif "🏁 Fin de match"
+      // reçue 3 fois à plusieurs heures d'intervalle sur un match terminé
+      // depuis longtemps) : ESPN continue de lister un match FINAL dans son
+      // scoreboard/dates=... pendant potentiellement des HEURES après la vraie
+      // fin (le reste de la journée, parfois même le lendemain via le fetch
+      // "yesterday"). Or finalConfirmKey (voir plus bas) n'a qu'un TTL de 5min
+      // — pensé pour combler l'écart entre 2 passes consécutives, PAS pour
+      // durer des heures. Une fois ces 5min passées, si ESPN liste TOUJOURS ce
+      // match comme FINAL à la passe suivante, finalConfirmKey se ré-acquiert
+      // (la clé a expiré) → le match repasse en "1ère détection, pas encore
+      // confirmé" comme si c'était un tout nouveau FT → redéclenche tout le
+      // circuit de confirmation (dont recheckFinalMatch) → et une fois que le
+      // dédup de la notif elle-même (push:espn:ft:{id}, TTL 3h par défaut) a
+      // fini par expirer depuis le DERNIER envoi réel, une vraie notif
+      // repart — en boucle, tant qu'ESPN garde le match dans son scoreboard.
+      // finalDoneKey (TTL 26h, largement au-delà de ce qu'ESPN peut lister un
+      // même jour + marge) mémorise "ce match est confirmé clos pour de bon" —
+      // dès qu'il existe, on saute TOUT traitement de cet évènement (buts,
+      // cartons, mi-temps, reprise, FT, recheck), plus aucune notif ne peut
+      // repartir, quel que soit le nombre de fois qu'ESPN le re-liste ensuite.
+      // Lue dans le MÊME pipeline groupé que le reste (voir plus bas, audit
+      // perf limite Cloudflare 50 subrequests/exécution) — PAS un await séparé
+      // ici, qui coûterait 1 subrequest de plus par match à CHAQUE passe,
+      // même pour les matchs encore en cours (le cas de très loin le plus
+      // fréquent) : gaspillage inutile du budget pour une lecture qui n'est
+      // utile QUE pour les quelques matchs déjà terminés depuis longtemps.
+      const finalDoneKey = `finalDone:${eventId}`
 
-    if (slug === 'fifa.world' && fifaLiveMatches.length > 0) {
-      const rawHome = homeC.team?.displayName ?? homeC.team?.shortDisplayName ?? ''
-      const rawAway = awayC.team?.displayName ?? awayC.team?.shortDisplayName ?? ''
-      const fifaMatch = fifaLiveMatches.find(m => {
-        const homeNames = fifaTeamNamesAll(m.HomeTeam)
-        const awayNames = fifaTeamNamesAll(m.AwayTeam)
-        return homeNames.some(n => fuzzyTeamFifa(rawHome, n)) && awayNames.some(n => fuzzyTeamFifa(rawAway, n))
-      })
-      if (fifaMatch) {
-        const fifaStatus = fifaEffectiveStatus(fifaMatch)
-        if (status === 'STATUS_SCHEDULED' && fifaStatus) {
-          status = fifaStatus
-          log.push(`[fifa-override:${eventId}] ESPN=SCHEDULED → FIFA=${fifaStatus}`)
-        } else if (status === 'STATUS_IN_PROGRESS' && fifaStatus === 'STATUS_HALFTIME') {
-          status = 'STATUS_HALFTIME'
-          log.push(`[fifa-override:${eventId}] ESPN=IN_PROGRESS → FIFA=HALFTIME`)
-        } else if (status === 'STATUS_SHOOTOUT' && fifaConfirmsShootoutOver(fifaMatch)) {
-          status = 'STATUS_FINAL_PEN'
-          log.push(`[fifa-override:${eventId}] ESPN=STATUS_SHOOTOUT → FIFA=FINAL`)
+      if (slug === 'fifa.world' && fifaLiveMatches.length > 0) {
+        const rawHome = homeC.team?.displayName ?? homeC.team?.shortDisplayName ?? ''
+        const rawAway = awayC.team?.displayName ?? awayC.team?.shortDisplayName ?? ''
+        const fifaMatch = fifaLiveMatches.find(m => {
+          const homeNames = fifaTeamNamesAll(m.HomeTeam)
+          const awayNames = fifaTeamNamesAll(m.AwayTeam)
+          return homeNames.some(n => fuzzyTeamFifa(rawHome, n)) && awayNames.some(n => fuzzyTeamFifa(rawAway, n))
+        })
+        if (fifaMatch) {
+          const fifaStatus = fifaEffectiveStatus(fifaMatch)
+          if (status === 'STATUS_SCHEDULED' && fifaStatus) {
+            status = fifaStatus
+            log.push(`[fifa-override:${eventId}] ESPN=SCHEDULED → FIFA=${fifaStatus}`)
+          } else if (status === 'STATUS_IN_PROGRESS' && fifaStatus === 'STATUS_HALFTIME') {
+            status = 'STATUS_HALFTIME'
+            log.push(`[fifa-override:${eventId}] ESPN=IN_PROGRESS → FIFA=HALFTIME`)
+          } else if (status === 'STATUS_SHOOTOUT' && fifaConfirmsShootoutOver(fifaMatch)) {
+            status = 'STATUS_FINAL_PEN'
+            log.push(`[fifa-override:${eventId}] ESPN=STATUS_SHOOTOUT → FIFA=FINAL`)
+          }
+          const fh = fifaMatch.HomeTeam?.Score
+          const fa = fifaMatch.AwayTeam?.Score
+          if (typeof fh === 'number') home = Math.max(home, fh)
+          if (typeof fa === 'number') away = Math.max(away, fa)
         }
-        const fh = fifaMatch.HomeTeam?.Score
-        const fa = fifaMatch.AwayTeam?.Score
-        if (typeof fh === 'number') home = Math.max(home, fh)
-        if (typeof fa === 'number') away = Math.max(away, fa)
       }
-    }
 
-    const score    = `${home}-${away}`
-    const scoreStr = `${home} – ${away}`
-    const isLive        = LIVE_ESPN.has(status)
-    const notPostponed  = status !== 'STATUS_POSTPONED' && status !== 'STATUS_CANCELED'
-    const isFinalNow    = FINAL_ESPN.has(status)
+      const score = `${home}-${away}`
+      const scoreStr = `${home} – ${away}`
+      const isLive = LIVE_ESPN.has(status)
+      const notPostponed = status !== 'STATUS_POSTPONED' && status !== 'STATUS_CANCELED'
+      const isFinalNow = FINAL_ESPN.has(status)
 
-    // Voir FINAL_SAFE_THRESHOLD plus haut — même principe pour les bonus liés
-    // à une fin de match (résumé/FD-warm/recap/recheck accéléré), jamais pour
-    // la notif "Fin de match" elle-même (toujours envoyée, voir plus bas).
-    if (isFinalNow) finalEventsSeenThisPass++
-    const underFinalSafeLimit = finalEventsSeenThisPass <= FINAL_SAFE_THRESHOLD
+      // Voir FINAL_SAFE_THRESHOLD plus haut — même principe pour les bonus liés
+      // à une fin de match (résumé/FD-warm/recap/recheck accéléré), jamais pour
+      // la notif "Fin de match" elle-même (toujours envoyée, voir plus bas).
+      if (isFinalNow) finalEventsSeenThisPass++
+      const underFinalSafeLimit = finalEventsSeenThisPass <= FINAL_SAFE_THRESHOLD
 
-    if (status === 'STATUS_SCHEDULED' && notPostponed) continue
+      if (status === 'STATUS_SCHEDULED' && notPostponed) continue
 
-    // ── Regroupement Redis en 1 seul aller-retour (audit perf : limite
-    // Cloudflare Workers gratuit = 50 requêtes sortantes/exécution, CHAQUE
-    // commande Redis Upstash en compte une — constat : un match live "sans
-    // rien de particulier cette minute" (le cas de très loin le plus
-    // fréquent) coûtait à lui seul ~7-8 requêtes séparées : sadd/srem
-    // liveIds, dédup KO, get+set état, get compteur buts, get compteur
-    // cartons, verrou but — de quoi épuiser le budget dès 2-3 matchs
-    // simultanés (samedi normal multi-championnats, ou simple soirée Ligue
-    // des Champions). Ces commandes sont toutes INDÉPENDANTES les unes des
-    // autres (aucune n'a besoin du RÉSULTAT d'une autre pour être ENVOYÉE —
-    // seul le code plus bas, une fois les résultats revenus, décide quoi en
-    // faire), donc regroupables sans rien changer au comportement : un
-    // pipeline Upstash exécute chaque commande dans l'ordre et de façon
-    // atomique côté serveur, exactement comme si elles étaient envoyées une
-    // par une — seul le TRANSPORT réseau est mutualisé en une seule requête
-    // HTTP (voir doc Upstash : "each command in the pipeline will be
-    // executed in order").
-    //
-    // ⚠️ goalTrack/cardTrack/verrou but sont ici toujours inclus dans le
-    // pipeline dès qu'un match n'est pas SCHEDULED (donc aussi un match
-    // reporté/annulé/déjà terminé), même si la condition qui les UTILISE
-    // plus bas reste IDENTIQUE à avant (LIVE_ESPN sur le statut précédent OU
-    // actuel — nécessaire pour ne pas rater un but marqué à la toute
-    // dernière seconde, pile au coup de sifflet final). Coût : quelques
-    // lectures/un verrou tenté sans être utilisés sur les matchs
-    // reportés/déjà terminés (rares, sans effet de bord observable — le
-    // verrou expire tout seul en 5s, jamais lu ailleurs), en échange d'un
-    // seul aller-retour réseau au lieu de plusieurs branches séparées.
-    const stateKey        = `cron:espn:${eventId}`
-    const trackKey        = `goalTrack:${eventId}`
-    const cardTrackKey    = `cardTrack:${eventId}`
-    const koKey           = `push:espn:ko:${eventId}`
-    const recapKey        = `recap:${eventId}`
-    // ⚠️ AJOUT (retour utilisateur : "j'ai eu comme quoi le match est fini
-    // alors qu'il est pas fini, on est encore dans le temps additionnel, c'est
-    // pas normal") : ESPN peut renvoyer un statut FINAL de façon transitoire
-    // pendant une seule passe (glitch ponctuel côté API — déjà rencontré une
-    // fois pour un tout autre symptôme, voir le commentaire sur les notifs
-    // groupées reçues avec ~10min de retard plus bas). Avant ce fix, la
-    // notif "🏁 Fin de match" ET le passage "Terminé" côté client (voir
-    // confirmFt, useLiveMinute.js) faisaient confiance à UNE SEULE passe
-    // FINAL — un unique glitch (le temps additionnel confondu avec la fin
-    // par erreur côté ESPN) suffisait à déclarer le match terminé pour de
-    // bon. finalConfirmKey (SET NX, TTL 5min) sert de compteur "vu au moins
-    // une fois" : la 1ère passe FINAL l'acquiert et n'est PAS encore
-    // considérée confirmée (le match reste traité comme en cours) ; ce n'est
-    // qu'à la 2e passe FINAL consécutive (~1min plus tard, Cron Trigger
-    // toutes les minutes) — ET score inchangé entretemps (voir
-    // isFinalConfirmed plus bas) — que la fin est vraiment confirmée. Coût :
-    // ~1min de délai supplémentaire sur les notifs/passage "Terminé" pour
-    // TOUS les matchs (même ceux qui se terminent normalement), largement
-    // acceptable face au risque d'une fausse alerte "match terminé" envoyée
-    // en push à tous les abonnés en plein temps additionnel.
-    const finalConfirmKey = `finalConfirm:${eventId}`
+      // ── Regroupement Redis en 1 seul aller-retour (audit perf : limite
+      // Cloudflare Workers gratuit = 50 requêtes sortantes/exécution, CHAQUE
+      // commande Redis Upstash en compte une — constat : un match live "sans
+      // rien de particulier cette minute" (le cas de très loin le plus
+      // fréquent) coûtait à lui seul ~7-8 requêtes séparées : sadd/srem
+      // liveIds, dédup KO, get+set état, get compteur buts, get compteur
+      // cartons, verrou but — de quoi épuiser le budget dès 2-3 matchs
+      // simultanés (samedi normal multi-championnats, ou simple soirée Ligue
+      // des Champions). Ces commandes sont toutes INDÉPENDANTES les unes des
+      // autres (aucune n'a besoin du RÉSULTAT d'une autre pour être ENVOYÉE —
+      // seul le code plus bas, une fois les résultats revenus, décide quoi en
+      // faire), donc regroupables sans rien changer au comportement : un
+      // pipeline Upstash exécute chaque commande dans l'ordre et de façon
+      // atomique côté serveur, exactement comme si elles étaient envoyées une
+      // par une — seul le TRANSPORT réseau est mutualisé en une seule requête
+      // HTTP (voir doc Upstash : "each command in the pipeline will be
+      // executed in order").
+      //
+      // ⚠️ goalTrack/cardTrack/verrou but sont ici toujours inclus dans le
+      // pipeline dès qu'un match n'est pas SCHEDULED (donc aussi un match
+      // reporté/annulé/déjà terminé), même si la condition qui les UTILISE
+      // plus bas reste IDENTIQUE à avant (LIVE_ESPN sur le statut précédent OU
+      // actuel — nécessaire pour ne pas rater un but marqué à la toute
+      // dernière seconde, pile au coup de sifflet final). Coût : quelques
+      // lectures/un verrou tenté sans être utilisés sur les matchs
+      // reportés/déjà terminés (rares, sans effet de bord observable — le
+      // verrou expire tout seul en 5s, jamais lu ailleurs), en échange d'un
+      // seul aller-retour réseau au lieu de plusieurs branches séparées.
+      const stateKey = `cron:espn:${eventId}`
+      const trackKey = `goalTrack:${eventId}`
+      const cardTrackKey = `cardTrack:${eventId}`
+      const koKey = `push:espn:ko:${eventId}`
+      const recapKey = `recap:${eventId}`
+      // ⚠️ AJOUT (retour utilisateur : "j'ai eu comme quoi le match est fini
+      // alors qu'il est pas fini, on est encore dans le temps additionnel, c'est
+      // pas normal") : ESPN peut renvoyer un statut FINAL de façon transitoire
+      // pendant une seule passe (glitch ponctuel côté API — déjà rencontré une
+      // fois pour un tout autre symptôme, voir le commentaire sur les notifs
+      // groupées reçues avec ~10min de retard plus bas). Avant ce fix, la
+      // notif "🏁 Fin de match" ET le passage "Terminé" côté client (voir
+      // confirmFt, useLiveMinute.js) faisaient confiance à UNE SEULE passe
+      // FINAL — un unique glitch (le temps additionnel confondu avec la fin
+      // par erreur côté ESPN) suffisait à déclarer le match terminé pour de
+      // bon. finalConfirmKey (SET NX, TTL 5min) sert de compteur "vu au moins
+      // une fois" : la 1ère passe FINAL l'acquiert et n'est PAS encore
+      // considérée confirmée (le match reste traité comme en cours) ; ce n'est
+      // qu'à la 2e passe FINAL consécutive (~1min plus tard, Cron Trigger
+      // toutes les minutes) — ET score inchangé entretemps (voir
+      // isFinalConfirmed plus bas) — que la fin est vraiment confirmée. Coût :
+      // ~1min de délai supplémentaire sur les notifs/passage "Terminé" pour
+      // TOUS les matchs (même ceux qui se terminent normalement), largement
+      // acceptable face au risque d'une fausse alerte "match terminé" envoyée
+      // en push à tous les abonnés en plein temps additionnel.
+      const finalConfirmKey = `finalConfirm:${eventId}`
 
-    // ⚠️ OPTIMISÉ (10/09, réduction commandes Upstash — voir CLAUDE.md) :
-    // LECTURES et ÉCRITURES séparées en 2 groupes au lieu d'un seul pipeline
-    // mélangeant les deux. Upstash facture CHAQUE commande d'un pipeline
-    // individuellement (déjà documenté plus haut) — mais un MGET portant sur
-    // plusieurs clés est facturé comme UNE SEULE commande, quel que soit le
-    // nombre de clés (même principe déjà exploité ailleurs dans ce fichier
-    // pour emptyDayKey/nextCheckKey/cron:anyLive/cron:liveSlugs et les flags
-    // noMatch — voir plus haut). Les 5 lectures (stateKey/trackKey/
-    // cardTrackKey/finalDoneKey/recapKey, cette dernière toujours incluse
-    // même hors match terminé — un mget ne coûte pas plus cher avec une clé
-    // de plus) passent ainsi de 4-5 commandes à 1 seule.
-    // Les ÉCRITURES (stateKey, dédup KO NX, 1ère confirmation FT NX) restent
-    // un pipeline séparé, INCHANGÉES commande par commande : ce sont des
-    // SET...NX dont la garantie d'atomicité (une seule exécution concurrente
-    // peut "gagner") dépend de rester des commandes Redis individuelles
-    // distinctes ; les fusionner dans un objet JSON unique aurait cassé
-    // cette garantie (lecture+comparaison+écriture n'est PAS atomique sans
-    // script Lua) — délibérément non fait, pour ne pas risquer de
-    // réintroduire le genre de bug de notifs dupliquées/manquées déjà
-    // rencontré sur ce fichier par le passé (voir historique finalConfirmKey
-    // ci-dessus).
-    // ⚠️ `goalLock`/`lockAcquired` RETIRÉS (10/10, 8e bug probable, même
-    // incident que le constat "11 matchs en même temps, but reçu aucune
-    // notif") : ce verrou SET NX 5s ne protégeait en réalité qu'un scénario
-    // déjà couvert PAR AILLEURS — une race entre 2 exécutions qui
-    // chevaucheraient le traitement du MÊME match (la seule vraie raison
-    // d'en avoir un, puisqu'une même exécution ne traite jamais 2 fois le
-    // même eventId dans sa propre boucle). Preuve directe que ce n'était pas
-    // nécessaire : le bloc carton rouge juste en dessous (🟥) n'a JAMAIS eu
-    // ce verrou — il s'appuie uniquement sur `notifyVercel`/`acquireDedup`
-    // (clé `push:espn:red:{id}:{side}:{n}`, SET NX) pour empêcher un envoi
-    // double, et ce mécanisme fonctionne sans souci documenté depuis le
-    // début. Même raisonnement pour les buts : si 2 exécutions lisaient le
-    // MÊME `track[side]` avant que l'une des deux l'ait mis à jour, elles
-    // tenteraient toutes les deux `notifyVercel` avec LE MÊME dedupKey
-    // (`push:espn:goal:{id}:{side}:{goalIndex+1}`) — une seule gagne la
-    // course sur cette clé, l'autre reçoit `acquired=false` et s'arrête sans
-    // renvoyer la notif, sans jamais écraser `track[side]` de façon
-    // incohérente (un `SET` simple, pas de NX, donc idempotent). Le vrai
-    // risque d'un but non notifié était donc ailleurs : `goalLock` échouait
-    // aussi sur une simple ERREUR D'ÉCRITURE Turso (traitée identiquement à
-    // "verrou déjà pris", voir `pickWrite`) — avec 11 matchs à traiter dans
-    // la même passe, le risque qu'AU MOINS un de ces verrous essuie un aléa
-    // transitoire grandit mécaniquement, et bloquait ALORS TOUTE détection
-    // de but pour ce match cette passe-ci (next retry 60s plus tard, mais
-    // rien ne garantit que l'aléa ne se reproduise pas). Retiré : la
-    // détection de but tourne désormais à chaque passe SANS dépendre d'un
-    // verrou séparé, exactement comme les cartons rouges — un verrou de moins
-    // qui peut échouer pour rien, la vraie protection anti-doublon
-    // (`acquireDedup`) restant pleinement en place.
-    // ⚠️ MODIFIÉ (10/10, voir le commentaire détaillé sur `batchedReads` juste
-    // avant la boucle) : ce mget individuel par match est remplacé par une
-    // simple lecture dans le batch déjà fait pour TOUTE la passe — même 5
-    // valeurs dans le même ordre, 0 sous-requête supplémentaire ici (le
-    // mget global, lui, a déjà été payé 1 seule fois avant la boucle).
-    const reads = batchedReads.get(eventId) ?? [null, null, null, null, null]
-    const prevState    = reads[0] ?? null
-    const rawTrack      = reads[1] ?? null
-    const rawCardTrack  = reads[2] ?? null
-    const alreadyDone   = reads[3] ?? null
-    const recapRaw      = reads[4] ?? null
+      // ⚠️ OPTIMISÉ (10/09, réduction commandes Upstash — voir CLAUDE.md) :
+      // LECTURES et ÉCRITURES séparées en 2 groupes au lieu d'un seul pipeline
+      // mélangeant les deux. Upstash facture CHAQUE commande d'un pipeline
+      // individuellement (déjà documenté plus haut) — mais un MGET portant sur
+      // plusieurs clés est facturé comme UNE SEULE commande, quel que soit le
+      // nombre de clés (même principe déjà exploité ailleurs dans ce fichier
+      // pour emptyDayKey/nextCheckKey/cron:anyLive/cron:liveSlugs et les flags
+      // noMatch — voir plus haut). Les 5 lectures (stateKey/trackKey/
+      // cardTrackKey/finalDoneKey/recapKey, cette dernière toujours incluse
+      // même hors match terminé — un mget ne coûte pas plus cher avec une clé
+      // de plus) passent ainsi de 4-5 commandes à 1 seule.
+      // Les ÉCRITURES (stateKey, dédup KO NX, 1ère confirmation FT NX) restent
+      // un pipeline séparé, INCHANGÉES commande par commande : ce sont des
+      // SET...NX dont la garantie d'atomicité (une seule exécution concurrente
+      // peut "gagner") dépend de rester des commandes Redis individuelles
+      // distinctes ; les fusionner dans un objet JSON unique aurait cassé
+      // cette garantie (lecture+comparaison+écriture n'est PAS atomique sans
+      // script Lua) — délibérément non fait, pour ne pas risquer de
+      // réintroduire le genre de bug de notifs dupliquées/manquées déjà
+      // rencontré sur ce fichier par le passé (voir historique finalConfirmKey
+      // ci-dessus).
+      // ⚠️ `goalLock`/`lockAcquired` RETIRÉS (10/10, 8e bug probable, même
+      // incident que le constat "11 matchs en même temps, but reçu aucune
+      // notif") : ce verrou SET NX 5s ne protégeait en réalité qu'un scénario
+      // déjà couvert PAR AILLEURS — une race entre 2 exécutions qui
+      // chevaucheraient le traitement du MÊME match (la seule vraie raison
+      // d'en avoir un, puisqu'une même exécution ne traite jamais 2 fois le
+      // même eventId dans sa propre boucle). Preuve directe que ce n'était pas
+      // nécessaire : le bloc carton rouge juste en dessous (🟥) n'a JAMAIS eu
+      // ce verrou — il s'appuie uniquement sur `notifyVercel`/`acquireDedup`
+      // (clé `push:espn:red:{id}:{side}:{n}`, SET NX) pour empêcher un envoi
+      // double, et ce mécanisme fonctionne sans souci documenté depuis le
+      // début. Même raisonnement pour les buts : si 2 exécutions lisaient le
+      // MÊME `track[side]` avant que l'une des deux l'ait mis à jour, elles
+      // tenteraient toutes les deux `notifyVercel` avec LE MÊME dedupKey
+      // (`push:espn:goal:{id}:{side}:{goalIndex+1}`) — une seule gagne la
+      // course sur cette clé, l'autre reçoit `acquired=false` et s'arrête sans
+      // renvoyer la notif, sans jamais écraser `track[side]` de façon
+      // incohérente (un `SET` simple, pas de NX, donc idempotent). Le vrai
+      // risque d'un but non notifié était donc ailleurs : `goalLock` échouait
+      // aussi sur une simple ERREUR D'ÉCRITURE Turso (traitée identiquement à
+      // "verrou déjà pris", voir `pickWrite`) — avec 11 matchs à traiter dans
+      // la même passe, le risque qu'AU MOINS un de ces verrous essuie un aléa
+      // transitoire grandit mécaniquement, et bloquait ALORS TOUTE détection
+      // de but pour ce match cette passe-ci (next retry 60s plus tard, mais
+      // rien ne garantit que l'aléa ne se reproduise pas). Retiré : la
+      // détection de but tourne désormais à chaque passe SANS dépendre d'un
+      // verrou séparé, exactement comme les cartons rouges — un verrou de moins
+      // qui peut échouer pour rien, la vraie protection anti-doublon
+      // (`acquireDedup`) restant pleinement en place.
+      // ⚠️ MODIFIÉ (10/10, voir le commentaire détaillé sur `batchedReads` juste
+      // avant la boucle) : ce mget individuel par match est remplacé par une
+      // simple lecture dans le batch déjà fait pour TOUTE la passe — même 5
+      // valeurs dans le même ordre, 0 sous-requête supplémentaire ici (le
+      // mget global, lui, a déjà été payé 1 seule fois avant la boucle).
+      const reads = batchedReads.get(eventId) ?? [null, null, null, null, null]
+      const prevState = reads[0] ?? null
+      const rawTrack = reads[1] ?? null
+      const rawCardTrack = reads[2] ?? null
+      const alreadyDone = reads[3] ?? null
+      const recapRaw = reads[4] ?? null
 
-    // Match déjà confirmé clos pour de bon lors d'une passe précédente (voir
-    // finalDoneKey plus haut) → on s'arrête ICI, avant tout le reste (buts,
-    // cartons, mi-temps, reprise, FT, recheck).
-    // ⚠️ AMÉLIORÉ par rapport à avant : comme les lectures sont maintenant
-    // séparées des écritures, on connaît `alreadyDone` AVANT de payer le
-    // coût du pipeline d'écriture ci-dessous — un match déjà clos pour de
-    // bon ne coûte donc plus que CETTE seule commande (le mget), au lieu
-    // d'écrire quand même stateKey/koKey/etc. pour rien (ancienne
-    // limitation du pipeline combiné lecture+écriture d'origine, qui ne
-    // connaissait alreadyDone qu'APRÈS avoir déjà tout exécuté).
-    if (alreadyDone) continue
+      // Match déjà confirmé clos pour de bon lors d'une passe précédente (voir
+      // finalDoneKey plus haut) → on s'arrête ICI, avant tout le reste (buts,
+      // cartons, mi-temps, reprise, FT, recheck).
+      // ⚠️ AMÉLIORÉ par rapport à avant : comme les lectures sont maintenant
+      // séparées des écritures, on connaît `alreadyDone` AVANT de payer le
+      // coût du pipeline d'écriture ci-dessous — un match déjà clos pour de
+      // bon ne coûte donc plus que CETTE seule commande (le mget), au lieu
+      // d'écrire quand même stateKey/koKey/etc. pour rien (ancienne
+      // limitation du pipeline combiné lecture+écriture d'origine, qui ne
+      // connaissait alreadyDone qu'APRÈS avoir déjà tout exécuté).
+      if (alreadyDone) continue
 
-    // ⚠️ OPTIMISATION ÉCRITURES TURSO (27/10, constat utilisateur : "j'ai
-    // dépassé la limite [...] 10 648 000 sur 10 000 000" — quota mensuel
-    // d'ÉCRITURES Turso dépassé, au moins une notif déjà cassée en
-    // conséquence). Root cause la plus probable trouvée en relisant ce
-    // fichier avec cette contrainte précise en tête (Turso facture par LIGNE
-    // ÉCRITE, pas par requête — contrairement à Upstash/Redis, voir
-    // tursoKv.js : fusionner des requêtes, comme fait le 05/10/15/10, réduit
-    // le nombre d'allers-retours mais PAS le nombre de lignes réellement
-    // modifiées) : `stateKey` était écrit SANS CONDITION à CHAQUE passe, pour
-    // CHAQUE match tracké (tout match pas encore SCHEDULED/alreadyDone — live,
-    // mi-temps, terminé pas encore confirmé...) — alors que `status`/`score`
-    // restent identiques l'immense majorité des minutes d'un match (aucun but,
-    // aucun changement de statut). Avec le Worker qui tourne 1x/minute 24/7/
-    // 365 et plusieurs matchs trackés en moyenne plusieurs heures/jour sur
-    // toute une saison (documenté à plusieurs reprises dans ce fichier :
-    // soirées à 7, 10, 11, 15 matchs simultanés), cette seule écriture
-    // répétée pour rien est la source la plus plausible et la plus massive de
-    // lignes écrites — bien plus que les écritures PONCTUELLES (but/carton/
-    // KO/FT, qui ne surviennent que quelques fois par match). Corrigé : on
-    // compare `prevState` (déjà lu gratuitement via le mget groupé de toute
-    // la passe, voir `batchedReads` — une LECTURE, quasiment illimitée côté
-    // quota Turso) à la nouvelle valeur — `stateKey` n'est réécrit QUE si elle
-    // a réellement changé. Sûr : `prevStatus`/`prevScore` (utilisés juste en
-    // dessous pour détecter les transitions) restent lus à chaque passe sans
-    // aucun changement ; le TTL de 12h sur `stateKey` reste largement
-    // suffisant même sans réécriture à chaque minute (aucun match ne dure
-    // 12h), et une valeur non réécrite reste simplement celle du dernier VRAI
-    // changement, toujours correcte. koKey/finalConfirmKey (dédup NX)
-    // continuent d'être tentés à chaque passe comme avant — une tentative NX
-    // refusée (verrou déjà acquis) n'écrit de toute façon aucune ligne (voir
-    // `execSetBatch`, `RETURNING key` ne retourne que les lignes RÉELLEMENT
-    // modifiées), donc rien à optimiser de ce côté. Honnêteté : pas de
-    // confirmation par log réel que c'était EXACTEMENT la cause des 10,6M
-    // lignes constatées (aucun accès au dashboard Turso depuis cet
-    // environnement) — mais c'est un vrai gaspillage structurel, confirmé par
-    // lecture directe du code (une écriture inconditionnelle, identique,
-    // répétée chaque minute), cohérent avec l'ordre de grandeur du dépassement
-    // (le Worker tourne en continu, toute l'année, sur toutes les
-    // compétitions suivies) — et qui ne change RIEN au comportement
-    // fonctionnel (même détection, mêmes notifs), uniquement le nombre de
-    // lignes écrites pour un résultat identique.
-    const newStateValue = `${status}|${score}`
-    const stateChanged  = prevState !== newStateValue
-    let writePipe = kv.pipeline()
-    if (stateChanged) writePipe = writePipe.set(stateKey, newStateValue, { ex: 12 * 3600 })
-    // Position de koKey/finalConfirmKey dans le pipeline : [1] si stateKey a
-    // été inclus juste au-dessus, [0] sinon — calculé une seule fois ici pour
-    // que pickWrite() pointe toujours au bon endroit plus bas.
-    const koFinalIdx = stateChanged ? 1 : 0
-    // isLive et isFinalNow sont mutuellement exclusifs (aucun statut
-    // n'appartient aux 2 ensembles à la fois), jamais les deux en même temps
-    // dans le même pipeline.
-    if (isLive) writePipe = writePipe.set(koKey, '1', { ex: 6 * 3600, nx: true })
-    else if (isFinalNow) writePipe = writePipe.set(finalConfirmKey, '1', { ex: 300, nx: true })
+      // ⚠️ OPTIMISATION ÉCRITURES TURSO (27/10, constat utilisateur : "j'ai
+      // dépassé la limite [...] 10 648 000 sur 10 000 000" — quota mensuel
+      // d'ÉCRITURES Turso dépassé, au moins une notif déjà cassée en
+      // conséquence). Root cause la plus probable trouvée en relisant ce
+      // fichier avec cette contrainte précise en tête (Turso facture par LIGNE
+      // ÉCRITE, pas par requête — contrairement à Upstash/Redis, voir
+      // tursoKv.js : fusionner des requêtes, comme fait le 05/10/15/10, réduit
+      // le nombre d'allers-retours mais PAS le nombre de lignes réellement
+      // modifiées) : `stateKey` était écrit SANS CONDITION à CHAQUE passe, pour
+      // CHAQUE match tracké (tout match pas encore SCHEDULED/alreadyDone — live,
+      // mi-temps, terminé pas encore confirmé...) — alors que `status`/`score`
+      // restent identiques l'immense majorité des minutes d'un match (aucun but,
+      // aucun changement de statut). Avec le Worker qui tourne 1x/minute 24/7/
+      // 365 et plusieurs matchs trackés en moyenne plusieurs heures/jour sur
+      // toute une saison (documenté à plusieurs reprises dans ce fichier :
+      // soirées à 7, 10, 11, 15 matchs simultanés), cette seule écriture
+      // répétée pour rien est la source la plus plausible et la plus massive de
+      // lignes écrites — bien plus que les écritures PONCTUELLES (but/carton/
+      // KO/FT, qui ne surviennent que quelques fois par match). Corrigé : on
+      // compare `prevState` (déjà lu gratuitement via le mget groupé de toute
+      // la passe, voir `batchedReads` — une LECTURE, quasiment illimitée côté
+      // quota Turso) à la nouvelle valeur — `stateKey` n'est réécrit QUE si elle
+      // a réellement changé. Sûr : `prevStatus`/`prevScore` (utilisés juste en
+      // dessous pour détecter les transitions) restent lus à chaque passe sans
+      // aucun changement ; le TTL de 12h sur `stateKey` reste largement
+      // suffisant même sans réécriture à chaque minute (aucun match ne dure
+      // 12h), et une valeur non réécrite reste simplement celle du dernier VRAI
+      // changement, toujours correcte. koKey/finalConfirmKey (dédup NX)
+      // continuent d'être tentés à chaque passe comme avant — une tentative NX
+      // refusée (verrou déjà acquis) n'écrit de toute façon aucune ligne (voir
+      // `execSetBatch`, `RETURNING key` ne retourne que les lignes RÉELLEMENT
+      // modifiées), donc rien à optimiser de ce côté. Honnêteté : pas de
+      // confirmation par log réel que c'était EXACTEMENT la cause des 10,6M
+      // lignes constatées (aucun accès au dashboard Turso depuis cet
+      // environnement) — mais c'est un vrai gaspillage structurel, confirmé par
+      // lecture directe du code (une écriture inconditionnelle, identique,
+      // répétée chaque minute), cohérent avec l'ordre de grandeur du dépassement
+      // (le Worker tourne en continu, toute l'année, sur toutes les
+      // compétitions suivies) — et qui ne change RIEN au comportement
+      // fonctionnel (même détection, mêmes notifs), uniquement le nombre de
+      // lignes écrites pour un résultat identique.
+      const newStateValue = `${status}|${score}`
+      const stateChanged = prevState !== newStateValue
+      let writePipe = kv.pipeline()
+      if (stateChanged) writePipe = writePipe.set(stateKey, newStateValue, { ex: 12 * 3600 })
+      // Position de koKey/finalConfirmKey dans le pipeline : [1] si stateKey a
+      // été inclus juste au-dessus, [0] sinon — calculé une seule fois ici pour
+      // que pickWrite() pointe toujours au bon endroit plus bas.
+      const koFinalIdx = stateChanged ? 1 : 0
+      // isLive et isFinalNow sont mutuellement exclusifs (aucun statut
+      // n'appartient aux 2 ensembles à la fois), jamais les deux en même temps
+      // dans le même pipeline.
+      if (isLive) writePipe = writePipe.set(koKey, '1', { ex: 6 * 3600, nx: true })
+      else if (isFinalNow) writePipe = writePipe.set(finalConfirmKey, '1', { ex: 300, nx: true })
 
-    let writeResults = []
-    // Rien à écrire du tout (match ni live/final-now, ni changé) : on
-    // n'appelle même pas exec() — 0 ligne, 0 aller-retour.
-    if (stateChanged || isLive || isFinalNow) {
-      try {
-        writeResults = await writePipe.exec({ keepErrors: true })
-      } catch (e) {
-        log.push(`[espn:${slug}:${eventId}] pipeline error=${e.message}`)
+      let writeResults = []
+      // Rien à écrire du tout (match ni live/final-now, ni changé) : on
+      // n'appelle même pas exec() — 0 ligne, 0 aller-retour.
+      if (stateChanged || isLive || isFinalNow) {
+        try {
+          writeResults = await writePipe.exec({ keepErrors: true })
+        } catch (e) {
+          log.push(`[espn:${slug}:${eventId}] pipeline error=${e.message}`)
+        }
       }
-    }
-    // ⚠️ AJOUT (01/10, suite du bug "lockAcquired toujours faux" — voir
-    // tursoKv.js) : `pickWrite` traitait jusqu'ici une erreur par-opération
-    // exactement comme un refus de verrou normal (les deux donnent `null`),
-    // sans jamais logger le message d'erreur réel — impossible de distinguer
-    // après coup "verrou légitimement déjà pris" de "Turso/Redis a vraiment
-    // échoué sur cette commande". Chaque erreur est maintenant visible dans
-    // les logs (`npm run tail`), sans changer le comportement (toujours
-    // traité comme "non acquis" par sécurité — on ne veut jamais risquer un
-    // doublon en traitant une erreur inconnue comme un succès).
-    writeResults.forEach((r, i) => {
-      if (r?.error) log.push(`[espn:${slug}:${eventId}] writePipe[${i}] error=${r.error}`)
-    })
-    const pickWrite = (i) => (writeResults[i] && !writeResults[i].error) ? writeResults[i].result : null
+      // ⚠️ AJOUT (01/10, suite du bug "lockAcquired toujours faux" — voir
+      // tursoKv.js) : `pickWrite` traitait jusqu'ici une erreur par-opération
+      // exactement comme un refus de verrou normal (les deux donnent `null`),
+      // sans jamais logger le message d'erreur réel — impossible de distinguer
+      // après coup "verrou légitimement déjà pris" de "Turso/Redis a vraiment
+      // échoué sur cette commande". Chaque erreur est maintenant visible dans
+      // les logs (`npm run tail`), sans changer le comportement (toujours
+      // traité comme "non acquis" par sécurité — on ne veut jamais risquer un
+      // doublon en traitant une erreur inconnue comme un succès).
+      writeResults.forEach((r, i) => {
+        if (r?.error) log.push(`[espn:${slug}:${eventId}] writePipe[${i}] error=${r.error}`)
+      })
+      const pickWrite = i => (writeResults[i] && !writeResults[i].error ? writeResults[i].result : null)
 
-    // ⚠️ Index [1] ou [0] selon stateChanged (27/10, voir koFinalIdx
-    // ci-dessus) — avant, toujours [1] (10/10 : `lockKey`/`goalLock` retiré du
-    // writePipe, koKey/finalConfirmKey occupait alors systématiquement [1]).
-    const koAcquired     = isLive ? pickWrite(koFinalIdx) : false
-    const recapAlready   = (!isLive && isFinalNow) ? recapRaw : null
-    // true = c'est la 1ère fois qu'on voit ce match FINAL (clé tout juste
-    // créée) → PAS encore confirmé. false/null = la clé existait déjà → au
-    // moins une passe FINAL précédente → confirmation possible (sous réserve
-    // du score inchangé, voir isFinalConfirmed plus bas).
-    const finalFirstSeen = isFinalNow ? pickWrite(koFinalIdx) : null
+      // ⚠️ Index [1] ou [0] selon stateChanged (27/10, voir koFinalIdx
+      // ci-dessus) — avant, toujours [1] (10/10 : `lockKey`/`goalLock` retiré du
+      // writePipe, koKey/finalConfirmKey occupait alors systématiquement [1]).
+      const koAcquired = isLive ? pickWrite(koFinalIdx) : false
+      const recapAlready = !isLive && isFinalNow ? recapRaw : null
+      // true = c'est la 1ère fois qu'on voit ce match FINAL (clé tout juste
+      // créée) → PAS encore confirmé. false/null = la clé existait déjà → au
+      // moins une passe FINAL précédente → confirmation possible (sous réserve
+      // du score inchangé, voir isFinalConfirmed plus bas).
+      const finalFirstSeen = isFinalNow ? pickWrite(koFinalIdx) : null
 
-    const [prevStatus = null, prevScore = null] = prevState ? prevState.split('|') : []
-    // Confirmé seulement à la 2e passe FINAL consécutive (ou plus), avec un
-    // score identique à la passe précédente — voir commentaire finalConfirmKey.
-    const isFinalConfirmed = isFinalNow && !finalFirstSeen && FINAL_ESPN.has(prevStatus) && prevScore === score
+      const [prevStatus = null, prevScore = null] = prevState ? prevState.split('|') : []
+      // Confirmé seulement à la 2e passe FINAL consécutive (ou plus), avec un
+      // score identique à la passe précédente — voir commentaire finalConfirmKey.
+      const isFinalConfirmed = isFinalNow && !finalFirstSeen && FINAL_ESPN.has(prevStatus) && prevScore === score
 
-    // Marque ce match comme "toujours en cours" côté Redis, indépendamment du
-    // résultat de CETTE passe précise — voir cron:liveIds (garde-fou contre
-    // le bug de blackout notifs, déjà en place). Un match FINAL mais PAS
-    // ENCORE confirmé (1ère passe, potentiel glitch) reste traité comme
-    // "encore en direct" ici — sinon cron:liveIds pourrait se vider et
-    // armer l'optimisation "sauter le prochain fetch ESPN pendant 20-25min"
-    // en pleine confusion, empêchant toute correction rapide si c'était
-    // effectivement un faux FINAL.
-    const stayTrackedAsLive = isLive || (isFinalNow && !isFinalConfirmed)
-    if (stayTrackedAsLive) hotSlugsThisPass.add(slug)
-    // ⚠️ MODIFIÉ (15/10, voir liveIdsToAdd/liveIdsToRemove en tête de
-    // fonction) : écriture immédiate remplacée par une simple note en
-    // mémoire — 0 sous-requête ici, le vrai sadd/srem groupé pour TOUTE la
-    // passe se fait APRÈS la boucle principale.
-    if (stayTrackedAsLive) {
-      liveIdsToRemove.delete(String(eventId))
-      liveIdsToAdd.add(String(eventId))
-    } else {
-      liveIdsToRemove.add(String(eventId))
-    }
-
-    // 🔴 Coup d'envoi — dédup déjà tenté ci-dessus (pipeline) : on n'envoie
-    // que si on vient vraiment de l'acquérir, comportement identique à avant.
-    // ⚠️ Emojis mi-temps/reprise changés le 11/09 (voir le commentaire détaillé
-    // dans api/cron-goals.js, même changement appliqué ici pour rester
-    // identique aux 2 implémentations) — 🔴 gardé tel quel pour le coup
-    // d'envoi (demande explicite utilisateur), malgré un essai vers 🟢 entre
-    // les deux, reverté. Puis "encadré" des deux côtés (même jour, demande
-    // explicite) — le "!" retiré au profit de la symétrie visuelle des 2
-    // points rouges (choix assumé, à ajuster si préféré avec le "!" gardé).
-    if (isLive && notPostponed && koAcquired) {
-      const koSent = await sendToVercel(env,
-        { title: "🔴 Coup d'envoi 🔴", body: `${homeTeam} – ${awayTeam}`, url: '/live' }, slug, { homeTeam, awayTeam, rawHomeTeam, rawAwayTeam }, log)
-      if (koSent) {
-        log.push(`[espn:${slug}:${eventId}] ${homeTeam}-${awayTeam} KO (confirmé ESPN)`)
+      // Marque ce match comme "toujours en cours" côté Redis, indépendamment du
+      // résultat de CETTE passe précise — voir cron:liveIds (garde-fou contre
+      // le bug de blackout notifs, déjà en place). Un match FINAL mais PAS
+      // ENCORE confirmé (1ère passe, potentiel glitch) reste traité comme
+      // "encore en direct" ici — sinon cron:liveIds pourrait se vider et
+      // armer l'optimisation "sauter le prochain fetch ESPN pendant 20-25min"
+      // en pleine confusion, empêchant toute correction rapide si c'était
+      // effectivement un faux FINAL.
+      const stayTrackedAsLive = isLive || (isFinalNow && !isFinalConfirmed)
+      if (stayTrackedAsLive) hotSlugsThisPass.add(slug)
+      // ⚠️ MODIFIÉ (15/10, voir liveIdsToAdd/liveIdsToRemove en tête de
+      // fonction) : écriture immédiate remplacée par une simple note en
+      // mémoire — 0 sous-requête ici, le vrai sadd/srem groupé pour TOUTE la
+      // passe se fait APRÈS la boucle principale.
+      if (stayTrackedAsLive) {
+        liveIdsToRemove.delete(String(eventId))
+        liveIdsToAdd.add(String(eventId))
       } else {
-        // Échec confirmé — koKey a été posé dans le pipeline plus haut (SET
-        // NX) AVANT de savoir si l'envoi allait réussir ; on le relâche pour
-        // qu'un futur passage puisse retenter, même bug/même fix que
-        // notifyVercel ci-dessus.
-        try { await kv.del(koKey) } catch {}
-        log.push(`[espn:${slug}:${eventId}] échec envoi KO — retenté au prochain passage`)
+        liveIdsToRemove.add(String(eventId))
       }
-    }
 
-    if (prevState === null) {
-      log.push(`[espn:${slug}:${eventId}] ${homeTeam}-${awayTeam} baseline ${status}|${score}`)
-      try { await kv.set(trackKey, JSON.stringify({ home, away }), { ex: 12 * 3600 }) } catch {}
-      continue
-    }
+      // 🔴 Coup d'envoi — dédup déjà tenté ci-dessus (pipeline) : on n'envoie
+      // que si on vient vraiment de l'acquérir, comportement identique à avant.
+      // ⚠️ Emojis mi-temps/reprise changés le 11/09 (voir le commentaire détaillé
+      // dans api/cron-goals.js, même changement appliqué ici pour rester
+      // identique aux 2 implémentations) — 🔴 gardé tel quel pour le coup
+      // d'envoi (demande explicite utilisateur), malgré un essai vers 🟢 entre
+      // les deux, reverté. Puis "encadré" des deux côtés (même jour, demande
+      // explicite) — le "!" retiré au profit de la symétrie visuelle des 2
+      // points rouges (choix assumé, à ajuster si préféré avec le "!" gardé).
+      if (isLive && notPostponed && koAcquired) {
+        const koSent = await sendToVercel(
+          env,
+          { title: "🔴 Coup d'envoi 🔴", body: `${homeTeam} – ${awayTeam}`, url: '/live' },
+          slug,
+          { homeTeam, awayTeam, rawHomeTeam, rawAwayTeam },
+          log,
+        )
+        if (koSent) {
+          log.push(`[espn:${slug}:${eventId}] ${homeTeam}-${awayTeam} KO (confirmé ESPN)`)
+        } else {
+          // Échec confirmé — koKey a été posé dans le pipeline plus haut (SET
+          // NX) AVANT de savoir si l'envoi allait réussir ; on le relâche pour
+          // qu'un futur passage puisse retenter, même bug/même fix que
+          // notifyVercel ci-dessus.
+          try {
+            await kv.del(koKey)
+          } catch {}
+          log.push(`[espn:${slug}:${eventId}] échec envoi KO — retenté au prochain passage`)
+        }
+      }
 
-    if (status !== prevStatus) {
-      log.push(`[espn:${slug}:${eventId}] ${homeTeam}-${awayTeam} transition ${prevStatus} → ${status}`)
-    }
+      if (prevState === null) {
+        log.push(`[espn:${slug}:${eventId}] ${homeTeam}-${awayTeam} baseline ${status}|${score}`)
+        try {
+          await kv.set(trackKey, JSON.stringify({ home, away }), { ex: 12 * 3600 })
+        } catch {}
+        continue
+      }
 
-    // ⚠️ RETIRÉ (05/10, bug confirmé — constat utilisateur : "y'a deux buts
-    // pour italie - turquie ou j'ai pas reçu la notif", alors que KO/mi-temps/
-    // reprise de CE match sont bien tous les 3 dans les logs, aucune autre
-    // anomalie). Variable `steadyHalftime` (prevStatus===HALFTIME ET
-    // status===HALFTIME) utilisée plus bas pour absorber silencieusement
-    // TOUTE hausse de score pendant une "vraie pause" mi-temps→mi-temps,
-    // présumée être "une correction tardive de données ESPN, jamais un but
-    // réel" (hypothèse plausible en théorie — aucun but ne PEUT être marqué
-    // pendant un arrêt de jeu — mais fausse dans au moins 2 cas réels :
-    // (1) un but marqué dans les derniers instants du 1er acte peut être
-    // confirmé par la VAR APRÈS que l'arbitre ait sifflé la mi-temps, le
-    // score n'arrivant alors côté ESPN qu'une fois déjà à l'arrêt ;
-    // (2) le champ "statut" et le champ "score" d'ESPN se synchronisent de
-    // façon asynchrone — si "statut" bascule sur HALFTIME un poll avant que
-    // "score" rattrape un but de fin de 1ère mi-temps, ce poll ET le suivant
-    // sont tous les deux HALFTIME→HALFTIME, pile le cas absorbé ici).
-    // Italie-Turquie colle exactement à ce scénario : mi-temps détectée à
-    // 19:32:26, reprise à 19:48:25 (16min à l'arrêt) — toute hausse de score
-    // pendant cette fenêtre était donc silencieusement avalée dans track[side]
-    // (jamais notifiée) plutôt que traitée comme un vrai but. Le risque
-    // inverse que ce code visait à éviter (un faux pic de score qui
-    // redescend juste après) est déjà couvert PAR AILLEURS : si le score
-    // redescend ensuite, `cancelledSides` (juste au-dessus) envoie "❌ But
-    // annulé" — mieux vaut notifier puis corriger que ne jamais notifier un
-    // vrai but. Supprimé : un but marqué pendant la mi-temps (VAR tardive ou
-    // simple lag de synchro ESPN) est désormais traité EXACTEMENT comme un
-    // but en pleine action, même chemin de notification plus bas.
+      if (status !== prevStatus) {
+        log.push(`[espn:${slug}:${eventId}] ${homeTeam}-${awayTeam} transition ${prevStatus} → ${status}`)
+      }
 
-    // ⚽ But (+ ❌ but annulé) — même state machine que api/cron-goals.js
-    // ⚠️ ÉLARGI (question utilisateur, 11/09 : "si une notif part pas pendant
-    // un match, si le match est fini je recevrai pas de notif de ce match ?")
-    // — bonne pioche : condition trouvée trop stricte. `track[side]` n'avance
-    // QUE si l'envoi réussit (voir goalSent plus bas, déjà corrigé pour un
-    // bug antérieur) — donc un but jamais notifié DEVRAIT être retenté à
-    // chaque passe tant que le match n'est pas définitivement clos
-    // (`alreadyDone`, déjà vérifié en tête de boucle, seul vrai garde-fou
-    // nécessaire). Mais cette condition-ci ne laissait REtenter que pendant
-    // que `prevStatus` était encore "live" (donc seulement 1 passe après la
-    // fin réelle du direct, le temps que prevStatus rattrape le nouveau
-    // statut FINAL) — au-delà (une fois `prevStatus` lui-même passé à FINAL,
-    // ce qui arrive dès la 2e passe FINAL, celle-là même qui confirme le FT
-    // et pose `finalDoneKey`), un but resté non envoyé après 2 échecs
-    // consécutifs (~2min de panne Vercel/réseau) n'était plus JAMAIS retenté
-    // — perdu silencieusement, sans erreur visible, alors même que la notif
-    // "Fin de match" partait normalement. Ajout de `isFinalNow` : couvre
-    // aussi les passes où le match est déjà FINAL (avant et après
-    // confirmation) — sans risque, `alreadyDone` (ligne ~1018) protège déjà
-    // totalement contre tout retraitement d'un match réellement clos pour de
-    // bon, cette condition-ci ne fait que retarder le moment où on arrête
-    // d'essayer, jamais le dépasser.
-    if (LIVE_ESPN.has(prevStatus) || isLive || isFinalNow) {
+      // ⚠️ RETIRÉ (05/10, bug confirmé — constat utilisateur : "y'a deux buts
+      // pour italie - turquie ou j'ai pas reçu la notif", alors que KO/mi-temps/
+      // reprise de CE match sont bien tous les 3 dans les logs, aucune autre
+      // anomalie). Variable `steadyHalftime` (prevStatus===HALFTIME ET
+      // status===HALFTIME) utilisée plus bas pour absorber silencieusement
+      // TOUTE hausse de score pendant une "vraie pause" mi-temps→mi-temps,
+      // présumée être "une correction tardive de données ESPN, jamais un but
+      // réel" (hypothèse plausible en théorie — aucun but ne PEUT être marqué
+      // pendant un arrêt de jeu — mais fausse dans au moins 2 cas réels :
+      // (1) un but marqué dans les derniers instants du 1er acte peut être
+      // confirmé par la VAR APRÈS que l'arbitre ait sifflé la mi-temps, le
+      // score n'arrivant alors côté ESPN qu'une fois déjà à l'arrêt ;
+      // (2) le champ "statut" et le champ "score" d'ESPN se synchronisent de
+      // façon asynchrone — si "statut" bascule sur HALFTIME un poll avant que
+      // "score" rattrape un but de fin de 1ère mi-temps, ce poll ET le suivant
+      // sont tous les deux HALFTIME→HALFTIME, pile le cas absorbé ici).
+      // Italie-Turquie colle exactement à ce scénario : mi-temps détectée à
+      // 19:32:26, reprise à 19:48:25 (16min à l'arrêt) — toute hausse de score
+      // pendant cette fenêtre était donc silencieusement avalée dans track[side]
+      // (jamais notifiée) plutôt que traitée comme un vrai but. Le risque
+      // inverse que ce code visait à éviter (un faux pic de score qui
+      // redescend juste après) est déjà couvert PAR AILLEURS : si le score
+      // redescend ensuite, `cancelledSides` (juste au-dessus) envoie "❌ But
+      // annulé" — mieux vaut notifier puis corriger que ne jamais notifier un
+      // vrai but. Supprimé : un but marqué pendant la mi-temps (VAR tardive ou
+      // simple lag de synchro ESPN) est désormais traité EXACTEMENT comme un
+      // but en pleine action, même chemin de notification plus bas.
+
+      // ⚽ But (+ ❌ but annulé) — même state machine que api/cron-goals.js
+      // ⚠️ ÉLARGI (question utilisateur, 11/09 : "si une notif part pas pendant
+      // un match, si le match est fini je recevrai pas de notif de ce match ?")
+      // — bonne pioche : condition trouvée trop stricte. `track[side]` n'avance
+      // QUE si l'envoi réussit (voir goalSent plus bas, déjà corrigé pour un
+      // bug antérieur) — donc un but jamais notifié DEVRAIT être retenté à
+      // chaque passe tant que le match n'est pas définitivement clos
+      // (`alreadyDone`, déjà vérifié en tête de boucle, seul vrai garde-fou
+      // nécessaire). Mais cette condition-ci ne laissait REtenter que pendant
+      // que `prevStatus` était encore "live" (donc seulement 1 passe après la
+      // fin réelle du direct, le temps que prevStatus rattrape le nouveau
+      // statut FINAL) — au-delà (une fois `prevStatus` lui-même passé à FINAL,
+      // ce qui arrive dès la 2e passe FINAL, celle-là même qui confirme le FT
+      // et pose `finalDoneKey`), un but resté non envoyé après 2 échecs
+      // consécutifs (~2min de panne Vercel/réseau) n'était plus JAMAIS retenté
+      // — perdu silencieusement, sans erreur visible, alors même que la notif
+      // "Fin de match" partait normalement. Ajout de `isFinalNow` : couvre
+      // aussi les passes où le match est déjà FINAL (avant et après
+      // confirmation) — sans risque, `alreadyDone` (ligne ~1018) protège déjà
+      // totalement contre tout retraitement d'un match réellement clos pour de
+      // bon, cette condition-ci ne fait que retarder le moment où on arrête
+      // d'essayer, jamais le dépasser.
+      if (LIVE_ESPN.has(prevStatus) || isLive || isFinalNow) {
         let track = rawTrack
         track = track ? (typeof track === 'string' ? safeJsonParse(track, { home, away }) : track) : { home, away }
 
@@ -2026,12 +2231,24 @@ async function runOnePass(env) {
         if (away < track.away) cancelledSides.push('away')
 
         for (const side of cancelledSides) {
-          const scoringTeam  = side === 'home' ? homeTeam : awayTeam
-          const newCount     = side === 'home' ? home : away
-          const prevCount    = track[side]
+          const scoringTeam = side === 'home' ? homeTeam : awayTeam
+          const newCount = side === 'home' ? home : away
+          const prevCount = track[side]
           log.push(`[espn:${slug}:${eventId}] BUT ANNULÉ ${side} ${prevCount}→${newCount}`)
-          const cancelSent = await notifyVercel(env, `push:espn:goalcancel:${eventId}:${side}:${newCount}`,
-            { title: `❌ But annulé (${scoringTeam})`, body: `${homeTeam} ${scoreStr} ${awayTeam}`, url: '/live', matchId: eventId, tag: `goal-cancel-${eventId}-${side}-${newCount}` }, slug, { homeTeam, awayTeam, rawHomeTeam, rawAwayTeam }, log)
+          const cancelSent = await notifyVercel(
+            env,
+            `push:espn:goalcancel:${eventId}:${side}:${newCount}`,
+            {
+              title: `❌ But annulé (${scoringTeam})`,
+              body: `${homeTeam} ${scoreStr} ${awayTeam}`,
+              url: '/live',
+              matchId: eventId,
+              tag: `goal-cancel-${eventId}-${side}-${newCount}`,
+            },
+            slug,
+            { homeTeam, awayTeam, rawHomeTeam, rawAwayTeam },
+            log,
+          )
           if (!cancelSent) {
             // Échec confirmé — voir commentaire sendToVercel/notifyVercel en
             // tête de fichier : on ne touche PAS track[side]/les anciennes
@@ -2041,7 +2258,9 @@ async function runOnePass(env) {
             continue
           }
           for (let i = newCount; i < prevCount; i++) {
-            try { await kv.del(`push:espn:goal:${eventId}:${side}:${i + 1}`) } catch {}
+            try {
+              await kv.del(`push:espn:goal:${eventId}:${side}:${i + 1}`)
+            } catch {}
           }
           // Les signatures "déjà envoyées" (voir pickUnsentGoalScorers
           // ci-dessous) doivent rester cohérentes avec le compteur track[side]
@@ -2052,7 +2271,10 @@ async function runOnePass(env) {
             track[sentKeyCancel] = track[sentKeyCancel].slice(0, newCount)
           }
           // Compteur "buts notifiés sans buteur" : jamais plus que (buts restants - buts signés).
-          track[`${side}Generic`] = Math.min(track[`${side}Generic`] || 0, Math.max(0, newCount - (Array.isArray(track[sentKeyCancel]) ? track[sentKeyCancel].length : 0)))
+          track[`${side}Generic`] = Math.min(
+            track[`${side}Generic`] || 0,
+            Math.max(0, newCount - (Array.isArray(track[sentKeyCancel]) ? track[sentKeyCancel].length : 0)),
+          )
           track[side] = newCount
           trackChanged = true
         }
@@ -2078,18 +2300,30 @@ async function runOnePass(env) {
 
           while (track[side] < targetCount) {
             const goalIndex = track[side]
-            const scorer     = pendingScorers[pendingIdx] ?? null
+            const scorer = pendingScorers[pendingIdx] ?? null
             const scorerSuffix = scorer ? (scorer.ownGoal ? ', csc' : scorer.penaltyKick ? ', pen' : '') : ''
-            const minuteText   = scorer ? minuteLabel(scorer.minute) : ''
-            const goalTitle    = `⚽ But pour ${scoringTeam} !`
-            const scorerLine   = scorer
+            const minuteText = scorer ? minuteLabel(scorer.minute) : ''
+            const goalTitle = `⚽ But pour ${scoringTeam} !`
+            const scorerLine = scorer
               ? `${scorer.name}${scorerSuffix}${minuteText ? ` ${minuteText}` : ''}`
               : 'But marqué'
-            const goalBody     = `${scorerLine}\n${homeTeam} ${scoreStr} ${awayTeam}`
+            const goalBody = `${scorerLine}\n${homeTeam} ${scoreStr} ${awayTeam}`
 
             log.push(`[espn:${slug}:${eventId}] BUT ${side} ${goalIndex + 1}/${targetCount}`)
-            const goalSent = await notifyVercel(env, `push:espn:goal:${eventId}:${side}:${goalIndex + 1}`,
-              { title: goalTitle, body: goalBody, url: '/live', matchId: eventId, tag: `goal-${eventId}-${side}-${goalIndex + 1}` }, slug, { homeTeam, awayTeam, rawHomeTeam, rawAwayTeam }, log)
+            const goalSent = await notifyVercel(
+              env,
+              `push:espn:goal:${eventId}:${side}:${goalIndex + 1}`,
+              {
+                title: goalTitle,
+                body: goalBody,
+                url: '/live',
+                matchId: eventId,
+                tag: `goal-${eventId}-${side}-${goalIndex + 1}`,
+              },
+              slug,
+              { homeTeam, awayTeam, rawHomeTeam, rawAwayTeam },
+              log,
+            )
             if (!goalSent) {
               // ⚠️ AJOUT (demande utilisateur, 11/09 : "si le match est
               // terminé sur l'app, on jette les notifs bloquées plutôt que de
@@ -2109,7 +2343,9 @@ async function runOnePass(env) {
               // Ye minute" de CE but précis est perdu, sciemment, plutôt que
               // retenté sans fin.
               if (isFinalConfirmed) {
-                log.push(`[espn:${slug}:${eventId}] échec envoi but ${side} ${goalIndex + 1}, match déjà terminé — abandonné (pas retenté)`)
+                log.push(
+                  `[espn:${slug}:${eventId}] échec envoi but ${side} ${goalIndex + 1}, match déjà terminé — abandonné (pas retenté)`,
+                )
                 track[side] = targetCount
                 trackChanged = true
                 break
@@ -2120,7 +2356,9 @@ async function runOnePass(env) {
               // comparerait le score à un compteur déjà à jour). On arrête ici
               // pour ce côté cette passe (garde l'ordre chronologique des
               // buts) — retenté depuis ce même but au prochain passage (60s).
-              log.push(`[espn:${slug}:${eventId}] échec envoi but ${side} ${goalIndex + 1} — retenté au prochain passage`)
+              log.push(
+                `[espn:${slug}:${eventId}] échec envoi but ${side} ${goalIndex + 1} — retenté au prochain passage`,
+              )
               break
             }
             track[side]++
@@ -2141,176 +2379,234 @@ async function runOnePass(env) {
         }
 
         if (trackChanged) {
-          try { await kv.set(trackKey, JSON.stringify(track), { ex: 12 * 3600 }) } catch {}
+          try {
+            await kv.set(trackKey, JSON.stringify(track), { ex: 12 * 3600 })
+          } catch {}
         }
-    }
+      }
 
-    // 🟥 Carton rouge — même élargissement que le bloc but juste au-dessus
-    // (voir son commentaire, 11/09) : sans `isFinalNow`, un carton rouge non
-    // envoyé après la fin du direct pouvait cesser d'être retenté avant
-    // d'avoir réussi, silencieusement.
-    if (isLive || LIVE_ESPN.has(prevStatus) || isFinalNow) {
-      const reds = extractEspnCards(comp, homeC.team?.id).filter(c => c.red)
-        .sort((a, b) => parseMin(a.minute) - parseMin(b.minute))
-      const redsBySide = { home: reds.filter(c => c.team === 'home'), away: reds.filter(c => c.team === 'away') }
+      // 🟥 Carton rouge — même élargissement que le bloc but juste au-dessus
+      // (voir son commentaire, 11/09) : sans `isFinalNow`, un carton rouge non
+      // envoyé après la fin du direct pouvait cesser d'être retenté avant
+      // d'avoir réussi, silencieusement.
+      if (isLive || LIVE_ESPN.has(prevStatus) || isFinalNow) {
+        const reds = extractEspnCards(comp, homeC.team?.id)
+          .filter(c => c.red)
+          .sort((a, b) => parseMin(a.minute) - parseMin(b.minute))
+        const redsBySide = { home: reds.filter(c => c.team === 'home'), away: reds.filter(c => c.team === 'away') }
 
-      let cardTrack = rawCardTrack
-      cardTrack = cardTrack ? (typeof cardTrack === 'string' ? safeJsonParse(cardTrack, { home: 0, away: 0 }) : cardTrack) : { home: 0, away: 0 }
-      let cardTrackChanged = false
+        let cardTrack = rawCardTrack
+        cardTrack = cardTrack
+          ? typeof cardTrack === 'string'
+            ? safeJsonParse(cardTrack, { home: 0, away: 0 })
+            : cardTrack
+          : { home: 0, away: 0 }
+        let cardTrackChanged = false
 
-      for (const side of ['home', 'away']) {
-        const list = redsBySide[side]
-        while (cardTrack[side] < list.length) {
-          const card       = list[cardTrack[side]]
-          const teamName   = side === 'home' ? homeTeam : awayTeam
-          const minuteText = minuteLabel(card.minute)
-          log.push(`[espn:${slug}:${eventId}] carton rouge ${side} ${card.name}`)
-          const redSent = await notifyVercel(env, `push:espn:red:${eventId}:${side}:${cardTrack[side] + 1}`,
-            { title: '🟥 Carton rouge', body: `${card.name} (${teamName})${minuteText ? ` — ${minuteText}` : ''}`, url: '/live' }, slug, { homeTeam, awayTeam, rawHomeTeam, rawAwayTeam }, log)
-          if (!redSent) {
-            // Même choix produit que le but ci-dessus (voir son commentaire,
-            // 11/09) : match déjà confirmé terminé cette passe → abandonné,
-            // pas retenté indéfiniment.
-            if (isFinalConfirmed) {
-              log.push(`[espn:${slug}:${eventId}] échec envoi carton rouge ${side}, match déjà terminé — abandonné (pas retenté)`)
-              cardTrack[side] = list.length
-              cardTrackChanged = true
+        for (const side of ['home', 'away']) {
+          const list = redsBySide[side]
+          while (cardTrack[side] < list.length) {
+            const card = list[cardTrack[side]]
+            const teamName = side === 'home' ? homeTeam : awayTeam
+            const minuteText = minuteLabel(card.minute)
+            log.push(`[espn:${slug}:${eventId}] carton rouge ${side} ${card.name}`)
+            const redSent = await notifyVercel(
+              env,
+              `push:espn:red:${eventId}:${side}:${cardTrack[side] + 1}`,
+              {
+                title: '🟥 Carton rouge',
+                body: `${card.name} (${teamName})${minuteText ? ` — ${minuteText}` : ''}`,
+                url: '/live',
+              },
+              slug,
+              { homeTeam, awayTeam, rawHomeTeam, rawAwayTeam },
+              log,
+            )
+            if (!redSent) {
+              // Même choix produit que le but ci-dessus (voir son commentaire,
+              // 11/09) : match déjà confirmé terminé cette passe → abandonné,
+              // pas retenté indéfiniment.
+              if (isFinalConfirmed) {
+                log.push(
+                  `[espn:${slug}:${eventId}] échec envoi carton rouge ${side}, match déjà terminé — abandonné (pas retenté)`,
+                )
+                cardTrack[side] = list.length
+                cardTrackChanged = true
+                break
+              }
+              // Même fix que le but ci-dessus : ne pas avancer cardTrack[side]
+              // tant que l'envoi n'est pas confirmé, sinon ce carton précis ne
+              // serait plus jamais redétecté.
+              log.push(`[espn:${slug}:${eventId}] échec envoi carton rouge ${side} — retenté au prochain passage`)
               break
             }
-            // Même fix que le but ci-dessus : ne pas avancer cardTrack[side]
-            // tant que l'envoi n'est pas confirmé, sinon ce carton précis ne
-            // serait plus jamais redétecté.
-            log.push(`[espn:${slug}:${eventId}] échec envoi carton rouge ${side} — retenté au prochain passage`)
-            break
+            cardTrack[side]++
+            cardTrackChanged = true
           }
-          cardTrack[side]++
-          cardTrackChanged = true
+        }
+        if (cardTrackChanged) {
+          try {
+            await kv.set(cardTrackKey, JSON.stringify(cardTrack), { ex: 12 * 3600 })
+          } catch {}
         }
       }
-      if (cardTrackChanged) {
-        try { await kv.set(cardTrackKey, JSON.stringify(cardTrack), { ex: 12 * 3600 }) } catch {}
-      }
-    }
 
-    // ⏳ Mi-temps (11/09, retour au sablier après essai 🟡 point jaune le même jour —
-    // demande explicite utilisateur, gardé simple)
-    if (LIVE_ESPN.has(prevStatus) && prevStatus !== 'STATUS_HALFTIME' && status === 'STATUS_HALFTIME') {
-      log.push(`[espn:${slug}:${eventId}] mi-temps`)
-      await notifyVercel(env, `push:espn:ht:${eventId}`,
-        { title: '⏳ Mi-temps', body: `${homeTeam} ${scoreStr} ${awayTeam}`, url: '/live' }, slug, { homeTeam, awayTeam, rawHomeTeam, rawAwayTeam }, log)
-    }
-
-    // ⚡ Reprise 2ème MT (11/09, choisi parmi 4 options proposées à l'utilisateur)
-    if (prevStatus === 'STATUS_HALFTIME' && status === 'STATUS_IN_PROGRESS') {
-      log.push(`[espn:${slug}:${eventId}] reprise`)
-      await notifyVercel(env, `push:espn:2h:${eventId}`,
-        { title: '⚡ Reprise !', body: `2ème MT · ${homeTeam} ${scoreStr} ${awayTeam}`, url: '/live' }, slug, { homeTeam, awayTeam, rawHomeTeam, rawAwayTeam }, log)
-    }
-
-    // 🏁 Fin de match — seulement une fois CONFIRMÉ (2e passe FINAL
-    // consécutive, score inchangé — voir finalConfirmKey/isFinalConfirmed
-    // plus haut). Sur la 1ère passe FINAL (potentiel glitch ESPN, ex. temps
-    // additionnel confondu avec la fin), on ne notifie PAS encore — juste
-    // au cas où la passe suivante infirme ce statut.
-    if (isFinalConfirmed) {
-      log.push(`[espn:${slug}:${eventId}] FT (confirmé)`)
-      // ⚠️ BUG CORRIGÉ (même investigation que sendToVercel/notifyVercel en
-      // tête de fichier) : finalDoneKey était posé AVANT même de savoir si
-      // l'envoi allait réussir — un échec (timeout/429/5xx) laissait quand
-      // même le match "clos pour de bon" (plus aucun traitement possible,
-      // voir `if (alreadyDone) continue` en tête de boucle), la notif "Fin de
-      // match" perdue pour toujours. Posé désormais SEULEMENT si l'envoi est
-      // confirmé.
-      const ftSent = await notifyVercel(env, `push:espn:ft:${eventId}`,
-        { title: '🏁 Fin de match', body: `${homeTeam} ${scoreStr} ${awayTeam}`, url: '/live' }, slug, { homeTeam, awayTeam, rawHomeTeam, rawAwayTeam }, log, FINAL_DONE_TTL)
-      if (ftSent) {
-        try { await kv.set(finalDoneKey, '1', { ex: FINAL_DONE_TTL }) } catch {}
-        // ⚠️ Gaté par underFinalSafeLimit (voir FINAL_SAFE_THRESHOLD) — bonus
-        // non-essentiels (résumé/warm FD.org), JAMAIS la notif "Fin de match"
-        // elle-même (ftSent ci-dessus, déjà envoyée à ce stade, inconditionnel).
-        // Au-delà du seuil, simplement pas fait pour CE match cette passe —
-        // aucune notif perdue, juste le résumé/classement un peu moins vite à jour.
-        if (underFinalSafeLimit) {
-          // Voir FD_SLUG_TO_WARM_COMP/queueFdPriorityRefresh plus bas dans ce
-          // fichier — priorise le rafraîchissement FD.org (calendrier+classement)
-          // de cette compétition au lieu d'attendre la rotation aveugle.
-          await queueFdPriorityRefresh(kv, slug, log)
-        } else {
-          log.push(`[espn:${slug}:${eventId}] résumé/warm FD.org sautés (seuil sous-requêtes, ${finalEventsSeenThisPass}e fin de match cette passe)`)
-        }
-      } else {
-        // Échec confirmé — ANNULE le retrait de cron:liveIds fait plus haut
-        // (stayTrackedAsLive, calculé uniquement sur le statut/score ESPN,
-        // pas sur le succès de l'envoi) : sinon ce match serait considéré
-        // "plus rien à surveiller", et si c'était le DERNIER match live du
-        // jour, le Worker pourrait sauter jusqu'à 20-25min de fetchs ESPN
-        // (optimisation "aucun match en direct", voir plus haut dans ce
-        // fichier) avant de retenter — exactement le symptôme remonté par
-        // l'utilisateur ("notifs reçues d'un coup ~10min plus tard").
-        log.push(`[espn:${slug}:${eventId}] échec envoi FT — match gardé "en direct", retenté au prochain passage`)
-        // ⚠️ MODIFIÉ (15/10, même fix que ci-dessus) : annule la décision
-        // "retirer" déjà notée plus haut dans cette même itération, remplacée
-        // par "ajouter" — toujours 0 sous-requête ici, réglé au moment du
-        // sadd/srem groupé après la boucle.
-        liveIdsToRemove.delete(String(eventId))
-        liveIdsToAdd.add(String(eventId))
-      }
-    } else if (isFinalNow) {
-      log.push(`[espn:${slug}:${eventId}] FT potentiel (1ère passe, pas encore confirmé)`)
-      // 1ère détection cette passe (finalConfirmKey tout juste acquis) → programmer
-      // le recheck accéléré (~18s) au lieu d'attendre le tick normal (jusqu'à 60s).
-      // finalFirstSeen garantit que ceci ne se déclenche qu'UNE SEULE fois par
-      // 5min — voir finalDoneKey en tête de boucle pour ce qui empêche
-      // vraiment toute répétition au-delà (finalConfirmKey seul ne suffisait
-      // pas : sa courte TTL pouvait se ré-armer des heures plus tard tant
-      // qu'ESPN listait encore le match FINAL, voir bug corrigé ci-dessus).
-      // ⚠️ Gaté par underFinalSafeLimit (voir FINAL_SAFE_THRESHOLD) : ce
-      // recheck coûte à lui seul ~11 sous-requêtes (2 fetchs ESPN + envoi +
-      // plusieurs écritures Redis) — au-delà du seuil, on saute juste
-      // l'accélération, le tick normal (60s) confirmera et enverra la vraie
-      // notif "Fin de match" comme d'habitude via isFinalConfirmed ci-dessus,
-      // seulement un peu moins vite (jusqu'à ~60s au lieu de ~18s).
-      if (finalFirstSeen && underFinalSafeLimit) {
-        pendingFinalRechecks.push(
-          recheckFinalMatch(env, kv, slug, eventId, score, homeTeam, awayTeam, rawHomeTeam, rawAwayTeam, scoreStr, log)
+      // ⏳ Mi-temps (11/09, retour au sablier après essai 🟡 point jaune le même jour —
+      // demande explicite utilisateur, gardé simple)
+      if (LIVE_ESPN.has(prevStatus) && prevStatus !== 'STATUS_HALFTIME' && status === 'STATUS_HALFTIME') {
+        log.push(`[espn:${slug}:${eventId}] mi-temps`)
+        await notifyVercel(
+          env,
+          `push:espn:ht:${eventId}`,
+          { title: '⏳ Mi-temps', body: `${homeTeam} ${scoreStr} ${awayTeam}`, url: '/live' },
+          slug,
+          { homeTeam, awayTeam, rawHomeTeam, rawAwayTeam },
+          log,
         )
-      } else if (finalFirstSeen) {
-        log.push(`[espn:${slug}:${eventId}] recheck accéléré sauté (seuil sous-requêtes) — confirmation normale au prochain tick (60s)`)
       }
-    }
 
-    // 📝 Résumé auto — écrit directement en Redis, aucun appel Vercel. Le
-    // "déjà généré ?" vient du pipeline ci-dessus (recapAlready) — seule
-    // l'écriture reste un appel séparé, rare (une fois par match, jamais
-    // ensuite puisque recapAlready sera non-null derrière). Gêné derrière le
-    // même garde-fou isFinalConfirmed — un résumé généré sur un faux FT
-    // (temps additionnel toujours en cours) risquerait d'omettre un
-    // but/carton arrivé juste après. Gaté aussi par underFinalSafeLimit (voir
-    // FINAL_SAFE_THRESHOLD) — bonus non-essentiel, simplement pas fait pour
-    // CE match cette passe au-delà du seuil.
-    if (isFinalConfirmed && underFinalSafeLimit) {
-      try {
-        if (!recapAlready) {
-          const scorers = extractEspnScorers(comp, homeC.team?.id)
-          const cards   = extractEspnCards(comp, homeC.team?.id)
-          const recap   = generateRecap({ homeTeam, awayTeam, home, away, scorers, cards })
-          if (recap) {
-            await kv.set(recapKey, recap, { ex: RECAP_TTL })
-            log.push(`[recap:${eventId}] généré`)
+      // ⚡ Reprise 2ème MT (11/09, choisi parmi 4 options proposées à l'utilisateur)
+      if (prevStatus === 'STATUS_HALFTIME' && status === 'STATUS_IN_PROGRESS') {
+        log.push(`[espn:${slug}:${eventId}] reprise`)
+        await notifyVercel(
+          env,
+          `push:espn:2h:${eventId}`,
+          { title: '⚡ Reprise !', body: `2ème MT · ${homeTeam} ${scoreStr} ${awayTeam}`, url: '/live' },
+          slug,
+          { homeTeam, awayTeam, rawHomeTeam, rawAwayTeam },
+          log,
+        )
+      }
+
+      // 🏁 Fin de match — seulement une fois CONFIRMÉ (2e passe FINAL
+      // consécutive, score inchangé — voir finalConfirmKey/isFinalConfirmed
+      // plus haut). Sur la 1ère passe FINAL (potentiel glitch ESPN, ex. temps
+      // additionnel confondu avec la fin), on ne notifie PAS encore — juste
+      // au cas où la passe suivante infirme ce statut.
+      if (isFinalConfirmed) {
+        log.push(`[espn:${slug}:${eventId}] FT (confirmé)`)
+        // ⚠️ BUG CORRIGÉ (même investigation que sendToVercel/notifyVercel en
+        // tête de fichier) : finalDoneKey était posé AVANT même de savoir si
+        // l'envoi allait réussir — un échec (timeout/429/5xx) laissait quand
+        // même le match "clos pour de bon" (plus aucun traitement possible,
+        // voir `if (alreadyDone) continue` en tête de boucle), la notif "Fin de
+        // match" perdue pour toujours. Posé désormais SEULEMENT si l'envoi est
+        // confirmé.
+        const ftSent = await notifyVercel(
+          env,
+          `push:espn:ft:${eventId}`,
+          { title: '🏁 Fin de match', body: `${homeTeam} ${scoreStr} ${awayTeam}`, url: '/live' },
+          slug,
+          { homeTeam, awayTeam, rawHomeTeam, rawAwayTeam },
+          log,
+          FINAL_DONE_TTL,
+        )
+        if (ftSent) {
+          try {
+            await kv.set(finalDoneKey, '1', { ex: FINAL_DONE_TTL })
+          } catch {}
+          // ⚠️ Gaté par underFinalSafeLimit (voir FINAL_SAFE_THRESHOLD) — bonus
+          // non-essentiels (résumé/warm FD.org), JAMAIS la notif "Fin de match"
+          // elle-même (ftSent ci-dessus, déjà envoyée à ce stade, inconditionnel).
+          // Au-delà du seuil, simplement pas fait pour CE match cette passe —
+          // aucune notif perdue, juste le résumé/classement un peu moins vite à jour.
+          if (underFinalSafeLimit) {
+            // Voir FD_SLUG_TO_WARM_COMP/queueFdPriorityRefresh plus bas dans ce
+            // fichier — priorise le rafraîchissement FD.org (calendrier+classement)
+            // de cette compétition au lieu d'attendre la rotation aveugle.
+            await queueFdPriorityRefresh(kv, slug, log)
+          } else {
+            log.push(
+              `[espn:${slug}:${eventId}] résumé/warm FD.org sautés (seuil sous-requêtes, ${finalEventsSeenThisPass}e fin de match cette passe)`,
+            )
           }
+        } else {
+          // Échec confirmé — ANNULE le retrait de cron:liveIds fait plus haut
+          // (stayTrackedAsLive, calculé uniquement sur le statut/score ESPN,
+          // pas sur le succès de l'envoi) : sinon ce match serait considéré
+          // "plus rien à surveiller", et si c'était le DERNIER match live du
+          // jour, le Worker pourrait sauter jusqu'à 20-25min de fetchs ESPN
+          // (optimisation "aucun match en direct", voir plus haut dans ce
+          // fichier) avant de retenter — exactement le symptôme remonté par
+          // l'utilisateur ("notifs reçues d'un coup ~10min plus tard").
+          log.push(`[espn:${slug}:${eventId}] échec envoi FT — match gardé "en direct", retenté au prochain passage`)
+          // ⚠️ MODIFIÉ (15/10, même fix que ci-dessus) : annule la décision
+          // "retirer" déjà notée plus haut dans cette même itération, remplacée
+          // par "ajouter" — toujours 0 sous-requête ici, réglé au moment du
+          // sadd/srem groupé après la boucle.
+          liveIdsToRemove.delete(String(eventId))
+          liveIdsToAdd.add(String(eventId))
         }
-      } catch (e) {
-        log.push(`[recap:${eventId}] error=${e.message}`)
+      } else if (isFinalNow) {
+        log.push(`[espn:${slug}:${eventId}] FT potentiel (1ère passe, pas encore confirmé)`)
+        // 1ère détection cette passe (finalConfirmKey tout juste acquis) → programmer
+        // le recheck accéléré (~18s) au lieu d'attendre le tick normal (jusqu'à 60s).
+        // finalFirstSeen garantit que ceci ne se déclenche qu'UNE SEULE fois par
+        // 5min — voir finalDoneKey en tête de boucle pour ce qui empêche
+        // vraiment toute répétition au-delà (finalConfirmKey seul ne suffisait
+        // pas : sa courte TTL pouvait se ré-armer des heures plus tard tant
+        // qu'ESPN listait encore le match FINAL, voir bug corrigé ci-dessus).
+        // ⚠️ Gaté par underFinalSafeLimit (voir FINAL_SAFE_THRESHOLD) : ce
+        // recheck coûte à lui seul ~11 sous-requêtes (2 fetchs ESPN + envoi +
+        // plusieurs écritures Redis) — au-delà du seuil, on saute juste
+        // l'accélération, le tick normal (60s) confirmera et enverra la vraie
+        // notif "Fin de match" comme d'habitude via isFinalConfirmed ci-dessus,
+        // seulement un peu moins vite (jusqu'à ~60s au lieu de ~18s).
+        if (finalFirstSeen && underFinalSafeLimit) {
+          pendingFinalRechecks.push(
+            recheckFinalMatch(
+              env,
+              kv,
+              slug,
+              eventId,
+              score,
+              homeTeam,
+              awayTeam,
+              rawHomeTeam,
+              rawAwayTeam,
+              scoreStr,
+              log,
+            ),
+          )
+        } else if (finalFirstSeen) {
+          log.push(
+            `[espn:${slug}:${eventId}] recheck accéléré sauté (seuil sous-requêtes) — confirmation normale au prochain tick (60s)`,
+          )
+        }
       }
-    }
 
-    // ⚠️ Ticker "score en direct" RETIRÉ (27/10, voir le commentaire détaillé
-    // plus haut dans ce fichier, à l'endroit où vivait pushLiveTicker —
-    // constat utilisateur : notif minute par minute non voulue dès qu'un
-    // championnat est suivi).
-   } catch (e) {
-     log.push(`[espn:${slug}:${evt?.id ?? '?'}] ERREUR match ignoré : ${e.message}`)
-   }
+      // 📝 Résumé auto — écrit directement en Redis, aucun appel Vercel. Le
+      // "déjà généré ?" vient du pipeline ci-dessus (recapAlready) — seule
+      // l'écriture reste un appel séparé, rare (une fois par match, jamais
+      // ensuite puisque recapAlready sera non-null derrière). Gêné derrière le
+      // même garde-fou isFinalConfirmed — un résumé généré sur un faux FT
+      // (temps additionnel toujours en cours) risquerait d'omettre un
+      // but/carton arrivé juste après. Gaté aussi par underFinalSafeLimit (voir
+      // FINAL_SAFE_THRESHOLD) — bonus non-essentiel, simplement pas fait pour
+      // CE match cette passe au-delà du seuil.
+      if (isFinalConfirmed && underFinalSafeLimit) {
+        try {
+          if (!recapAlready) {
+            const scorers = extractEspnScorers(comp, homeC.team?.id)
+            const cards = extractEspnCards(comp, homeC.team?.id)
+            const recap = generateRecap({ homeTeam, awayTeam, home, away, scorers, cards })
+            if (recap) {
+              await kv.set(recapKey, recap, { ex: RECAP_TTL })
+              log.push(`[recap:${eventId}] généré`)
+            }
+          }
+        } catch (e) {
+          log.push(`[recap:${eventId}] error=${e.message}`)
+        }
+      }
+
+      // ⚠️ Ticker "score en direct" RETIRÉ (27/10, voir le commentaire détaillé
+      // plus haut dans ce fichier, à l'endroit où vivait pushLiveTicker —
+      // constat utilisateur : notif minute par minute non voulue dès qu'un
+      // championnat est suivi).
+    } catch (e) {
+      log.push(`[espn:${slug}:${evt?.id ?? '?'}] ERREUR match ignoré : ${e.message}`)
+    }
   }
 
   // ⚠️ AJOUT (15/10, voir liveIdsToAdd/liveIdsToRemove en tête de fonction) :
@@ -2368,7 +2664,9 @@ async function runOnePass(env) {
   // nextCheckKey sur la base d'une inconnue, pas d'un vrai constat. Défaut
   // à 1 (non-zéro) sur erreur : empêche juste d'armer l'optimisation cette
   // passe précise (aucun autre effet), au lieu de risquer un blackout.
-  try { stillTrackingLive = await kv.scard('cron:liveIds') } catch (e) {
+  try {
+    stillTrackingLive = await kv.scard('cron:liveIds')
+  } catch (e) {
     stillTrackingLive = 1
     log.push(`[cron:liveIds:scard] error=${e.message}`)
   }
@@ -2431,25 +2729,31 @@ async function runOnePass(env) {
       // ESPN isolé d'une seule minute ne peut plus jamais, à lui seul,
       // couper le fetch de toutes les compétitions pendant 30min.
       if (emptyPendingAtStart) {
-        try { await kv.set(emptyDayKey, '1', { ex: EMPTY_DAY_TTL }) } catch {}
+        try {
+          await kv.set(emptyDayKey, '1', { ex: EMPTY_DAY_TTL })
+        } catch {}
       } else {
-        try { await kv.set(emptyDayPendingKey, '1', { ex: EMPTY_DAY_PENDING_TTL }) } catch {}
+        try {
+          await kv.set(emptyDayPendingKey, '1', { ex: EMPTY_DAY_PENDING_TTL })
+        } catch {}
       }
     } else if (activeEvents.length > 0 && !espnFetchFailed) {
-      const anyLive = activeEvents.some(({ evt }) =>
-        LIVE_ESPN.has(normalizeEspnStatus(evt.competitions?.[0]?.status)))
+      const anyLive = activeEvents.some(({ evt }) => LIVE_ESPN.has(normalizeEspnStatus(evt.competitions?.[0]?.status)))
       if (!anyLive) {
         const upcomingKickoffs = activeEvents
           .filter(({ evt }) => normalizeEspnStatus(evt.competitions?.[0]?.status) === 'STATUS_SCHEDULED')
           .map(({ evt }) => Date.parse(evt.date))
           .filter(t => Number.isFinite(t))
         const nextKickoff = upcomingKickoffs.length ? Math.min(...upcomingKickoffs) : null
-        const farEnough = nextKickoff == null || (nextKickoff - now.getTime()) > NEXT_CHECK_BUFFER_MS
+        const farEnough = nextKickoff == null || nextKickoff - now.getTime() > NEXT_CHECK_BUFFER_MS
         if (farEnough) {
-          const skipCandidate = nextKickoff != null
-            ? Math.min(nextKickoff - NEXT_CHECK_BUFFER_MS, now.getTime() + NEXT_CHECK_MAX_MS)
-            : now.getTime() + NEXT_CHECK_MAX_MS
-          try { await kv.set(nextCheckKey, skipCandidate, { ex: Math.ceil(NEXT_CHECK_MAX_MS / 1000) + 60 }) } catch {}
+          const skipCandidate =
+            nextKickoff != null
+              ? Math.min(nextKickoff - NEXT_CHECK_BUFFER_MS, now.getTime() + NEXT_CHECK_MAX_MS)
+              : now.getTime() + NEXT_CHECK_MAX_MS
+          try {
+            await kv.set(nextCheckKey, skipCandidate, { ex: Math.ceil(NEXT_CHECK_MAX_MS / 1000) + 60 })
+          } catch {}
         }
       }
     }
@@ -2466,7 +2770,11 @@ async function runOnePass(env) {
     await Promise.allSettled(pendingFinalRechecks)
   }
 
-  try { await morningReminders(env, kv, prevPub, now, today, log) } catch (e) { log.push(`[morning] error=${e.message}`) }
+  try {
+    await morningReminders(env, kv, prevPub, now, today, log)
+  } catch (e) {
+    log.push(`[morning] error=${e.message}`)
+  }
   await publishAll(kv, prevPub, allEvents, allResults, alreadyDoneIds, today, yesterday, now, log, skippedIdlePairs)
   const warmPlan = await updateWarmPlan(kv, rawWarmPlan, allEvents, now, log)
   return { events: allEvents.length, log, warmPlan }
@@ -2614,8 +2922,11 @@ async function handlePass(env) {
   const passLockKey = 'cron:passLock'
   const lockToken = `${Date.now()}-${Math.random().toString(36).slice(2)}`
   let lockAcquired = false
-  try { lockAcquired = await kv.set(passLockKey, lockToken, { ex: 55, nx: true }) }
-  catch { lockAcquired = true }
+  try {
+    lockAcquired = await kv.set(passLockKey, lockToken, { ex: 55, nx: true })
+  } catch {
+    lockAcquired = true
+  }
   if (!lockAcquired) {
     return { events: 0, log: ['[cron] passe ignorée — une autre exécution est déjà en cours'], quiet: true }
   }
@@ -2628,7 +2939,9 @@ async function handlePass(env) {
 
   const writeBookkeeping = shouldWriteDebugBookkeeping()
   if (writeBookkeeping) {
-    try { await kv.set('cron:goals:lastRun', Date.now(), { ex: 7 * 24 * 3600 }) } catch {}
+    try {
+      await kv.set('cron:goals:lastRun', Date.now(), { ex: 7 * 24 * 3600 })
+    } catch {}
   }
 
   // ⚠️ AJOUT (14/10, même soir que le verrou ci-dessus, NOUVEL incident :
@@ -2681,15 +2994,23 @@ async function handlePass(env) {
   // le préchauffage du calendrier/classements/buteurs passe au rythme « repos » (toutes les
   // 30 min) dès qu'aucun championnat n'est en direct — avant, toutes les 4 min dès que la
   // passe n'était pas en mode repos (jours de match, même des heures avant le 1er coup d'envoi).
-  const anyLiveNow = !!result.warmPlan && Object.values(result.warmPlan).some(p => p?.lastLiveAt && Date.now() - p.lastLiveAt < WARM_LIVE_GRACE_MS)
+  const anyLiveNow =
+    !!result.warmPlan &&
+    Object.values(result.warmPlan).some(p => p?.lastLiveAt && Date.now() - p.lastLiveAt < WARM_LIVE_GRACE_MS)
   await warmFdCache(result.log, kv, result.quiet || !anyLiveNow)
   await warmLiveCompetitions(kv, result.warmPlan, result.log)
 
   if (writeBookkeeping) {
     try {
-      await kv.set('cron:goals:lastResult', JSON.stringify({
-        at: Date.now(), events: result.events, source: 'cf-worker',
-      }), { ex: 7 * 24 * 3600 })
+      await kv.set(
+        'cron:goals:lastResult',
+        JSON.stringify({
+          at: Date.now(),
+          events: result.events,
+          source: 'cf-worker',
+        }),
+        { ex: 7 * 24 * 3600 },
+      )
     } catch {}
   }
 
@@ -2813,7 +3134,12 @@ function buildWarmUrl({ apiPath, qs, dynamicSeason }) {
 // qu'avant), juste mieux ciblé sur ce qui vient RÉELLEMENT de changer plutôt
 // que sur une rotation fixe déconnectée des vrais événements du jour.
 const FD_SLUG_TO_WARM_COMP = {
-  'fra.1': 'FL1', 'eng.1': 'PL', 'esp.1': 'PD', 'ger.1': 'BL1', 'ita.1': 'SA', 'uefa.champions': 'CL',
+  'fra.1': 'FL1',
+  'eng.1': 'PL',
+  'esp.1': 'PD',
+  'ger.1': 'BL1',
+  'ita.1': 'SA',
+  'uefa.champions': 'CL',
 }
 const FD_PRIORITY_QUEUE_KEY = 'fd:warmPriority'
 
@@ -2828,11 +3154,12 @@ async function queueFdPriorityRefresh(kv, slug, log) {
   const comp = FD_SLUG_TO_WARM_COMP[slug]
   if (!comp || !kv) return
   try {
-    const indices = FD_WARM_LIST
-      .map((entry, i) => ({ entry, i }))
-      .filter(({ entry }) =>
-        entry.apiPath === `/v4/competitions/${comp}/matches` ||
-        entry.apiPath === `/v4/competitions/${comp}/standings`)
+    const indices = FD_WARM_LIST.map((entry, i) => ({ entry, i }))
+      .filter(
+        ({ entry }) =>
+          entry.apiPath === `/v4/competitions/${comp}/matches` ||
+          entry.apiPath === `/v4/competitions/${comp}/standings`,
+      )
       .map(({ i }) => i)
     if (indices.length === 0) return
     await kv.rpush(FD_PRIORITY_QUEUE_KEY, ...indices.map(String))
@@ -2979,7 +3306,9 @@ async function warmFdCache(log, kv, quiet) {
             return
           }
         }
-      } catch (e) { log.push(`[fd-warm:priority] error=${e.message}`) }
+      } catch (e) {
+        log.push(`[fd-warm:priority] error=${e.message}`)
+      }
     }
 
     if (!shouldWarmFdCache(quiet)) return
@@ -3069,17 +3398,23 @@ async function warmLiveCompetitions(kv, plan, log) {
   })
   const todo = [...finals, ...live].slice(0, WARM_MAX_PER_PASS)
   if (todo.length) {
-    await Promise.allSettled(todo.map(async ([comp, what, url]) => {
-      try {
-        const res = await fetch(url, { signal: AbortSignal.timeout(8_000) })
-        if (!res.ok) log.push(`[warm:${comp}:${what}] status=${res.status}`)
-      } catch (e) {
-        log.push(`[warm:${comp}:${what}] error=${e.message}`)
-      }
-    }))
+    await Promise.allSettled(
+      todo.map(async ([comp, what, url]) => {
+        try {
+          const res = await fetch(url, { signal: AbortSignal.timeout(8_000) })
+          if (!res.ok) log.push(`[warm:${comp}:${what}] status=${res.status}`)
+        } catch (e) {
+          log.push(`[warm:${comp}:${what}] error=${e.message}`)
+        }
+      }),
+    )
   }
   if (changed) {
-    try { await kv.set(WARM_PLAN_KEY, JSON.stringify(plan), { ex: 2 * 86400 }) } catch (e) { log.push(`[warm:plan] error=${e.message}`) }
+    try {
+      await kv.set(WARM_PLAN_KEY, JSON.stringify(plan), { ex: 2 * 86400 })
+    } catch (e) {
+      log.push(`[warm:plan] error=${e.message}`)
+    }
   }
 }
 
@@ -3115,9 +3450,13 @@ export default {
       const log = []
       const now = new Date()
       let prevPub = null
-      try { prevPub = safeJsonParse(await kv.get(PUB_ALL_KEY), null) } catch {}
+      try {
+        prevPub = safeJsonParse(await kv.get(PUB_ALL_KEY), null)
+      } catch {}
       await morningRemindersInner(env, kv, prevPub, now, dateStr(now), log, { force: morningTest })
-      return new Response(JSON.stringify({ ok: true, morningTest, log }, null, 2), { headers: { 'Content-Type': 'application/json' } })
+      return new Response(JSON.stringify({ ok: true, morningTest, log }, null, 2), {
+        headers: { 'Content-Type': 'application/json' },
+      })
     }
     const result = await handlePass(env)
     return new Response(JSON.stringify({ ok: true, ...result }), {

@@ -11,14 +11,14 @@ describe('espnCrestFor', () => {
   })
 
   it('ne fabrique pas de correspondance pour un club non concerné', () => {
-    expect(espnCrestFor(524)).toBeNull()   // PSG, déjà en 200×200
+    expect(espnCrestFor(524)).toBeNull() // PSG, déjà en 200×200
     expect(espnCrestFor(99999)).toBeNull()
   })
 
   it('associe deux ids football-data distincts à deux ids ESPN distincts', () => {
     // Garde-fou contre un copier-coller malheureux dans la table.
     const fdIds = [548, 519, 351, 10, 15, 16, 18, 7]
-    const urls  = fdIds.map(espnCrestFor)
+    const urls = fdIds.map(espnCrestFor)
     expect(new Set(urls).size).toBe(fdIds.length)
   })
 })
@@ -30,11 +30,11 @@ describe('overrideCrestUrls', () => {
     })
     const out = JSON.parse(overrideCrestUrls(body))
     expect(out.homeTeam.crest).toBe('https://a.espncdn.com/i/teamlogos/soccer/500/174.png')
-    expect(out.homeTeam.name).toBe('AS Monaco')   // le reste est intact
+    expect(out.homeTeam.name).toBe('AS Monaco') // le reste est intact
   })
 
   it("laisse intact l'écusson d'un club non concerné", () => {
-    const url  = 'https://crests.football-data.org/524.png'
+    const url = 'https://crests.football-data.org/524.png'
     const body = JSON.stringify({ crest: url })
     expect(JSON.parse(overrideCrestUrls(body)).crest).toBe(url)
   })

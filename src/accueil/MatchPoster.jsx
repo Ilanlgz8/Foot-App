@@ -1,16 +1,25 @@
 import { useState, useEffect, memo } from 'react'
 import { oddsLabel } from '../utils/oddsLabel'
 import { formKey } from '../hooks/useTeamForm'
-import { translateTeam }              from '../data/teamNames'
-import { calcMinute, getMatchPeriod, mergeScore, finalScore, isNationalTeamComp, resolveFdTeamId, resolveFdCrest, sameJSON } from '../utils/matchUtils'
+import { translateTeam } from '../data/teamNames'
+import {
+  calcMinute,
+  getMatchPeriod,
+  mergeScore,
+  finalScore,
+  isNationalTeamComp,
+  resolveFdTeamId,
+  resolveFdCrest,
+  sameJSON,
+} from '../utils/matchUtils'
 import { getMatchState } from '../utils/matchStateTracker'
 import { halftimeLabel } from '../utils/halftimeCountdown'
 import { pronoIntensity, pronoGlowShadow } from '../utils/calcProno'
-import { useTeamForm }                from '../hooks/useTeamForm'
+import { useTeamForm } from '../hooks/useTeamForm'
 import { useH2HHistory } from '../hooks/useMatchs'
-import { useMatchOdds }               from '../hooks/useMatchOdds'
-import { useH2HRows }                 from '../components/MatchModal'
-import { FormDiamonds }               from './FormDiamonds'
+import { useMatchOdds } from '../hooks/useMatchOdds'
+import { useH2HRows } from '../components/MatchModal'
+import { FormDiamonds } from './FormDiamonds'
 import { compForMatch } from '../data/competitions'
 import { frOdd } from '../utils/frNum'
 import { AnimatedOdd } from '../components/AnimatedOdd'
@@ -39,7 +48,15 @@ function formatHour(dateStr) {
 // hors du périmètre stats/live/notifs, et sujet sensible). Aucun autre
 // appelant ne la passait, donc l'affichage des cotes est strictement
 // inchangé partout (Accueil, Pronos...).
-function MatchPosterImpl({ match, espnScore = null, live = false, onMatchClick, onLiveClick, formMap: formMapProp, compMatches: compMatchesProp }) {
+function MatchPosterImpl({
+  match,
+  espnScore = null,
+  live = false,
+  onMatchClick,
+  onLiveClick,
+  formMap: formMapProp,
+  compMatches: compMatchesProp,
+}) {
   // ⚠️ `onClick` reçu en calculé (27/10) : avant, MatchPanel construisait une
   // nouvelle closure `clickHandler` à CHAQUE render et la passait directement
   // en prop — une prop qui change de référence à chaque render casserait la
@@ -50,8 +67,12 @@ function MatchPosterImpl({ match, espnScore = null, live = false, onMatchClick, 
   // fraîcheur de `match` dans la closure est automatique (ce render-ci) et
   // aucune instabilité ne remonte vers le comparateur de memo.
   const handleClick = live
-    ? (onLiveClick ? () => onLiveClick(match) : undefined)
-    : (onMatchClick ? () => onMatchClick(match) : undefined)
+    ? onLiveClick
+      ? () => onLiveClick(match)
+      : undefined
+    : onMatchClick
+      ? () => onMatchClick(match)
+      : undefined
   const compCode = match.competition?.code ?? null
   const hasPropsData = formMapProp !== undefined
   // Hook TOUJOURS appelé (Rules of Hooks) — mais désactivé (enabled=false)
@@ -59,7 +80,7 @@ function MatchPosterImpl({ match, espnScore = null, live = false, onMatchClick, 
   // requête FD.org redondante avec celle déjà faite par l'appelant (voir
   // useTeamFormMulti, Accueil.jsx).
   const fetched = useTeamForm(compCode, 0, !hasPropsData)
-  const formMap     = hasPropsData ? formMapProp     : fetched.formMap
+  const formMap = hasPropsData ? formMapProp : fetched.formMap
   const compMatches = hasPropsData ? (compMatchesProp ?? []) : fetched.compMatches
   // ── H2H utilisé par calcPronoAdvanced (pas juste affiché) ──────────────
   // ⚠️ MIS À JOUR (02/08) : ce composant est en fait rendu UNE FOIS PAR MATCH
@@ -89,7 +110,7 @@ function MatchPosterImpl({ match, espnScore = null, live = false, onMatchClick, 
   // FOIS par compétition — pas par carte) pour toutes les cartes qui n'ont
   // pas gagné la course du head2head dédié, sans aucun appel FD.org
   // supplémentaire par carte.
-  const h2hPool = (compMatches?.length || h2hHistory?.length) ? [...compMatches, ...h2hHistory] : compMatches
+  const h2hPool = compMatches?.length || h2hHistory?.length ? [...compMatches, ...h2hHistory] : compMatches
   const { rows: dedicatedH2H } = useH2HRows(match, h2hPool, 0, { looseTeamMatch: true })
   // Repli "club promu" (02/08, voir calcProno.js computeLambdasWithPromotion) —
   // fetch best-effort, une seule fois par compétition (jamais par carte), vide
@@ -103,12 +124,11 @@ function MatchPosterImpl({ match, espnScore = null, live = false, onMatchClick, 
   const [homeCrestError, setHomeCrestError] = useState(false)
   const [awayCrestError, setAwayCrestError] = useState(false)
 
-  const _ms       = getMatchState(match.id)
-  const _espnLive = (
+  const _ms = getMatchState(match.id)
+  const _espnLive =
     _ms.espnStatus === 'STATUS_IN_PROGRESS' ||
-    _ms.espnStatus === 'STATUS_HALFTIME'    ||
+    _ms.espnStatus === 'STATUS_HALFTIME' ||
     _ms.espnStatus === 'STATUS_END_PERIOD'
-  )
   const isFinished = _ms.ft === true || (match.status === 'FINISHED' && !_espnLive)
   // BUG CORRIGÉ (constat utilisateur : "ça affiche pas 'Débute' sur la card,
   // ça affiche que quand le match commence") : isLive ne regardait QUE
@@ -120,23 +140,23 @@ function MatchPosterImpl({ match, espnScore = null, live = false, onMatchClick, 
   // jusqu'à ce qu'ESPN confirme, puis sautait direct à "1'"/"2'". Même
   // pattern déjà utilisé et documenté dans MatchCard.jsx (liveMinute calculé
   // d'abord, puis inclus dans la condition isLive).
-  const liveMinute  = isFinished ? null : calcMinute(match)
-  const isLive     = !isFinished && (
-    match.status === 'IN_PLAY' ||
-    match.status === 'PAUSED'  ||
-    match.status === 'HALFTIME'||
-    _espnLive ||
-    liveMinute !== null
-  )
+  const liveMinute = isFinished ? null : calcMinute(match)
+  const isLive =
+    !isFinished &&
+    (match.status === 'IN_PLAY' ||
+      match.status === 'PAUSED' ||
+      match.status === 'HALFTIME' ||
+      _espnLive ||
+      liveMinute !== null)
   const isUpcoming = !isFinished && !isLive
 
-  const fsPoster  = finalScore(match.score)
+  const fsPoster = finalScore(match.score)
   const homeScore = mergeScore(espnScore?.home, fsPoster.home)
   const awayScore = mergeScore(espnScore?.away, fsPoster.away)
-  const minute    = isLive ? liveMinute : null
+  const minute = isLive ? liveMinute : null
 
-  const homeName  = match.homeTeam?.name ?? ''
-  const awayName  = match.awayTeam?.name ?? ''
+  const homeName = match.homeTeam?.name ?? ''
+  const awayName = match.awayTeam?.name ?? ''
   // ⚠️ BUG CORRIGÉ (constat utilisateur : "le calcul de côte ne regarde pas
   // h2h" — même quand le H2H existe et s'affiche, les côtes restent par
   // défaut) : formMap/compMatches/fullH2H sont indexés par les ids FD.org,
@@ -191,8 +211,8 @@ function MatchPosterImpl({ match, espnScore = null, live = false, onMatchClick, 
   // pas de forme affichée plutôt qu'une forme fausse.
   const formHomeId = resolveFdTeamId(match.homeTeam, h2hPool, { loose: true, strict: true })
   const formAwayId = resolveFdTeamId(match.awayTeam, h2hPool, { loose: true, strict: true })
-  const hForm     = formMap?.[formKey(match, formHomeId)] ?? []
-  const aForm     = formMap?.[formKey(match, formAwayId)] ?? []
+  const hForm = formMap?.[formKey(match, formHomeId)] ?? []
+  const aForm = formMap?.[formKey(match, formAwayId)] ?? []
   // BUG CORRIGÉ (constat utilisateur : "le prono ne bougeait pas dans la
   // card en live en fonction du score") : cette barre utilisait TOUJOURS
   // calcPronoAdvanced (le prior pré-match figé), même une fois le match en
@@ -223,8 +243,8 @@ function MatchPosterImpl({ match, espnScore = null, live = false, onMatchClick, 
   // jamais diverger. Les commentaires ci-dessus restent valables : la logique a été déplacée telle quelle.
   const matchOdds = useMatchOdds(match, espnScore, { formMap: formMapProp, compMatches: compMatchesProp })
   // Prolongations / tab : 2 cotes de qualification (plus de nul), comme la page du direct.
-  const qualif        = matchOdds.qualification
-  const displayPct    = qualif ? qualif.pct : matchOdds.displayPct
+  const qualif = matchOdds.qualification
+  const displayPct = qualif ? qualif.pct : matchOdds.displayPct
   const pronoFavorite = qualif ? qualif.favorite : matchOdds.favorite
   const homeOdd = qualif ? qualif.odds.home : matchOdds.odds.home
   const drawOdd = matchOdds.odds.draw
@@ -242,23 +262,23 @@ function MatchPosterImpl({ match, espnScore = null, live = false, onMatchClick, 
   // plus bas dans ce fichier — remonté ici pour être réutilisé aux deux
   // endroits sans dupliquer la recherche dans COMPETITIONS.
   const posterComp = compForMatch(match)
-  const compTint    = posterComp?.tint ?? null
+  const compTint = posterComp?.tint ?? null
   // ⚠️ AJOUTÉ (05/09, même jour, demande explicite : "un mélange de blanc et
   // rouge... des taches blanche" + reflet façon verre/eau, PAS un fondu de
   // couleur plate — voir le commentaire détaillé dans accueil.css) — voir
   // LiveMatchPage.jsx pour le même mécanisme (`--lmp-comp2`). Ici alimente
   // `--poster-comp2`, lu par .poster__bg--gradientAlt/--gradientTri
   // (accueil.css).
-  const compTint2   = posterComp?.tint2 ?? null
+  const compTint2 = posterComp?.tint2 ?? null
   // `tintSoft` : voir competitions.js (LaLiga) et LiveMatchPage.css — coupe
   // la fusion `overlay` et adoucit les taches, nécessaire sur une base quasi
   // noire où `overlay` écraserait la couleur au lieu de la révéler.
   const compTintSoft = posterComp?.tintSoft === true
   // `tint3` (optionnel) : couleur du 2e calque de taches quand elle diffère
   // de tint2 — voir LiveMatchPage.jsx.
-  const compTint3   = posterComp?.tint3 ?? null
+  const compTint3 = posterComp?.tint3 ?? null
   // `tintStops` : part occupée par chaque couleur — voir LiveMatchPage.jsx.
-  const compStops   = posterComp?.tintStops ?? null
+  const compStops = posterComp?.tintStops ?? null
 
   const homeShort = translateTeam(match.homeTeam?.shortName || homeName)
   const awayShort = translateTeam(match.awayTeam?.shortName || awayName)
@@ -277,18 +297,19 @@ function MatchPosterImpl({ match, espnScore = null, live = false, onMatchClick, 
   const homeCode = (homeShort || match.homeTeam?.tla || '').slice(0, 3).toUpperCase()
   const awayCode = (awayShort || match.awayTeam?.tla || '').slice(0, 3).toUpperCase()
 
-  const cls = 'poster'
-    + (isLive ? ' poster--live' : isFinished ? ' poster--ft' : '')
-    + (compTint ? ' poster--tinted' : '')
-    + (compTintSoft ? ' poster--softTint' : '')
+  const cls =
+    'poster' +
+    (isLive ? ' poster--live' : isFinished ? ' poster--ft' : '') +
+    (compTint ? ' poster--tinted' : '') +
+    (compTintSoft ? ' poster--softTint' : '') +
     // `tintLight` : fond clair/saturé (Ligue 1, Premier League, Serie A) par
     // opposition aux fonds quasi noirs (LaLiga, Bundesliga). Sert ici à
     // réserver le voile nacré appuyé aux premiers — sur un fond noir il le
     // délaverait entièrement (vérifié en rendu réel). Voir accueil.css.
-    + (posterComp?.tintLight ? ' poster--lightTint' : '')
+    (posterComp?.tintLight ? ' poster--lightTint' : '') +
     // `tintTheme` : habillage entièrement dédié à une compétition (Ligue des
     // Champions), qui ne suit pas la recette commune — voir competitions.js.
-    + (posterComp?.tintTheme ? ` poster--theme-${posterComp.tintTheme}` : '')
+    (posterComp?.tintTheme ? ` poster--theme-${posterComp.tintTheme}` : '')
 
   // ── Bandeau compétition (gauche, logo + nom FR) + statut période (droite) ──
   // Même contenu/logique que le hero de LiveMatchPage et que la version
@@ -309,18 +330,26 @@ function MatchPosterImpl({ match, espnScore = null, live = false, onMatchClick, 
   // garde-fou, `posterComp` (trouvé par code, donc toujours l'entrée LaLiga)
   // écrasait ce nom via `??`. Même correctif déjà en place sur
   // ResultCard.jsx (Résultats), jamais porté sur les 3 cards de l'Accueil.
-  const posterCompName   = match.isCup ? (match.competition?.name ?? posterComp?.name ?? '') : (posterComp?.name ?? match.competition?.name ?? '')
+  const posterCompName = match.isCup
+    ? (match.competition?.name ?? posterComp?.name ?? '')
+    : (posterComp?.name ?? match.competition?.name ?? '')
   const rawPosterPeriod = getMatchPeriod(match)
   // "Mi-temps" → "MT" ici uniquement (retour utilisateur, spécifique à ce
   // badge en haut à droite de la card Accueil — getMatchPeriod() lui-même
   // n'est pas touché, MatchCard.jsx/LiveMatchPage.jsx gardent leur libellé
   // complet).
-  const posterPeriodLabel = rawPosterPeriod === '1ère MT'       ? '1ère mi-temps'
-    : rawPosterPeriod === '2ème MT'       ? '2ème mi-temps'
-    : rawPosterPeriod === 'Mi-temps'      ? 'MT'
-    : rawPosterPeriod === 'Prolongations' ? 'Prolongations'
-    : rawPosterPeriod === 'T.A.B.'        ? 'T.A.B.'
-    : null
+  const posterPeriodLabel =
+    rawPosterPeriod === '1ère MT'
+      ? '1ère mi-temps'
+      : rawPosterPeriod === '2ème MT'
+        ? '2ème mi-temps'
+        : rawPosterPeriod === 'Mi-temps'
+          ? 'MT'
+          : rawPosterPeriod === 'Prolongations'
+            ? 'Prolongations'
+            : rawPosterPeriod === 'T.A.B.'
+              ? 'T.A.B.'
+              : null
 
   // Countdown mi-temps : "Reprise dans 15 min" → ... → "Reprise imminente"
   // — remis en place (retour utilisateur), même logique déjà éprouvée que
@@ -331,7 +360,10 @@ function MatchPosterImpl({ match, espnScore = null, live = false, onMatchClick, 
   // relais tout seul).
   const [htLabel, setHtLabel] = useState(null)
   useEffect(() => {
-    if (liveMinute !== 'MT') { setHtLabel(null); return }
+    if (liveMinute !== 'MT') {
+      setHtLabel(null)
+      return
+    }
     const compute = () => setHtLabel(halftimeLabel(match))
     compute()
     // Mise à jour chaque minute (le décompte est en minutes)
@@ -361,22 +393,27 @@ function MatchPosterImpl({ match, espnScore = null, live = false, onMatchClick, 
   return (
     <div
       className="poster__frame"
-      style={compTint ? {
-        '--poster-comp': compTint,
-        ...(compTint2 ? { '--poster-comp2': compTint2 } : {}),
-        ...(compTint3 ? { '--poster-comp3': compTint3 } : {}),
-        ...(compStops ? {
-          '--poster-stop-base': compStops.base,
-          '--poster-stop-c2':   compStops.c2,
-          '--poster-stop-c3':   compStops.c3,
-        } : {}),
-        // `tintPearl` (optionnel) : dose du voile nacré, 1 par défaut.
-        ...(posterComp?.tintPearl != null ? { '--poster-pearl': posterComp.tintPearl } : {}),
-      } : undefined}
+      style={
+        compTint
+          ? {
+              '--poster-comp': compTint,
+              ...(compTint2 ? { '--poster-comp2': compTint2 } : {}),
+              ...(compTint3 ? { '--poster-comp3': compTint3 } : {}),
+              ...(compStops
+                ? {
+                    '--poster-stop-base': compStops.base,
+                    '--poster-stop-c2': compStops.c2,
+                    '--poster-stop-c3': compStops.c3,
+                  }
+                : {}),
+              // `tintPearl` (optionnel) : dose du voile nacré, 1 par défaut.
+              ...(posterComp?.tintPearl != null ? { '--poster-pearl': posterComp.tintPearl } : {}),
+            }
+          : undefined
+      }
     >
-    <div className={cls} onClick={handleClick} style={{ cursor: handleClick ? 'pointer' : 'default' }}>
-
-      {/* ── Fond : teinte du championnat, calques ANIMÉS ──
+      <div className={cls} onClick={handleClick} style={{ cursor: handleClick ? 'pointer' : 'default' }}>
+        {/* ── Fond : teinte du championnat, calques ANIMÉS ──
           Même recette que le fond de LiveMatchPage/MatchPage/Résultat
           (`.lmp__hero`, LiveMatchPage.css) : la couleur (`--poster-comp`) est
           posée une seule fois ci-dessus, tout le dégradé (color-mix) vit dans
@@ -388,32 +425,29 @@ function MatchPosterImpl({ match, espnScore = null, live = false, onMatchClick, 
           (`--poster-comp2`) qui tournent en continu, en sens inverse et à
           des vitesses non multiples, pour une matière qui bouge en
           permanence. Seul `transform` est animé (GPU, aucun repaint). */}
-      <div className="poster__bg poster__bg--gradient" />
-      <div className="poster__bg poster__bg--gradientAlt" />
-      <div className="poster__bg poster__bg--gradientTri" />
-      <div className="poster__overlay" />
+        <div className="poster__bg poster__bg--gradient" />
+        <div className="poster__bg poster__bg--gradientAlt" />
+        <div className="poster__bg poster__bg--gradientTri" />
+        <div className="poster__overlay" />
 
-      {/* ── Badge compét (gauche, logo + nom FR) + statut période en live (droite) ── */}
-      <div className="poster__topbar">
-        <span className="poster__topbarComp">
-          {/* ⚠️ Le point rouge pulsant a QUITTÉ cet emplacement (04/09, demande
+        {/* ── Badge compét (gauche, logo + nom FR) + statut période en live (droite) ── */}
+        <div className="poster__topbar">
+          <span className="poster__topbarComp">
+            {/* ⚠️ Le point rouge pulsant a QUITTÉ cet emplacement (04/09, demande
               utilisateur) : accolé au nom du championnat il désignait la
               compétition, ce qui n'a pas de sens — c'est le signal "ça bouge
               en ce moment", il appartient au chrono. Déplacé sur la minute de
               jeu, plus bas, exactement comme sur l'affiche "Match du jour". */}
-          {posterCompEmblem && <img src={posterCompEmblem} alt="" className="poster__topbarCompLogo" />}
-          <span className="poster__comp-name">{posterCompName}</span>
-        </span>
-        {isLive && posterPeriodLabel && (
-          <span className="poster__topbarPeriod">{posterPeriodLabel}</span>
-        )}
-      </div>
+            {posterCompEmblem && <img src={posterCompEmblem} alt="" className="poster__topbarCompLogo" />}
+            <span className="poster__comp-name">{posterCompName}</span>
+          </span>
+          {isLive && posterPeriodLabel && <span className="poster__topbarPeriod">{posterPeriodLabel}</span>}
+        </div>
 
-      {/* ── Bloc central : [crest+nom] | [label+temps] | [crest+nom] ── */}
-      <div className="poster__middle">
-
-        <div className="poster__team-col poster__team-col--home">
-          {/* BUG CORRIGÉ : crest+nom étaient 2 enfants SÉPARÉS de team-col
+        {/* ── Bloc central : [crest+nom] | [label+temps] | [crest+nom] ── */}
+        <div className="poster__middle">
+          <div className="poster__team-col poster__team-col--home">
+            {/* BUG CORRIGÉ : crest+nom étaient 2 enfants SÉPARÉS de team-col
               (align-items:flex-start/flex-end pour plaquer le nom au bord
               extérieur). Le crest (largeur fixe 44px) suivait donc le MÊME
               bord que le nom, mais un nom plus large que 44px décale son
@@ -428,7 +462,7 @@ function MatchPosterImpl({ match, espnScore = null, live = false, onMatchClick, 
               — voir CSS), donc centrés les uns par rapport aux autres quelle
               que soit la longueur du nom, tandis que le groupe entier reste
               plaqué au bord extérieur via l'align-items hérité de team-col. */}
-          {/* ⚠️ MODIFIÉ (26/09, demande explicite utilisateur, même traitement
+            {/* ⚠️ MODIFIÉ (26/09, demande explicite utilisateur, même traitement
               que MatchDuJourCard.jsx — voir son commentaire détaillé) : le
               cercle avec l'initiale du club (`.poster__crest-empty`) est
               remplacé par un espaceur réduit (`.poster__crest-spacer`,
@@ -436,110 +470,166 @@ function MatchPosterImpl({ match, espnScore = null, live = false, onMatchClick, 
               blason n'est disponible, pour que le nom remonte au niveau
               visuel de l'heure centrale au lieu de rester collé sous un
               cercle vide OU de remonter tout en haut de la card. */}
-          <div className="poster__nameGroup">
-            {homeCrest && !homeCrestError
-              ? <div className="poster__crestWrap" data-crest={isWC ? 'country' : 'club'}><img className="poster__crest" src={homeCrest} alt="" data-team={homeName}
-                  onError={() => setHomeCrestError(true)} /></div>
-              : <div className="poster__crest-spacer" aria-hidden="true" />
-            }
-            <span className="poster__name poster__name--home">{homeShort}</span>
-            <FormDiamonds form={hForm} />
+            <div className="poster__nameGroup">
+              {homeCrest && !homeCrestError ? (
+                <div className="poster__crestWrap" data-crest={isWC ? 'country' : 'club'}>
+                  <img
+                    className="poster__crest"
+                    src={homeCrest}
+                    alt=""
+                    data-team={homeName}
+                    onError={() => setHomeCrestError(true)}
+                  />
+                </div>
+              ) : (
+                <div className="poster__crest-spacer" aria-hidden="true" />
+              )}
+              <span className="poster__name poster__name--home">{homeShort}</span>
+              <FormDiamonds form={hForm} />
+            </div>
           </div>
-        </div>
 
-        <div className="poster__center">
-          {isLive && minute && (
-            minute === 'MT' ? (
-              // Retour utilisateur : reproduire EXACTEMENT le style
-              // LiveMatchPage pour la mi-temps — "MT" en évidence (même
-              // classe que le badge minute normal, voir .lmp__heroMinute) et
-              // le countdown "Reprise dans X min" / "Reprise imminente" EN
-              // DESSOUS (pas à la place), en jaune/or (.lmp__heroReprise),
-              // au lieu de remplacer "MT" par le countdown comme avant.
-              // htLabel repasse à null tout seul dès que la 2ème MT démarre
-              // (half2Start), minute reprend alors le relais normalement.
-              <div className="poster__min-labelCol">
+          <div className="poster__center">
+            {isLive &&
+              minute &&
+              (minute === 'MT' ? (
+                // Retour utilisateur : reproduire EXACTEMENT le style
+                // LiveMatchPage pour la mi-temps — "MT" en évidence (même
+                // classe que le badge minute normal, voir .lmp__heroMinute) et
+                // le countdown "Reprise dans X min" / "Reprise imminente" EN
+                // DESSOUS (pas à la place), en jaune/or (.lmp__heroReprise),
+                // au lieu de remplacer "MT" par le countdown comme avant.
+                // htLabel repasse à null tout seul dès que la 2ème MT démarre
+                // (half2Start), minute reprend alors le relais normalement.
+                <div className="poster__min-labelCol">
+                  <div className="poster__min-label">
+                    <span className="poster__live-dot" />
+                    MT
+                    <span className="poster__live-dot poster__live-dot--ghost" aria-hidden="true" />
+                  </div>
+                  <div className="poster__reprise-label">{htLabel ?? 'Mi-temps'}</div>
+                </div>
+              ) : (
+                // calcMinute() renvoie déjà des libellés complets pour les états
+                // spéciaux (Pause/TAB/Débute/Prolongation) et inclut déjà
+                // l'apostrophe pour les minutes chiffrées ("91'") — ne jamais
+                // en rajouter une.
+                // Le point rouge est doublé d'une copie INVISIBLE à droite
+                // (04/09, constat utilisateur : "c'est pas exactement
+                // centralisé"). Le conteneur est bien centré, mais il contient
+                // "point + texte" : c'est donc ce GROUPE qui est centré, et le
+                // texte seul se retrouve poussé vers la droite de la largeur du
+                // point. La copie invisible rétablit la symétrie, si bien que le
+                // texte de la minute tombe pile au-dessus du score. Même
+                // solution que .lmp__heroLiveDot--ghost sur la page du direct,
+                // où le problème s'était déjà posé.
                 <div className="poster__min-label">
-                  <span className="poster__live-dot" />MT
+                  <span className="poster__live-dot" />
+                  {minute}
                   <span className="poster__live-dot poster__live-dot--ghost" aria-hidden="true" />
                 </div>
-                <div className="poster__reprise-label">{htLabel ?? 'Mi-temps'}</div>
+              ))}
+            {isUpcoming && <div className="poster__env-label">Coup d&apos;envoi</div>}
+            {isFinished && <div className="poster__env-label">Terminé</div>}
+            {isLive || isFinished ? (
+              <div className="poster__score">
+                {homeScore ?? 0} – {awayScore ?? 0}
               </div>
             ) : (
-              // calcMinute() renvoie déjà des libellés complets pour les états
-              // spéciaux (Pause/TAB/Débute/Prolongation) et inclut déjà
-              // l'apostrophe pour les minutes chiffrées ("91'") — ne jamais
-              // en rajouter une.
-              // Le point rouge est doublé d'une copie INVISIBLE à droite
-              // (04/09, constat utilisateur : "c'est pas exactement
-              // centralisé"). Le conteneur est bien centré, mais il contient
-              // "point + texte" : c'est donc ce GROUPE qui est centré, et le
-              // texte seul se retrouve poussé vers la droite de la largeur du
-              // point. La copie invisible rétablit la symétrie, si bien que le
-              // texte de la minute tombe pile au-dessus du score. Même
-              // solution que .lmp__heroLiveDot--ghost sur la page du direct,
-              // où le problème s'était déjà posé.
-              <div className="poster__min-label">
-                <span className="poster__live-dot" />{minute}
-                <span className="poster__live-dot poster__live-dot--ghost" aria-hidden="true" />
-              </div>
-            )
-          )}
-          {isUpcoming && <div className="poster__env-label">Coup d&apos;envoi</div>}
-          {isFinished  && <div className="poster__env-label">Terminé</div>}
-          {(isLive || isFinished)
-            ? <div className="poster__score">{homeScore ?? 0} – {awayScore ?? 0}</div>
-            : <div className="poster__time">{formatHour(match.utcDate)}</div>
-          }
-        </div>
+              <div className="poster__time">{formatHour(match.utcDate)}</div>
+            )}
+          </div>
 
-        <div className="poster__team-col poster__team-col--away">
-          <div className="poster__nameGroup">
-            {awayCrest && !awayCrestError
-              ? <div className="poster__crestWrap" data-crest={isWC ? 'country' : 'club'}><img className="poster__crest" src={awayCrest} alt="" data-team={awayName}
-                  onError={() => setAwayCrestError(true)} /></div>
-              : <div className="poster__crest-spacer" aria-hidden="true" />
-            }
-            <span className="poster__name poster__name--away">{awayShort}</span>
-            <FormDiamonds form={aForm} />
+          <div className="poster__team-col poster__team-col--away">
+            <div className="poster__nameGroup">
+              {awayCrest && !awayCrestError ? (
+                <div className="poster__crestWrap" data-crest={isWC ? 'country' : 'club'}>
+                  <img
+                    className="poster__crest"
+                    src={awayCrest}
+                    alt=""
+                    data-team={awayName}
+                    onError={() => setAwayCrestError(true)}
+                  />
+                </div>
+              ) : (
+                <div className="poster__crest-spacer" aria-hidden="true" />
+              )}
+              <span className="poster__name poster__name--away">{awayShort}</span>
+              <FormDiamonds form={aForm} />
+            </div>
           </div>
         </div>
 
-      </div>
-
-      {/* ── Pronostic — pilules "côtes bookmaker", même design que
+        {/* ── Pronostic — pilules "côtes bookmaker", même design que
           LiveProno (MatchModal.jsx/LiveMatchPage) : fond blanc, cote
           décimale (pronoToOdds). Liseré + glow bordeaux PERMANENT
           (pronoIntensity/pronoGlowShadow) réservé à la pilule FAVORITE
           (pronoFavorite) — les 2 autres restent neutres. ── */}
-      <div className="poster__footer">
-        <div className="poster__prono-row">
-          <div
-            className="poster__prono-pill"
-            style={pronoFavorite === 'home' ? { borderColor: `rgba(159,30,52,${pronoIntensity(displayPct.home)})`, boxShadow: pronoGlowShadow(displayPct.home), backgroundClip: 'border-box' } : { borderColor: 'transparent' }}
-          >
-            <span className="poster__prono-pillLabel" data-long={oddsLabel(homeShort)}>{homeCode}</span>
-            <span className="poster__prono-pillVal has-anim" data-comma={frOdd(homeOdd)}><AnimatedOdd value={homeOdd} /></span>
-          </div>
-          {!qualif && (
-          <div
-            className="poster__prono-pill"
-            style={pronoFavorite === 'draw' ? { borderColor: `rgba(159,30,52,${pronoIntensity(displayPct.draw)})`, boxShadow: pronoGlowShadow(displayPct.draw), backgroundClip: 'border-box' } : { borderColor: 'transparent' }}
-          >
-            <span className="poster__prono-pillLabel" data-long="Nul">Nul</span>
-            <span className="poster__prono-pillVal has-anim" data-comma={frOdd(drawOdd)}><AnimatedOdd value={drawOdd} /></span>
-          </div>
-          )}
-          <div
-            className="poster__prono-pill"
-            style={pronoFavorite === 'away' ? { borderColor: `rgba(159,30,52,${pronoIntensity(displayPct.away)})`, boxShadow: pronoGlowShadow(displayPct.away), backgroundClip: 'border-box' } : { borderColor: 'transparent' }}
-          >
-            <span className="poster__prono-pillLabel" data-long={oddsLabel(awayShort)}>{awayCode}</span>
-            <span className="poster__prono-pillVal has-anim" data-comma={frOdd(awayOdd)}><AnimatedOdd value={awayOdd} /></span>
+        <div className="poster__footer">
+          <div className="poster__prono-row">
+            <div
+              className="poster__prono-pill"
+              style={
+                pronoFavorite === 'home'
+                  ? {
+                      borderColor: `rgba(159,30,52,${pronoIntensity(displayPct.home)})`,
+                      boxShadow: pronoGlowShadow(displayPct.home),
+                      backgroundClip: 'border-box',
+                    }
+                  : { borderColor: 'transparent' }
+              }
+            >
+              <span className="poster__prono-pillLabel" data-long={oddsLabel(homeShort)}>
+                {homeCode}
+              </span>
+              <span className="poster__prono-pillVal has-anim" data-comma={frOdd(homeOdd)}>
+                <AnimatedOdd value={homeOdd} />
+              </span>
+            </div>
+            {!qualif && (
+              <div
+                className="poster__prono-pill"
+                style={
+                  pronoFavorite === 'draw'
+                    ? {
+                        borderColor: `rgba(159,30,52,${pronoIntensity(displayPct.draw)})`,
+                        boxShadow: pronoGlowShadow(displayPct.draw),
+                        backgroundClip: 'border-box',
+                      }
+                    : { borderColor: 'transparent' }
+                }
+              >
+                <span className="poster__prono-pillLabel" data-long="Nul">
+                  Nul
+                </span>
+                <span className="poster__prono-pillVal has-anim" data-comma={frOdd(drawOdd)}>
+                  <AnimatedOdd value={drawOdd} />
+                </span>
+              </div>
+            )}
+            <div
+              className="poster__prono-pill"
+              style={
+                pronoFavorite === 'away'
+                  ? {
+                      borderColor: `rgba(159,30,52,${pronoIntensity(displayPct.away)})`,
+                      boxShadow: pronoGlowShadow(displayPct.away),
+                      backgroundClip: 'border-box',
+                    }
+                  : { borderColor: 'transparent' }
+              }
+            >
+              <span className="poster__prono-pillLabel" data-long={oddsLabel(awayShort)}>
+                {awayCode}
+              </span>
+              <span className="poster__prono-pillVal has-anim" data-comma={frOdd(awayOdd)}>
+                <AnimatedOdd value={awayOdd} />
+              </span>
+            </div>
           </div>
         </div>
       </div>
-    </div>
     </div>
   )
 }

@@ -13,12 +13,12 @@ import { Redis } from '@upstash/redis'
 import { withCpuMeter } from './_cpuMeter.js'
 
 const kv = new Redis({
-  url:   process.env.KV_REST_API_URL,
+  url: process.env.KV_REST_API_URL,
   token: process.env.KV_REST_API_TOKEN,
 })
 
-const FIFA_BASE  = 'https://api.fifa.com/api/v3'
-const WC_COMP_ID = '17'  // ID compétition Coupe du Monde (stable)
+const FIFA_BASE = 'https://api.fifa.com/api/v3'
+const WC_COMP_ID = '17' // ID compétition Coupe du Monde (stable)
 
 // ⚠️ HISTORIQUE (retour utilisateur : "Statistiques indisponibles" sur des
 // matchs vieux d'une semaine+) : fifa:ids/fifa:lineup étaient cachés 7j, puis
@@ -38,13 +38,19 @@ const WC_COMP_ID = '17'  // ID compétition Coupe du Monde (stable)
 // cours, qui évoluent vraiment) garde un TTL court : le paramètre finished=1
 // (envoyé par useFifaStats quand live=false, voir useMatchDetail.js) permet
 // de distinguer les deux cas.
-const STATS_LIVE_TTL = 120  // 2min — match encore en cours, stats évoluent
+const STATS_LIVE_TTL = 120 // 2min — match encore en cours, stats évoluent
 
 // ── Helpers ────────────────────────────────────────────────────────────────────
 
 function safeJson(val) {
   if (!val) return null
-  if (typeof val === 'string') { try { return JSON.parse(val) } catch { return null } }
+  if (typeof val === 'string') {
+    try {
+      return JSON.parse(val)
+    } catch {
+      return null
+    }
+  }
   return val
 }
 
@@ -52,8 +58,8 @@ async function fifaFetch(url) {
   try {
     const res = await fetch(url, {
       headers: {
-        'Accept':          'application/json',
-        'User-Agent':      'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36',
+        Accept: 'application/json',
+        'User-Agent': 'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36',
         'Accept-Language': 'en-US,en;q=0.9',
       },
       signal: AbortSignal.timeout(8_000),
@@ -68,8 +74,10 @@ async function fifaFetch(url) {
 
 // Normalise un nom d'équipe pour comparaison fuzzy
 function normTeam(name = '') {
-  return name.toLowerCase()
-    .normalize('NFD').replace(/[̀-ͯ]/g, '')
+  return name
+    .toLowerCase()
+    .normalize('NFD')
+    .replace(/[̀-ͯ]/g, '')
     .replace(/\b(fc|afc|cf|sc|republic|united|city|real|atletico|national|team)\b/gi, '')
     .replace(/[^a-z0-9 ]/g, ' ')
     .replace(/\s+/g, ' ')
@@ -77,7 +85,8 @@ function normTeam(name = '') {
 }
 
 function fuzzyMatch(a, b) {
-  const na = normTeam(a), nb = normTeam(b)
+  const na = normTeam(a),
+    nb = normTeam(b)
   if (!na || !nb) return false
   if (na === nb) return true
   if (na.includes(nb) || nb.includes(na)) return true
@@ -94,9 +103,11 @@ function parseName(arr) {
   if (typeof arr === 'string') return arr
   if (!Array.isArray(arr)) return null
   return (
-    arr.find(n => /^en/i.test(n.Locale ?? n.locale ?? ''))?.Description
-    ?? arr.find(n => /^en/i.test(n.Locale ?? n.locale ?? ''))?.description
-    ?? arr[0]?.Description ?? arr[0]?.description ?? null
+    arr.find(n => /^en/i.test(n.Locale ?? n.locale ?? ''))?.Description ??
+    arr.find(n => /^en/i.test(n.Locale ?? n.locale ?? ''))?.description ??
+    arr[0]?.Description ??
+    arr[0]?.description ??
+    null
   )
 }
 
@@ -108,36 +119,47 @@ async function discoverFifaMatch(kv, utcDate, homeTeam, awayTeam) {
 
   // 1. Obtenir l'idSeason WC 2026 (cache Redis 30j)
   let seasonId = null
-  try { seasonId = await kv.get('fifa:wc2026:seasonId') } catch {}
+  try {
+    seasonId = await kv.get('fifa:wc2026:seasonId')
+  } catch {}
 
   if (!seasonId) {
     // Chercher la saison 2026 dans les saisons de la compétition WC
     const { ok, data } = await fifaFetch(`${FIFA_BASE}/competitions/${WC_COMP_ID}/seasons?language=en&count=20`)
     if (ok && data) {
       const seasons = data.Results ?? data.results ?? []
-      const s2026 = seasons.find(s =>
-        String(s.CalendarYear ?? s.Year ?? s.Name ?? '').includes('2026')
-        || String(s.StartDate ?? '').startsWith('2026')
+      const s2026 = seasons.find(
+        s =>
+          String(s.CalendarYear ?? s.Year ?? s.Name ?? '').includes('2026') ||
+          String(s.StartDate ?? '').startsWith('2026'),
       )
       if (s2026?.IdSeason) {
         seasonId = s2026.IdSeason
-        try { await kv.set('fifa:wc2026:seasonId', seasonId, { ex: 30 * 24 * 3600 }) } catch {}
+        try {
+          await kv.set('fifa:wc2026:seasonId', seasonId, { ex: 30 * 24 * 3600 })
+        } catch {}
       }
     }
   }
 
-  const d = utcDate.slice(0, 10)  // YYYY-MM-DD
-  const prev = new Date(d); prev.setUTCDate(prev.getUTCDate() - 1)
-  const next = new Date(d); next.setUTCDate(next.getUTCDate() + 1)
+  const d = utcDate.slice(0, 10) // YYYY-MM-DD
+  const prev = new Date(d)
+  prev.setUTCDate(prev.getUTCDate() - 1)
+  const next = new Date(d)
+  next.setUTCDate(next.getUTCDate() + 1)
   const datesToTry = [d, prev.toISOString().slice(0, 10), next.toISOString().slice(0, 10)]
 
   for (const tryDate of datesToTry) {
     // Essaie avec et sans seasonId
     const urlsToTry = []
     if (seasonId) {
-      urlsToTry.push(`${FIFA_BASE}/calendar/matches?idCompetition=${WC_COMP_ID}&idSeason=${seasonId}&dateFrom=${tryDate}&dateTo=${tryDate}&language=en&count=20`)
+      urlsToTry.push(
+        `${FIFA_BASE}/calendar/matches?idCompetition=${WC_COMP_ID}&idSeason=${seasonId}&dateFrom=${tryDate}&dateTo=${tryDate}&language=en&count=20`,
+      )
     }
-    urlsToTry.push(`${FIFA_BASE}/calendar/matches?idCompetition=${WC_COMP_ID}&dateFrom=${tryDate}&dateTo=${tryDate}&language=en&count=20`)
+    urlsToTry.push(
+      `${FIFA_BASE}/calendar/matches?idCompetition=${WC_COMP_ID}&dateFrom=${tryDate}&dateTo=${tryDate}&language=en&count=20`,
+    )
 
     for (const url of urlsToTry) {
       const { ok, data } = await fifaFetch(url)
@@ -150,14 +172,14 @@ async function discoverFifaMatch(kv, utcDate, homeTeam, awayTeam) {
 
         if (fuzzyMatch(homeTeam, fifaHome) && fuzzyMatch(awayTeam, fifaAway)) {
           return {
-            fifaMatchId:  m.IdMatch,
-            fifaCompId:   m.IdCompetition ?? WC_COMP_ID,
-            fifaSeasonId: m.IdSeason   ?? seasonId ?? null,
-            fifaStageId:  m.IdStage    ?? null,
+            fifaMatchId: m.IdMatch,
+            fifaCompId: m.IdCompetition ?? WC_COMP_ID,
+            fifaSeasonId: m.IdSeason ?? seasonId ?? null,
+            fifaStageId: m.IdStage ?? null,
           }
         }
       }
-      if (matches.length > 0) break  // On a eu une réponse valide, inutile de retry sans seasonId
+      if (matches.length > 0) break // On a eu une réponse valide, inutile de retry sans seasonId
     }
   }
 
@@ -171,33 +193,33 @@ const POSITION_MAP = { 0: 'GK', 1: 'DEF', 2: 'MID', 3: 'FWD' }
 function parsePosition(posId, statusDesc) {
   if (posId != null && POSITION_MAP[posId] != null) return POSITION_MAP[posId]
   const desc = (parseName(statusDesc) ?? '').toLowerCase()
-  if (desc.includes('goal'))                                                         return 'GK'
-  if (desc.includes('defend'))                                                       return 'DEF'
-  if (desc.includes('midfield'))                                                     return 'MID'
+  if (desc.includes('goal')) return 'GK'
+  if (desc.includes('defend')) return 'DEF'
+  if (desc.includes('midfield')) return 'MID'
   if (desc.includes('forward') || desc.includes('attack') || desc.includes('striker')) return 'FWD'
   return ''
 }
 
 function mapPlayer(p, i) {
   return {
-    name:         parseName(p.PlayerName)      ?? parseName(p.ShortPlayerName) ?? '?',
-    shortName:    parseName(p.ShortPlayerName) ?? parseName(p.PlayerName)      ?? '?',
-    number:       p.ShirtNumber ?? p.JerseyNumber ?? '',
-    position:     parsePosition(p.PositionId, p.StatusDescription),
+    name: parseName(p.PlayerName) ?? parseName(p.ShortPlayerName) ?? '?',
+    shortName: parseName(p.ShortPlayerName) ?? parseName(p.PlayerName) ?? '?',
+    number: p.ShirtNumber ?? p.JerseyNumber ?? '',
+    position: parsePosition(p.PositionId, p.StatusDescription),
     positionName: parseName(p.StatusDescription) ?? '',
-    order:        i,
+    order: i,
   }
 }
 
 function parseFifaTeam(teamData, fallbackName = '?') {
   if (!teamData) return null
   const starters = (teamData.StartingEleven ?? []).map(mapPlayer)
-  const subs     = (teamData.Substitutes    ?? []).map(mapPlayer)
+  const subs = (teamData.Substitutes ?? []).map(mapPlayer)
   return {
-    name:      parseName(teamData.TeamName) ?? teamData.Abbreviation ?? fallbackName,
-    shortName: teamData.Abbreviation        ?? parseName(teamData.TeamName) ?? fallbackName,
-    color:     '#1e40af',
-    altColor:  '#ffffff',
+    name: parseName(teamData.TeamName) ?? teamData.Abbreviation ?? fallbackName,
+    shortName: teamData.Abbreviation ?? parseName(teamData.TeamName) ?? fallbackName,
+    color: '#1e40af',
+    altColor: '#ffffff',
     formation: teamData.Formation ?? teamData.Tactics ?? '',
     starters,
     subs,
@@ -229,14 +251,14 @@ async function fetchFifaLineup(ids) {
 // ── Stats FIFA ─────────────────────────────────────────────────────────────────
 
 const STAT_PICK_KEYS = {
-  possession:    ['BallPossession', 'Possession'],
-  shots:         ['Attempts', 'TotalAttempts', 'Shots'],
+  possession: ['BallPossession', 'Possession'],
+  shots: ['Attempts', 'TotalAttempts', 'Shots'],
   shotsOnTarget: ['OnTarget', 'ShotsOnTarget', 'ShotsOnGoal'],
-  corners:       ['Corners', 'CornerKicks'],
-  fouls:         ['Fouls', 'FoulsCommitted'],
-  offside:       ['Offsides', 'Offside'],
-  yellowCards:   ['YellowCards'],
-  redCards:      ['RedCards'],
+  corners: ['Corners', 'CornerKicks'],
+  fouls: ['Fouls', 'FoulsCommitted'],
+  offside: ['Offsides', 'Offside'],
+  yellowCards: ['YellowCards'],
+  redCards: ['RedCards'],
 }
 
 function parseFifaStats(statsData) {
@@ -245,10 +267,19 @@ function parseFifaStats(statsData) {
   let a = statsData.AwayTeam ?? statsData.Team2 ?? null
 
   if (!h && Array.isArray(statsData.MatchStatistics)) {
-    const typeMap = { 30: 'BallPossession', 1: 'Attempts', 6: 'OnTarget', 7: 'Corners', 10: 'Fouls', 15: 'Offsides', 11: 'YellowCards', 12: 'RedCards' }
-    const flatten = (entry) => {
+    const typeMap = {
+      30: 'BallPossession',
+      1: 'Attempts',
+      6: 'OnTarget',
+      7: 'Corners',
+      10: 'Fouls',
+      15: 'Offsides',
+      11: 'YellowCards',
+      12: 'RedCards',
+    }
+    const flatten = entry => {
       const obj = {}
-      for (const stat of (entry?.Statistics ?? [])) {
+      for (const stat of entry?.Statistics ?? []) {
         const key = typeMap[stat.Type]
         if (key) obj[key] = stat.Value
       }
@@ -259,7 +290,7 @@ function parseFifaStats(statsData) {
   }
 
   if (!h && !a) return null
-  const build = (team) => {
+  const build = team => {
     if (!team) return null
     const out = {}
     for (const [key, candidates] of Object.entries(STAT_PICK_KEYS)) {
@@ -285,7 +316,7 @@ async function handler(req, res) {
   // Cap plus bas que les autres endpoints (30 vs 60/min) précisément à cause
   // de cette amplification — un usage normal (1 utilisateur, 1 match) reste
   // très largement en dessous.
-  const ip    = (req.headers['x-forwarded-for'] ?? '').split(',')[0].trim() || 'unknown'
+  const ip = (req.headers['x-forwarded-for'] ?? '').split(',')[0].trim() || 'unknown'
   const rlKey = `ratelimit:fifalineups:${ip}`
   try {
     const count = await kv.incr(rlKey)
@@ -311,13 +342,17 @@ async function handler(req, res) {
   // même quand le lineup est déjà en cache (voir fix plus bas).
   const idsKey = `fifa:ids:${fdMatchId}`
   let ids = null
-  try { ids = safeJson(await kv.get(idsKey)) } catch {}
+  try {
+    ids = safeJson(await kv.get(idsKey))
+  } catch {}
 
   if (!ids?.fifaMatchId && utcDate) {
     ids = await discoverFifaMatch(kv, utcDate, fdHome, fdAway)
     if (ids?.fifaMatchId) {
       // Pas de TTL : l'association match↔ids FIFA ne change jamais une fois résolue.
-      try { await kv.set(idsKey, JSON.stringify(ids)) } catch {}
+      try {
+        await kv.set(idsKey, JSON.stringify(ids))
+      } catch {}
     }
   }
 
@@ -326,10 +361,10 @@ async function handler(req, res) {
       const stored = safeJson(await kv.get(`fm:match:${fdMatchId}`))
       if (stored) {
         ids = {
-          fifaMatchId:  stored.espnEventId ?? stored.fifaMatchId ?? null,
-          fifaCompId:   stored.fifaCompId  ?? WC_COMP_ID,
+          fifaMatchId: stored.espnEventId ?? stored.fifaMatchId ?? null,
+          fifaCompId: stored.fifaCompId ?? WC_COMP_ID,
           fifaSeasonId: stored.fifaSeasonId ?? null,
-          fifaStageId:  stored.fifaStageId  ?? null,
+          fifaStageId: stored.fifaStageId ?? null,
         }
       }
     } catch {}
@@ -349,7 +384,9 @@ async function handler(req, res) {
   // vraiment rien (ni compo ni stats) n'a pu être trouvé.
   const lineupKey = `fifa:lineup:${fdMatchId}`
   let lineupResult = null
-  try { lineupResult = safeJson(await kv.get(lineupKey)) } catch {}
+  try {
+    lineupResult = safeJson(await kv.get(lineupKey))
+  } catch {}
 
   let lineupDiag = null
   if (!lineupResult?.home?.starters?.length) {
@@ -360,11 +397,13 @@ async function handler(req, res) {
       let fifaDiag
       try {
         const r = await fetch(`${FIFA_BASE}/competitions/${WC_COMP_ID}/seasons?language=en&count=5`, {
-          headers: { 'Accept': 'application/json', 'User-Agent': 'Mozilla/5.0' },
+          headers: { Accept: 'application/json', 'User-Agent': 'Mozilla/5.0' },
           signal: AbortSignal.timeout(5_000),
         })
         fifaDiag = `status=${r.status}`
-      } catch (e) { fifaDiag = `error=${e.message}` }
+      } catch (e) {
+        fifaDiag = `error=${e.message}`
+      }
 
       lineupResult = null
       lineupDiag = { error: 'Match FIFA introuvable', diag: { utcDate, fdHome, fdAway, fifaApi: fifaDiag } }
@@ -372,7 +411,9 @@ async function handler(req, res) {
       lineupResult = await fetchFifaLineup(ids)
       if (lineupResult?.home?.starters?.length) {
         // Pas de TTL — la compo d'un match terminé est définitive, ne change jamais.
-        try { await kv.set(lineupKey, JSON.stringify(lineupResult)) } catch {}
+        try {
+          await kv.set(lineupKey, JSON.stringify(lineupResult))
+        } catch {}
       } else {
         lineupResult = null
         lineupDiag = { error: 'Compositions FIFA introuvables (pas encore publiées)' }
@@ -390,19 +431,28 @@ async function handler(req, res) {
       } else {
         const urlsToTry = []
         if (ids.fifaCompId && ids.fifaSeasonId && ids.fifaStageId)
-          urlsToTry.push(`${FIFA_BASE}/matchstatistics/${ids.fifaCompId}/${ids.fifaSeasonId}/${ids.fifaStageId}/${ids.fifaMatchId}`)
+          urlsToTry.push(
+            `${FIFA_BASE}/matchstatistics/${ids.fifaCompId}/${ids.fifaSeasonId}/${ids.fifaStageId}/${ids.fifaMatchId}`,
+          )
         urlsToTry.push(`${FIFA_BASE}/matchstatistics/${ids.fifaMatchId}`)
         for (const url of urlsToTry) {
           const { ok, data } = await fifaFetch(url)
-          if (ok && data) { stats = parseFifaStats(data); break }
+          if (ok && data) {
+            stats = parseFifaStats(data)
+            break
+          }
         }
         if (stats) {
           // Match terminé : pas de TTL (stats définitives, ne changent plus).
           // Match en cours : TTL court inchangé (les stats évoluent encore).
           if (isFinishedMatch) {
-            try { await kv.set(`fifa:stats:${fdMatchId}`, JSON.stringify(stats)) } catch {}
+            try {
+              await kv.set(`fifa:stats:${fdMatchId}`, JSON.stringify(stats))
+            } catch {}
           } else {
-            try { await kv.set(`fifa:stats:${fdMatchId}`, JSON.stringify(stats), { ex: STATS_LIVE_TTL }) } catch {}
+            try {
+              await kv.set(`fifa:stats:${fdMatchId}`, JSON.stringify(stats), { ex: STATS_LIVE_TTL })
+            } catch {}
           }
         }
       }

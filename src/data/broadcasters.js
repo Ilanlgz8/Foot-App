@@ -41,18 +41,18 @@ const FREE_M6_STAGES = new Set(['SEMI_FINALS', 'THIRD_PLACE', 'FINAL'])
 // (pas de sélection partielle de matchs), donc sûr à afficher sans connaître
 // le détail de la programmation.
 const PAID_BY_COMP = {
-  FL1:  { name: 'Ligue 1+' },
-  FL2:  { name: 'beIN Sports' },   // 19/11 : beIN, 100 % des matchs en exclusivité, contrat 2024-2029 (vérifié)
-  L3:   { name: 'Ligue 1+' },      // 19/11 : Ligue 1+ diffuse la Ligue 1 et la Ligue 3 (Maxifoot, droits 2026-27)
-  PL:   { name: 'CANAL+' },
-  CL:   { name: 'CANAL+' },
-  UEL:  { name: 'CANAL+' },
+  FL1: { name: 'Ligue 1+' },
+  FL2: { name: 'beIN Sports' }, // 19/11 : beIN, 100 % des matchs en exclusivité, contrat 2024-2029 (vérifié)
+  L3: { name: 'Ligue 1+' }, // 19/11 : Ligue 1+ diffuse la Ligue 1 et la Ligue 3 (Maxifoot, droits 2026-27)
+  PL: { name: 'CANAL+' },
+  CL: { name: 'CANAL+' },
+  UEL: { name: 'CANAL+' },
   UECL: { name: 'CANAL+' },
-  USC:  { name: 'CANAL+' },
-  PD:   { name: 'DAZN / Disney+' },
-  BL1:  { name: 'beIN Sports' },
-  SA:   { name: 'DAZN' },
-  CAN:  { name: 'beIN Sports' },
+  USC: { name: 'CANAL+' },
+  PD: { name: 'DAZN / Disney+' },
+  BL1: { name: 'beIN Sports' },
+  SA: { name: 'DAZN' },
+  CAN: { name: 'beIN Sports' },
 }
 
 /**
@@ -67,10 +67,10 @@ const PAID_BY_COMP = {
 // France affichait donc « Ligue 1+ » et une Copa del Rey « DAZN / Disney+ », à tort.
 const PAID_BY_CUP = {
   FL1: { name: 'beIN Sports', fromMonth: 12 }, // Coupe de France : beIN, à partir des 32es de finale (décembre)
-  BL1: { name: 'beIN Sports' },                // DFB-Pokal
-  PL:  { name: 'beIN Sports' },                // FA Cup
-  PD:  { name: 'DAZN' },                       // Copa del Rey
-  SA:  { name: 'DAZN' },                       // Coppa Italia
+  BL1: { name: 'beIN Sports' }, // DFB-Pokal
+  PL: { name: 'beIN Sports' }, // FA Cup
+  PD: { name: 'DAZN' }, // Copa del Rey
+  SA: { name: 'DAZN' }, // Coppa Italia
 }
 
 // Sélections (19/11, vérifié) : TF1 a l'exclusivité de TOUS les matchs de l'équipe de France jusqu'en 2028
@@ -79,7 +79,8 @@ const PAID_BY_CUP = {
 const isFrance = t => /^france$/i.test(String(t?.name ?? t?.shortName ?? '').trim())
 // Éliminatoires CAN 2027 : beIN Sports seul en France, mais une sélection de matchs — tous ceux de ces
 // sélections sont annoncés (Afrik-Foot) ; les autres : rien plutôt qu'un diffuseur peut-être faux.
-const CANQ_BEIN_TEAMS = /^(morocco|maroc|algeria|alg[ée]rie|tunisia|tunisie|senegal|s[ée]n[ée]gal|ivory coast|c[ôo]te d.ivoire|cameroon|cameroun|dr congo|congo dr|rd congo|democratic republic of (the )?congo)$/i
+const CANQ_BEIN_TEAMS =
+  /^(morocco|maroc|algeria|alg[ée]rie|tunisia|tunisie|senegal|s[ée]n[ée]gal|ivory coast|c[ôo]te d.ivoire|cameroon|cameroun|dr congo|congo dr|rd congo|democratic republic of (the )?congo)$/i
 const teamIn = (re, m) => [m?.homeTeam, m?.awayTeam].some(t => re.test(String(t?.name ?? t?.shortName ?? '').trim()))
 
 export function getBroadcaster(match) {
@@ -90,7 +91,7 @@ export function getBroadcaster(match) {
   }
   const compCode = match?.competition?.code
   if (compCode === 'NL' || compCode === 'ECQ') {
-    return (isFrance(match?.homeTeam) || isFrance(match?.awayTeam)) ? { name: 'TF1', url: null, free: true } : null
+    return isFrance(match?.homeTeam) || isFrance(match?.awayTeam) ? { name: 'TF1', url: null, free: true } : null
   }
   if (compCode === 'CANQ') {
     return teamIn(CANQ_BEIN_TEAMS, match) ? { name: 'beIN Sports', url: null, free: false } : null
@@ -100,7 +101,7 @@ export function getBroadcaster(match) {
     if (!cup) return null
     if (cup.fromMonth) {
       const mo = new Date(match?.utcDate).getMonth() + 1
-      if (!(mo >= cup.fromMonth || mo <= 6)) return null   // décembre → juin
+      if (!(mo >= cup.fromMonth || mo <= 6)) return null // décembre → juin
     }
     return { name: cup.name, url: null, free: false }
   }

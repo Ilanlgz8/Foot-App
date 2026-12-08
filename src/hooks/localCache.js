@@ -17,14 +17,24 @@ let store = null
 let frozen = false
 // Si IndexedDB tarde trop, main.jsx démarre quand même en localStorage : on fige alors ce choix pour toute
 // la session (jamais de bascule en cours de route, qui ferait lire deux sources différentes).
-export function freezeCacheStore() { frozen = true }
+export function freezeCacheStore() {
+  frozen = true
+}
 
-function rawGet(fullKey) { return store ? (mem.get(fullKey) ?? null) : localStorage.getItem(fullKey) }
+function rawGet(fullKey) {
+  return store ? (mem.get(fullKey) ?? null) : localStorage.getItem(fullKey)
+}
 function rawSet(fullKey, str) {
-  if (store) { mem.set(fullKey, str); store.put(fullKey, str) } else localStorage.setItem(fullKey, str)
+  if (store) {
+    mem.set(fullKey, str)
+    store.put(fullKey, str)
+  } else localStorage.setItem(fullKey, str)
 }
 function rawDel(fullKey) {
-  if (store) { mem.delete(fullKey); store.del(fullKey) } else localStorage.removeItem(fullKey)
+  if (store) {
+    mem.delete(fullKey)
+    store.del(fullKey)
+  } else localStorage.removeItem(fullKey)
 }
 function isWriteCacheRaw(v) {
   return typeof v === 'string' && v.startsWith('{"data":') && /,"exp":\d+,"savedAt":\d+\}$/.test(v.slice(-64))
@@ -48,10 +58,24 @@ export async function initCacheStore() {
       tx.onerror = () => reject(tx.error)
     })
     if (frozen) return false
-    keys.forEach((k, i) => { if (typeof vals[i] === 'string') mem.set(k, vals[i]) })
+    keys.forEach((k, i) => {
+      if (typeof vals[i] === 'string') mem.set(k, vals[i])
+    })
     store = {
-      put(k, v) { try { db.transaction(STORE_NAME, 'readwrite').objectStore(STORE_NAME).put(v, k) } catch { /* ignore */ } },
-      del(k)    { try { db.transaction(STORE_NAME, 'readwrite').objectStore(STORE_NAME).delete(k) } catch { /* ignore */ } },
+      put(k, v) {
+        try {
+          db.transaction(STORE_NAME, 'readwrite').objectStore(STORE_NAME).put(v, k)
+        } catch {
+          /* ignore */
+        }
+      },
+      del(k) {
+        try {
+          db.transaction(STORE_NAME, 'readwrite').objectStore(STORE_NAME).delete(k)
+        } catch {
+          /* ignore */
+        }
+      },
     }
     // Reprise des caches encore dans localStorage (aucun retéléchargement), puis libération de la place.
     const lsKeys = []
@@ -76,7 +100,9 @@ export async function initCacheStore() {
           tx.oncomplete = () => resolve(true)
           tx.onerror = () => resolve(false)
           tx.onabort = () => resolve(false)
-        } catch { resolve(false) }
+        } catch {
+          resolve(false)
+        }
       })
       if (ok) for (const [k] of toMove) localStorage.removeItem(k)
     }
@@ -90,13 +116,24 @@ export async function initCacheStore() {
 
 // Helper interne : parse l'entrée brute (sans vérification TTL)
 function _parse(key) {
-  try { return JSON.parse(rawGet(PREFIX + key)) } catch { return null }
+  try {
+    return JSON.parse(rawGet(PREFIX + key))
+  } catch {
+    return null
+  }
 }
 
 export function readCache(key) {
   const entry = _parse(key)
   if (!entry) return null
-  if (Date.now() > entry.exp) { try { rawDel(PREFIX + key) } catch { /* ignore */ } return null }
+  if (Date.now() > entry.exp) {
+    try {
+      rawDel(PREFIX + key)
+    } catch {
+      /* ignore */
+    }
+    return null
+  }
   return entry.data
 }
 
@@ -121,7 +158,10 @@ function compactData(data) {
     let changed = false
     const out = {}
     for (const [k, v] of Object.entries(data)) {
-      if (Array.isArray(v)) { out[k] = v.map(compactFdMatch); changed = true } else out[k] = v
+      if (Array.isArray(v)) {
+        out[k] = v.map(compactFdMatch)
+        changed = true
+      } else out[k] = v
     }
     return changed ? out : data
   }
@@ -155,19 +195,24 @@ const COMPACT_FLAG = 'sf_compact_v1'
 const COMPACT_H2H_FLAG = 'sf_compact_h2h_v1'
 export function compactExistingCaches() {
   try {
-    if (!localStorage.getItem(COMPACT_FLAG)) for (let i = 0; i < localStorage.length; i++) {
-      const key = localStorage.key(i)
-      if (!key || !key.startsWith(PREFIX)) continue
-      const raw = localStorage.getItem(key)
-      if (!raw || !raw.includes('"referees"') && !raw.includes('"Activate Odds')) continue
-      try {
-        const entry = JSON.parse(raw)
-        if (!entry || typeof entry.exp !== 'number') continue
-        localStorage.setItem(key, JSON.stringify({ ...entry, data: compactData(entry.data) }))
-      } catch { /* entrée illisible : laissée à purgeExpiredCache */ }
-    }
+    if (!localStorage.getItem(COMPACT_FLAG))
+      for (let i = 0; i < localStorage.length; i++) {
+        const key = localStorage.key(i)
+        if (!key || !key.startsWith(PREFIX)) continue
+        const raw = localStorage.getItem(key)
+        if (!raw || (!raw.includes('"referees"') && !raw.includes('"Activate Odds'))) continue
+        try {
+          const entry = JSON.parse(raw)
+          if (!entry || typeof entry.exp !== 'number') continue
+          localStorage.setItem(key, JSON.stringify({ ...entry, data: compactData(entry.data) }))
+        } catch {
+          /* entrée illisible : laissée à purgeExpiredCache */
+        }
+      }
     localStorage.setItem(COMPACT_FLAG, '1')
-  } catch { /* pas bloquant */ }
+  } catch {
+    /* pas bloquant */
+  }
   try {
     if (localStorage.getItem(COMPACT_H2H_FLAG)) return
     for (let i = 0; i < localStorage.length; i++) {
@@ -177,24 +222,36 @@ export function compactExistingCaches() {
         const entry = JSON.parse(localStorage.getItem(key))
         if (!entry || typeof entry.exp !== 'number' || !Array.isArray(entry.data)) continue
         localStorage.setItem(key, JSON.stringify({ ...entry, data: entry.data.map(compactH2HMatch) }))
-      } catch { /* entrée illisible : laissée à purgeExpiredCache */ }
+      } catch {
+        /* entrée illisible : laissée à purgeExpiredCache */
+      }
     }
     localStorage.setItem(COMPACT_H2H_FLAG, '1')
-  } catch { /* pas bloquant */ }
+  } catch {
+    /* pas bloquant */
+  }
 }
 
 // Retourne les données même expirées (fallback si l'API échoue)
-export function readCacheStale(key) { return _parse(key)?.data ?? null }
+export function readCacheStale(key) {
+  return _parse(key)?.data ?? null
+}
 
 // ⚠️ AJOUT (18/08, besoin réel : forcer un vrai refetch H2H après la fin
 // d'un match — voir confirmFt, useLiveMinute.js) : jusqu'ici rien n'exposait
 // de suppression ciblée d'une entrée précise — seul readCache() en supprime
 // une, mais seulement en effet de bord d'une lecture d'une clé EXPIRÉE, pas
 // utilisable pour vider une entrée encore "fraîche" à la demande.
-export function removeCache(key) { try { rawDel(PREFIX + key) } catch {} }
+export function removeCache(key) {
+  try {
+    rawDel(PREFIX + key)
+  } catch {}
+}
 
 // Retourne le timestamp d'écriture (pour initialDataUpdatedAt de TanStack)
-export function getCacheSavedAt(key) { return _parse(key)?.savedAt ?? 0 }
+export function getCacheSavedAt(key) {
+  return _parse(key)?.savedAt ?? 0
+}
 
 // ⚠️ AJOUT (question utilisateur : "on aura assez de place pour tout garder
 // en cache ?") : readCache() ne supprime une entrée expirée QUE si on relit
@@ -245,14 +302,18 @@ function shouldPurge(key, raw, now) {
     const keep = KEEP_STALE_FOR.find(([re]) => re.test(key))?.[1]
     if (keep && entry && typeof entry.savedAt === 'number') return now - entry.savedAt > keep
     return !entry || typeof entry.exp !== 'number' || now > entry.exp
-  } catch { return true }
+  } catch {
+    return true
+  }
 }
 
 export function purgeExpiredCache() {
   // Caches dans IndexedDB (copie mémoire) — voir initCacheStore.
   if (store) {
     const now = Date.now()
-    for (const key of [...mem.keys()]) { if (shouldPurge(key, mem.get(key), now)) rawDel(key) }
+    for (const key of [...mem.keys()]) {
+      if (shouldPurge(key, mem.get(key), now)) rawDel(key)
+    }
   }
   // Entrées restées dans localStorage (inchangé).
   try {
@@ -264,5 +325,7 @@ export function purgeExpiredCache() {
       if (shouldPurge(key, localStorage.getItem(key), now)) toRemove.push(key)
     }
     toRemove.forEach(k => localStorage.removeItem(k))
-  } catch { /* localStorage indisponible (navigation privée stricte, quota...) → pas bloquant */ }
+  } catch {
+    /* localStorage indisponible (navigation privée stricte, quota...) → pas bloquant */
+  }
 }

@@ -49,12 +49,16 @@ export function registerFdCallAttempt(freshPromise) {
 // dans l'app (wcEcGate.js, useMatchs.js, useTeamForm.js, useScorers.js).
 export async function waitForFdSpacing(spacingMs = 6_000) {
   for (let i = 0; i < 5; i++) {
-    const attempt   = currentAttempt
+    const attempt = currentAttempt
     const startedAt = currentAttemptStartedAt
-    if (!attempt) return   // aucun appel voisin en cours/récent — rien à attendre
+    if (!attempt) return // aucun appel voisin en cours/récent — rien à attendre
 
     let fresh
-    try { fresh = await attempt } catch { return }
+    try {
+      fresh = await attempt
+    } catch {
+      return
+    }
 
     if (fresh) {
       const remaining = spacingMs - (Date.now() - startedAt)

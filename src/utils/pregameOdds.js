@@ -14,7 +14,9 @@ function store() {
       const now = Date.now()
       for (const [id, v] of Object.entries(raw)) if (v?.at && now - v.at < KEEP_MS) memo[id] = v
     }
-  } catch { /* stockage indisponible : mémoire seule */ }
+  } catch {
+    /* stockage indisponible : mémoire seule */
+  }
   return memo
 }
 // source : 'display' = cote AFFICHÉE avant le match sur ce téléphone (référence, toujours prioritaire),
@@ -26,20 +28,38 @@ export function rememberPregameOdds(matchId, odds, source = 'display') {
   const s = store()
   const prev = s[matchId]
   if (prev && (RANK[prev.source ?? 'display'] ?? 2) > (RANK[source] ?? 2)) return
-  if (prev && prev.source === source && prev.pct?.home === odds.pct.home && prev.pct?.away === odds.pct.away
-      && prev.pct?.draw === odds.pct.draw && prev.decimal?.home === odds.decimal?.home) return
+  if (
+    prev &&
+    prev.source === source &&
+    prev.pct?.home === odds.pct.home &&
+    prev.pct?.away === odds.pct.away &&
+    prev.pct?.draw === odds.pct.draw &&
+    prev.decimal?.home === odds.decimal?.home
+  )
+    return
   s[matchId] = { pct: odds.pct, decimal: odds.decimal ?? null, source, at: Date.now() }
-  try { localStorage.setItem(LS_KEY, JSON.stringify(s)) } catch { /* plein : mémoire seule */ }
+  try {
+    localStorage.setItem(LS_KEY, JSON.stringify(s))
+  } catch {
+    /* plein : mémoire seule */
+  }
 }
 // Cote d'avant-match publiée par le Worker : [domicile, nul, extérieur] en cotes décimales.
 export function rememberServerPregameOdds(matchId, po) {
   if (!Array.isArray(po) || po.length !== 3 || po.some(x => !(x > 1))) return
   const [h, d, a] = po
-  const ph = 1 / h, pd = 1 / d, pa = 1 / a, sum = ph + pd + pa
-  rememberPregameOdds(matchId, {
-    pct: { home: (ph / sum) * 100, draw: (pd / sum) * 100, away: (pa / sum) * 100 },
-    decimal: { home: h, draw: d, away: a },
-  }, 'server')
+  const ph = 1 / h,
+    pd = 1 / d,
+    pa = 1 / a,
+    sum = ph + pd + pa
+  rememberPregameOdds(
+    matchId,
+    {
+      pct: { home: (ph / sum) * 100, draw: (pd / sum) * 100, away: (pa / sum) * 100 },
+      decimal: { home: h, draw: d, away: a },
+    },
+    'server',
+  )
 }
 export function recallPregamePct(matchId) {
   return store()[matchId]?.pct ?? null
@@ -47,4 +67,3 @@ export function recallPregamePct(matchId) {
 export function recallPregame(matchId) {
   return store()[matchId] ?? null
 }
-

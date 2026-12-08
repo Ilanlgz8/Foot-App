@@ -9,20 +9,29 @@ import { keepParticles, keepTogether, minuteJoiner } from '../utils/nameBreak'
 import { useParams, useNavigate } from 'react-router-dom'
 import { formKey } from '../hooks/useTeamForm'
 import { useState, useRef, useEffect, useLayoutEffect, useMemo } from 'react'
-import { useLiveData }      from '../context/LiveProvider'
+import { useLiveData } from '../context/LiveProvider'
 import { getMatchState, TERMINE_GRACE_MS, trackMatchState } from '../utils/matchStateTracker'
-import { calcMinute, getMatchPeriod, mergeScore, finalScore, isNationalTeamComp, resolveFdTeamId, resolveFdCrest, parseEspnClock } from '../utils/matchUtils'
+import {
+  calcMinute,
+  getMatchPeriod,
+  mergeScore,
+  finalScore,
+  isNationalTeamComp,
+  resolveFdTeamId,
+  resolveFdCrest,
+  parseEspnClock,
+} from '../utils/matchUtils'
 import { withPageTheme, compForMatch } from '../data/competitions'
-import { translateTeam }    from '../data/teamNames'
-import { TEAM_SHORT }       from '../data/teamShortNames'
+import { translateTeam } from '../data/teamNames'
+import { TEAM_SHORT } from '../data/teamShortNames'
 import { getMatchThemeVars } from '../data/teamPhotos'
-import { useTeamForm }      from '../hooks/useTeamForm'
+import { useTeamForm } from '../hooks/useTeamForm'
 import { useEspnMatchStats } from '../hooks/useMatchDetail'
 import { useMatches, useLowerDivisionStats, useH2HHistory } from '../hooks/useMatchs'
-import { useSwipe }         from '../hooks/useSwipe'
-import { FormDiamonds }     from '../accueil/FormDiamonds'
-import { WatchBadge }       from '../components/WatchBadge'
-import { LiveSidebar }      from '../components/LiveSidebar'
+import { useSwipe } from '../hooks/useSwipe'
+import { FormDiamonds } from '../accueil/FormDiamonds'
+import { WatchBadge } from '../components/WatchBadge'
+import { LiveSidebar } from '../components/LiveSidebar'
 import {
   LiveStatsTab,
   SeasonStatsTab,
@@ -129,7 +138,7 @@ function MatchHeader({ match, espn, onBack, hForm, aForm, homeCrest, awayCrest }
   // Remplacements du direct (20/11) : dans le déroulement, avec les buts et les cartons.
   const { data: liveSubs } = useLiveSubstitutions(espn, !!espn)
   const [showSubs, toggleSubs] = useShowSubs(match.id)
-  const matchSt   = getMatchState(match.id)
+  const matchSt = getMatchState(match.id)
   const isTermine = matchSt.ft === true
 
   // Ticker 5s pour interpolation de minute en temps réel
@@ -140,10 +149,10 @@ function MatchHeader({ match, espn, onBack, hForm, aForm, homeCrest, awayCrest }
     return () => clearInterval(id)
   }, [isTermine])
 
-  const minute  = isTermine ? null : calcMinute(match)
-  const period  = getMatchPeriod(match)
-  const comp    = withPageTheme(compForMatch(match))
-  const emblem  = comp?.emblem ?? match.competition?.emblem
+  const minute = isTermine ? null : calcMinute(match)
+  const period = getMatchPeriod(match)
+  const comp = withPageTheme(compForMatch(match))
+  const emblem = comp?.emblem ?? match.competition?.emblem
   // ⚠️ BUG CORRIGÉ (nom de compétition pas en français) : match.competition?.name
   // vient de football-data.org (toujours en anglais) — comp?.name (COMPETITIONS,
   // data/competitions.js) contient déjà la traduction française et doit être
@@ -189,9 +198,9 @@ function MatchHeader({ match, espn, onBack, hForm, aForm, homeCrest, awayCrest }
     if (!isHalftime) return
     const state = getMatchState(match.id)
     if (state.pausedAt || state.half2Start) return
-    const koReference   = state.kickoffAt ?? new Date(match.utcDate).getTime()
-    const realHalfMins  = parseEspnClock(state.espnClock)?.base
-    const halfMins      = (realHalfMins != null && realHalfMins > 0) ? realHalfMins : 47
+    const koReference = state.kickoffAt ?? new Date(match.utcDate).getTime()
+    const realHalfMins = parseEspnClock(state.espnClock)?.base
+    const halfMins = realHalfMins != null && realHalfMins > 0 ? realHalfMins : 47
     const estimatedPausedAt = Math.min(Date.now(), koReference + halfMins * 60_000)
     trackMatchState({ ...match, status: 'PAUSED' }, estimatedPausedAt)
     // match.id sert de proxy stable pour match.utcDate (fixe pour un match
@@ -202,13 +211,14 @@ function MatchHeader({ match, espn, onBack, hForm, aForm, homeCrest, awayCrest }
   }, [isHalftime, match.id])
 
   const fsLive = finalScore(match.score)
-  const hs  = mergeScore(espn?.home, fsLive.home ?? match.score?.halfTime?.home)
+  const hs = mergeScore(espn?.home, fsLive.home ?? match.score?.halfTime?.home)
   const as_ = mergeScore(espn?.away, fsLive.away ?? match.score?.halfTime?.away)
 
   const homeName = shortenName(translateTeam(match.homeTeam?.shortName || match.homeTeam?.name || '?'))
   const awayName = shortenName(translateTeam(match.awayTeam?.shortName || match.awayTeam?.name || '?'))
 
-  const h = hs ?? '–', a = as_ ?? '–'
+  const h = hs ?? '–',
+    a = as_ ?? '–'
 
   // Label minute (badge rouge au-dessus du score)
   // ⚠️ getMatchPeriod() renvoie 'Mi-temps'/'Prolongations'/'T.A.B.'/'2ème MT'/
@@ -223,12 +233,18 @@ function MatchHeader({ match, espn, onBack, hForm, aForm, homeCrest, awayCrest }
   // temps réglementaire) ne matchaient aucune branche → pas de badge du tout
   // pendant la 1ère/2ème mi-temps, seulement pour Mi-temps/Prolongations/T.A.B.
   // (demande explicite : ajouter le même style de badge pour ces 2 cas).
-  const periodBadge = period === 'Mi-temps'      ? 'MI-TEMPS'
-    : period === 'Prolongations' ? 'PROLONGATIONS'
-    : period === 'T.A.B.'        ? 'T.A.B.'
-    : period === '1ère MT'       ? '1ÈRE MI-TEMPS'
-    : period === '2ème MT'       ? '2ÈME MI-TEMPS'
-    : null
+  const periodBadge =
+    period === 'Mi-temps'
+      ? 'MI-TEMPS'
+      : period === 'Prolongations'
+        ? 'PROLONGATIONS'
+        : period === 'T.A.B.'
+          ? 'T.A.B.'
+          : period === '1ère MT'
+            ? '1ÈRE MI-TEMPS'
+            : period === '2ème MT'
+              ? '2ÈME MI-TEMPS'
+              : null
 
   // Score des tab en direct (mêmes champs que MatchModal.jsx)
   const homeShootout = espn?.homeShootout ?? null
@@ -236,12 +252,13 @@ function MatchHeader({ match, espn, onBack, hForm, aForm, homeCrest, awayCrest }
   // 18/11 : le score des tirs au but entre parenthèses reste affiché APRÈS la fin du match aussi
   // (avant : seulement pendant la séance) — le gros score, lui, est toujours celui des 120 minutes.
   const hadShootout = (homeShootout ?? 0) + (awayShootout ?? 0) > 0
-  const showLivePens = (period === 'T.A.B.' && (homeShootout != null || awayShootout != null)) || (isTermine && hadShootout)
+  const showLivePens =
+    (period === 'T.A.B.' && (homeShootout != null || awayShootout != null)) || (isTermine && hadShootout)
 
   // Score localStorage (partagé avec Live.jsx)
   const scoreKey = `foot_lv_score_${match.id}`
-  const prevHs   = useRef(null)
-  const prevAs   = useRef(null)
+  const prevHs = useRef(null)
+  const prevAs = useRef(null)
   // Initialisation one-shot depuis localStorage — useLayoutEffect (pas une
   // mutation de ref pendant le render) : s'exécute avant peinture écran (donc
   // aucun flash) et toujours avant le useEffect de détection juste en dessous
@@ -257,10 +274,12 @@ function MatchHeader({ match, espn, onBack, hForm, aForm, homeCrest, awayCrest }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [])
   useEffect(() => {
-    if (hs  != null) prevHs.current = hs
+    if (hs != null) prevHs.current = hs
     if (as_ != null) prevAs.current = as_
     if (hs != null && as_ != null) {
-      try { localStorage.setItem(scoreKey, JSON.stringify({ home: hs, away: as_ })) } catch {}
+      try {
+        localStorage.setItem(scoreKey, JSON.stringify({ home: hs, away: as_ }))
+      } catch {}
     }
   }, [hs, as_, scoreKey])
 
@@ -288,12 +307,24 @@ function MatchHeader({ match, espn, onBack, hForm, aForm, homeCrest, awayCrest }
           info du match — il n'a rien à faire dans la carte. */}
       {/* 22/11 : Retour à gauche, Partager à droite (image du match en direct). */}
       <div className="lmp__heroTopBar">
-        <button className="lmp__heroBack" onClick={onBack}>‹ En Direct</button>
+        <button className="lmp__heroBack" onClick={onBack}>
+          ‹ En Direct
+        </button>
         <div className="lmp__heroActions">
-          <ShareMatchButton match={match} homeName={homeName} awayName={awayName}
-            homeCrest={homeCrest ?? match.homeTeam?.crest} awayCrest={awayCrest ?? match.awayTeam?.crest}
-            hs={hs} as={as_} scorers={espn?.scorers ?? []} cards={espn?.cards ?? []}
-            isFinished={isTermine} statusLabel={minuteLabel} compName={compName} />
+          <ShareMatchButton
+            match={match}
+            homeName={homeName}
+            awayName={awayName}
+            homeCrest={homeCrest ?? match.homeTeam?.crest}
+            awayCrest={awayCrest ?? match.awayTeam?.crest}
+            hs={hs}
+            as={as_}
+            scorers={espn?.scorers ?? []}
+            cards={espn?.cards ?? []}
+            isFinished={isTermine}
+            statusLabel={minuteLabel}
+            compName={compName}
+          />
         </div>
       </div>
 
@@ -338,40 +369,45 @@ function MatchHeader({ match, espn, onBack, hForm, aForm, homeCrest, awayCrest }
           // la PART occupée par chacune des 3 couleurs. Absent → valeurs par
           // défaut du CSS (celles de LaLiga). Bundesliga s'en sert pour avoir
           // moins de noir et plus de blanc.
-          ...(comp?.tintStops ? {
-            '--lmp-stop-base': comp.tintStops.base,
-            '--lmp-stop-c2':   comp.tintStops.c2,
-            '--lmp-stop-c3':   comp.tintStops.c3,
-          } : {}),
+          ...(comp?.tintStops
+            ? {
+                '--lmp-stop-base': comp.tintStops.base,
+                '--lmp-stop-c2': comp.tintStops.c2,
+                '--lmp-stop-c3': comp.tintStops.c3,
+              }
+            : {}),
           // `tintPearl` (optionnel) : dose du voile nacré, 1 par défaut.
           ...(comp?.tintPearl != null ? { '--lmp-pearl': comp.tintPearl } : {}),
         }}
       >
-      {/* ⚠️ Calques de la texture animée (05/09) — voir le commentaire
+        {/* ⚠️ Calques de la texture animée (05/09) — voir le commentaire
           détaillé dans LiveMatchPage.css (.lmp__heroTintB/C). Purement
           décoratifs (aria-hidden), n'affectent jamais la mise en page : le
           contenu réel garde son z-index au-dessus. */}
-      <span className="lmp__heroTintB" aria-hidden="true" />
-      <span className="lmp__heroTintC" aria-hidden="true" />
+        <span className="lmp__heroTintB" aria-hidden="true" />
+        <span className="lmp__heroTintC" aria-hidden="true" />
 
-      {/* Bandeau : championnat à gauche, bien lisible */}
-      <div className="mp__hero__top lmp__heroTop">
-        <div className="mp__hero__comp lmp__heroComp">
-          {emblem && (
-            <span
-              className="lmp__heroCompIcon"
-              /* ⚠️ data-opaque/emblemBg manquaient ici alors qu'ils existaient
+        {/* Bandeau : championnat à gauche, bien lisible */}
+        <div className="mp__hero__top lmp__heroTop">
+          <div className="mp__hero__comp lmp__heroComp">
+            {emblem && (
+              <span
+                className="lmp__heroCompIcon"
+                /* ⚠️ data-opaque/emblemBg manquaient ici alors qu'ils existaient
                  déjà sur la carte "Match du jour" : les logos à fond plein
                  (Ligue 1, Premier League, Serie A) se retrouvaient donc dans
                  une pastille blanche sur CES pages — un carré de couleur dans
                  un carré blanc, le défaut corrigé ailleurs mais pas ici. */
-              data-opaque={comp?.emblemOpaque ? '1' : undefined}
-              style={{ ...(comp?.emblemBg ? { background: comp.emblemBg } : {}), ...(comp?.emblemHeroHeight ? { height: comp.emblemHeroHeight, maxWidth: 'none' } : {}) }}
-            >
-              <img src={emblem} alt="" />
-            </span>
-          )}
-          {/* ⚠️ AJOUT (05/09, constat utilisateur : "sur ces pages j'ai
+                data-opaque={comp?.emblemOpaque ? '1' : undefined}
+                style={{
+                  ...(comp?.emblemBg ? { background: comp.emblemBg } : {}),
+                  ...(comp?.emblemHeroHeight ? { height: comp.emblemHeroHeight, maxWidth: 'none' } : {}),
+                }}
+              >
+                <img src={emblem} alt="" />
+              </span>
+            )}
+            {/* ⚠️ AJOUT (05/09, constat utilisateur : "sur ces pages j'ai
               l'impression qu'il manque quelque chose"). Ce qui manquait est
               QUAND le match se joue : depuis que "Terminé" a remplacé la date
               au centre, plus rien n'indiquait ni le jour ni la journée de
@@ -381,43 +417,52 @@ function MatchHeader({ match, espn, onBack, hForm, aForm, homeCrest, awayCrest }
               supplémentaire. La journée peut manquer (un match sourcé ESPN n'a
               pas toujours `matchday`) : la ligne se réduit alors à la date, et
               disparaît complètement si les deux manquent. */}
-          <span className="lmp__heroCompCol">
-            <span className="mp__hero__compName lmp__heroCompName">{compName}</span>
-            {heroSubline && <span className="lmp__heroCompSub">{heroSubline}</span>}
-          </span>
-        </div>
-        {/* Période en HAUT À DROITE (02/09, demande explicite) — même
+            <span className="lmp__heroCompCol">
+              <span className="mp__hero__compName lmp__heroCompName">{compName}</span>
+              {heroSubline && <span className="lmp__heroCompSub">{heroSubline}</span>}
+            </span>
+          </div>
+          {/* Période en HAUT À DROITE (02/09, demande explicite) — même
             emplacement que sur l'affiche "Match du jour" de l'Accueil, donc
             même repère d'un écran à l'autre. La minute, elle, reste juste
             au-dessus du score : c'est la seule des deux qui change en
             permanence, elle a sa place à côté du chiffre qu'elle qualifie. */}
-        {/* Rouge tant que le match est en cours (04/09, demande utilisateur :
+          {/* Rouge tant que le match est en cours (04/09, demande utilisateur :
             "les minutes du match en rouge, et quand c'est la mi-temps le MT
             aussi"). La minute et le "MT" du centre l'étaient déjà ; ce badge
             de période était le dernier élément d'état resté blanc. Le
             modificateur est conditionné à `!isTermine` pour qu'un match qui
             vient de se terminer ne garde pas une mention rouge, qui signale
             "ça se joue en ce moment". */}
-        {periodBadge && (
-          <span className={`lmp__heroPeriodBadge${isTermine ? '' : ' lmp__heroPeriodBadge--live'}`}>
-            {periodBadge}
-          </span>
-        )}
-      </div>
-
-      {/* Centre : crests + score */}
-      <div className="mp__hero__mid">
-        <div className="mp__hero__team">
-          {showLivePens && <ShootoutDots scored={homeShootout} />}
-          {(homeCrest ?? match.homeTeam?.crest)
-            ? <div className="mp__hero__crestWrap" data-crest={isWC ? 'country' : 'club'}><img src={homeCrest ?? match.homeTeam?.crest} alt="" className="mp__hero__crest" data-team={match.homeTeam?.name} /></div>
-            : <div className="mp__hero__crestFb">{homeName?.[0] ?? ''}</div>}
-          <span className="mp__hero__name">{homeName}</span>
-          <FormDiamonds form={hForm} />
+          {periodBadge && (
+            <span className={`lmp__heroPeriodBadge${isTermine ? '' : ' lmp__heroPeriodBadge--live'}`}>
+              {periodBadge}
+            </span>
+          )}
         </div>
 
-        <div className="mp__hero__center">
-          {/* ⚠️ REGROUPÉ AU-DESSUS DU SCORE (02/09, demande utilisateur) :
+        {/* Centre : crests + score */}
+        <div className="mp__hero__mid">
+          <div className="mp__hero__team">
+            {showLivePens && <ShootoutDots scored={homeShootout} />}
+            {(homeCrest ?? match.homeTeam?.crest) ? (
+              <div className="mp__hero__crestWrap" data-crest={isWC ? 'country' : 'club'}>
+                <img
+                  src={homeCrest ?? match.homeTeam?.crest}
+                  alt=""
+                  className="mp__hero__crest"
+                  data-team={match.homeTeam?.name}
+                />
+              </div>
+            ) : (
+              <div className="mp__hero__crestFb">{homeName?.[0] ?? ''}</div>
+            )}
+            <span className="mp__hero__name">{homeName}</span>
+            <FormDiamonds form={hForm} />
+          </div>
+
+          <div className="mp__hero__center">
+            {/* ⚠️ REGROUPÉ AU-DESSUS DU SCORE (02/09, demande utilisateur) :
               la minute était dans un bloc séparé AVANT toute la rangée (donc
               au-dessus des blasons, pas du score) et la période s'affichait
               SOUS le score. Les deux disaient pourtant la même chose — où en
@@ -426,50 +471,65 @@ function MatchHeader({ match, espn, onBack, hForm, aForm, homeCrest, awayCrest }
               du score, centré. Le diffuseur (WatchBadge) reste sous le score,
               conformément à la demande : c'est une info d'une autre nature,
               pas un état de match. */}
-          {/* 18/11 (demande utilisateur) : pendant la séance EN DIRECT, « (x-y) » se place entre « TAB »
+            {/* 18/11 (demande utilisateur) : pendant la séance EN DIRECT, « (x-y) » se place entre « TAB »
               et le score — en position absolue (la minute remonte un peu) pour que le score des
               120 min ne bouge pas d'un pixel et reste au niveau des logos. Une fois terminé : sous le
               score, comme sur les cartes de résultats. */}
-          <div className={`lmp__heroStatus${showLivePens && !isTermine ? ' lmp__heroStatus--pens' : ''}`}>
-            {showLivePens && !isTermine && (
-              <span className="lmp__heroPensTop">({homeShootout ?? 0}-{awayShootout ?? 0})</span>
-            )}
-            <span className={`lmp__heroMinute${isTermine ? ' lmp__heroMinute--ft' : ''}`}>
-              {/* Dot fantôme symétrique à droite : sans lui, le point live à
+            <div className={`lmp__heroStatus${showLivePens && !isTermine ? ' lmp__heroStatus--pens' : ''}`}>
+              {showLivePens && !isTermine && (
+                <span className="lmp__heroPensTop">
+                  ({homeShootout ?? 0}-{awayShootout ?? 0})
+                </span>
+              )}
+              <span className={`lmp__heroMinute${isTermine ? ' lmp__heroMinute--ft' : ''}`}>
+                {/* Dot fantôme symétrique à droite : sans lui, le point live à
                   gauche décale visuellement le texte de la minute par rapport
                   au score en dessous (qui, lui, n'a pas cet élément asymétrique). */}
-              {!isTermine && <span className="lmp__heroLiveDot" />}
-              <span className="lmp__heroMinuteText">{minuteLabel}</span>
-              {!isTermine && <span className="lmp__heroLiveDot lmp__heroLiveDot--ghost" aria-hidden="true" />}
-            </span>
-          </div>
+                {!isTermine && <span className="lmp__heroLiveDot" />}
+                <span className="lmp__heroMinuteText">{minuteLabel}</span>
+                {!isTermine && <span className="lmp__heroLiveDot lmp__heroLiveDot--ghost" aria-hidden="true" />}
+              </span>
+            </div>
 
-          <span className="mp__hero__score">{h} – {a}</span>
-          {/* Score des tab en direct — ESPN expose un champ shootoutScore dédié
+            <span className="mp__hero__score">
+              {h} – {a}
+            </span>
+            {/* Score des tab en direct — ESPN expose un champ shootoutScore dédié
               par compétiteur (voir api/fifa-live.js), déjà tracké côté client
               dans espnScoresCache (useLiveMinute.js) mais pas encore affiché ici. */}
-          {showLivePens && isTermine && (
-            <span className="lmp__heroPens">({homeShootout ?? 0}-{awayShootout ?? 0} tab)</span>
-          )}
-          {/* ⚠️ DÉPLACÉ (28/08, demande utilisateur : "en haut à droite y'a
+            {showLivePens && isTermine && (
+              <span className="lmp__heroPens">
+                ({homeShootout ?? 0}-{awayShootout ?? 0} tab)
+              </span>
+            )}
+            {/* ⚠️ DÉPLACÉ (28/08, demande utilisateur : "en haut à droite y'a
               le statut du match... on pourrait le mettre en dessous du
               score") : était dans .mp__hero__top (coin haut-droit, à côté du
               badge compétition) — déplacé ici, sous le score, pour ne jamais
               se disputer l'espace avec un indicateur de statut là-haut. */}
-          <WatchBadge match={match} variant="score" />
+            <WatchBadge match={match} variant="score" />
+          </div>
+
+          <div className="mp__hero__team mp__hero__team--away">
+            {showLivePens && <ShootoutDots scored={awayShootout} />}
+            {(awayCrest ?? match.awayTeam?.crest) ? (
+              <div className="mp__hero__crestWrap" data-crest={isWC ? 'country' : 'club'}>
+                <img
+                  src={awayCrest ?? match.awayTeam?.crest}
+                  alt=""
+                  className="mp__hero__crest"
+                  data-team={match.awayTeam?.name}
+                />
+              </div>
+            ) : (
+              <div className="mp__hero__crestFb">{awayName?.[0] ?? ''}</div>
+            )}
+            <span className="mp__hero__name">{awayName}</span>
+            <FormDiamonds form={aForm} />
+          </div>
         </div>
 
-        <div className="mp__hero__team mp__hero__team--away">
-          {showLivePens && <ShootoutDots scored={awayShootout} />}
-          {(awayCrest ?? match.awayTeam?.crest)
-            ? <div className="mp__hero__crestWrap" data-crest={isWC ? 'country' : 'club'}><img src={awayCrest ?? match.awayTeam?.crest} alt="" className="mp__hero__crest" data-team={match.awayTeam?.name} /></div>
-            : <div className="mp__hero__crestFb">{awayName?.[0] ?? ''}</div>}
-          <span className="mp__hero__name">{awayName}</span>
-          <FormDiamonds form={aForm} />
-        </div>
-      </div>
-
-      {/* Buts + cartons — fusionnés et triés par minute (même logique/mêmes
+        {/* Buts + cartons — fusionnés et triés par minute (même logique/mêmes
           icônes que MatchPage.jsx, voir buildMatchEvents dans MatchModal.jsx).
           ⚠️ BUG CORRIGÉ (28/08, constat utilisateur : "y'a que les buteurs
           qui y sont, quand y'a un carton jaune ou rouge il s'affiche
@@ -480,77 +540,111 @@ function MatchHeader({ match, espn, onBack, hForm, aForm, homeCrest, awayCrest }
           Ce n'était donc pas un manque de donnée, juste un rendu qui
           l'ignorait — un choix explicite d'une session précédente ("buts
           seuls" volontaire à l'époque), changé ici sur demande explicite. */}
-      {(() => {
-        const { home: homeEvents, away: awayEvents } = buildMatchEvents({
-          espnScorers: espn?.scorers ?? [],
-          espnCards:   espn?.cards   ?? [],
-          espnSubs:    showSubs ? (liveSubs ?? []) : [],
-        })
-        const hasEvents = homeEvents.length > 0 || awayEvents.length > 0
-        if (!hasEvents && !liveSubs?.length) return null
-        return (
-          <>
-          {hasEvents && <div className="lmp__heroScorers">
-            <div className="lmp__heroScorersHome">
-              {homeEvents.map((e, i, list) => (
-                <span key={e.key} className={`lmp__heroScorerItem${i > 0 && ((e.icon !== '⚽' && list[i - 1].icon === '⚽') || (e.kind === 'sub' && list[i - 1].kind !== 'sub') || (e.kind === 'tab' && list[i - 1].kind !== 'tab')) ? ' lmp__heroScorerItem--sep' : ''}`}>
-                  {/* Nom sur plusieurs lignes si besoin, coupé entre les mots ; l'icône reste collée
+        {(() => {
+          const { home: homeEvents, away: awayEvents } = buildMatchEvents({
+            espnScorers: espn?.scorers ?? [],
+            espnCards: espn?.cards ?? [],
+            espnSubs: showSubs ? (liveSubs ?? []) : [],
+          })
+          const hasEvents = homeEvents.length > 0 || awayEvents.length > 0
+          if (!hasEvents && !liveSubs?.length) return null
+          return (
+            <>
+              {hasEvents && (
+                <div className="lmp__heroScorers">
+                  <div className="lmp__heroScorersHome">
+                    {homeEvents.map((e, i, list) => (
+                      <span
+                        key={e.key}
+                        className={`lmp__heroScorerItem${i > 0 && ((e.icon !== '⚽' && list[i - 1].icon === '⚽') || (e.kind === 'sub' && list[i - 1].kind !== 'sub') || (e.kind === 'tab' && list[i - 1].kind !== 'tab')) ? ' lmp__heroScorerItem--sep' : ''}`}
+                      >
+                        {/* Nom sur plusieurs lignes si besoin, coupé entre les mots ; l'icône reste collée
                       au 1er mot ; initiale + particules collées au nom ; minute jamais coupée.
                       17/11 : icône SORTIE du texte (colonne à part) → la 2e ligne repart sous le
                       prénom, plus sous le ballon. */}
-                  <span className="lmp__heroScorerIcon" aria-hidden="true">{e.kind === 'sub' ? <SubIcon size={15} /> : e.icon}</span>
-                  {e.kind === 'sub' ? (
-                    // Remplacement (20/11, maquette validée) : minute à part en gris, entrant en blanc gras ↑ vert,
-                    // sortant en dessous, plus petit et gris, ↓ rouge.
-                    <>
-                      <span className="lmp__heroSubMin">{e.minute}</span>
-                      <span className="lmp__heroScorerText lmp__heroSub">
-                        <span className="lmp__heroSubIn"><i>↑</i>{keepParticles(e.inName)}</span>
-                        <span className="lmp__heroSubOut"><i>↓</i>{keepParticles(e.outName)}</span>
+                        <span className="lmp__heroScorerIcon" aria-hidden="true">
+                          {e.kind === 'sub' ? <SubIcon size={15} /> : e.icon}
+                        </span>
+                        {e.kind === 'sub' ? (
+                          // Remplacement (20/11, maquette validée) : minute à part en gris, entrant en blanc gras ↑ vert,
+                          // sortant en dessous, plus petit et gris, ↓ rouge.
+                          <>
+                            <span className="lmp__heroSubMin">{e.minute}</span>
+                            <span className="lmp__heroScorerText lmp__heroSub">
+                              <span className="lmp__heroSubIn">
+                                <i>↑</i>
+                                {keepParticles(e.inName)}
+                              </span>
+                              <span className="lmp__heroSubOut">
+                                <i>↓</i>
+                                {keepParticles(e.outName)}
+                              </span>
+                            </span>
+                          </>
+                        ) : (
+                          <span className="lmp__heroScorerText">
+                            {keepParticles(e.name)}
+                            {e.minute && (
+                              <>
+                                {minuteJoiner(e.minute)}
+                                <span className="lmp__heroScorerMin">{keepTogether(e.minute)}</span>
+                              </>
+                            )}
+                          </span>
+                        )}
                       </span>
-                    </>
-                  ) : (
-                  <span className="lmp__heroScorerText">
-                    {keepParticles(e.name)}
-                    {e.minute && <>{minuteJoiner(e.minute)}<span className="lmp__heroScorerMin">{keepTogether(e.minute)}</span></>}
-                  </span>
-                  )}
-                </span>
-              ))}
-            </div>
-            <div className="lmp__heroScorersDiv" />
-            <div className="lmp__heroScorersAway">
-              {awayEvents.map((e, i, list) => (
-                <span key={e.key} className={`lmp__heroScorerItem${i > 0 && ((e.icon !== '⚽' && list[i - 1].icon === '⚽') || (e.kind === 'sub' && list[i - 1].kind !== 'sub') || (e.kind === 'tab' && list[i - 1].kind !== 'tab')) ? ' lmp__heroScorerItem--sep' : ''}`}>
-                  {/* Nom sur plusieurs lignes si besoin, coupé entre les mots ; l'icône reste collée
+                    ))}
+                  </div>
+                  <div className="lmp__heroScorersDiv" />
+                  <div className="lmp__heroScorersAway">
+                    {awayEvents.map((e, i, list) => (
+                      <span
+                        key={e.key}
+                        className={`lmp__heroScorerItem${i > 0 && ((e.icon !== '⚽' && list[i - 1].icon === '⚽') || (e.kind === 'sub' && list[i - 1].kind !== 'sub') || (e.kind === 'tab' && list[i - 1].kind !== 'tab')) ? ' lmp__heroScorerItem--sep' : ''}`}
+                      >
+                        {/* Nom sur plusieurs lignes si besoin, coupé entre les mots ; l'icône reste collée
                       au 1er mot ; initiale + particules collées au nom ; minute jamais coupée.
                       17/11 : icône SORTIE du texte (colonne à part) → la 2e ligne repart sous le
                       prénom, plus sous le ballon. */}
-                  <span className="lmp__heroScorerIcon" aria-hidden="true">{e.kind === 'sub' ? <SubIcon size={15} /> : e.icon}</span>
-                  {e.kind === 'sub' ? (
-                    // Remplacement (20/11, maquette validée) : minute à part en gris, entrant en blanc gras ↑ vert,
-                    // sortant en dessous, plus petit et gris, ↓ rouge.
-                    <>
-                      <span className="lmp__heroSubMin">{e.minute}</span>
-                      <span className="lmp__heroScorerText lmp__heroSub">
-                        <span className="lmp__heroSubIn"><i>↑</i>{keepParticles(e.inName)}</span>
-                        <span className="lmp__heroSubOut"><i>↓</i>{keepParticles(e.outName)}</span>
+                        <span className="lmp__heroScorerIcon" aria-hidden="true">
+                          {e.kind === 'sub' ? <SubIcon size={15} /> : e.icon}
+                        </span>
+                        {e.kind === 'sub' ? (
+                          // Remplacement (20/11, maquette validée) : minute à part en gris, entrant en blanc gras ↑ vert,
+                          // sortant en dessous, plus petit et gris, ↓ rouge.
+                          <>
+                            <span className="lmp__heroSubMin">{e.minute}</span>
+                            <span className="lmp__heroScorerText lmp__heroSub">
+                              <span className="lmp__heroSubIn">
+                                <i>↑</i>
+                                {keepParticles(e.inName)}
+                              </span>
+                              <span className="lmp__heroSubOut">
+                                <i>↓</i>
+                                {keepParticles(e.outName)}
+                              </span>
+                            </span>
+                          </>
+                        ) : (
+                          <span className="lmp__heroScorerText">
+                            {keepParticles(e.name)}
+                            {e.minute && (
+                              <>
+                                {minuteJoiner(e.minute)}
+                                <span className="lmp__heroScorerMin">{keepTogether(e.minute)}</span>
+                              </>
+                            )}
+                          </span>
+                        )}
                       </span>
-                    </>
-                  ) : (
-                  <span className="lmp__heroScorerText">
-                    {keepParticles(e.name)}
-                    {e.minute && <>{minuteJoiner(e.minute)}<span className="lmp__heroScorerMin">{keepTogether(e.minute)}</span></>}
-                  </span>
-                  )}
-                </span>
-              ))}
-            </div>
-          </div>}
-          <SubsToggle subs={liveSubs} open={showSubs} onToggle={toggleSubs} />
-          </>
-        )
-      })()}
+                    ))}
+                  </div>
+                </div>
+              )}
+              <SubsToggle subs={liveSubs} open={showSubs} onToggle={toggleSubs} />
+            </>
+          )
+        })()}
       </div>
     </div>
   )
@@ -558,13 +652,13 @@ function MatchHeader({ match, espn, onBack, hForm, aForm, homeCrest, awayCrest }
 
 // ── Page principale ───────────────────────────────────────────────────────────
 export default function LiveMatchPage() {
-  const { matchId }            = useParams()
-  const navigate               = useNavigate()
+  const { matchId } = useParams()
+  const navigate = useNavigate()
   const { liveMatches, espnScores } = useLiveData()
 
   const rawMatch = liveMatches.find(m => String(m.id) === String(matchId))
-  const espn    = rawMatch ? (espnScores[rawMatch.id] ?? null) : null
-  const compId  = rawMatch?.competition?.code ?? null
+  const espn = rawMatch ? (espnScores[rawMatch.id] ?? null) : null
+  const compId = rawMatch?.competition?.code ?? null
 
   const { formMap, compMatches, isLastSeason } = useTeamForm(compId)
   // Repli "club promu" (03/08, cohérence demandée avec Accueil/Pronos) — voir
@@ -583,10 +677,7 @@ export default function LiveMatchPage() {
   // Programme (cache RAW partagé, voir useMatchs.js) : aucune requête FD.org
   // en plus si Programme a déjà été visité pour cette compét.
   const { matches: scheduledMatches } = useMatches(compId, 'SCHEDULED')
-  const resolveMatches = useMemo(
-    () => [...(scheduledMatches ?? []), ...compMatches],
-    [scheduledMatches, compMatches]
-  )
+  const resolveMatches = useMemo(() => [...(scheduledMatches ?? []), ...compMatches], [scheduledMatches, compMatches])
 
   const match = useMemo(() => {
     if (!rawMatch || !resolveMatches?.length) return rawMatch
@@ -638,9 +729,7 @@ export default function LiveMatchPage() {
   // aucun changement pour un match encore en direct.
   const isTermine = match ? getMatchState(match.id).ft === true : false
   const { data: espnStatsFinal } = useEspnMatchStats(isTermine ? match : null, true)
-  const espnForStats = espnStatsFinal?.stats
-    ? { ...(espn ?? {}), stats: espnStatsFinal.stats }
-    : espn
+  const espnForStats = espnStatsFinal?.stats ? { ...(espn ?? {}), stats: espnStatsFinal.stats } : espn
 
   // ⚠️ AJOUT (21/08, constat utilisateur : logos différents entre les cards
   // Accueil/LiveMatchPage et Programme/Résultats) : même principe que
@@ -679,8 +768,12 @@ export default function LiveMatchPage() {
   // h2hHistory (2 saisons de plus, indépendant de fetchClubMatchesRaw) comble
   // ce trou pour le head2head AFFICHÉ, pas seulement pour la cote de prono.
   const h2hHistory = useH2HHistory(compId, resolveMatches)
-  const h2hPool = (resolveMatches?.length || h2hHistory?.length) ? [...resolveMatches, ...h2hHistory] : resolveMatches
-  const { rows: h2hRows, isLoading: h2hLoading, homeId: h2hHomeId } = useH2HRows(match, h2hPool, 6_000, { looseTeamMatch: true, extendedH2H: true })
+  const h2hPool = resolveMatches?.length || h2hHistory?.length ? [...resolveMatches, ...h2hHistory] : resolveMatches
+  const {
+    rows: h2hRows,
+    isLoading: h2hLoading,
+    homeId: h2hHomeId,
+  } = useH2HRows(match, h2hPool, 6_000, { looseTeamMatch: true, extendedH2H: true })
   // ⚠️ AJOUT (constat utilisateur, 02/09 : cotes différentes entre les cards
   // de l'Accueil et cette page). Le prono live ne doit PAS être nourri du
   // même historique que l'onglet "Historique" : celui-ci est volontairement
@@ -701,15 +794,24 @@ export default function LiveMatchPage() {
   const TABS = ['stats', 'compos', 'classement']
 
   const [activeTab, setActiveTab] = useState('stats')
-  const [tabDir, setTabDir]       = useState(null)
+  const [tabDir, setTabDir] = useState(null)
   // Sous-onglet dans "Stats Live" : Stats live (par défaut) / Stats saison
   const [statsView, setStatsView] = useState('live')
 
-  const goTab = (t, dir) => { setTabDir(dir); setActiveTab(t) }
+  const goTab = (t, dir) => {
+    setTabDir(dir)
+    setActiveTab(t)
+  }
 
   const swipe = useSwipe(
-    () => { const i = TABS.indexOf(activeTab); if (i < TABS.length - 1) goTab(TABS[i + 1], 'left') },
-    () => { const i = TABS.indexOf(activeTab); if (i > 0) goTab(TABS[i - 1], 'right') }
+    () => {
+      const i = TABS.indexOf(activeTab)
+      if (i < TABS.length - 1) goTab(TABS[i + 1], 'left')
+    },
+    () => {
+      const i = TABS.indexOf(activeTab)
+      if (i > 0) goTab(TABS[i - 1], 'right')
+    },
   )
 
   // Filet de sécurité : si le match n'est (plus) dans liveMatches — lien direct
@@ -748,9 +850,12 @@ export default function LiveMatchPage() {
     if (!match || !isTermine) return
     const termineAt = getMatchState(match.id).termineAt ?? Date.now()
     const remaining = TERMINE_GRACE_MS - (Date.now() - termineAt)
-    const t = setTimeout(() => {
-      navigate(`/match/${matchId}`, { replace: true })
-    }, Math.max(0, remaining))
+    const t = setTimeout(
+      () => {
+        navigate(`/match/${matchId}`, { replace: true })
+      },
+      Math.max(0, remaining),
+    )
     return () => clearTimeout(t)
   }, [isTermine, match, matchId, navigate])
 
@@ -760,98 +865,109 @@ export default function LiveMatchPage() {
 
   return (
     <div className="lmp__layout">
-    <div className="mp__page lmp__main" style={themeVars}>
+      <div className="mp__page lmp__main" style={themeVars}>
+        {/* Hero gradient avec score live */}
+        <MatchHeader
+          match={match}
+          espn={espn}
+          hForm={hForm}
+          aForm={aForm}
+          homeCrest={homeCrest}
+          awayCrest={awayCrest}
+          onBack={() => {
+            if (window.history.length > 1) navigate(-1)
+            else navigate('/live')
+          }}
+        />
 
-      {/* Hero gradient avec score live */}
-      <MatchHeader match={match} espn={espn} hForm={hForm} aForm={aForm} homeCrest={homeCrest} awayCrest={awayCrest} onBack={() => {
-        if (window.history.length > 1) navigate(-1)
-        else navigate('/live')
-      }} />
-
-      <div className="mp__wrap">
-        <div className="mp__body" ref={swipe.ref}>
-
-          {/* Onglets */}
-          <div className="lmp__tabsRow">
-            <div className="mp__tabs">
-              {TABS.map(t => (
-                <button
-                  key={t}
-                  className={`mp__tab${activeTab === t ? ' mp__tab--active' : ''}`}
-                  onClick={() => goTab(t, null)}
-                >
-                  {t === 'stats'       ? 'Statistiques'
-                 : t === 'compos'     ? 'Compos'
-                 :                      'Classement'}
-                </button>
-              ))}
+        <div className="mp__wrap">
+          <div className="mp__body" ref={swipe.ref}>
+            {/* Onglets */}
+            <div className="lmp__tabsRow">
+              <div className="mp__tabs">
+                {TABS.map(t => (
+                  <button
+                    key={t}
+                    className={`mp__tab${activeTab === t ? ' mp__tab--active' : ''}`}
+                    onClick={() => goTab(t, null)}
+                  >
+                    {t === 'stats' ? 'Statistiques' : t === 'compos' ? 'Compos' : 'Classement'}
+                  </button>
+                ))}
+              </div>
             </div>
-          </div>
-          <TabDots count={TABS.length} active={TABS.indexOf(activeTab)} />
+            <TabDots count={TABS.length} active={TABS.indexOf(activeTab)} />
 
-          {/* Contenu */}
-          <div
-            key={activeTab}
-            className={`mp__tabContent${
-              !swipe.isDragging && tabDir === 'left'  ? ' mp__tabContent--fromRight' :
-              !swipe.isDragging && tabDir === 'right' ? ' mp__tabContent--fromLeft'  : ''
-            }`}
-            style={{
-              transform:  swipe.isDragging ? `translateX(${swipe.dragOffset}px)` : undefined,
-              transition: swipe.isDragging ? 'none' : undefined,
-            }}
-          >
-            {activeTab === 'stats' && (
-              <>
-                {/* Stats saison ramenée ici en sous-onglet (retour utilisateur,
+            {/* Contenu */}
+            <div
+              key={activeTab}
+              className={`mp__tabContent${
+                !swipe.isDragging && tabDir === 'left'
+                  ? ' mp__tabContent--fromRight'
+                  : !swipe.isDragging && tabDir === 'right'
+                    ? ' mp__tabContent--fromLeft'
+                    : ''
+              }`}
+              style={{
+                transform: swipe.isDragging ? `translateX(${swipe.dragOffset}px)` : undefined,
+                transition: swipe.isDragging ? 'none' : undefined,
+              }}
+            >
+              {activeTab === 'stats' && (
+                <>
+                  {/* Stats saison ramenée ici en sous-onglet (retour utilisateur,
                     12/08) — aux côtés de Stats live et Historique, comme sur
                     MatchPage.jsx (voir StatsSubTabs). Affichée dès qu'il y a
                     au moins un 2e sous-onglet à proposer (Historique dispo),
                     sinon "Stats live" reste seule sans sélecteur inutile. */}
-                {/* Cotes AU-DESSUS des sous-onglets (22/11, demande utilisateur). */}
-                <LiveOddsBlock match={match} />
-                <StatsSubTabs view={statsView} onChange={setStatsView} showHistorique={showH2HTab} />
-                {statsView === 'historique' ? (
-                  <H2HTabContent match={match} rows={h2hRows} isLoading={h2hLoading} homeId={h2hHomeId} />
-                ) : statsView === 'saison' ? (
-                  // ⚠️ isLastSeason (27/07, demande explicite utilisateur :
-                  // "pas la peine de recuperer la forme recente et stat saison
-                  // des dernieres saison... juste h2h") : compMatches vient
-                  // alors du repli "saison précédente" de useTeamForm — ni
-                  // stats ni forme d'une saison déjà terminée ne sont
-                  // affichées tant que la nouvelle saison n'a pas commencé
-                  // (voir useTeamForm.js, redevient false automatiquement dès
-                  // les premiers vrais matchs). `|| compMatches.length === 0`
-                  // (30/07, même garde-fou que MatchPage.jsx) : évite un bloc
-                  // vide sans message si compMatches est vide pour une autre
-                  // raison (ex. équipe promue, tout début de saison).
-                  (isLastSeason || compMatches.length === 0)
-                    ? <p className="pm__noData">Disponibles dès le début de la saison</p>
-                    : <SeasonStatsTab match={match} compMatches={compMatches} />
-                ) : (
-                  <LiveStatsTab
-                    match={match}
-                    espnScore={espnForStats}
-                    compMatches={compMatches}
-                    hForm={hForm}
-                    aForm={aForm}
-                    h2hRows={h2hRows}
-                    pronoH2H={pronoH2H}
-                    lowerDivMatches={lowerDivMatches}
-                  />
-                )}
-              </>
-            )}
-            {activeTab === 'compos'     && <ComposTab match={match} compMatches={compMatches} scorers={espn?.scorers ?? []} />}
-            {activeTab === 'classement' && <ClassementTab match={match} compId={compId} />}
+                  {/* Cotes AU-DESSUS des sous-onglets (22/11, demande utilisateur). */}
+                  <LiveOddsBlock match={match} />
+                  <StatsSubTabs view={statsView} onChange={setStatsView} showHistorique={showH2HTab} />
+                  {statsView === 'historique' ? (
+                    <H2HTabContent match={match} rows={h2hRows} isLoading={h2hLoading} homeId={h2hHomeId} />
+                  ) : statsView === 'saison' ? (
+                    // ⚠️ isLastSeason (27/07, demande explicite utilisateur :
+                    // "pas la peine de recuperer la forme recente et stat saison
+                    // des dernieres saison... juste h2h") : compMatches vient
+                    // alors du repli "saison précédente" de useTeamForm — ni
+                    // stats ni forme d'une saison déjà terminée ne sont
+                    // affichées tant que la nouvelle saison n'a pas commencé
+                    // (voir useTeamForm.js, redevient false automatiquement dès
+                    // les premiers vrais matchs). `|| compMatches.length === 0`
+                    // (30/07, même garde-fou que MatchPage.jsx) : évite un bloc
+                    // vide sans message si compMatches est vide pour une autre
+                    // raison (ex. équipe promue, tout début de saison).
+                    isLastSeason || compMatches.length === 0 ? (
+                      <p className="pm__noData">Disponibles dès le début de la saison</p>
+                    ) : (
+                      <SeasonStatsTab match={match} compMatches={compMatches} />
+                    )
+                  ) : (
+                    <LiveStatsTab
+                      match={match}
+                      espnScore={espnForStats}
+                      compMatches={compMatches}
+                      hForm={hForm}
+                      aForm={aForm}
+                      h2hRows={h2hRows}
+                      pronoH2H={pronoH2H}
+                      lowerDivMatches={lowerDivMatches}
+                    />
+                  )}
+                </>
+              )}
+              {activeTab === 'compos' && (
+                <ComposTab match={match} compMatches={compMatches} scorers={espn?.scorers ?? []} />
+              )}
+              {activeTab === 'classement' && <ClassementTab match={match} compId={compId} />}
+            </div>
           </div>
         </div>
       </div>
-    </div>
 
-    {/* Sidebar desktop — tous les matchs en direct, cliquables (voir
+      {/* Sidebar desktop — tous les matchs en direct, cliquables (voir
         .lmp__sidebar dans LiveMatchPage.css, masquée en mobile) */}
-    <LiveSidebar activeMatchId={match.id} />
+      <LiveSidebar activeMatchId={match.id} />
     </div>
   )
 }

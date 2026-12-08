@@ -44,7 +44,7 @@ const LS_KEY = 'push_subscribed'
  */
 function urlBase64ToUint8Array(base64String) {
   const padding = '='.repeat((4 - (base64String.length % 4)) % 4)
-  const base64  = (base64String + padding).replace(/-/g, '+').replace(/_/g, '/')
+  const base64 = (base64String + padding).replace(/-/g, '+').replace(/_/g, '/')
   const rawData = atob(base64)
   return Uint8Array.from([...rawData].map(c => c.charCodeAt(0)))
 }
@@ -88,14 +88,16 @@ export function usePushNotifications() {
           if (Date.now() - lastSync > SYNC_INTERVAL) {
             try {
               const storeRes = await fetch('/api/subscribe', {
-                method:  'POST',
+                method: 'POST',
                 headers: { 'Content-Type': 'application/json' },
-                body:    JSON.stringify({ ...sub.toJSON(), comps: getFavoriteTeams(), clubs: favoriteClubNames() }),
+                body: JSON.stringify({ ...sub.toJSON(), comps: getFavoriteTeams(), clubs: favoriteClubNames() }),
               })
               if (storeRes.ok || storeRes.status === 201) {
                 localStorage.setItem('push_last_sync', String(Date.now()))
               }
-            } catch { /* silently fail — pas critique */ }
+            } catch {
+              /* silently fail — pas critique */
+            }
           }
         } else {
           localStorage.removeItem(LS_KEY)
@@ -157,15 +159,15 @@ export function usePushNotifications() {
       // 3. Créer la subscription via le PushManager du navigateur
       const reg = await navigator.serviceWorker.ready
       const sub = await reg.pushManager.subscribe({
-        userVisibleOnly:      true,               // obligatoire (sécurité navigateur)
+        userVisibleOnly: true, // obligatoire (sécurité navigateur)
         applicationServerKey: urlBase64ToUint8Array(publicKey),
       })
 
       // 4. Envoyer la subscription au serveur Vercel pour stockage dans KV
       const storeRes = await fetch('/api/subscribe', {
-        method:  'POST',
+        method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body:    JSON.stringify({ ...sub.toJSON(), comps: getFavoriteTeams(), clubs: favoriteClubNames() }),
+        body: JSON.stringify({ ...sub.toJSON(), comps: getFavoriteTeams(), clubs: favoriteClubNames() }),
       })
       if (!storeRes.ok) {
         // Subscription créée côté navigateur mais pas stockée → annuler
@@ -173,7 +175,11 @@ export function usePushNotifications() {
         // ⚠️ `detail` lu depuis la réponse (21/09, diagnostic) — voir le
         // commentaire correspondant dans api/subscribe.js.
         let detail = ''
-        try { detail = (await storeRes.json())?.detail || '' } catch { /* body non-JSON */ }
+        try {
+          detail = (await storeRes.json())?.detail || ''
+        } catch {
+          /* body non-JSON */
+        }
         throw new Error(`subscribe: ${storeRes.status}${detail ? ` — ${detail}` : ''}`)
       }
 
@@ -241,9 +247,11 @@ export async function resyncFavoriteTeams() {
     const sub = await reg.pushManager.getSubscription()
     if (!sub) return
     await fetch('/api/subscribe', {
-      method:  'POST',
+      method: 'POST',
       headers: { 'Content-Type': 'application/json' },
-      body:    JSON.stringify({ ...sub.toJSON(), comps: getFavoriteTeams(), clubs: favoriteClubNames() }),
+      body: JSON.stringify({ ...sub.toJSON(), comps: getFavoriteTeams(), clubs: favoriteClubNames() }),
     })
-  } catch { /* silencieux — pas critique, re-sync périodique rattrapera */ }
+  } catch {
+    /* silencieux — pas critique, re-sync périodique rattrapera */
+  }
 }

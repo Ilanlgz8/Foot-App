@@ -18,8 +18,18 @@ const RESULT_LABEL = { W: 'V', D: 'N', L: 'D' }
 // classement d'AVANT la dernière journée (prop `movement`, voir utils/standingsMovement.js).
 function RankChange({ delta }) {
   // 06/12 (demande utilisateur) : nombre de places gagnées/perdues à côté de la flèche.
-  if (delta > 0) return <span className="classement__rankChange classement__rankChange--up" title={`+${delta}`}>▲<span className="classement__rankChangeN">{delta}</span></span>
-  if (delta < 0) return <span className="classement__rankChange classement__rankChange--down" title={delta}>▼<span className="classement__rankChangeN">{-delta}</span></span>
+  if (delta > 0)
+    return (
+      <span className="classement__rankChange classement__rankChange--up" title={`+${delta}`}>
+        ▲<span className="classement__rankChangeN">{delta}</span>
+      </span>
+    )
+  if (delta < 0)
+    return (
+      <span className="classement__rankChange classement__rankChange--down" title={delta}>
+        ▼<span className="classement__rankChangeN">{-delta}</span>
+      </span>
+    )
   return <span className="classement__rankChange classement__rankChange--flat" aria-hidden="true" />
 }
 
@@ -28,13 +38,25 @@ function FavStar({ active, onClick, disabled, color }) {
     <button
       type="button"
       className={`classement__favStar${active ? ' classement__favStar--active' : ''}`}
-      onClick={e => { e.stopPropagation(); onClick() }}
+      onClick={e => {
+        e.stopPropagation()
+        onClick()
+      }}
       disabled={disabled && !active}
       aria-label={active ? 'Retirer des favoris' : 'Ajouter aux favoris'}
       aria-pressed={active}
       style={active && color ? { color } : undefined}
     >
-      <svg viewBox="0 0 24 24" width="15" height="15" fill={active ? 'currentColor' : 'none'} stroke="currentColor" strokeWidth="1.8" strokeLinejoin="round" aria-hidden="true">
+      <svg
+        viewBox="0 0 24 24"
+        width="15"
+        height="15"
+        fill={active ? 'currentColor' : 'none'}
+        stroke="currentColor"
+        strokeWidth="1.8"
+        strokeLinejoin="round"
+        aria-hidden="true"
+      >
         <path d="M12 3.5l2.6 5.4 5.9.8-4.3 4.1 1 5.9-5.2-2.8-5.2 2.8 1-5.9-4.3-4.1 5.9-.8z" />
       </svg>
     </button>
@@ -42,8 +64,7 @@ function FavStar({ active, onClick, disabled, color }) {
 }
 
 function Forme({ results }) {
-  if (!results || results.length === 0)
-    return <span style={{ color: '#3d4d60', fontSize: '0.75rem' }}>—</span>
+  if (!results || results.length === 0) return <span style={{ color: '#3d4d60', fontSize: '0.75rem' }}>—</span>
   return (
     <div className="classement__forme">
       {results.map((result, i) => (
@@ -72,12 +93,26 @@ function Forme({ results }) {
  * @param {boolean}  showForm         — affiche la colonne Forme (true par défaut)
  */
 export function StandingsTable({
-  rows, compact = false, formMap = {}, compMatches = [], qualificationRules = [], movement = null, isCountry = false,
-  favoritable = false, isFavorite = null, onToggleFavorite = null, favLimitReached = false, compCode = null,
-  highlightTeams = [], showForm = true,
+  rows,
+  compact = false,
+  formMap = {},
+  compMatches = [],
+  qualificationRules = [],
+  movement = null,
+  isCountry = false,
+  favoritable = false,
+  isFavorite = null,
+  onToggleFavorite = null,
+  favLimitReached = false,
+  compCode = null,
+  highlightTeams = [],
+  showForm = true,
 }) {
-  const highlightKeys = useMemo(() => new Set(highlightTeams.map(t => teamIdentityKey(t)).filter(Boolean)), [highlightTeams])
-  const highlightIds  = useMemo(() => new Set(highlightTeams.map(t => t?.id).filter(v => v != null)), [highlightTeams])
+  const highlightKeys = useMemo(
+    () => new Set(highlightTeams.map(t => teamIdentityKey(t)).filter(Boolean)),
+    [highlightTeams],
+  )
+  const highlightIds = useMemo(() => new Set(highlightTeams.map(t => t?.id).filter(v => v != null)), [highlightTeams])
   // ⚠️ (09/11, constat utilisateur : Málaga 0 victoire au classement mais un « V » dans sa
   // forme ; M'gladbach 1 victoire, deux « V »). Vérifié sur les données de l'app : `formMap`
   // (useTeamForm) inclut volontairement la coupe nationale (Coupe du Roi, DFB-Pokal — matchs
@@ -86,13 +121,16 @@ export function StandingsTable({
   // sur les seuls matchs de championnat de la saison en cours. Sans eux : `formMap` comme avant.
   const leagueFormMap = useMemo(() => {
     if (!compMatches?.length) return null
-    const latest = compMatches.reduce((acc, m) => (m.season?.startDate && m.season.startDate > acc ? m.season.startDate : acc), '')
-    const league = compMatches.filter(m => m.status === 'FINISHED' && !m.isCup && (!latest || m.season?.startDate === latest))
+    const latest = compMatches.reduce(
+      (acc, m) => (m.season?.startDate && m.season.startDate > acc ? m.season.startDate : acc),
+      '',
+    )
+    const league = compMatches.filter(
+      m => m.status === 'FINISHED' && !m.isCup && (!latest || m.season?.startDate === latest),
+    )
     return league.length ? buildFormMap(league) : null
   }, [compMatches])
-  const getZone = (position) =>
-    qualificationRules.find(r => position >= r.start && position <= r.end) ?? null
-
+  const getZone = position => qualificationRules.find(r => position >= r.start && position <= r.end) ?? null
 
   return (
     <div className={`classement__tableWrap${compact ? ' classement__tableWrap--compact' : ''}`}>
@@ -112,9 +150,9 @@ export function StandingsTable({
           </tr>
         </thead>
         <tbody>
-          {rows.map((team) => {
+          {rows.map(team => {
             const topRank = team.position <= 3
-            const zone    = getZone(team.position)
+            const zone = getZone(team.position)
             // ⚠️ BUG CORRIGÉ (21/09, constat utilisateur : colonne "Forme" vide
             // pour TOUTES les équipes de Ligue 1, alors que le classement
             // lui-même s'affichait bien) — root cause différente du fix du
@@ -153,13 +191,15 @@ export function StandingsTable({
             }
             const formeSlice = compact && forme ? forme.slice(-3) : forme
             // movement : Map(team.id → places gagnées depuis avant la dernière journée), voir standingsMovement.js
-            const delta   = movement?.get(team.team.id) ?? 0
-            const isFav   = favoritable && isFavorite ? isFavorite(team.team.id) : false
-            const isHighlight = highlightTeams.length > 0 && (highlightIds.has(team.team.id) || highlightKeys.has(teamIdentityKey(team.team)))
+            const delta = movement?.get(team.team.id) ?? 0
+            const isFav = favoritable && isFavorite ? isFavorite(team.team.id) : false
+            const isHighlight =
+              highlightTeams.length > 0 &&
+              (highlightIds.has(team.team.id) || highlightKeys.has(teamIdentityKey(team.team)))
             // Couleur réelle de l'équipe (drapeau/maillot curé) — donne à chaque
             // ligne favorite sa propre teinte au lieu d'un rouge/ambre uniforme
             // pour toutes les équipes suivies.
-            const favColor    = isFav ? getTeamColor(team.team.shortName || team.team.name) : null
+            const favColor = isFav ? getTeamColor(team.team.shortName || team.team.name) : null
             const favColorRgb = favColor ? hexToRgbTriplet(favColor) : null
 
             return (
@@ -170,7 +210,9 @@ export function StandingsTable({
                   topRank ? `classement__row--top${team.position}` : '',
                   isFav ? 'classement__row--favorite' : '',
                   isHighlight ? 'classement__row--highlight' : '',
-                ].filter(Boolean).join(' ')}
+                ]
+                  .filter(Boolean)
+                  .join(' ')}
                 style={isFav ? { '--fav-color': favColor, '--fav-color-rgb': favColorRgb } : undefined}
               >
                 <td>
@@ -187,22 +229,32 @@ export function StandingsTable({
                           active={isFav}
                           disabled={favLimitReached}
                           color={favColor}
-                          onClick={() => onToggleFavorite?.({
-                            id:        team.team.id,
-                            name:      team.team.name,
-                            shortName: team.team.shortName,
-                            crest:     team.team.crest,
-                            compCode,
-                          })}
+                          onClick={() =>
+                            onToggleFavorite?.({
+                              id: team.team.id,
+                              name: team.team.name,
+                              shortName: team.team.shortName,
+                              crest: team.team.crest,
+                              compCode,
+                            })
+                          }
                         />
                       )}
-                      {zone
-                        ? <span className={zone.dotClassName} aria-hidden="true" />
-                        : <span className="classement__zoneDot classement__zoneDot--spacer" aria-hidden="true" />
-                      }
+                      {zone ? (
+                        <span className={zone.dotClassName} aria-hidden="true" />
+                      ) : (
+                        <span className="classement__zoneDot classement__zoneDot--spacer" aria-hidden="true" />
+                      )}
                       {team.team.crest && (
-                        <div className="classement__teamCrestWrap" data-crest={isCountry ? 'country' : 'club'}><img src={team.team.crest} alt="" className="classement__teamCrest" data-team={team.team.name}
-                          onError={e => e.currentTarget.style.display = 'none'} /></div>
+                        <div className="classement__teamCrestWrap" data-crest={isCountry ? 'country' : 'club'}>
+                          <img
+                            src={team.team.crest}
+                            alt=""
+                            className="classement__teamCrest"
+                            data-team={team.team.name}
+                            onError={e => (e.currentTarget.style.display = 'none')}
+                          />
+                        </div>
                       )}
                       <span className="classement__teamName">
                         {translateTeam(team.team.shortName || team.team.name)}
@@ -211,13 +263,19 @@ export function StandingsTable({
                   </div>
                 </td>
                 <td>{team.playedGames}</td>
-                <td><strong>{team.points}</strong></td>
+                <td>
+                  <strong>{team.points}</strong>
+                </td>
                 <td>{team.won}</td>
                 <td>{team.draw}</td>
                 <td>{team.lost}</td>
                 <td>{team.goalDifference > 0 ? `+${team.goalDifference}` : team.goalDifference}</td>
                 {!compact && <td>{team.goalsFor}</td>}
-                {showForm && <td><Forme results={formeSlice} /></td>}
+                {showForm && (
+                  <td>
+                    <Forme results={formeSlice} />
+                  </td>
+                )}
               </tr>
             )
           })}

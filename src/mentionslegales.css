@@ -20,7 +20,7 @@
   color: #f9fafb;
   margin: 0 0 0.5rem;
   padding-bottom: 1rem;
-  border-bottom: 1px solid rgba(var(--white-rgb),0.07);
+  border-bottom: 1px solid rgba(var(--white-rgb), 0.07);
 }
 
 .mentions__section {

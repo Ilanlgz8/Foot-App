@@ -1,0 +1,11 @@
+dist
+node_modules
+cf-worker/node_modules
+package-lock.json
+cf-worker/package-lock.json
+deno.lock
+public
+docs
+*.md
+# Scripts inline dont l'empreinte sha256 est figée dans la CSP de vercel.json : ne JAMAIS reformater
+index.html

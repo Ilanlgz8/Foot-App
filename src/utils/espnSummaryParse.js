@@ -56,27 +56,27 @@ export function compactEspnStandings(json) {
   const children = Array.isArray(json?.children) ? json.children : []
   if (children.length === 0) return { table: [], groups: [] }
 
-  const buildTable = (entries) => {
+  const buildTable = entries => {
     if (!Array.isArray(entries)) return []
     const rows = entries.map(e => {
       const stat = {}
-      for (const s of (e.stats ?? [])) stat[s.name] = s.value
+      for (const s of e.stats ?? []) stat[s.name] = s.value
       const team = e.team ?? {}
       return {
         position: stat.rank ?? 0,
         team: {
-          id:        team.id != null ? String(team.id) : '',
-          name:      team.displayName ?? team.name ?? '',
+          id: team.id != null ? String(team.id) : '',
+          name: team.displayName ?? team.name ?? '',
           shortName: team.shortDisplayName ?? team.abbreviation ?? team.name ?? '',
-          crest:     team.logos?.[0]?.href ?? null,
+          crest: team.logos?.[0]?.href ?? null,
         },
-        playedGames:    stat.gamesPlayed ?? 0,
-        points:         stat.points ?? 0,
-        won:            stat.wins ?? 0,
-        draw:           stat.ties ?? 0,
-        lost:           stat.losses ?? 0,
+        playedGames: stat.gamesPlayed ?? 0,
+        points: stat.points ?? 0,
+        won: stat.wins ?? 0,
+        draw: stat.ties ?? 0,
+        lost: stat.losses ?? 0,
         goalDifference: stat.pointDifferential ?? 0,
-        goalsFor:       stat.pointsFor ?? 0,
+        goalsFor: stat.pointsFor ?? 0,
       }
     })
     return rows.sort((a, b) => a.position - b.position)
@@ -87,7 +87,7 @@ export function compactEspnStandings(json) {
   }
 
   const groups = children.map(c => ({
-    name:  c.name ?? c.abbreviation ?? '',
+    name: c.name ?? c.abbreviation ?? '',
     table: buildTable(c.standings?.entries),
   }))
   return {
@@ -147,11 +147,17 @@ export function normalize(name = '') {
     const hit = _normalizeCache.get(name)
     if (hit !== undefined) return hit
   }
-  const out = name.toLowerCase()
-    .replace(/æ/g, 'ae').replace(/ø/g, 'o').replace(/å/g, 'a')
-    .replace(/[àáâã]/g, 'a').replace(/[éèêë]/g, 'e')
-    .replace(/[ûùüú]/g, 'u').replace(/[îïí]/g, 'i')
-    .replace(/[ôöó]/g, 'o').replace(/ç/g, 'c')
+  const out = name
+    .toLowerCase()
+    .replace(/æ/g, 'ae')
+    .replace(/ø/g, 'o')
+    .replace(/å/g, 'a')
+    .replace(/[àáâã]/g, 'a')
+    .replace(/[éèêë]/g, 'e')
+    .replace(/[ûùüú]/g, 'u')
+    .replace(/[îïí]/g, 'i')
+    .replace(/[ôöó]/g, 'o')
+    .replace(/ç/g, 'c')
     .trim()
   if (cacheable) {
     if (_normalizeCache.size > 5000) _normalizeCache.clear()
@@ -161,14 +167,13 @@ export function normalize(name = '') {
 }
 
 export function fuzzyTeam(a, b) {
-  const na = normalize(a), nb = normalize(b)
+  const na = normalize(a),
+    nb = normalize(b)
   if (!na || !nb) return false
   if (na.startsWith(nb.slice(0, 5)) || nb.startsWith(na.slice(0, 5))) return true
   const wordsA = na.split(/\s+/).filter(w => w.length >= 4)
   const wordsB = nb.split(/\s+/).filter(w => w.length >= 4)
-  return wordsA.some(wa =>
-    wordsB.some(wb => wa.startsWith(wb.slice(0, 4)) || wb.startsWith(wa.slice(0, 4)))
-  )
+  return wordsA.some(wa => wordsB.some(wb => wa.startsWith(wb.slice(0, 4)) || wb.startsWith(wa.slice(0, 4))))
 }
 
 // ── clubNameMatch ────────────────────────────────────────────────────────────
@@ -194,7 +199,8 @@ export function fuzzyTeam(a, b) {
 // préfixe complet de "Manchester City FC") sans jamais confondre 2 clubs
 // distincts qui partagent seulement un mot ou un préfixe court.
 export function clubNameMatch(a, b) {
-  const na = normalize(a), nb = normalize(b)
+  const na = normalize(a),
+    nb = normalize(b)
   if (!na || !nb) return false
   return na === nb || na.startsWith(nb) || nb.startsWith(na)
 }
@@ -265,42 +271,42 @@ function getStat(team, ...names) {
 }
 
 function pct(made, total) {
-  return (made != null && total != null && total > 0) ? Math.round((made / total) * 100) : null
+  return made != null && total != null && total > 0 ? Math.round((made / total) * 100) : null
 }
 
 function extractTeamStats(team) {
-  const totalPasses    = getStat(team, 'totalPasses')
+  const totalPasses = getStat(team, 'totalPasses')
   const accuratePasses = getStat(team, 'accuratePasses')
-  const totalTackles   = getStat(team, 'totalTackles')
-  const okTackles      = getStat(team, 'effectiveTackles')
-  const totalCrosses   = getStat(team, 'totalCrosses')
-  const okCrosses      = getStat(team, 'accurateCrosses')
+  const totalTackles = getStat(team, 'totalTackles')
+  const okTackles = getStat(team, 'effectiveTackles')
+  const totalCrosses = getStat(team, 'totalCrosses')
+  const okCrosses = getStat(team, 'accurateCrosses')
   const totalLongBalls = getStat(team, 'totalLongBalls')
-  const okLongBalls    = getStat(team, 'accurateLongBalls')
+  const okLongBalls = getStat(team, 'accurateLongBalls')
   return {
-    poss:          getStat(team, 'possessionPct'),
-    shots:         getStat(team, 'totalShots', 'shotsTotal', 'shots'),
+    poss: getStat(team, 'possessionPct'),
+    shots: getStat(team, 'totalShots', 'shotsTotal', 'shots'),
     shotsOnTarget: getStat(team, 'shotsOnTarget', 'shotsOnGoal', 'onGoal'),
-    corners:       getStat(team, 'wonCorners', 'cornerKicks', 'corners'),
-    passes:        totalPasses,
-    passPct:       pct(accuratePasses, totalPasses),
-    tackles:       totalTackles,
-    tacklePct:     pct(okTackles, totalTackles),
+    corners: getStat(team, 'wonCorners', 'cornerKicks', 'corners'),
+    passes: totalPasses,
+    passPct: pct(accuratePasses, totalPasses),
+    tackles: totalTackles,
+    tacklePct: pct(okTackles, totalTackles),
     interceptions: getStat(team, 'interceptions'),
-    crosses:       totalCrosses,
-    crossPct:      pct(okCrosses, totalCrosses),
-    longBalls:     totalLongBalls,
-    longBallPct:   pct(okLongBalls, totalLongBalls),
-    clearances:    getStat(team, 'totalClearance', 'effectiveClearance'),
-    blockedShots:  getStat(team, 'blockedShots'),
-    saves:         getStat(team, 'saves'),
-    fouls:         getStat(team, 'fouls', 'foulsCommitted'),
+    crosses: totalCrosses,
+    crossPct: pct(okCrosses, totalCrosses),
+    longBalls: totalLongBalls,
+    longBallPct: pct(okLongBalls, totalLongBalls),
+    clearances: getStat(team, 'totalClearance', 'effectiveClearance'),
+    blockedShots: getStat(team, 'blockedShots'),
+    saves: getStat(team, 'saves'),
+    fouls: getStat(team, 'fouls', 'foulsCommitted'),
     // offsides (pluriel) — fifaStatsToRows (MatchModal.jsx) lit
     // `h.offsides`/`a.offsides` ; un champ `offside` (singulier) serait
     // silencieusement ignoré (bug déjà rencontré ailleurs, voir useFifaStats).
-    offsides:      getStat(team, 'offsides', 'offside'),
-    yellowCards:   getStat(team, 'yellowCards'),
-    redCards:      getStat(team, 'redCards'),
+    offsides: getStat(team, 'offsides', 'offside'),
+    yellowCards: getStat(team, 'yellowCards'),
+    redCards: getStat(team, 'redCards'),
   }
 }
 
@@ -308,10 +314,12 @@ function extractTeamStats(team) {
  *  forme dans le scoreboard ET le summary : { competitors, details }, +
  *  `commentary` optionnel — n'existe que côté summary). */
 export function extractMatchDetails(comp, homeTeamId, commentary) {
-  const homeC = (comp?.competitors ?? []).find(c => c.homeAway === 'home') ??
-                (comp?.competitors ?? []).find(c => c.team?.id === homeTeamId)
-  const awayC = (comp?.competitors ?? []).find(c => c.homeAway === 'away') ??
-                (comp?.competitors ?? []).find(c => c.team?.id !== homeTeamId)
+  const homeC =
+    (comp?.competitors ?? []).find(c => c.homeAway === 'home') ??
+    (comp?.competitors ?? []).find(c => c.team?.id === homeTeamId)
+  const awayC =
+    (comp?.competitors ?? []).find(c => c.homeAway === 'away') ??
+    (comp?.competitors ?? []).find(c => c.team?.id !== homeTeamId)
 
   // ── Buts + cartons ──────────────────────────────────────────────────────
   // Les entrées de comp.details portent des flags booléens directs
@@ -321,7 +329,7 @@ export function extractMatchDetails(comp, homeTeamId, commentary) {
   // le filet de sécurité basé sur `type` plus bas, gardé par prudence).
   const scorers = []
   const cards = []
-  for (const d of (comp?.details ?? [])) {
+  for (const d of comp?.details ?? []) {
     const teamSide = sideForTeam(homeC, awayC, d.team)
     // Événement non attribuable : ignoré. Avant, il partait d'office à
     // l'extérieur — voir le commentaire de sideForTeam.
@@ -330,7 +338,14 @@ export function extractMatchDetails(comp, homeTeamId, commentary) {
     const name = ath?.shortName ?? ath?.displayName ?? '?'
     const minute = d.clock?.displayValue ?? ''
     if (d.scoringPlay === true) {
-      scorers.push({ name, minute, team: teamSide, ownGoal: d.ownGoal ?? false, penaltyKick: d.penaltyKick ?? false, shootout: d.shootout === true })
+      scorers.push({
+        name,
+        minute,
+        team: teamSide,
+        ownGoal: d.ownGoal ?? false,
+        penaltyKick: d.penaltyKick ?? false,
+        shootout: d.shootout === true,
+      })
     } else {
       cards.push({ name, minute, team: teamSide, red: d.redCard === true })
     }
@@ -344,43 +359,52 @@ export function extractMatchDetails(comp, homeTeamId, commentary) {
   // où comp.details n'aurait vraiment que buts+rouges (ancien constat, pas
   // reproduit depuis). `commentary` n'existe que côté summary — undefined
   // côté scoreboard, la boucle ne fait alors simplement rien.
-  for (const c of (commentary ?? [])) {
+  for (const c of commentary ?? []) {
     const play = c.play
     if (play?.type?.id !== '94') continue
     const ath = play.participants?.[0]?.athlete
-    const alreadyHave = cards.some(k => k.minute === (play.clock?.displayValue ?? c.time?.displayValue ?? '') && k.name === (ath?.shortName ?? initialName(ath?.displayName) ?? '?'))
+    const alreadyHave = cards.some(
+      k =>
+        k.minute === (play.clock?.displayValue ?? c.time?.displayValue ?? '') &&
+        k.name === (ath?.shortName ?? initialName(ath?.displayName) ?? '?'),
+    )
     if (alreadyHave) continue
     const side = sideForTeam(homeC, awayC, play.team)
     if (!side) continue
     cards.push({
-      name:   ath?.shortName ?? initialName(ath?.displayName) ?? '?',
+      name: ath?.shortName ?? initialName(ath?.displayName) ?? '?',
       minute: play.clock?.displayValue ?? c.time?.displayValue ?? '',
-      team:   side,
-      red:    false,
+      team: side,
+      red: false,
     })
   }
 
   // Filet de sécurité historique : ancien format à base de `type.id` sur
   // comp.details lui-même (jamais observé depuis, coût nul à garder).
   if (scorers.length === 0 && cards.length === 0) {
-    for (const d of (comp?.details ?? [])) {
+    for (const d of comp?.details ?? []) {
       const id = String(d.type?.id ?? '')
       if (d.type?.text === 'Goal' || id === '57') {
         const ath = d.athletesInvolved?.[0]
         const side = sideForTeam(homeC, awayC, d.team)
         if (!side) continue
         scorers.push({
-          name: ath?.shortName ?? ath?.displayName ?? '?', minute: d.clock?.displayValue ?? '',
+          name: ath?.shortName ?? ath?.displayName ?? '?',
+          minute: d.clock?.displayValue ?? '',
           team: side,
-          ownGoal: d.ownGoal ?? false, penaltyKick: d.penaltyKick ?? false, shootout: d.shootout === true,
+          ownGoal: d.ownGoal ?? false,
+          penaltyKick: d.penaltyKick ?? false,
+          shootout: d.shootout === true,
         })
       } else if (id === '93' || id === '94') {
         const ath = d.athletesInvolved?.[0]
         const side = sideForTeam(homeC, awayC, d.team)
         if (!side) continue
         cards.push({
-          name: ath?.shortName ?? ath?.displayName ?? '?', minute: d.clock?.displayValue ?? '',
-          team: side, red: d.redCard === true || id === '93',
+          name: ath?.shortName ?? ath?.displayName ?? '?',
+          minute: d.clock?.displayValue ?? '',
+          team: side,
+          red: d.redCard === true || id === '93',
         })
       }
     }
@@ -388,7 +412,7 @@ export function extractMatchDetails(comp, homeTeamId, commentary) {
 
   const homeStats = extractTeamStats(homeC)
   const awayStats = extractTeamStats(awayC)
-  const hasStats  = Object.values(homeStats).some(v => v != null) || Object.values(awayStats).some(v => v != null)
+  const hasStats = Object.values(homeStats).some(v => v != null) || Object.values(awayStats).some(v => v != null)
 
   return {
     scorers,
@@ -401,23 +425,23 @@ export function extractMatchDetails(comp, homeTeamId, commentary) {
 export function parseEspnRoster(roster) {
   if (!roster) return null
   const rawColor = roster.team?.color ?? ''
-  const color    = /^[0-9a-fA-F]{6}$/.test(rawColor) ? `#${rawColor}` : '#1e40af'
-  const rawAlt   = roster.team?.alternateColor ?? ''
+  const color = /^[0-9a-fA-F]{6}$/.test(rawColor) ? `#${rawColor}` : '#1e40af'
+  const rawAlt = roster.team?.alternateColor ?? ''
   const altColor = /^[0-9a-fA-F]{6}$/.test(rawAlt) ? `#${rawAlt}` : '#ffffff'
 
   // Minutes d'entrée / de sortie (20/11, remplacements) : ESPN marque subbedIn/subbedOut et date
   // chaque changement dans `plays` (substitution: true). Entré puis ressorti = 2 changements.
   const subMinutes = a => (a.plays ?? []).filter(p => p.substitution).map(p => p.clock?.displayValue ?? '')
   const mapAthlete = a => ({
-    id:           a.athlete?.id != null ? String(a.athlete.id) : null,
-    subOn:        a.subbedIn  ? (subMinutes(a)[0] || '') : null,
-    subOff:       a.subbedOut ? (subMinutes(a)[a.subbedIn ? 1 : 0] || '') : null,
-    name:         a.athlete?.displayName ?? a.displayName ?? '?',
-    shortName:    a.athlete?.shortName ?? a.shortName ?? a.athlete?.displayName ?? '?',
-    number:       a.athlete?.jersey ?? a.jersey ?? '',
-    position:     (a.athlete?.position?.abbreviation ?? a.position?.abbreviation ?? '').toUpperCase(),
+    id: a.athlete?.id != null ? String(a.athlete.id) : null,
+    subOn: a.subbedIn ? subMinutes(a)[0] || '' : null,
+    subOff: a.subbedOut ? subMinutes(a)[a.subbedIn ? 1 : 0] || '' : null,
+    name: a.athlete?.displayName ?? a.displayName ?? '?',
+    shortName: a.athlete?.shortName ?? a.shortName ?? a.athlete?.displayName ?? '?',
+    number: a.athlete?.jersey ?? a.jersey ?? '',
+    position: (a.athlete?.position?.abbreviation ?? a.position?.abbreviation ?? '').toUpperCase(),
     positionName: a.athlete?.position?.name ?? a.position?.name ?? '',
-    order:        a.order ?? 99,
+    order: a.order ?? 99,
   })
 
   const all = roster.athletes ?? roster.roster ?? []
@@ -433,12 +457,15 @@ export function parseEspnRoster(roster) {
     ? explicitStarters.sort((a, b) => (a.order ?? 0) - (b.order ?? 0)).map(mapAthlete)
     : sorted.slice(0, 11).map(mapAthlete)
   const subs = hasExplicit
-    ? all.filter(a => !a.starter).sort((a, b) => (a.order ?? 0) - (b.order ?? 0)).map(mapAthlete)
+    ? all
+        .filter(a => !a.starter)
+        .sort((a, b) => (a.order ?? 0) - (b.order ?? 0))
+        .map(mapAthlete)
     : sorted.slice(11).map(mapAthlete)
 
   return {
-    teamId:    roster.team?.id != null ? String(roster.team.id) : null,
-    name:      roster.team?.displayName ?? '?',
+    teamId: roster.team?.id != null ? String(roster.team.id) : null,
+    name: roster.team?.displayName ?? '?',
     shortName: roster.team?.abbreviation ?? roster.team?.displayName ?? '?',
     color,
     altColor,
@@ -458,8 +485,8 @@ function extractLineups(json, comp, homeTeamId) {
     const competitors = comp?.competitors ?? []
     if (competitors.length >= 1) {
       rosters = competitors.map(c => ({
-        team:      c.team,
-        athletes:  c.roster ?? c.athletes ?? [],
+        team: c.team,
+        athletes: c.roster ?? c.athletes ?? [],
         formation: c.formation ?? '',
       }))
     }
@@ -490,9 +517,9 @@ export function extractSubstitutions(json) {
       return {
         minute: e.clock?.displayValue ?? '',
         teamId: e.team?.id != null ? String(e.team.id) : null,
-        inId:   pin?.athlete?.id  != null ? String(pin.athlete.id)  : null,
-        outId:  pout?.athlete?.id != null ? String(pout.athlete.id) : null,
-        inName:  pin?.athlete?.displayName ?? null,
+        inId: pin?.athlete?.id != null ? String(pin.athlete.id) : null,
+        outId: pout?.athlete?.id != null ? String(pout.athlete.id) : null,
+        inName: pin?.athlete?.displayName ?? null,
         outName: pout?.athlete?.displayName ?? null,
       }
     })
@@ -506,16 +533,20 @@ function attachChanges(team, changes) {
   if (!team) return
   const roster = [...(team.starters ?? []), ...(team.subs ?? [])]
   const byId = new Map(roster.filter(p => p.id).map(p => [p.id, p]))
-  const mine = changes.filter(c => (c.teamId && c.teamId === team.teamId) || (!c.teamId && (byId.has(c.inId) || byId.has(c.outId))))
+  const mine = changes
+    .filter(c => (c.teamId && c.teamId === team.teamId) || (!c.teamId && (byId.has(c.inId) || byId.has(c.outId))))
     .filter(c => byId.has(c.inId) || byId.has(c.outId))
   const lite = (id, name) => {
     const p = byId.get(id)
-    return p ? { name: p.name, shortName: p.shortName, number: p.number } : { name: name ?? '?', shortName: initialName(name) ?? '?', number: '' }
+    return p
+      ? { name: p.name, shortName: p.shortName, number: p.number }
+      : { name: name ?? '?', shortName: initialName(name) ?? '?', number: '' }
   }
   team.changes = mine.map(c => ({ minute: c.minute, in: lite(c.inId, c.inName), out: lite(c.outId, c.outName) }))
   const next = new Map(mine.map(c => [c.outId, c]))
   for (const s of team.starters ?? []) {
-    let c = next.get(s.id), guard = 0
+    let c = next.get(s.id),
+      guard = 0
     if (!c) continue
     const minute = c.minute
     while (next.get(c.inId) && guard++ < 5) c = next.get(c.inId)
@@ -553,9 +584,9 @@ export function compactEspnSummary(json) {
   // extractMatchDetails). On tente donc boxscore d'abord, header en repli —
   // couvre les deux cas sans rien perdre par rapport aux 2 implémentations
   // d'avant la fusion.
-  const boxComp   = { competitors: json?.boxscore?.teams ?? [] }
-  const boxStats  = extractMatchDetails(boxComp, homeTeamId).stats
-  const stats     = boxStats ?? headerStats
+  const boxComp = { competitors: json?.boxscore?.teams ?? [] }
+  const boxStats = extractMatchDetails(boxComp, homeTeamId).stats
+  const stats = boxStats ?? headerStats
 
   const lineups = extractLineups(json, comp, homeTeamId)
   return { scorers, cards, stats, lineups }

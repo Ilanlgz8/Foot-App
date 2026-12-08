@@ -1,4 +1,3 @@
-
 // Doit rester le TOUT PREMIER import : protège chaque écriture localStorage contre le stockage plein
 // (voir storageGuard.js), y compris celles faites au chargement des autres modules.
 import './utils/storageGuard'
@@ -19,7 +18,11 @@ initErrorReporting()
 // d'entrée a bien chargé — le filet peut redevenir actif pour un futur
 // échec de chargement, plutôt que rester bloqué "déjà tenté" pour toujours
 // à cause d'un incident réseau ponctuel résolu depuis.
-try { sessionStorage.removeItem('sfModuleRetry') } catch { /* stockage inaccessible */ }
+try {
+  sessionStorage.removeItem('sfModuleRetry')
+} catch {
+  /* stockage inaccessible */
+}
 
 // Page restée ouverte pendant un déploiement (14/11, Sentry FOOT-APP-5) : les morceaux de code
 // chargés à la demande (pages en lazy) de l'ANCIENNE version n'existent plus sur le serveur →
@@ -27,10 +30,18 @@ try { sessionStorage.removeItem('sfModuleRetry') } catch { /* stockage inaccessi
 // la nouvelle version (au plus une fois par 20 s, pour ne jamais boucler si le réseau est coupé).
 window.addEventListener('vite:preloadError', e => {
   let last = 0
-  try { last = Number(sessionStorage.getItem('sfChunkReload')) || 0 } catch { /* stockage inaccessible */ }
+  try {
+    last = Number(sessionStorage.getItem('sfChunkReload')) || 0
+  } catch {
+    /* stockage inaccessible */
+  }
   if (Date.now() - last < 20_000) return
   e.preventDefault()
-  try { sessionStorage.setItem('sfChunkReload', String(Date.now())) } catch { /* idem */ }
+  try {
+    sessionStorage.setItem('sfChunkReload', String(Date.now()))
+  } catch {
+    /* idem */
+  }
   markReload('nouvelle version (morceau de code introuvable)')
   window.location.reload()
 })
@@ -45,7 +56,10 @@ if ('serviceWorker' in navigator) {
   // un rechargement gratuit à chaque première visite.
   const avaitDejaUnSW = !!navigator.serviceWorker.controller
   navigator.serviceWorker.addEventListener('controllerchange', () => {
-    if (avaitDejaUnSW) { markReload('nouvelle version installée (service worker)'); window.location.reload() }
+    if (avaitDejaUnSW) {
+      markReload('nouvelle version installée (service worker)')
+      window.location.reload()
+    }
   })
 
   // Le check natif du navigateur ne se déclenche que sur une vraie navigation.
@@ -56,7 +70,11 @@ if ('serviceWorker' in navigator) {
   // posé sur /sw.js côté vercel.json, sw.js est toujours revalidé ici).
   // .catch : une vérif ratée (réseau coupé, site momentanément indisponible) n'est pas une erreur
   // — on réessaiera au prochain passage au premier plan (Sentry FOOT-APP-8, 19/11).
-  const checkForUpdate = () => navigator.serviceWorker.getRegistration().then(reg => reg?.update()).catch(() => {})
+  const checkForUpdate = () =>
+    navigator.serviceWorker
+      .getRegistration()
+      .then(reg => reg?.update())
+      .catch(() => {})
 
   document.addEventListener('visibilitychange', () => {
     if (document.visibilityState === 'visible') checkForUpdate()
@@ -72,9 +90,12 @@ if ('serviceWorker' in navigator) {
   // tuée puis relancée. Vérif périodique tant que l'app est au premier plan :
   // coût nul (un simple fetch conditionnel de sw.js, déjà no-cache), et
   // rattrape ce cas sans dépendre d'un événement qui peut ne pas se déclencher.
-  setInterval(() => {
-    if (document.visibilityState === 'visible') checkForUpdate()
-  }, 10 * 60 * 1000) // 10min
+  setInterval(
+    () => {
+      if (document.visibilityState === 'visible') checkForUpdate()
+    },
+    10 * 60 * 1000,
+  ) // 10min
 }
 
 // ⚠️ AJOUT (04/09, utilisateur : "pourquoi sur mon tel en PWA je vois encore
@@ -108,7 +129,9 @@ import { purgeExpiredCache, compactExistingCaches, initCacheStore, freezeCacheSt
 // de TTL réellement active plutôt qu'à tout l'historique jamais consulté.
 // 06/11 : déplace les gros caches lus seulement en async vers IndexedDB (voir idbCache.js) — différé
 // pour ne pas ralentir le démarrage.
-setTimeout(() => { import('./hooks/idbCache').then(m => m.migrateBigCachesToIdb()).catch(() => {}) }, 3000)
+setTimeout(() => {
+  import('./hooks/idbCache').then(m => m.migrateBigCachesToIdb()).catch(() => {})
+}, 3000)
 
 const queryClient = new QueryClient({
   defaultOptions: {
@@ -121,8 +144,8 @@ const queryClient = new QueryClient({
       networkMode: 'always',
       // Refetch dès que le réseau revient (online event iOS)
       refetchOnReconnect: true,
-    }
-  }
+    },
+  },
 })
 
 // ⚠️ BUG CORRIGÉ (constat utilisateur : "les matchs de Ligue 1 gardent bien
@@ -176,15 +199,18 @@ const persister = createAsyncStoragePersister({
 // entrée par compétition/jour, pas une par match jamais consulté), donc
 // aucun risque de croissance illimitée de ce côté-là.
 const UNPERSISTED_QUERY_KEYS = new Set([
-  'espnMatchDetail2',  // déroulement (buteurs/cartons) — useEspnMatchDetail.js
-  'espnSummary2',      // stats live + remplacements (MatchModal.jsx)
-  'lineups2',          // compos — useLineups
-  'espnMatchStats2',   // stats + compos (Résultat) — useEspnMatchStats
-  'probableLineups3',  // compos probables — useProbableLineups
-  'espnPregameOdds',   // cote pré-match ESPN
-  'matchVenueInfo',    // stade/ville/arbitre
-  'h2h-fd',            // confrontations directes
-  'aflFixtureInfo', 'aflLineups', 'aflStats', 'aflMatchStats', // api-football (désactivé, voir CLAUDE.md, mais même principe si jamais réactivé)
+  'espnMatchDetail2', // déroulement (buteurs/cartons) — useEspnMatchDetail.js
+  'espnSummary2', // stats live + remplacements (MatchModal.jsx)
+  'lineups2', // compos — useLineups
+  'espnMatchStats2', // stats + compos (Résultat) — useEspnMatchStats
+  'probableLineups3', // compos probables — useProbableLineups
+  'espnPregameOdds', // cote pré-match ESPN
+  'matchVenueInfo', // stade/ville/arbitre
+  'h2h-fd', // confrontations directes
+  'aflFixtureInfo',
+  'aflLineups',
+  'aflStats',
+  'aflMatchStats', // api-football (désactivé, voir CLAUDE.md, mais même principe si jamais réactivé)
   // ⚠️ AJOUT (04/11, constat utilisateur : "ça met 10 à 15 secondes à
   // afficher les cartes sur Accueil au lancement" — mesuré en direct sur la
   // prod, pas une impression : localStorage à 10,9 Mo au total sur 225 clés,
@@ -208,14 +234,16 @@ const UNPERSISTED_QUERY_KEYS = new Set([
   // Query pendant la session ET le cache disque dédié de chaque hook restent
   // tous les deux inchangés, aucune perte de fraîcheur ni de persistance.
   'lowerDivisionStats', // repli "club promu" — useLowerDivisionStats(Multi), cache disque 90j (LOWER_DIV_CACHE_TTL)
-  'teamForm2',          // forme récente — useTeamForm(Multi), cache disque dédié (teamform3_*, 09/11 : forme séparée championnat/coupe)
-  'scorers',            // classement buteurs — useScorers, cache disque dédié (scorers3_*)
-  'standings',          // classement — useStandings, cache disque dédié (standings_*)
-  'todayMatches', 'todayMatchesEspn', 'todayMatchesWcEc', // Accueil (cartes + Résultats récents) — useTodayMatches.js, cache disque dédié (matches_*/matches_espn_*/matches_wcec_*)
+  'teamForm2', // forme récente — useTeamForm(Multi), cache disque dédié (teamform3_*, 09/11 : forme séparée championnat/coupe)
+  'scorers', // classement buteurs — useScorers, cache disque dédié (scorers3_*)
+  'standings', // classement — useStandings, cache disque dédié (standings_*)
+  'todayMatches',
+  'todayMatchesEspn',
+  'todayMatchesWcEc', // Accueil (cartes + Résultats récents) — useTodayMatches.js, cache disque dédié (matches_*/matches_espn_*/matches_wcec_*)
   // 05/11 (stockage plein sur iPhone, voir storageGuard.js) : 3 des plus gros postes mesurés du blob
   // (~4,8 Mo à eux trois), tous déjà en cache disque dédié — doublon pur.
-  'matches',        // useMatches (Programme/Résultats) — cache disque matches_* (readStaleWithMigration)
-  'teamSearchRaw',  // fiche équipe, fetchClubMatchesRaw — cache disque matches_*_RAW
+  'matches', // useMatches (Programme/Résultats) — cache disque matches_* (readStaleWithMigration)
+  'teamSearchRaw', // fiche équipe, fetchClubMatchesRaw — cache disque matches_*_RAW
   'teamSearchEspn', // fiche équipe, fetchEspnCompMatches — cache disque matches_espn_*
   'h2hHistory', // confrontations directes enrichies (saisons passées) — useH2HHistory, cache disque dédié (h2hHistory_*), l'un des plus gros contributeurs mesurés (~390 Ko par compétition/saison)
 ])
@@ -345,7 +373,7 @@ const CACHE_BUSTER = 'v17-2026-11-05-storage-full-iphone'
 // suspects qu'une réinstallation seule n'élimine pas.
 function showBootError(err) {
   const root = document.getElementById('root')
-  if (!root || root.childElementCount > 0) return   // l'app tourne, rien à faire
+  if (!root || root.childElementCount > 0) return // l'app tourne, rien à faire
   const msg = (err && (err.message || err.reason?.message || String(err))) || 'Erreur inconnue'
   root.innerHTML = `
     <div style="min-height:100vh;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;padding:24px;background:#0a0a0d;color:#fff;font-family:system-ui,sans-serif;text-align:center">
@@ -355,14 +383,24 @@ function showBootError(err) {
       <button id="sfReset" style="margin-top:6px;padding:11px 18px;border-radius:22px;border:1px solid rgba(255,255,255,.2);background:#ef4444;color:#fff;font-size:14px;font-weight:700;font-family:inherit">Vider les données et relancer</button>
     </div>`
   document.getElementById('sfReset')?.addEventListener('click', async () => {
-    try { localStorage.clear() } catch { /* stockage inaccessible */ }
-    try { sessionStorage.clear() } catch { /* idem */ }
+    try {
+      localStorage.clear()
+    } catch {
+      /* stockage inaccessible */
+    }
+    try {
+      sessionStorage.clear()
+    } catch {
+      /* idem */
+    }
     try {
       const keys = await caches.keys()
       await Promise.all(keys.map(k => caches.delete(k)))
-      const regs = await navigator.serviceWorker?.getRegistrations?.() ?? []
+      const regs = (await navigator.serviceWorker?.getRegistrations?.()) ?? []
       await Promise.all(regs.map(r => r.unregister()))
-    } catch { /* pas de SW/caches : rien à nettoyer */ }
+    } catch {
+      /* pas de SW/caches : rien à nettoyer */
+    }
     markReload('bouton « Vider les données »')
     location.reload()
   })
@@ -374,7 +412,7 @@ window.addEventListener('error', e => showBootError(e.error ?? e))
 window.addEventListener('unhandledrejection', e => showBootError(e.reason))
 // Filet de dernier recours : si rien n'a levé d'erreur mais que React n'a
 // toujours rien monté au bout de 8s, c'est un blocage silencieux.
-setTimeout(() => showBootError(new Error('L\'application n\'a pas fini de démarrer (aucune erreur remontée).')), 8000)
+setTimeout(() => showBootError(new Error("L'application n'a pas fini de démarrer (aucune erreur remontée).")), 8000)
 
 // 06/11 (refonte « un seul cache », voir initCacheStore dans localCache.js) : les caches sont chargés
 // depuis IndexedDB AVANT le premier rendu (lectures synchrones ensuite). Si IndexedDB ne répond pas en
@@ -394,33 +432,36 @@ function boot(how = 'idb') {
 // ça se voit ») : quand les données fraîches remplacent la copie du téléphone, des blocs se
 // re-montaient et rejouaient leur fondu. Passé 1,5 s, plus aucun fondu (voir .sf-settled, accueil.css).
 setTimeout(() => document.documentElement.classList.add('sf-settled'), 1500)
-initCacheStore().then(() => boot('idb'), () => boot('erreur'))
+initCacheStore().then(
+  () => boot('idb'),
+  () => boot('erreur'),
+)
 setTimeout(() => boot('délai dépassé'), 1500)
 
 function renderApp() {
-try {
-createRoot(document.getElementById('root')).render(
-  <PersistQueryClientProvider
-    client={queryClient}
-    persistOptions={{
-      persister,
-      buster: CACHE_BUSTER,
-      dehydrateOptions: {
-        shouldDehydrateQuery: (query) => {
-          if (UNPERSISTED_QUERY_KEYS.has(query.queryKey[0])) return false
-          return defaultShouldDehydrateQuery(query)
-        },
-      },
-    }}
-  >
-    <BrowserRouter>
-      <App />
-    </BrowserRouter>
-  </PersistQueryClientProvider>
-)
-} catch (err) {
-  // Échec synchrone du montage (persister illisible, API manquante...) :
-  // sans ce catch, la page resterait blanche sans aucune explication.
-  showBootError(err)
-}
+  try {
+    createRoot(document.getElementById('root')).render(
+      <PersistQueryClientProvider
+        client={queryClient}
+        persistOptions={{
+          persister,
+          buster: CACHE_BUSTER,
+          dehydrateOptions: {
+            shouldDehydrateQuery: query => {
+              if (UNPERSISTED_QUERY_KEYS.has(query.queryKey[0])) return false
+              return defaultShouldDehydrateQuery(query)
+            },
+          },
+        }}
+      >
+        <BrowserRouter>
+          <App />
+        </BrowserRouter>
+      </PersistQueryClientProvider>,
+    )
+  } catch (err) {
+    // Échec synchrone du montage (persister illisible, API manquante...) :
+    // sans ce catch, la page resterait blanche sans aucune explication.
+    showBootError(err)
+  }
 }

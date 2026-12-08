@@ -5,7 +5,7 @@
 .modal__overlay {
   position: fixed;
   inset: 0;
-  background: rgba(var(--black-rgb),0.78);
+  background: rgba(var(--black-rgb), 0.78);
   backdrop-filter: blur(8px) saturate(0.7);
   z-index: 200;
   display: flex;
@@ -20,14 +20,14 @@
   position: relative;
   width: 100%;
   max-width: 500px;
-  background: rgba(7,11,19,0.99);
-  border: 1px solid rgba(var(--white-rgb),0.09);
+  background: rgba(7, 11, 19, 0.99);
+  border: 1px solid rgba(var(--white-rgb), 0.09);
   border-radius: 1.5rem;
   padding: 2rem;
   box-shadow:
-    0 30px 80px rgba(var(--black-rgb),0.7),
-    0 0 0 1px rgba(var(--red-rgb),0.08),
-    inset 0 1px 0 rgba(var(--white-rgb),0.06);
+    0 30px 80px rgba(var(--black-rgb), 0.7),
+    0 0 0 1px rgba(var(--red-rgb), 0.08),
+    inset 0 1px 0 rgba(var(--white-rgb), 0.06);
   overflow: hidden;
   animation: fadeUp 0.22s ease both;
 }
@@ -36,16 +36,19 @@
 .modal__panel::before {
   content: '';
   position: absolute;
-  top: 0; left: 0; right: 0;
+  top: 0;
+  left: 0;
+  right: 0;
   height: 2px;
-  background: linear-gradient(90deg,
+  background: linear-gradient(
+    90deg,
     transparent 0%,
-    rgba(var(--red-rgb),0.6) 25%,
-    rgba(255,80,80,1) 50%,
-    rgba(var(--red-rgb),0.6) 75%,
+    rgba(var(--red-rgb), 0.6) 25%,
+    rgba(255, 80, 80, 1) 50%,
+    rgba(var(--red-rgb), 0.6) 75%,
     transparent 100%
   );
-  box-shadow: 0 0 12px rgba(var(--red-rgb),0.4);
+  box-shadow: 0 0 12px rgba(var(--red-rgb), 0.4);
 }
 
 /* Motif terrain en fond */
@@ -62,27 +65,31 @@
 /* ── Bouton fermer ── */
 .modal__close {
   position: absolute;
-  top: 0.6rem; right: 0.6rem;
+  top: 0.6rem;
+  right: 0.6rem;
   z-index: 10;
   background: none;
   border: none;
   outline: none;
-  color: rgba(var(--white-rgb),0.3);
-  width: 2.1rem; height: 2.1rem;
+  color: rgba(var(--white-rgb), 0.3);
+  width: 2.1rem;
+  height: 2.1rem;
   border-radius: 50%;
   cursor: pointer;
   font-size: 1.1rem;
   display: flex;
   align-items: center;
   justify-content: center;
-  transition: color 0.18s, transform 0.18s;
+  transition:
+    color 0.18s,
+    transform 0.18s;
 }
 
 .modal__close:hover {
-  background: rgba(var(--red-rgb),0.18);
-  border-color: rgba(var(--red-rgb),0.35);
+  background: rgba(var(--red-rgb), 0.18);
+  border-color: rgba(var(--red-rgb), 0.35);
   color: var(--red-light);
-  box-shadow: 0 0 12px rgba(var(--red-rgb),0.2);
+  box-shadow: 0 0 12px rgba(var(--red-rgb), 0.2);
   transform: rotate(90deg);
 }
 
@@ -97,15 +104,18 @@
   font-weight: 500;
 }
 
-.modal__state--error { color: var(--red-light); }
+.modal__state--error {
+  color: var(--red-light);
+}
 
 .modal__spinner {
-  width: 1.3rem; height: 1.3rem;
-  border: 2px solid rgba(var(--red-rgb),0.15);
+  width: 1.3rem;
+  height: 1.3rem;
+  border: 2px solid rgba(var(--red-rgb), 0.15);
   border-top-color: var(--red);
   border-radius: 50%;
   animation: spin 0.7s linear infinite;
-  box-shadow: 0 0 8px rgba(var(--red-rgb),0.2);
+  box-shadow: 0 0 8px rgba(var(--red-rgb), 0.2);
 }
 
 /* ── Header ── */
@@ -120,14 +130,14 @@
   display: inline-flex;
   align-items: center;
   padding: 0.22rem 0.6rem;
-  background: rgba(var(--white-rgb),0.06);
-  border: 1px solid rgba(var(--white-rgb),0.14);
+  background: rgba(var(--white-rgb), 0.06);
+  border: 1px solid rgba(var(--white-rgb), 0.14);
   border-radius: 5px;
   font-size: 0.6rem;
   font-weight: 700;
   letter-spacing: 0.14em;
   text-transform: uppercase;
-  color: rgba(var(--white-rgb),0.82);
+  color: rgba(var(--white-rgb), 0.82);
 }
 
 .modal__journee {
@@ -145,7 +155,7 @@
   gap: 1rem;
   margin-bottom: 1.5rem;
   padding-bottom: 1.5rem;
-  border-bottom: 1px solid rgba(var(--white-rgb),0.05);
+  border-bottom: 1px solid rgba(var(--white-rgb), 0.05);
   position: relative;
 }
 
@@ -153,9 +163,11 @@
 .modal__teams::after {
   content: '';
   position: absolute;
-  bottom: 0; left: 20%; right: 20%;
+  bottom: 0;
+  left: 20%;
+  right: 20%;
   height: 1px;
-  background: linear-gradient(90deg, transparent, rgba(22,163,74,0.25), transparent);
+  background: linear-gradient(90deg, transparent, rgba(22, 163, 74, 0.25), transparent);
 }
 
 .modal__team {
@@ -167,14 +179,16 @@
 }
 
 .modal__crestWrap {
-  width: 3.4rem; height: 3.4rem;
+  width: 3.4rem;
+  height: 3.4rem;
   border-radius: 50%;
   overflow: hidden;
-  filter: drop-shadow(0 4px 12px rgba(var(--black-rgb),0.5));
+  filter: drop-shadow(0 4px 12px rgba(var(--black-rgb), 0.5));
 }
 
 .modal__crest {
-  width: 100%; height: 100%;
+  width: 100%;
+  height: 100%;
   object-fit: cover;
   object-position: center;
   transform: scale(1.18);
@@ -182,7 +196,9 @@
 }
 
 /* 1.18 (zoom crop) x 1.08 (effet hover) combinés en une seule valeur */
-.modal__crest:hover { transform: scale(1.27) rotate(-2deg); }
+.modal__crest:hover {
+  transform: scale(1.27) rotate(-2deg);
+}
 
 .modal__teamName {
   font-size: 0.85rem;
@@ -216,10 +232,10 @@
   letter-spacing: 0.05em;
   font-variant-numeric: tabular-nums;
   padding: 0.2rem 0.6rem;
-  background: rgba(var(--red-rgb),0.07);
-  border: 1px solid rgba(var(--red-rgb),0.15);
+  background: rgba(var(--red-rgb), 0.07);
+  border: 1px solid rgba(var(--red-rgb), 0.15);
   border-radius: 0.6rem;
-  box-shadow: 0 0 16px rgba(var(--red-rgb),0.08);
+  box-shadow: 0 0 16px rgba(var(--red-rgb), 0.08);
 }
 
 /* ── Score terminé ── */
@@ -239,12 +255,14 @@
   line-height: 1;
 }
 
-.modal__scoreNum--win { color: #fbbf24; }
+.modal__scoreNum--win {
+  color: #fbbf24;
+}
 
 .modal__scoreSep {
   font-size: 1.4rem;
   font-weight: 300;
-  color: rgba(var(--white-rgb),0.12);
+  color: rgba(var(--white-rgb), 0.12);
 }
 
 .modal__ftLabel {
@@ -259,7 +277,7 @@
 .modal__pens {
   font-size: 0.7rem;
   font-weight: 700;
-  color: rgba(var(--white-rgb),0.5);
+  color: rgba(var(--white-rgb), 0.5);
   letter-spacing: 0.02em;
 }
 
@@ -278,7 +296,7 @@
   border-radius: 50%;
   background: var(--red);
   animation: pulse 1.2s ease-in-out infinite;
-  box-shadow: 0 0 6px rgba(var(--red-rgb),0.8);
+  box-shadow: 0 0 6px rgba(var(--red-rgb), 0.8);
   flex-shrink: 0;
 }
 
@@ -294,7 +312,7 @@
 .modal__repriseLabel {
   font-size: 0.55rem;
   font-weight: 700;
-  color: rgba(255,200,50,0.9);
+  color: rgba(255, 200, 50, 0.9);
   letter-spacing: 0.06em;
   text-transform: uppercase;
   animation: pulse 1.8s ease-in-out infinite;
@@ -323,19 +341,24 @@
   font-weight: 700;
   letter-spacing: 0.06em;
   text-transform: uppercase;
-  color: rgba(var(--white-rgb),0.4);
+  color: rgba(var(--white-rgb), 0.4);
 }
 .modal__liveProno__dot {
   width: 5px;
   height: 5px;
   border-radius: 50%;
   background: var(--red);
-  box-shadow: 0 0 5px rgba(var(--red-rgb),0.7);
+  box-shadow: 0 0 5px rgba(var(--red-rgb), 0.7);
   animation: modalLiveProno-pulse 1.6s ease-in-out infinite;
 }
 @keyframes modalLiveProno-pulse {
-  0%, 100% { opacity: 1; }
-  50%      { opacity: 0.35; }
+  0%,
+  100% {
+    opacity: 1;
+  }
+  50% {
+    opacity: 0.35;
+  }
 }
 /* BUG CORRIGÉ (constat utilisateur : "pas bien centré, plus d'espace à
    droite qu'à gauche") : sans justify-content, une fois les 3 pilules
@@ -400,12 +423,12 @@
   gap: 0.5rem;
   margin-bottom: 1rem;
   padding: 0.75rem 0;
-  border-top: 1px solid rgba(var(--white-rgb),0.05);
-  border-bottom: 1px solid rgba(var(--white-rgb),0.05);
+  border-top: 1px solid rgba(var(--white-rgb), 0.05);
+  border-bottom: 1px solid rgba(var(--white-rgb), 0.05);
 }
 
 .modal__statsDivider {
-  background: rgba(var(--white-rgb),0.06);
+  background: rgba(var(--white-rgb), 0.06);
 }
 
 .modal__statsCol {
@@ -414,8 +437,14 @@
   gap: 0.35rem;
 }
 
-.modal__statsCol--home { align-items: flex-end; padding-right: 0.75rem; }
-.modal__statsCol--away { align-items: flex-start; padding-left: 0.75rem; }
+.modal__statsCol--home {
+  align-items: flex-end;
+  padding-right: 0.75rem;
+}
+.modal__statsCol--away {
+  align-items: flex-start;
+  padding-left: 0.75rem;
+}
 
 .modal__goalRow {
   display: flex;
@@ -423,9 +452,13 @@
   gap: 0.3rem;
 }
 
-.modal__goalRow--away { flex-direction: row; }
+.modal__goalRow--away {
+  flex-direction: row;
+}
 
-.modal__goalIcon { font-size: 0.7rem; }
+.modal__goalIcon {
+  font-size: 0.7rem;
+}
 
 .modal__goalName {
   font-size: 0.75rem;
@@ -445,14 +478,45 @@
 }
 
 /* Remplacements (20/11) : entrant (↑ vert) au-dessus, sortant (↓ rouge) en dessous, plus petit. */
-.modal__subNames { display: flex; flex-direction: column; line-height: 1.25; min-width: 0; max-width: 130px; }
-.modal__subNames--home { align-items: flex-end; text-align: right; }
-.modal__subIn, .modal__subOut { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 100%; }
-.modal__subIn { font-size: 0.75rem; font-weight: 700; color: #cbd5e1; }
-.modal__subOut { font-size: 0.66rem; font-weight: 600; color: #94a3b8; }
-.modal__subNames i { font-style: normal; font-weight: 900; margin: 0 2px; }
-.modal__subIn i { color: #22c55e; }
-.modal__subOut i { color: #ef4444; }
+.modal__subNames {
+  display: flex;
+  flex-direction: column;
+  line-height: 1.25;
+  min-width: 0;
+  max-width: 130px;
+}
+.modal__subNames--home {
+  align-items: flex-end;
+  text-align: right;
+}
+.modal__subIn,
+.modal__subOut {
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  max-width: 100%;
+}
+.modal__subIn {
+  font-size: 0.75rem;
+  font-weight: 700;
+  color: #cbd5e1;
+}
+.modal__subOut {
+  font-size: 0.66rem;
+  font-weight: 600;
+  color: #94a3b8;
+}
+.modal__subNames i {
+  font-style: normal;
+  font-weight: 900;
+  margin: 0 2px;
+}
+.modal__subIn i {
+  color: #22c55e;
+}
+.modal__subOut i {
+  color: #ef4444;
+}
 
 /* ── Message "aucun événement" ── */
 .modal__noEvents {
@@ -471,7 +535,7 @@
   gap: 0.3rem;
   margin: 0.5rem 0 0.75rem;
   padding: 0.6rem 0.5rem;
-  border-top: 1px solid rgba(var(--white-rgb),0.05);
+  border-top: 1px solid rgba(var(--white-rgb), 0.05);
 }
 
 .modal__espnStatRow {
@@ -498,8 +562,12 @@
   font-variant-numeric: tabular-nums;
 }
 
-.modal__espnStatVal:first-child { text-align: right; }
-.modal__espnStatVal:last-child  { text-align: left; }
+.modal__espnStatVal:first-child {
+  text-align: right;
+}
+.modal__espnStatVal:last-child {
+  text-align: left;
+}
 
 /* ── Sous-onglets "Stats live" / "Stats saison" / "Historique" ──
    ⚠️ RESTYLE (demande explicite : "fais plus en forme de rectangle et
@@ -517,8 +585,8 @@
   gap: 0.3rem;
   margin: 0 auto 0.85rem;
   padding: 3px;
-  background: rgba(var(--white-rgb),0.035);
-  border: 1px solid rgba(var(--white-rgb),0.06);
+  background: rgba(var(--white-rgb), 0.035);
+  border: 1px solid rgba(var(--white-rgb), 0.06);
   border-radius: 10px;
 }
 .statsSubTabs__btn {
@@ -526,19 +594,23 @@
   background: transparent;
   border: none;
   border-radius: 7px;
-  color: rgba(var(--white-rgb),0.45);
+  color: rgba(var(--white-rgb), 0.45);
   font-size: 0.74rem;
   font-weight: 700;
   letter-spacing: 0.02em;
   white-space: nowrap;
   cursor: pointer;
-  transition: color 0.2s, background 0.2s;
+  transition:
+    color 0.2s,
+    background 0.2s;
 }
-.statsSubTabs__btn:hover { color: rgba(var(--white-rgb),0.75); }
+.statsSubTabs__btn:hover {
+  color: rgba(var(--white-rgb), 0.75);
+}
 .statsSubTabs__btn--active {
   background: linear-gradient(135deg, var(--red), #b91c1c);
   color: #fff;
-  box-shadow: 0 2px 10px rgba(var(--red-rgb),0.35);
+  box-shadow: 0 2px 10px rgba(var(--red-rgb), 0.35);
 }
 
 /* ── Toggle Global/Domicile/Extérieur — stats saison (retour utilisateur) ──
@@ -557,8 +629,8 @@
   gap: 0.25rem;
   margin: 0 auto 0.75rem;
   padding: 2px;
-  background: rgba(var(--white-rgb),0.035);
-  border: 1px solid rgba(var(--white-rgb),0.06);
+  background: rgba(var(--white-rgb), 0.035);
+  border: 1px solid rgba(var(--white-rgb), 0.06);
   border-radius: var(--radius-pill);
   width: fit-content;
 }
@@ -567,16 +639,20 @@
   background: transparent;
   border: none;
   border-radius: var(--radius-pill);
-  color: rgba(var(--white-rgb),0.45);
+  color: rgba(var(--white-rgb), 0.45);
   font-size: 0.68rem;
   font-weight: 700;
   letter-spacing: 0.02em;
   cursor: pointer;
-  transition: color 0.2s, background 0.2s;
+  transition:
+    color 0.2s,
+    background 0.2s;
 }
-.homeAwayToggle__btn:hover { color: rgba(var(--white-rgb),0.75); }
+.homeAwayToggle__btn:hover {
+  color: rgba(var(--white-rgb), 0.75);
+}
 .homeAwayToggle__btn--active {
-  background: rgba(var(--white-rgb),0.12);
+  background: rgba(var(--white-rgb), 0.12);
   color: #fff;
 }
 
@@ -593,8 +669,8 @@
   font-weight: 700;
   padding: 0.2rem 0.55rem;
   border-radius: var(--radius-pill);
-  background: rgba(var(--white-rgb),0.04);
-  border: 1px solid rgba(var(--white-rgb),0.07);
+  background: rgba(var(--white-rgb), 0.04);
+  border: 1px solid rgba(var(--white-rgb), 0.07);
   color: #64748b;
 }
 
@@ -611,14 +687,14 @@
   align-items: center;
   justify-content: space-between;
   padding: 0.55rem 0.9rem;
-  background: rgba(var(--white-rgb),0.025);
-  border: 1px solid rgba(var(--white-rgb),0.05);
+  background: rgba(var(--white-rgb), 0.025);
+  border: 1px solid rgba(var(--white-rgb), 0.05);
   border-radius: 0.65rem;
   transition: border-color 0.15s;
 }
 
 .modal__info:hover {
-  border-color: rgba(var(--red-rgb),0.15);
+  border-color: rgba(var(--red-rgb), 0.15);
 }
 
 .modal__infoLabel {
@@ -670,7 +746,8 @@
 }
 
 .modal__formeBadge {
-  width: 1.5rem; height: 1.5rem;
+  width: 1.5rem;
+  height: 1.5rem;
   border-radius: 50%;
   font-size: 0.58rem;
   font-weight: 900;
@@ -680,25 +757,27 @@
   transition: transform 0.15s;
 }
 
-.modal__formeBadge:hover { transform: scale(1.15); }
+.modal__formeBadge:hover {
+  transform: scale(1.15);
+}
 
 .modal__formeBadge--W {
-  background: rgba(22,163,74,0.18);
+  background: rgba(22, 163, 74, 0.18);
   color: #4ade80;
-  border: 1px solid rgba(22,163,74,0.35);
-  box-shadow: 0 0 6px rgba(22,163,74,0.15);
+  border: 1px solid rgba(22, 163, 74, 0.35);
+  box-shadow: 0 0 6px rgba(22, 163, 74, 0.15);
 }
 
 .modal__formeBadge--D {
-  background: rgba(234,179,8,0.14);
+  background: rgba(234, 179, 8, 0.14);
   color: #facc15;
-  border: 1px solid rgba(234,179,8,0.3);
+  border: 1px solid rgba(234, 179, 8, 0.3);
 }
 
 .modal__formeBadge--L {
-  background: rgba(var(--red-rgb),0.13);
+  background: rgba(var(--red-rgb), 0.13);
   color: var(--red-light);
-  border: 1px solid rgba(var(--red-rgb),0.28);
+  border: 1px solid rgba(var(--red-rgb), 0.28);
 }
 
 .modal__formeEmpty {
@@ -712,8 +791,8 @@
   gap: 0.25rem;
   margin-bottom: 1rem;
   padding: 0.25rem;
-  background: rgba(var(--white-rgb),0.03);
-  border: 1px solid rgba(var(--white-rgb),0.06);
+  background: rgba(var(--white-rgb), 0.03);
+  border: 1px solid rgba(var(--white-rgb), 0.06);
   border-radius: 0.75rem;
 }
 
@@ -734,14 +813,14 @@
 
 .modal__tab:hover {
   color: #94a3b8;
-  background: rgba(var(--white-rgb),0.04);
+  background: rgba(var(--white-rgb), 0.04);
 }
 
 .modal__tab--active {
-  background: rgba(var(--match-home-rgb, var(--red-rgb)),0.12);
+  background: rgba(var(--match-home-rgb, var(--red-rgb)), 0.12);
   color: var(--match-home, var(--red-light));
-  border: 1px solid rgba(var(--match-home-rgb, var(--red-rgb)),0.22);
-  box-shadow: 0 0 10px rgba(var(--match-home-rgb, var(--red-rgb)),0.08);
+  border: 1px solid rgba(var(--match-home-rgb, var(--red-rgb)), 0.22);
+  box-shadow: 0 0 10px rgba(var(--match-home-rgb, var(--red-rgb)), 0.08);
 }
 
 /* ── Transition fluide entre onglets ── */
@@ -760,14 +839,25 @@
   animation: tabSlideFromLeft 0.2s cubic-bezier(0.25, 0.46, 0.45, 0.94) both;
 }
 @keyframes tabSlideFromRight {
-  from { transform: translateX(22px); opacity: 0.4; }
-  to   { transform: translateX(0);    opacity: 1; }
+  from {
+    transform: translateX(22px);
+    opacity: 0.4;
+  }
+  to {
+    transform: translateX(0);
+    opacity: 1;
+  }
 }
 @keyframes tabSlideFromLeft {
-  from { transform: translateX(-22px); opacity: 0.4; }
-  to   { transform: translateX(0);     opacity: 1; }
+  from {
+    transform: translateX(-22px);
+    opacity: 0.4;
+  }
+  to {
+    transform: translateX(0);
+    opacity: 1;
+  }
 }
-
 
 /* ── Compos ── */
 .modal__compos {
@@ -777,14 +867,14 @@
   max-height: 60vh;
   overflow-y: auto;
   scrollbar-width: thin;
-  scrollbar-color: rgba(var(--red-rgb),0.2) transparent;
+  scrollbar-color: rgba(var(--red-rgb), 0.2) transparent;
 }
 
 .modal__composFormations {
   display: flex;
   justify-content: space-between;
   padding: 0 0.25rem 0.35rem;
-  border-bottom: 1px solid rgba(var(--white-rgb),0.05);
+  border-bottom: 1px solid rgba(var(--white-rgb), 0.05);
 }
 
 .modal__composFormation {
@@ -805,7 +895,7 @@
 }
 
 .modal__composDivider {
-  background: rgba(var(--white-rgb),0.05);
+  background: rgba(var(--white-rgb), 0.05);
   align-self: stretch;
 }
 
@@ -825,7 +915,7 @@
 }
 
 .modal__composPlayer:hover {
-  background: rgba(var(--white-rgb),0.04);
+  background: rgba(var(--white-rgb), 0.04);
 }
 
 .modal__composPlayer--away {
@@ -868,7 +958,7 @@
 .modal__composSubs {
   margin-top: 0.25rem;
   padding-top: 0.5rem;
-  border-top: 1px dashed rgba(var(--white-rgb),0.06);
+  border-top: 1px dashed rgba(var(--white-rgb), 0.06);
 }
 
 .modal__composSubsTitle {
@@ -889,13 +979,13 @@
   max-height: 60vh;
   overflow-y: auto;
   scrollbar-width: thin;
-  scrollbar-color: rgba(var(--red-rgb),0.2) transparent;
+  scrollbar-color: rgba(var(--red-rgb), 0.2) transparent;
 }
 
 .modal__probas {
   padding: 0.75rem;
-  background: rgba(var(--white-rgb),0.02);
-  border: 1px solid rgba(var(--white-rgb),0.05);
+  background: rgba(var(--white-rgb), 0.02);
+  border: 1px solid rgba(var(--white-rgb), 0.05);
   border-radius: 0.75rem;
 }
 
@@ -922,7 +1012,9 @@
   gap: 0.25rem;
 }
 
-.modal__probaItem--draw .modal__probaVal { color: #facc15; }
+.modal__probaItem--draw .modal__probaVal {
+  color: #facc15;
+}
 
 .modal__probaVal {
   font-size: 1.3rem;
@@ -946,7 +1038,7 @@
 /* ── H2H ── */
 .modal__h2h {
   padding: 0.5rem 0.25rem;
-  border-top: 1px solid rgba(var(--white-rgb),0.05);
+  border-top: 1px solid rgba(var(--white-rgb), 0.05);
 }
 
 .modal__h2hTitle {
@@ -970,7 +1062,7 @@
 }
 
 .modal__h2hRow:hover {
-  background: rgba(var(--white-rgb),0.03);
+  background: rgba(var(--white-rgb), 0.03);
 }
 
 .modal__h2hDate {
@@ -989,8 +1081,12 @@
   text-overflow: ellipsis;
 }
 
-.modal__h2hTeam--home { text-align: right; }
-.modal__h2hTeam--away { text-align: left; }
+.modal__h2hTeam--home {
+  text-align: right;
+}
+.modal__h2hTeam--away {
+  text-align: left;
+}
 
 .modal__h2hScore {
   font-size: 0.78rem;
@@ -1000,7 +1096,7 @@
   white-space: nowrap;
   font-variant-numeric: tabular-nums;
   padding: 0.15rem 0.4rem;
-  background: rgba(var(--white-rgb),0.04);
+  background: rgba(var(--white-rgb), 0.04);
   border-radius: 0.35rem;
 }
 
@@ -1008,8 +1104,8 @@
 .modal__momentum {
   margin-top: 1rem;
   padding: 0.75rem;
-  background: rgba(var(--white-rgb),0.02);
-  border: 1px solid rgba(var(--white-rgb),0.05);
+  background: rgba(var(--white-rgb), 0.02);
+  border: 1px solid rgba(var(--white-rgb), 0.05);
   border-radius: 0.75rem;
 }
 
@@ -1032,13 +1128,13 @@
 .modal__momentumLegendHome {
   font-size: 0.6rem;
   font-weight: 700;
-  color: rgba(var(--red-rgb),0.7);
+  color: rgba(var(--red-rgb), 0.7);
 }
 
 .modal__momentumLegendAway {
   font-size: 0.6rem;
   font-weight: 700;
-  color: rgba(59,130,246,0.7);
+  color: rgba(59, 130, 246, 0.7);
 }
 
 .modal__momentumSvg {
@@ -1050,10 +1146,20 @@
 }
 
 @media (max-width: 480px) {
-  .modal__panel { padding: 1.4rem 1.2rem; border-radius: 1.2rem; }
-  .modal__hour  { font-size: 1.25rem; }
-  .modal__crestWrap { width: 2.8rem; height: 2.8rem; }
-  .modal__composName { font-size: 0.65rem; }
+  .modal__panel {
+    padding: 1.4rem 1.2rem;
+    border-radius: 1.2rem;
+  }
+  .modal__hour {
+    font-size: 1.25rem;
+  }
+  .modal__crestWrap {
+    width: 2.8rem;
+    height: 2.8rem;
+  }
+  .modal__composName {
+    font-size: 0.65rem;
+  }
 }
 
 /* ── Stats barres de progression (redesign v2 — plus moderne) ──
@@ -1066,8 +1172,8 @@
   gap: 0.9rem;
   margin: 0.75rem 0;
   padding: 1.1rem 1rem 1.2rem;
-  background: linear-gradient(165deg, rgba(var(--white-rgb),0.035), rgba(var(--white-rgb),0.01));
-  border: 1px solid rgba(var(--white-rgb),0.07);
+  background: linear-gradient(165deg, rgba(var(--white-rgb), 0.035), rgba(var(--white-rgb), 0.01));
+  border: 1px solid rgba(var(--white-rgb), 0.07);
   border-radius: 1.1rem;
   position: relative;
   overflow: hidden;
@@ -1076,9 +1182,11 @@
 .modal__espnStats::before {
   content: '';
   position: absolute;
-  top: 0; left: 0; right: 0;
+  top: 0;
+  left: 0;
+  right: 0;
   height: 2px;
-  background: linear-gradient(90deg, transparent, rgba(var(--red-rgb),0.55), transparent);
+  background: linear-gradient(90deg, transparent, rgba(var(--red-rgb), 0.55), transparent);
 }
 
 /* Table minimaliste : une ligne par stat, pas de piste de progression —
@@ -1092,28 +1200,33 @@
   padding: 0.55rem 0.1rem;
 }
 .modal__statTableRow + .modal__statTableRow {
-  border-top: 1px solid rgba(var(--white-rgb),0.045);
+  border-top: 1px solid rgba(var(--white-rgb), 0.045);
 }
 
 .modal__statTableVal {
   font-size: 0.92rem;
   font-weight: 600;
-  color: rgba(var(--white-rgb),0.92);
+  color: rgba(var(--white-rgb), 0.92);
   font-variant-numeric: tabular-nums;
   white-space: nowrap;
 }
-.modal__statTableVal--right { text-align: right; }
+.modal__statTableVal--right {
+  text-align: right;
+}
 /* Retour utilisateur : même blanc clair pour tous les chiffres (pas de
    grisé) — le meneur se distingue uniquement par le poids (gras), la barre
    colorée en dessous suffit déjà à montrer qui domine. */
 .modal__statTableVal--home,
-.modal__statTableVal--away { color: rgba(var(--white-rgb),0.92); font-weight: 900; }
+.modal__statTableVal--away {
+  color: rgba(var(--white-rgb), 0.92);
+  font-weight: 900;
+}
 
 .modal__statTableLabel {
   text-align: center;
   font-size: 0.58rem;
   font-weight: 700;
-  color: rgba(var(--white-rgb),0.9);
+  color: rgba(var(--white-rgb), 0.9);
   letter-spacing: 0.08em;
   text-transform: uppercase;
   white-space: nowrap;
@@ -1129,10 +1242,18 @@
    Un seul jeu de classes partagé par StatBar (stats live, MatchModal.jsx)
    ET MpStatRow (stats match terminé/saison, MatchPage.jsx) — les deux
    fichiers importent déjà ce CSS. */
-.statBar__wrap { padding: 0.55rem 0.1rem; }
-.statBar__wrap + .statBar__wrap { border-top: 1px solid rgba(var(--white-rgb),0.045); }
-.statBar__wrap .modal__statTableRow { padding: 0; }
-.statBar__wrap .modal__statTableRow + .modal__statTableRow { border-top: none; }
+.statBar__wrap {
+  padding: 0.55rem 0.1rem;
+}
+.statBar__wrap + .statBar__wrap {
+  border-top: 1px solid rgba(var(--white-rgb), 0.045);
+}
+.statBar__wrap .modal__statTableRow {
+  padding: 0;
+}
+.statBar__wrap .modal__statTableRow + .modal__statTableRow {
+  border-top: none;
+}
 /* Piste : paire de couleurs FIXES (pas la couleur/drapeau de l'équipe,
    retour utilisateur explicite) — bleu clair domicile / rose-violet clair
    extérieur, avec un léger glow pour un rendu plus moderne. Un vrai espace
@@ -1142,27 +1263,33 @@
   position: relative;
   height: 6px;
   margin-top: 0.4rem;
-  background: rgba(var(--white-rgb),0.05);
+  background: rgba(var(--white-rgb), 0.05);
   border-radius: 4px;
   overflow: hidden;
 }
 .statBar__home {
   position: absolute;
-  top: 0; bottom: 0; right: calc(50% + 3.5px);
+  top: 0;
+  bottom: 0;
+  right: calc(50% + 3.5px);
   border-radius: 4px 0 0 4px;
   background: linear-gradient(90deg, #0ea5e9, #38bdf8);
-  box-shadow: 0 0 6px rgba(14,165,233,0.55);
+  box-shadow: 0 0 6px rgba(14, 165, 233, 0.55);
   transition: width 0.25s ease;
 }
 .statBar__away {
   position: absolute;
-  top: 0; bottom: 0; left: calc(50% + 3.5px);
+  top: 0;
+  bottom: 0;
+  left: calc(50% + 3.5px);
   border-radius: 0 4px 4px 0;
   background: #ec4899;
-  box-shadow: 0 0 6px rgba(236,72,153,0.5);
+  box-shadow: 0 0 6px rgba(236, 72, 153, 0.5);
   transition: width 0.25s ease;
 }
-.statBar__mid { display: none; }
+.statBar__mid {
+  display: none;
+}
 
 /* ── Skeleton compos — approxime la forme du terrain (LineupPitch, en
    inline styles, aucune classe CSS à réutiliser) : deux moitiés empilées
@@ -1176,8 +1303,8 @@
   display: flex;
   flex-direction: column;
   justify-content: space-between;
-  background: linear-gradient(180deg, rgba(34,197,94,0.05), rgba(34,197,94,0.02));
-  border: 1px solid rgba(var(--white-rgb),0.06);
+  background: linear-gradient(180deg, rgba(34, 197, 94, 0.05), rgba(34, 197, 94, 0.02));
+  border: 1px solid rgba(var(--white-rgb), 0.06);
   border-radius: 0.9rem;
 }
 .pitch__skHalf {
@@ -1227,11 +1354,12 @@
     content: '';
     position: absolute;
     top: 0;
-    left: 0; right: 0;
+    left: 0;
+    right: 0;
     height: 2px;
     width: auto;
     transform: none;
-    background: rgba(var(--white-rgb),0.22);
+    background: rgba(var(--white-rgb), 0.22);
     border-radius: var(--radius-pill);
     box-shadow: none;
     inset: unset;
@@ -1245,11 +1373,24 @@
   }
 
   /* Header */
-  .modal__header { margin-bottom: 1.25rem; }
-  .modal__teams  { gap: 0.5rem; margin-bottom: 1.1rem; padding-bottom: 1.1rem; }
-  .modal__crestWrap  { width: 3rem; height: 3rem; }
-  .modal__teamName { font-size: 0.82rem; }
-  .modal__hour   { font-size: 1.5rem; }
+  .modal__header {
+    margin-bottom: 1.25rem;
+  }
+  .modal__teams {
+    gap: 0.5rem;
+    margin-bottom: 1.1rem;
+    padding-bottom: 1.1rem;
+  }
+  .modal__crestWrap {
+    width: 3rem;
+    height: 3rem;
+  }
+  .modal__teamName {
+    font-size: 0.82rem;
+  }
+  .modal__hour {
+    font-size: 1.5rem;
+  }
 
   /* Tabs : scroll horizontal */
   .modal__tabs {
@@ -1259,24 +1400,48 @@
     gap: 0;
     padding-bottom: 2px;
   }
-  .modal__tabs::-webkit-scrollbar { display: none; }
-  .modal__tab { flex-shrink: 0; padding: 0.5rem 0.75rem; font-size: 0.7rem; }
+  .modal__tabs::-webkit-scrollbar {
+    display: none;
+  }
+  .modal__tab {
+    flex-shrink: 0;
+    padding: 0.5rem 0.75rem;
+    font-size: 0.7rem;
+  }
 
   /* Compos */
-  .modal__composName { font-size: 0.62rem; }
-  .modal__pitch      { padding: 0 0.25rem; }
+  .modal__composName {
+    font-size: 0.62rem;
+  }
+  .modal__pitch {
+    padding: 0 0.25rem;
+  }
 
   /* Stats */
-  .modal__statTableVal { font-size: 0.8rem; }
+  .modal__statTableVal {
+    font-size: 0.8rem;
+  }
 }
 
 /* Mobile S (< 400px) */
 @media (max-width: 400px) {
-  .modal__panel { padding: 1.25rem 1rem 1.75rem; }
-  .modal__hour  { font-size: 1.3rem; }
-  .modal__crestWrap { width: 2.6rem; height: 2.6rem; }
-  .modal__teams { gap: 0.35rem; }
-  .modal__tab   { padding: 0.45rem 0.6rem; font-size: 0.65rem; }
+  .modal__panel {
+    padding: 1.25rem 1rem 1.75rem;
+  }
+  .modal__hour {
+    font-size: 1.3rem;
+  }
+  .modal__crestWrap {
+    width: 2.6rem;
+    height: 2.6rem;
+  }
+  .modal__teams {
+    gap: 0.35rem;
+  }
+  .modal__tab {
+    padding: 0.45rem 0.6rem;
+    font-size: 0.65rem;
+  }
 }
 
 /* ══════════════════════════════════════════════════════════════
@@ -1301,7 +1466,7 @@
   font-weight: 800;
   letter-spacing: 0.14em;
   text-transform: uppercase;
-  color: rgba(var(--red-rgb),0.7);
+  color: rgba(var(--red-rgb), 0.7);
   margin: 0 0 0.6rem;
 }
 
@@ -1312,7 +1477,7 @@
   gap: 0 0.75rem;
 }
 .pm__formDivider {
-  background: rgba(var(--white-rgb),0.07);
+  background: rgba(var(--white-rgb), 0.07);
   border-radius: 1px;
 }
 .pm__formCol {
@@ -1326,7 +1491,7 @@
   font-weight: 800;
   letter-spacing: 0.08em;
   text-transform: uppercase;
-  color: rgba(var(--white-rgb),0.6);
+  color: rgba(var(--white-rgb), 0.6);
   text-align: center;
   margin: 0 0 0.25rem;
   white-space: nowrap;
@@ -1356,9 +1521,18 @@
   justify-content: center;
   flex-shrink: 0;
 }
-.pm__badge--w { background: #166534; color: #fff; }
-.pm__badge--d { background: #334155; color: #e2e8f0; }
-.pm__badge--l { background: #7f1d1d; color: #fca5a5; }
+.pm__badge--w {
+  background: #166534;
+  color: #fff;
+}
+.pm__badge--d {
+  background: #334155;
+  color: #e2e8f0;
+}
+.pm__badge--l {
+  background: #7f1d1d;
+  color: #fca5a5;
+}
 
 /* Format "Home 2:0 Away" */
 .pm__formMatchup {
@@ -1372,7 +1546,7 @@
 .pm__formTeam {
   font-size: 0.72rem;
   font-weight: 600;
-  color: rgba(var(--white-rgb),0.75);
+  color: rgba(var(--white-rgb), 0.75);
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
@@ -1380,11 +1554,15 @@
   min-width: 0;
 }
 .pm__formTeam--me {
-  color: rgba(var(--white-rgb),0.97);
+  color: rgba(var(--white-rgb), 0.97);
   font-weight: 800;
 }
-.pm__formTeam:first-child { text-align: right; }
-.pm__formTeam:last-child  { text-align: left; }
+.pm__formTeam:first-child {
+  text-align: right;
+}
+.pm__formTeam:last-child {
+  text-align: left;
+}
 .pm__formScore {
   display: flex;
   flex-direction: column;
@@ -1400,13 +1578,13 @@
 }
 .pm__formDate {
   font-size: 0.65rem;
-  color: rgba(var(--white-rgb),0.6);
+  color: rgba(var(--white-rgb), 0.6);
   flex-shrink: 0;
   white-space: nowrap;
 }
 .pm__noData {
   font-size: 0.7rem;
-  color: rgba(var(--white-rgb),0.45);
+  color: rgba(var(--white-rgb), 0.45);
   margin: 0;
 }
 
@@ -1422,22 +1600,24 @@
   font-size: 0.62rem;
   font-weight: 800;
   letter-spacing: 0.05em;
-  color: rgba(var(--white-rgb),0.55);
+  color: rgba(var(--white-rgb), 0.55);
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
   text-transform: uppercase;
 }
-.pm__statTeam--away { text-align: right; }
+.pm__statTeam--away {
+  text-align: right;
+}
 
 .pm__statTable {
   display: flex;
   flex-direction: column;
   gap: 0.2rem;
-  border: 1px solid rgba(var(--white-rgb),0.06);
+  border: 1px solid rgba(var(--white-rgb), 0.06);
   border-radius: 0.75rem;
   overflow: hidden;
-  background: rgba(var(--white-rgb),0.01);
+  background: rgba(var(--white-rgb), 0.01);
 }
 .pm__statRow {
   display: grid;
@@ -1449,9 +1629,11 @@
   transition: background 0.15s;
 }
 .pm__statRow:not(:last-child) {
-  border-bottom: 1px solid rgba(var(--white-rgb),0.04);
+  border-bottom: 1px solid rgba(var(--white-rgb), 0.04);
 }
-.pm__statRow:nth-child(even) { background: rgba(var(--white-rgb),0.025); }
+.pm__statRow:nth-child(even) {
+  background: rgba(var(--white-rgb), 0.025);
+}
 
 .pm__statVal {
   font-family: var(--sf-font-ui);
@@ -1459,18 +1641,26 @@
   font-weight: 700;
   /* 0.75 → 0.95 : trop gris/peu visible sur fond sombre, demande explicite
      de rendre le contenu des stats plus lisible. */
-  color: rgba(var(--white-rgb),0.95);
+  color: rgba(var(--white-rgb), 0.95);
   font-variant-numeric: tabular-nums;
 }
-.pm__statVal--right { text-align: right; }
-.pm__statVal--better { font-weight: 900; }
-.pm__statVal--better--home { color: var(--match-home, var(--red-light)); }
-.pm__statVal--better--away { color: var(--match-away, var(--red-light)); }
+.pm__statVal--right {
+  text-align: right;
+}
+.pm__statVal--better {
+  font-weight: 900;
+}
+.pm__statVal--better--home {
+  color: var(--match-home, var(--red-light));
+}
+.pm__statVal--better--away {
+  color: var(--match-away, var(--red-light));
+}
 
 .pm__statName {
   font-size: 0.56rem;
   font-weight: 600;
-  color: rgba(var(--white-rgb),0.9);
+  color: rgba(var(--white-rgb), 0.9);
   text-align: center;
   white-space: nowrap;
   letter-spacing: 0.08em;
@@ -1509,7 +1699,9 @@
   gap: 0.75rem;
   align-items: center;
 }
-.h2h__bilanSide { text-align: center; }
+.h2h__bilanSide {
+  text-align: center;
+}
 .h2h__bilanCrestWrap {
   display: inline-grid;
   place-items: center;
@@ -1521,7 +1713,11 @@
   border-radius: 50%;
   overflow: hidden;
 }
-.h2h__bilanCrest { max-width: 100%; max-height: 100%; object-fit: contain; }
+.h2h__bilanCrest {
+  max-width: 100%;
+  max-height: 100%;
+  object-fit: contain;
+}
 .h2h__bilanWins {
   font-family: var(--sf-font-display);
   font-weight: 900;
@@ -1540,7 +1736,11 @@
   margin-top: 0.15rem;
 }
 /* Nuls calés en bas de la grille, près de la barre de domination */
-.h2h__bilanMid { text-align: center; align-self: end; padding-bottom: 1px; }
+.h2h__bilanMid {
+  text-align: center;
+  align-self: end;
+  padding-bottom: 1px;
+}
 .h2h__bilanDraws {
   font-family: var(--sf-font-display);
   font-weight: 700;
@@ -1551,7 +1751,7 @@
      utilisée plus bas dans la liste, source de confusion (retour utilisateur). */
   color: #c7c9d1;
   font-variant-numeric: tabular-nums;
-  margin-top: 3px;   /* label au-dessus, chiffre en bas contre la barre */
+  margin-top: 3px; /* label au-dessus, chiffre en bas contre la barre */
 }
 .h2h__domBar {
   display: flex;
@@ -1561,20 +1761,25 @@
   overflow: hidden;
   margin-top: 0.3rem;
 }
-.h2h__domBar span { border-radius: 99px; min-width: 6px; }
+.h2h__domBar span {
+  border-radius: 99px;
+  min-width: 6px;
+}
 /* Paire de couleurs FIXES, pas la couleur de l'équipe — mêmes valeurs que
    .statBar__home/.statBar__away plus bas dans ce fichier (stats live/saison),
    pour que "qui domine" se lise avec le même code couleur partout dans l'app
    (demande utilisateur explicite). */
 .h2h__domBar--home {
   background: linear-gradient(90deg, #0ea5e9, #38bdf8);
-  box-shadow: 0 0 6px rgba(14,165,233,0.5);
+  box-shadow: 0 0 6px rgba(14, 165, 233, 0.5);
 }
 .h2h__domBar--away {
   background: #ec4899;
-  box-shadow: 0 0 6px rgba(236,72,153,0.45);
+  box-shadow: 0 0 6px rgba(236, 72, 153, 0.45);
 }
-.h2h__domBar--nul { background: #c7c9d1; }
+.h2h__domBar--nul {
+  background: #c7c9d1;
+}
 
 .h2h__list {
   display: flex;
@@ -1590,11 +1795,15 @@
   padding: 0.68rem 0.8rem 0.75rem;
   transition: border-color 0.2s;
 }
-.h2h__row:hover { border-color: rgba(var(--sf-red-rgb), 0.55); }
+.h2h__row:hover {
+  border-color: rgba(var(--sf-red-rgb), 0.55);
+}
 /* Repère visuel immédiat pour les confrontations allées aux tirs au but —
    voir commentaire JSX (H2HRowsList). Box-shadow inset plutôt que
    border-left : garde le border-radius intact sur les 4 coins. */
-.h2h__row--pens { box-shadow: inset 3px 0 0 var(--sf-gold); }
+.h2h__row--pens {
+  box-shadow: inset 3px 0 0 var(--sf-gold);
+}
 .h2h__meta {
   font-size: 0.58rem;
   font-weight: 700;
@@ -1610,8 +1819,8 @@
 .h2h__lineup {
   display: grid;
   grid-template-columns: 1fr auto 1fr;
-  gap: 0.42rem;   /* noms rapprochés du score (demande utilisateur) */
-  align-items: center;   /* noms et score à la même hauteur */
+  gap: 0.42rem; /* noms rapprochés du score (demande utilisateur) */
+  align-items: center; /* noms et score à la même hauteur */
 }
 .h2h__teamSide {
   display: flex;
@@ -1620,7 +1829,9 @@
   gap: 0.35rem;
   min-width: 0;
 }
-.h2h__teamSide--right { justify-content: flex-start; }
+.h2h__teamSide--right {
+  justify-content: flex-start;
+}
 .h2h__rowCrestWrap {
   display: inline-grid;
   place-items: center;
@@ -1628,8 +1839,15 @@
   height: 20px;
   flex-shrink: 0;
 }
-.h2h__rowCrestWrap[data-crest='country'] { border-radius: 50%; overflow: hidden; }
-.h2h__rowCrest { max-width: 100%; max-height: 100%; object-fit: contain; }
+.h2h__rowCrestWrap[data-crest='country'] {
+  border-radius: 50%;
+  overflow: hidden;
+}
+.h2h__rowCrest {
+  max-width: 100%;
+  max-height: 100%;
+  object-fit: contain;
+}
 .h2h__team {
   font-size: 0.78rem;
   font-weight: 600;
@@ -1637,15 +1855,22 @@
      utilisateur — le gris donnait l'impression que ces lignes étaient
      "désactivées"). Seule .h2h__team--win se démarque, en or. */
   color: var(--sf-text);
-  text-align: right;     /* rapproché du score */
+  text-align: right; /* rapproché du score */
   min-width: 0;
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
 }
-.h2h__team--right { text-align: left; }
-.h2h__team--win { color: var(--sf-gold); font-weight: 700; }
-.h2h__scoreWrap { text-align: center; }
+.h2h__team--right {
+  text-align: left;
+}
+.h2h__team--win {
+  color: var(--sf-gold);
+  font-weight: 700;
+}
+.h2h__scoreWrap {
+  text-align: center;
+}
 .h2h__score {
   font-family: var(--sf-font-display);
   font-weight: 900;
@@ -1655,7 +1880,9 @@
   white-space: nowrap;
   font-variant-numeric: tabular-nums;
 }
-.h2h__goal--w { color: var(--sf-gold); }
+.h2h__goal--w {
+  color: var(--sf-gold);
+}
 .h2h__pens {
   display: block;
   font-size: 0.55rem;
@@ -1685,11 +1912,21 @@
   justify-content: center;
   gap: 0.4rem;
   cursor: pointer;
-  transition: border-color 0.2s, color 0.2s;
+  transition:
+    border-color 0.2s,
+    color 0.2s;
 }
-.h2h__showMore:hover { border-color: rgba(var(--sf-red-rgb), 0.55); color: var(--sf-text); }
-.h2h__showMoreIcon { display: inline-block; transition: transform 0.2s; }
-.h2h__showMoreIcon--open { transform: rotate(180deg); }
+.h2h__showMore:hover {
+  border-color: rgba(var(--sf-red-rgb), 0.55);
+  color: var(--sf-text);
+}
+.h2h__showMoreIcon {
+  display: inline-block;
+  transition: transform 0.2s;
+}
+.h2h__showMoreIcon--open {
+  transform: rotate(180deg);
+}
 
 /* Bloc "T.A.B (x-y)" partagé — Forme récente + H2H, même pattern que
    .accueil__matchCardPensBlock (cartes de match) pour un affichage
@@ -1706,12 +1943,12 @@
   font-weight: 800;
   letter-spacing: 0.08em;
   text-transform: uppercase;
-  color: rgba(var(--white-rgb),0.5);
+  color: rgba(var(--white-rgb), 0.5);
 }
 .pm__formPensScore {
   font-size: 0.58rem;
   font-weight: 700;
-  color: rgba(var(--white-rgb),0.65);
+  color: rgba(var(--white-rgb), 0.65);
   font-variant-numeric: tabular-nums;
 }
 
@@ -1725,30 +1962,55 @@
   .pm__formDivider {
     height: 1px;
     width: 100%;
-    background: rgba(var(--white-rgb),0.07);
+    background: rgba(var(--white-rgb), 0.07);
     border-radius: 1px;
   }
   /* Nom d'équipe en titre de colonne */
   .pm__formTeamName {
     font-size: 0.72rem;
-    color: rgba(var(--white-rgb),0.6);
+    color: rgba(var(--white-rgb), 0.6);
     letter-spacing: 0.08em;
     padding-bottom: 0.25rem;
-    border-bottom: 1px solid rgba(var(--white-rgb),0.08);
+    border-bottom: 1px solid rgba(var(--white-rgb), 0.08);
   }
 
   /* H2H v2 mobile : on réduit tailles et espacements, rien n'est masqué. */
-  .h2h__row { padding: 0.56rem 0.6rem 0.64rem; }
-  .h2h__lineup { gap: 0.3rem; }
-  .h2h__team { font-size: 0.68rem; }
-  .h2h__teamSide { gap: 0.25rem; }
-  .h2h__rowCrestWrap { width: 17px; height: 17px; }
-  .h2h__meta { font-size: 0.52rem; }
-  .h2h__score { font-size: 0.86rem; }
-  .h2h__pens { font-size: 0.48rem; }
-  .h2h__bilanWins { font-size: 1.3rem; }
-  .h2h__bilanCrestWrap { width: 35px; height: 35px; }
-  .h2h__showMore { font-size: 0.66rem; padding: 0.5rem; }
+  .h2h__row {
+    padding: 0.56rem 0.6rem 0.64rem;
+  }
+  .h2h__lineup {
+    gap: 0.3rem;
+  }
+  .h2h__team {
+    font-size: 0.68rem;
+  }
+  .h2h__teamSide {
+    gap: 0.25rem;
+  }
+  .h2h__rowCrestWrap {
+    width: 17px;
+    height: 17px;
+  }
+  .h2h__meta {
+    font-size: 0.52rem;
+  }
+  .h2h__score {
+    font-size: 0.86rem;
+  }
+  .h2h__pens {
+    font-size: 0.48rem;
+  }
+  .h2h__bilanWins {
+    font-size: 1.3rem;
+  }
+  .h2h__bilanCrestWrap {
+    width: 35px;
+    height: 35px;
+  }
+  .h2h__showMore {
+    font-size: 0.66rem;
+    padding: 0.5rem;
+  }
 }
 
 /* ── Indicateur de pages (dots) sous les onglets swipables ────────────────── */
@@ -1763,8 +2025,11 @@
   width: 5px;
   height: 5px;
   border-radius: 50%;
-  background: rgba(var(--white-rgb),0.18);
-  transition: background 0.2s, transform 0.2s, width 0.2s;
+  background: rgba(var(--white-rgb), 0.18);
+  transition:
+    background 0.2s,
+    transform 0.2s,
+    width 0.2s;
 }
 /* Rouge par défaut, plus la couleur de l'équipe — même demande et même raison
    que .mp__tab--active (voir MatchPage.css). `TabDots` est défini ici mais
@@ -1782,7 +2047,10 @@
    gros chiffres italiques avec virgule (data-comma). Le contenu est redressé (skew inverse) pour
    rester droit. Favorite : remplie en bordeaux (repérée par le box-shadow inline posé par le JSX).
    Tous thèmes ; le thème Jaune garde ses couleurs (voir theme-sobre.css). */
-#root .modal__liveProno__row { gap: 9px; padding: 0 5px; } /* padding : le penché ne déborde plus de la marge */
+#root .modal__liveProno__row {
+  gap: 9px;
+  padding: 0 5px;
+} /* padding : le penché ne déborde plus de la marge */
 #root .modal__liveProno__pill {
   height: 50px; /* 19/11 : un peu plus hautes (44 → 50), demande utilisateur */
   border: none;
@@ -1790,13 +2058,19 @@
   background: #ffffff;
   box-shadow: none !important;
   transform: skewX(-9deg);
-  gap: 4px;            /* nom un peu décollé des chiffres (demande utilisateur) */
+  gap: 4px; /* nom un peu décollé des chiffres (demande utilisateur) */
   padding: 1px 6px 0;
   overflow: hidden;
 }
-#root .modal__liveProno__pill > * { transform: skewX(9deg); display: block; max-width: 100%; }
+#root .modal__liveProno__pill > * {
+  transform: skewX(9deg);
+  display: block;
+  max-width: 100%;
+}
 /* Favorite (18/11, 2e version) : plus remplie ni écrite en blanc — liseré bordeaux, texte comme les autres. */
-#root .modal__liveProno__pill[style*="box-shadow"] { box-shadow: inset 0 0 0 2px #9f1e34 !important; }
+#root .modal__liveProno__pill[style*='box-shadow'] {
+  box-shadow: inset 0 0 0 2px #9f1e34 !important;
+}
 #root .modal__liveProno__pillLabel[data-long] {
   font-size: 0;
   letter-spacing: 0;
@@ -1804,7 +2078,7 @@
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
-  margin-top: -2px;    /* remonté d'un cran */
+  margin-top: -2px; /* remonté d'un cran */
 }
 #root .modal__liveProno__pillLabel[data-long]::after {
   content: attr(data-long);
@@ -1814,7 +2088,10 @@
   text-transform: none;
   color: #111;
 }
-#root .modal__liveProno__pillVal[data-comma] { font-size: 0; line-height: 1; }
+#root .modal__liveProno__pillVal[data-comma] {
+  font-size: 0;
+  line-height: 1;
+}
 #root .modal__liveProno__pillVal[data-comma]::after {
   content: attr(data-comma);
   font-family: 'Inter', system-ui, sans-serif;
@@ -1824,4 +2101,3 @@
   letter-spacing: -0.01em;
   color: #9f1e34;
 }
-

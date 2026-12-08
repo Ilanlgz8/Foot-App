@@ -6,14 +6,19 @@
 import { useState, useEffect, useRef } from 'react'
 
 // ── Dimensions logiques pour calcul des positions ─────────────────────────────
-const PW = 300, PH = 400
-const L = 10, R = 290, T = 10, B = 390
-const IW = R - L, IH = B - T
+const PW = 300,
+  PH = 400
+const L = 10,
+  R = 290,
+  T = 10,
+  B = 390
+const IW = R - L,
+  IH = B - T
 
 const LINE_Y = {
   4: [0.91, 0.66, 0.43, 0.19],
   5: [0.91, 0.73, 0.54, 0.34, 0.15],
-  6: [0.91, 0.76, 0.60, 0.44, 0.28, 0.12],
+  6: [0.91, 0.76, 0.6, 0.44, 0.28, 0.12],
 }
 
 // ── Helpers ───────────────────────────────────────────────────────────────────
@@ -23,12 +28,10 @@ const LINE_Y = {
 // aucune couleur brute d'API n'atteint ce composant.)
 function alpha(hex, a) {
   if (!hex || !hex.startsWith('#')) return `rgba(239,68,68,${a})`
-  const full = hex.length === 4
-    ? '#' + hex[1]+hex[1]+hex[2]+hex[2]+hex[3]+hex[3]
-    : hex
-  const r = parseInt(full.slice(1,3), 16)
-  const g = parseInt(full.slice(3,5), 16)
-  const b = parseInt(full.slice(5,7), 16)
+  const full = hex.length === 4 ? '#' + hex[1] + hex[1] + hex[2] + hex[2] + hex[3] + hex[3] : hex
+  const r = parseInt(full.slice(1, 3), 16)
+  const g = parseInt(full.slice(3, 5), 16)
+  const b = parseInt(full.slice(5, 7), 16)
   if (isNaN(r) || isNaN(g) || isNaN(b)) return `rgba(239,68,68,${a})`
   return `rgba(${r},${g},${b},${a})`
 }
@@ -58,10 +61,36 @@ function stripSide(pos) {
 
 function posCat(pos) {
   const p = stripSide(pos)
-  if (['GK','G','GB'].includes(p)) return 0
-  if (['CB','CD','LB','RB','LWB','RWB','LCB','RCB','D','SW','DC','DL','DR','DD','DG','DEF'].includes(p)) return 1
-  if (['CM','CDM','CAM','DM','AM','LM','RM','LDM','RDM','LAM','RAM','LWM','RWM','M','MF','MIL','MDC','MOF','MG','MD','MC'].includes(p)) return 2
-  if (['ST','CF','LW','RW','LF','RF','F','FW','ATT','FWD','SS','AC','AG','AD','BU'].includes(p)) return 3
+  if (['GK', 'G', 'GB'].includes(p)) return 0
+  if (['CB', 'CD', 'LB', 'RB', 'LWB', 'RWB', 'LCB', 'RCB', 'D', 'SW', 'DC', 'DL', 'DR', 'DD', 'DG', 'DEF'].includes(p))
+    return 1
+  if (
+    [
+      'CM',
+      'CDM',
+      'CAM',
+      'DM',
+      'AM',
+      'LM',
+      'RM',
+      'LDM',
+      'RDM',
+      'LAM',
+      'RAM',
+      'LWM',
+      'RWM',
+      'M',
+      'MF',
+      'MIL',
+      'MDC',
+      'MOF',
+      'MG',
+      'MD',
+      'MC',
+    ].includes(p)
+  )
+    return 2
+  if (['ST', 'CF', 'LW', 'RW', 'LF', 'RF', 'F', 'FW', 'ATT', 'FWD', 'SS', 'AC', 'AG', 'AD', 'BU'].includes(p)) return 3
   return 2
 }
 
@@ -101,8 +130,8 @@ function posCat(pos) {
 // exactement le swap BU/AG signalé (le seul attaquant correctement reconnu,
 // "F", atterrissait par défaut à gauche, les deux ailiers non reconnus
 // suivant dans un ordre non trié).
-const LEFT_WIDE   = new Set(['LB','LWB','LW','LF','LM','LWM','MG','AG','DL','DG'])
-const RIGHT_WIDE  = new Set(['RB','RWB','RW','RF','RM','RWM','MD','AD','DR','DD'])
+const LEFT_WIDE = new Set(['LB', 'LWB', 'LW', 'LF', 'LM', 'LWM', 'MG', 'AG', 'DL', 'DG'])
+const RIGHT_WIDE = new Set(['RB', 'RWB', 'RW', 'RF', 'RM', 'RWM', 'MD', 'AD', 'DR', 'DD'])
 
 // ⚠️ GÉNÉRALISATION (au lieu de corriger variante par variante à chaque
 // nouveau bug rapporté — 3 en une semaine, LB/DL, CD-L/CD-R, LF/RF...) :
@@ -127,13 +156,13 @@ function prefixLane(raw) {
 function laneWeight(pos) {
   const raw = stripSide(pos)
   const original = (pos ?? '').toUpperCase()
-  if (LEFT_WIDE.has(raw))         return 0   // latéral/couloir gauche (le plus extérieur)
-  if (original.endsWith('-L'))    return 1   // "-de-gauche" générique (ex: CD-L), plus proche du centre
-  if (RIGHT_WIDE.has(raw))        return 4   // latéral/couloir droit (le plus extérieur)
-  if (original.endsWith('-R'))    return 3   // "-de-droite" générique (ex: CD-R), plus proche du centre
+  if (LEFT_WIDE.has(raw)) return 0 // latéral/couloir gauche (le plus extérieur)
+  if (original.endsWith('-L')) return 1 // "-de-gauche" générique (ex: CD-L), plus proche du centre
+  if (RIGHT_WIDE.has(raw)) return 4 // latéral/couloir droit (le plus extérieur)
+  if (original.endsWith('-R')) return 3 // "-de-droite" générique (ex: CD-R), plus proche du centre
   const fallback = prefixLane(raw)
-  if (fallback != null) return fallback      // code inconnu mais préfixe L/R explicite
-  return 2                                   // aucune info de latéralité → centre
+  if (fallback != null) return fallback // code inconnu mais préfixe L/R explicite
+  return 2 // aucune info de latéralité → centre
 }
 
 // Profondeur (ligne reculée / avancée) déduite du code de poste, pour
@@ -152,15 +181,15 @@ function laneWeight(pos) {
 // → tri stable → aucun changement pour les formations à 1 seule ligne de milieu.
 function depthWeight(pos) {
   const raw = stripSide(pos)
-  if (['DM','CDM','MDC','LM','RM','MG','MD'].includes(raw)) return 0   // ligne reculée
-  if (['AM','CAM','MOC','MOF'].includes(raw))               return 2   // ligne avancée
+  if (['DM', 'CDM', 'MDC', 'LM', 'RM', 'MG', 'MD'].includes(raw)) return 0 // ligne reculée
+  if (['AM', 'CAM', 'MOC', 'MOF'].includes(raw)) return 2 // ligne avancée
   // Filet générique (même logique que prefixLane ci-dessus) : tout code
   // contenant "DM" (LDM/RDM, jamais rencontrés mais plausibles) = reculé,
   // tout code contenant "AM" (LAM/RAM) = avancé — sans avoir à lister
   // chaque variante gauche/droite au fil des sources rencontrées.
   if (raw.includes('DM')) return 0
   if (raw.includes('AM')) return 2
-  return 1                                                              // pas d'info → neutre
+  return 1 // pas d'info → neutre
 }
 
 // ⚠️ La plupart du temps, ESPN/FIFA/api-football/football-data.org ne renvoient
@@ -186,20 +215,62 @@ function depthWeight(pos) {
 // rôle précis potentiellement faux.
 const POS_LABEL = {
   // ── Catégories génériques (le plus souvent fournies par les APIs) ──
-  GK:'G',  G:'G',   GB:'G',
-  DEF:'DÉF', D:'DÉF',
-  MID:'MIL', M:'MIL', MF:'MIL',
-  FWD:'ATT', F:'ATT', FW:'ATT',
+  GK: 'G',
+  G: 'G',
+  GB: 'G',
+  DEF: 'DÉF',
+  D: 'DÉF',
+  MID: 'MIL',
+  M: 'MIL',
+  MF: 'MIL',
+  FWD: 'ATT',
+  F: 'ATT',
+  FW: 'ATT',
   // ── Codes détaillés FIFA/FC26 FR (utilisés quand une source les fournit) ──
-  CB:'DC',  CD:'DC',  DC:'DC',  DL:'DG', DR:'DD',
-  LB:'DG',  RB:'DD',  LWB:'DLG', RWB:'DLD', LCB:'DC', RCB:'DC',
-  SW:'LIB',
+  CB: 'DC',
+  CD: 'DC',
+  DC: 'DC',
+  DL: 'DG',
+  DR: 'DD',
+  LB: 'DG',
+  RB: 'DD',
+  LWB: 'DLG',
+  RWB: 'DLD',
+  LCB: 'DC',
+  RCB: 'DC',
+  SW: 'LIB',
   // Milieu central : générique fiable → 'MC'. Défensif/offensif : voir note
   // ci-dessus, aplati sur 'MIL' générique (pas assez fiable pour un label précis).
-  CM:'MC',  CDM:'MIL', CAM:'MIL', DM:'MIL', AM:'MIL', MDC:'MIL', MOC:'MIL', MOF:'MIL', MG:'MG', MD:'MD', MC:'MC',
-  LM:'MG',  RM:'MD',   LDM:'MIL', RDM:'MIL', LAM:'MIL', RAM:'MIL', LWM:'MG', RWM:'MD',
-  ST:'BU',  CF:'AC',  LW:'AG',  RW:'AD',  LF:'AG',  RF:'AD',
-  SS:'BU',  BU:'BU', AC:'AC', AG:'AG', AD:'AD',
+  CM: 'MC',
+  CDM: 'MIL',
+  CAM: 'MIL',
+  DM: 'MIL',
+  AM: 'MIL',
+  MDC: 'MIL',
+  MOC: 'MIL',
+  MOF: 'MIL',
+  MG: 'MG',
+  MD: 'MD',
+  MC: 'MC',
+  LM: 'MG',
+  RM: 'MD',
+  LDM: 'MIL',
+  RDM: 'MIL',
+  LAM: 'MIL',
+  RAM: 'MIL',
+  LWM: 'MG',
+  RWM: 'MD',
+  ST: 'BU',
+  CF: 'AC',
+  LW: 'AG',
+  RW: 'AD',
+  LF: 'AG',
+  RF: 'AD',
+  SS: 'BU',
+  BU: 'BU',
+  AC: 'AC',
+  AG: 'AG',
+  AD: 'AD',
 }
 
 const CAT_COLOR = { 0: '#f59e0b', 1: '#60a5fa', 2: '#34d399', 3: '#ef4444' }
@@ -236,13 +307,15 @@ function fallbackLines(starters) {
 // des 4 sources), mais chaque joueur atterrit désormais toujours dans la
 // bonne zone du terrain (jamais un défenseur en ligne d'attaque ou l'inverse),
 // au lieu de dépendre d'un ordre d'API non garanti.
-function byLane(a, b) { return laneWeight(a.position) - laneWeight(b.position) }
+function byLane(a, b) {
+  return laneWeight(a.position) - laneWeight(b.position)
+}
 
 function groupByRealLine(starters, lines) {
-  const byCat = [[], [], [], []]  // 0=GK, 1=DEF, 2=MID, 3=FWD
+  const byCat = [[], [], [], []] // 0=GK, 1=DEF, 2=MID, 3=FWD
   for (const p of starters) byCat[posCat(p.position)].push(p)
 
-  const nOutfield = lines.length - 1  // hors ligne gardien (lines[0])
+  const nOutfield = lines.length - 1 // hors ligne gardien (lines[0])
   const ordered = []
 
   // GK / DEF / FWD : toujours UNE seule ligne chacun (jamais scindée par la
@@ -275,9 +348,18 @@ function groupByRealLine(starters, lines) {
     const midSorted = [...byCat[2]].sort((a, b) => depthWeight(a.position) - depthWeight(b.position))
     let midIdx = 0
     for (let li = 0; li < lines.length; li++) {
-      if (li === 0)                    { ordered.push(...byCat[0]); continue }        // GK
-      if (li === 1)                    { ordered.push(...byCat[1]); continue }        // 1ère ligne = DEF
-      if (li === lines.length - 1)     { ordered.push(...byCat[3]); continue }        // dernière ligne = FWD
+      if (li === 0) {
+        ordered.push(...byCat[0])
+        continue
+      } // GK
+      if (li === 1) {
+        ordered.push(...byCat[1])
+        continue
+      } // 1ère ligne = DEF
+      if (li === lines.length - 1) {
+        ordered.push(...byCat[3])
+        continue
+      } // dernière ligne = FWD
       // ligne(s) intermédiaire(s) = MID, réparti par profondeur puis trié par couloir
       const n = lines[li]
       const slice = midSorted.slice(midIdx, midIdx + n)
@@ -318,16 +400,16 @@ function getPositionsFromGrid(starters) {
     if (!byRow.has(g.row)) byRow.set(g.row, [])
     byRow.get(g.row).push({ p, col: g.col })
   }
-  const rows  = [...byRow.keys()].sort((a, b) => a - b)
+  const rows = [...byRow.keys()].sort((a, b) => a - b)
   const yPcts = LINE_Y[rows.length] ?? LINE_Y[4]
-  const out   = []
+  const out = []
   rows.forEach((r, li) => {
     const arr = byRow.get(r).sort((a, b) => a.col - b.col)
-    const y   = T + (yPcts[li] ?? yPcts[yPcts.length - 1]) * IH
-    const n   = arr.length
+    const y = T + (yPcts[li] ?? yPcts[yPcts.length - 1]) * IH
+    const n = arr.length
     arr.forEach((entry, j) => {
-      const x = L + (j + 0.5) * IW / n
-      out.push({ leftPct: x / PW * 100, topPct: y / PH * 100, player: entry.p })
+      const x = L + ((j + 0.5) * IW) / n
+      out.push({ leftPct: (x / PW) * 100, topPct: (y / PH) * 100, player: entry.p })
     })
   })
   return out
@@ -337,22 +419,25 @@ function getPositions(starters, formation) {
   const fromGrid = getPositionsFromGrid(starters)
   if (fromGrid) return fromGrid
 
-  const parts = (formation ?? '').split('-').map(Number).filter(n => n > 0)
-  const valid  = parts.length > 0 && parts.reduce((a, b) => a + b, 0) === starters.length - 1
-  const lines  = valid ? [1, ...parts] : fallbackLines(starters)
-  const yPcts  = LINE_Y[lines.length] ?? LINE_Y[4]
+  const parts = (formation ?? '')
+    .split('-')
+    .map(Number)
+    .filter(n => n > 0)
+  const valid = parts.length > 0 && parts.reduce((a, b) => a + b, 0) === starters.length - 1
+  const lines = valid ? [1, ...parts] : fallbackLines(starters)
+  const yPcts = LINE_Y[lines.length] ?? LINE_Y[4]
   const ordered = groupByRealLine(starters, lines)
-  const out    = []
+  const out = []
   let idx = 0
   for (let li = 0; li < lines.length; li++) {
     const n = lines[li]
     const y = T + yPcts[li] * IH
     for (let j = 0; j < n; j++) {
-      const x = L + (j + 0.5) * IW / n
+      const x = L + ((j + 0.5) * IW) / n
       out.push({
-        leftPct: x / PW * 100,
-        topPct:  y / PH * 100,
-        player:  ordered[idx] ?? null,
+        leftPct: (x / PW) * 100,
+        topPct: (y / PH) * 100,
+        player: ordered[idx] ?? null,
       })
       idx++
     }
@@ -370,8 +455,22 @@ function getPositions(starters, formation) {
 function SwapIcon({ size = 10 }) {
   return (
     <svg width={size} height={size} viewBox="0 0 20 20" aria-hidden="true" style={{ display: 'block', flexShrink: 0 }}>
-      <path d="M6 16V5M6 5 2.8 8.2M6 5l3.2 3.2" fill="none" stroke="#22c55e" strokeWidth="2.6" strokeLinecap="round" strokeLinejoin="round" />
-      <path d="M14 4v11m0 0-3.2-3.2M14 15l3.2-3.2" fill="none" stroke="#ef4444" strokeWidth="2.6" strokeLinecap="round" strokeLinejoin="round" />
+      <path
+        d="M6 16V5M6 5 2.8 8.2M6 5l3.2 3.2"
+        fill="none"
+        stroke="#22c55e"
+        strokeWidth="2.6"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+      />
+      <path
+        d="M14 4v11m0 0-3.2-3.2M14 15l3.2-3.2"
+        fill="none"
+        stroke="#ef4444"
+        strokeWidth="2.6"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+      />
     </svg>
   )
 }
@@ -380,29 +479,35 @@ function SwapIcon({ size = 10 }) {
 const SHOW_SUB_MS = 8000
 const SHOW_STARTER_MS = 5000
 
-const reduceMotion = () => typeof window !== 'undefined' && !!window.matchMedia?.('(prefers-reduced-motion: reduce)').matches
+const reduceMotion = () =>
+  typeof window !== 'undefined' && !!window.matchMedia?.('(prefers-reduced-motion: reduce)').matches
 
-const minuteLabel = m => { const t = String(m ?? '').trim(); return !t ? '' : t.endsWith("'") ? t : `${t}'` }
+const minuteLabel = m => {
+  const t = String(m ?? '').trim()
+  return !t ? '' : t.endsWith("'") ? t : `${t}'`
+}
 
 // Pastille ronde du joueur.
 function DotFace({ color, num }) {
   return (
-    <div style={{
-      position:           'absolute',
-      inset:              0,
-      borderRadius:       '50%',
-      display:            'flex',
-      alignItems:         'center',
-      justifyContent:     'center',
-      fontSize:           'clamp(12px, 3.4vw, 16px)',
-      fontWeight:         800,
-      fontFamily:         'var(--sf-font-ui)',
-      color,
-      background:         alpha(color, 0.13),
-      border:             `1.5px solid ${color}`,
-      boxShadow:          `0 0 12px ${alpha(color, 0.4)}, inset 0 0 6px ${alpha(color, 0.1)}`,
-      lineHeight:         1,
-    }}>
+    <div
+      style={{
+        position: 'absolute',
+        inset: 0,
+        borderRadius: '50%',
+        display: 'flex',
+        alignItems: 'center',
+        justifyContent: 'center',
+        fontSize: 'clamp(12px, 3.4vw, 16px)',
+        fontWeight: 800,
+        fontFamily: 'var(--sf-font-ui)',
+        color,
+        background: alpha(color, 0.13),
+        border: `1.5px solid ${color}`,
+        boxShadow: `0 0 12px ${alpha(color, 0.4)}, inset 0 0 6px ${alpha(color, 0.1)}`,
+        lineHeight: 1,
+      }}
+    >
       {num}
     </div>
   )
@@ -411,27 +516,34 @@ function DotFace({ color, num }) {
 function GoalBadge({ count }) {
   if (!(count > 0)) return null
   return (
-    <div style={{
-      position:       'absolute',
-      top:            '-6px',
-      right:           count > 1 ? '-14px' : '-6px',
-      height:         '17px',
-      minWidth:       '17px',
-      padding:        count > 1 ? '0 5px 0 3px' : '0',
-      borderRadius:   '9px',
-      background:     '#0a0c14',
-      border:         '1.5px solid rgba(255,255,255,0.25)',
-      display:        'flex',
-      alignItems:     'center',
-      justifyContent: 'center',
-      gap:            '2px',
-      fontSize:       '10px',
-      lineHeight:     1,
-      zIndex:         3,
-    }} aria-label={`${count} but${count > 1 ? 's' : ''}`}>
-      <span aria-hidden="true" style={{ fontSize: '10px' }}>⚽</span>
+    <div
+      style={{
+        position: 'absolute',
+        top: '-6px',
+        right: count > 1 ? '-14px' : '-6px',
+        height: '17px',
+        minWidth: '17px',
+        padding: count > 1 ? '0 5px 0 3px' : '0',
+        borderRadius: '9px',
+        background: '#0a0c14',
+        border: '1.5px solid rgba(255,255,255,0.25)',
+        display: 'flex',
+        alignItems: 'center',
+        justifyContent: 'center',
+        gap: '2px',
+        fontSize: '10px',
+        lineHeight: 1,
+        zIndex: 3,
+      }}
+      aria-label={`${count} but${count > 1 ? 's' : ''}`}
+    >
+      <span aria-hidden="true" style={{ fontSize: '10px' }}>
+        ⚽
+      </span>
       {count > 1 && (
-        <span style={{ fontSize: '9px', fontWeight: 700, color: 'rgba(255,255,255,0.75)', fontFamily: 'var(--sf-font-ui)' }}>
+        <span
+          style={{ fontSize: '9px', fontWeight: 700, color: 'rgba(255,255,255,0.75)', fontFamily: 'var(--sf-font-ui)' }}
+        >
           x{count}
         </span>
       )}
@@ -448,240 +560,351 @@ function GoalBadge({ count }) {
 const FLIP_MS = 600
 function PlayerDot({ leftPct, topPct, player, teamColor, goalCount = 0, subGoalCount = 0, flipDelay = 0 }) {
   const sub = player?.replacedBy ?? null
-  const [shown, setShown] = useState(false)   // true = remplaçant affiché
-  const [spin, setSpin]   = useState(0)       // relance l'animation à chaque retournement
+  const [shown, setShown] = useState(false) // true = remplaçant affiché
+  const [spin, setSpin] = useState(0) // relance l'animation à chaque retournement
   const swapRef = useRef(null)
-  const flipTo = (v) => {
-    if (reduceMotion()) { setShown(v); return }
+  const flipTo = v => {
+    if (reduceMotion()) {
+      setShown(v)
+      return
+    }
     setSpin(k => k + 1)
     clearTimeout(swapRef.current)
     swapRef.current = setTimeout(() => setShown(v), FLIP_MS / 2)
   }
   useEffect(() => {
     if (!sub) return
-    if (reduceMotion()) { const t0 = setTimeout(() => setShown(true), 0); return () => clearTimeout(t0) }
+    if (reduceMotion()) {
+      const t0 = setTimeout(() => setShown(true), 0)
+      return () => clearTimeout(t0)
+    }
     // Remplaçant affiché SHOW_SUB_MS, puis titulaire SHOW_STARTER_MS, et ainsi de suite.
     let t = null
-    const showSub = () => { flipTo(true); t = setTimeout(showStarter, SHOW_SUB_MS) }
-    const showStarter = () => { flipTo(false); t = setTimeout(showSub, SHOW_STARTER_MS) }
+    const showSub = () => {
+      flipTo(true)
+      t = setTimeout(showStarter, SHOW_SUB_MS)
+    }
+    const showStarter = () => {
+      flipTo(false)
+      t = setTimeout(showSub, SHOW_STARTER_MS)
+    }
     t = setTimeout(showSub, flipDelay)
-    return () => { clearTimeout(t); clearTimeout(swapRef.current) }
+    return () => {
+      clearTimeout(t)
+      clearTimeout(swapRef.current)
+    }
   }, [sub, flipDelay])
 
   if (!player) return null
-  const isGK  = ['GK','G','GB'].includes(stripSide(player.position))
+  const isGK = ['GK', 'G', 'GB'].includes(stripSide(player.position))
   const color = isGK ? '#f59e0b' : teamColor
-  const short = (n, sn) => { const nm = formatName(n, sn); return nm.length > 11 ? nm.slice(0, 10).trimEnd() + '.' : nm }
-  const label    = short(player.name, player.shortName)
+  const short = (n, sn) => {
+    const nm = formatName(n, sn)
+    return nm.length > 11 ? nm.slice(0, 10).trimEnd() + '.' : nm
+  }
+  const label = short(player.name, player.shortName)
   const subLabel = sub ? short(sub.name, sub.shortName) : ''
-  const showSub  = !!sub && shown
-  const anim     = reduceMotion() ? 'none' : undefined
+  const showSub = !!sub && shown
+  const anim = reduceMotion() ? 'none' : undefined
   const nameStyle = {
-    position:      'absolute',
-    inset:         0,
-    textAlign:     'center',
-    fontSize:      'clamp(8.5px, 2.6vw, 11px)',
-    lineHeight:    1.35,
-    fontWeight:    600,
-    whiteSpace:    'nowrap',
-    fontFamily:    'var(--sf-font-ui)',
-    textShadow:    '0 1px 5px rgba(0,0,0,0.95)',
+    position: 'absolute',
+    inset: 0,
+    textAlign: 'center',
+    fontSize: 'clamp(8.5px, 2.6vw, 11px)',
+    lineHeight: 1.35,
+    fontWeight: 600,
+    whiteSpace: 'nowrap',
+    fontFamily: 'var(--sf-font-ui)',
+    textShadow: '0 1px 5px rgba(0,0,0,0.95)',
     letterSpacing: '0.01em',
-    overflow:      'hidden',
-    textOverflow:  'ellipsis',
-    transition:    anim ?? 'opacity .25s ease',
+    overflow: 'hidden',
+    textOverflow: 'ellipsis',
+    transition: anim ?? 'opacity .25s ease',
   }
 
   return (
     <div
       onClick={sub ? () => flipTo(!shown) : undefined}
       style={{
-        position:      'absolute',
-        left:          `${leftPct}%`,
-        top:           `${topPct}%`,
-        transform:     'translate(-50%, -50%)',
-        display:       'flex',
+        position: 'absolute',
+        left: `${leftPct}%`,
+        top: `${topPct}%`,
+        transform: 'translate(-50%, -50%)',
+        display: 'flex',
         flexDirection: 'column',
-        alignItems:    'center',
-        gap:           'clamp(3px, 1vw, 5px)',
-        zIndex:        2,
-        cursor:        sub ? 'pointer' : undefined,
+        alignItems: 'center',
+        gap: 'clamp(3px, 1vw, 5px)',
+        zIndex: 2,
+        cursor: sub ? 'pointer' : undefined,
         WebkitTapHighlightColor: 'transparent',
       }}
     >
-      <div style={{ position: 'relative', width: 'clamp(32px, 9.5vw, 42px)', height: 'clamp(32px, 9.5vw, 42px)', flexShrink: 0 }}>
-        <div key={spin} style={{
-          position:  'absolute',
-          inset:     0,
-          animation: spin > 0 && !anim ? `sfDotFlip ${FLIP_MS}ms ease-in-out` : 'none',
-        }}>
+      <div
+        style={{
+          position: 'relative',
+          width: 'clamp(32px, 9.5vw, 42px)',
+          height: 'clamp(32px, 9.5vw, 42px)',
+          flexShrink: 0,
+        }}
+      >
+        <div
+          key={spin}
+          style={{
+            position: 'absolute',
+            inset: 0,
+            animation: spin > 0 && !anim ? `sfDotFlip ${FLIP_MS}ms ease-in-out` : 'none',
+          }}
+        >
           <DotFace color={color} num={showSub ? (sub.number ?? '') : (player.number ?? '')} />
         </div>
         <GoalBadge count={showSub ? subGoalCount : goalCount} />
         {sub && (
-          <div style={{
-            position:     'absolute',
-            top:          '-7px',
-            left:         '-16px',
-            height:       '16px',
-            padding:      '0 4px 0 3px',
-            borderRadius: '8px',
-            background:   '#0a0c14',
-            border:       '1.5px solid rgba(255,255,255,0.22)',
-            display:      'flex',
-            alignItems:   'center',
-            gap:          '2px',
-            fontSize:     '9px',
-            fontWeight:   700,
-            color:        'rgba(255,255,255,0.8)',
-            fontFamily:   'var(--sf-font-ui)',
-            lineHeight:   1,
-            zIndex:       3,
-          }} aria-label={`Remplacé à la ${minuteLabel(sub.minute)}`}>
+          <div
+            style={{
+              position: 'absolute',
+              top: '-7px',
+              left: '-16px',
+              height: '16px',
+              padding: '0 4px 0 3px',
+              borderRadius: '8px',
+              background: '#0a0c14',
+              border: '1.5px solid rgba(255,255,255,0.22)',
+              display: 'flex',
+              alignItems: 'center',
+              gap: '2px',
+              fontSize: '9px',
+              fontWeight: 700,
+              color: 'rgba(255,255,255,0.8)',
+              fontFamily: 'var(--sf-font-ui)',
+              lineHeight: 1,
+              zIndex: 3,
+            }}
+            aria-label={`Remplacé à la ${minuteLabel(sub.minute)}`}
+          >
             <SwapIcon />
             {minuteLabel(sub.minute)}
           </div>
         )}
       </div>
       {/* Hauteur = 1,35 × la taille du texte (20/11) : avant, les lettres qui descendent (g, y, p) étaient coupées. */}
-      <div style={{ position: 'relative', height: 'calc(clamp(8.5px, 2.6vw, 11px) * 1.35)', width: 'clamp(52px, 17vw, 70px)' }}>
-        <span style={{ ...nameStyle, color: isGK ? alpha('#f59e0b', 0.65) : 'rgba(255,255,255,0.52)', opacity: showSub ? 0 : 1 }}>
+      <div
+        style={{
+          position: 'relative',
+          height: 'calc(clamp(8.5px, 2.6vw, 11px) * 1.35)',
+          width: 'clamp(52px, 17vw, 70px)',
+        }}
+      >
+        <span
+          style={{
+            ...nameStyle,
+            color: isGK ? alpha('#f59e0b', 0.65) : 'rgba(255,255,255,0.52)',
+            opacity: showSub ? 0 : 1,
+          }}
+        >
           {label}
         </span>
-        {sub && (
-          <span style={{ ...nameStyle, color: '#fff', opacity: showSub ? 1 : 0 }}>
-            {subLabel}
-          </span>
-        )}
+        {sub && <span style={{ ...nameStyle, color: '#fff', opacity: showSub ? 1 : 0 }}>{subLabel}</span>}
       </div>
     </div>
   )
 }
 
 // ── Terrain HTML/CSS ──────────────────────────────────────────────────────────
-const minuteNum = m => { const [a, b] = String(m ?? '').replace(/'/g, '').split('+'); return (parseInt(a, 10) || 0) + (parseInt(b, 10) || 0) / 100 }
+const minuteNum = m => {
+  const [a, b] = String(m ?? '')
+    .replace(/'/g, '')
+    .split('+')
+  return (parseInt(a, 10) || 0) + (parseInt(b, 10) || 0) / 100
+}
 
 function Pitch({ formation, positions, teamColor, goals }) {
-  const subOrder = [...new Set(positions.map(p => p.player?.replacedBy).filter(Boolean).map(r => minuteNum(r.minute)))].sort((a, b) => a - b)
+  const subOrder = [
+    ...new Set(
+      positions
+        .map(p => p.player?.replacedBy)
+        .filter(Boolean)
+        .map(r => minuteNum(r.minute)),
+    ),
+  ].sort((a, b) => a - b)
   return (
-    <div style={{
-      position:    'relative',
-      width:       '100%',
-      aspectRatio: '3 / 4',
-      background:  'linear-gradient(180deg, #0f2214 0%, #0d1e11 50%, #0b1a0e 100%)',
-      overflow:    'hidden',
-    }}>
+    <div
+      style={{
+        position: 'relative',
+        width: '100%',
+        aspectRatio: '3 / 4',
+        background: 'linear-gradient(180deg, #0f2214 0%, #0d1e11 50%, #0b1a0e 100%)',
+        overflow: 'hidden',
+      }}
+    >
       {/* Bandes gazon alternées */}
-      <div style={{
-        position: 'absolute', inset: 0, pointerEvents: 'none',
-        backgroundImage:
-          'repeating-linear-gradient(to bottom,' +
-          'rgba(255,255,255,0.022) 0px,' +
-          'rgba(255,255,255,0.022) 46px,' +
-          'transparent 46px,' +
-          'transparent 92px)',
-      }} />
+      <div
+        style={{
+          position: 'absolute',
+          inset: 0,
+          pointerEvents: 'none',
+          backgroundImage:
+            'repeating-linear-gradient(to bottom,' +
+            'rgba(255,255,255,0.022) 0px,' +
+            'rgba(255,255,255,0.022) 46px,' +
+            'transparent 46px,' +
+            'transparent 92px)',
+        }}
+      />
 
       {/* Bordure terrain */}
-      <div style={{
-        position: 'absolute', top: 8, left: 8, right: 8, bottom: 8,
-        border: '1px solid rgba(255,255,255,0.1)',
-        borderRadius: 2, pointerEvents: 'none',
-      }} />
+      <div
+        style={{
+          position: 'absolute',
+          top: 8,
+          left: 8,
+          right: 8,
+          bottom: 8,
+          border: '1px solid rgba(255,255,255,0.1)',
+          borderRadius: 2,
+          pointerEvents: 'none',
+        }}
+      />
 
       {/* Ligne médiane */}
-      <div style={{
-        position: 'absolute', left: 8, right: 8, top: '50%',
-        height: 1, background: 'rgba(255,255,255,0.09)',
-        pointerEvents: 'none',
-      }} />
+      <div
+        style={{
+          position: 'absolute',
+          left: 8,
+          right: 8,
+          top: '50%',
+          height: 1,
+          background: 'rgba(255,255,255,0.09)',
+          pointerEvents: 'none',
+        }}
+      />
 
       {/* Cercle central */}
-      <div style={{
-        position:     'absolute', left: '50%', top: '50%',
-        width:        '25%', aspectRatio: '1',
-        transform:    'translate(-50%, -50%)',
-        border:       '1px solid rgba(255,255,255,0.07)',
-        borderRadius: '50%', pointerEvents: 'none',
-      }} />
+      <div
+        style={{
+          position: 'absolute',
+          left: '50%',
+          top: '50%',
+          width: '25%',
+          aspectRatio: '1',
+          transform: 'translate(-50%, -50%)',
+          border: '1px solid rgba(255,255,255,0.07)',
+          borderRadius: '50%',
+          pointerEvents: 'none',
+        }}
+      />
 
       {/* Point central */}
-      <div style={{
-        position:     'absolute', left: '50%', top: '50%',
-        width: 5, height: 5,
-        background:   'rgba(255,255,255,0.2)',
-        borderRadius: '50%',
-        transform:    'translate(-50%, -50%)',
-        pointerEvents:'none',
-      }} />
+      <div
+        style={{
+          position: 'absolute',
+          left: '50%',
+          top: '50%',
+          width: 5,
+          height: 5,
+          background: 'rgba(255,255,255,0.2)',
+          borderRadius: '50%',
+          transform: 'translate(-50%, -50%)',
+          pointerEvents: 'none',
+        }}
+      />
 
       {/* Surface de réparation haute */}
-      <div style={{
-        position:  'absolute', left: '50%', top: 8,
-        width: '49%', height: '14%',
-        transform: 'translateX(-50%)',
-        border: '1px solid rgba(255,255,255,0.07)', borderTop: 'none',
-        pointerEvents: 'none',
-      }} />
+      <div
+        style={{
+          position: 'absolute',
+          left: '50%',
+          top: 8,
+          width: '49%',
+          height: '14%',
+          transform: 'translateX(-50%)',
+          border: '1px solid rgba(255,255,255,0.07)',
+          borderTop: 'none',
+          pointerEvents: 'none',
+        }}
+      />
 
       {/* Surface de réparation basse */}
-      <div style={{
-        position:  'absolute', left: '50%', bottom: 8,
-        width: '49%', height: '14%',
-        transform: 'translateX(-50%)',
-        border: '1px solid rgba(255,255,255,0.07)', borderBottom: 'none',
-        pointerEvents: 'none',
-      }} />
+      <div
+        style={{
+          position: 'absolute',
+          left: '50%',
+          bottom: 8,
+          width: '49%',
+          height: '14%',
+          transform: 'translateX(-50%)',
+          border: '1px solid rgba(255,255,255,0.07)',
+          borderBottom: 'none',
+          pointerEvents: 'none',
+        }}
+      />
 
       {/* But haut */}
-      <div style={{
-        position:  'absolute', left: '50%', top: 8,
-        width: '22%', height: '5%',
-        transform: 'translateX(-50%)',
-        border: '1px solid rgba(255,255,255,0.07)', borderTop: 'none',
-        background: 'rgba(255,255,255,0.025)',
-        pointerEvents: 'none',
-      }} />
+      <div
+        style={{
+          position: 'absolute',
+          left: '50%',
+          top: 8,
+          width: '22%',
+          height: '5%',
+          transform: 'translateX(-50%)',
+          border: '1px solid rgba(255,255,255,0.07)',
+          borderTop: 'none',
+          background: 'rgba(255,255,255,0.025)',
+          pointerEvents: 'none',
+        }}
+      />
 
       {/* But bas */}
-      <div style={{
-        position:  'absolute', left: '50%', bottom: 8,
-        width: '22%', height: '5%',
-        transform: 'translateX(-50%)',
-        border: '1px solid rgba(255,255,255,0.07)', borderBottom: 'none',
-        background: 'rgba(255,255,255,0.025)',
-        pointerEvents: 'none',
-      }} />
+      <div
+        style={{
+          position: 'absolute',
+          left: '50%',
+          bottom: 8,
+          width: '22%',
+          height: '5%',
+          transform: 'translateX(-50%)',
+          border: '1px solid rgba(255,255,255,0.07)',
+          borderBottom: 'none',
+          background: 'rgba(255,255,255,0.025)',
+          pointerEvents: 'none',
+        }}
+      />
 
       {/* Label formation */}
       {formation && (
-        <div style={{
-          position:      'absolute', top: 13, left: 14,
-          fontSize:      9,
-          fontWeight:    700,
-          letterSpacing: '0.12em',
-          color:         'rgba(255,255,255,0.15)',
-          fontFamily:    'var(--sf-font-ui)',
-          pointerEvents: 'none',
-        }}>
+        <div
+          style={{
+            position: 'absolute',
+            top: 13,
+            left: 14,
+            fontSize: 9,
+            fontWeight: 700,
+            letterSpacing: '0.12em',
+            color: 'rgba(255,255,255,0.15)',
+            fontFamily: 'var(--sf-font-ui)',
+            pointerEvents: 'none',
+          }}
+        >
           {formation}
         </div>
       )}
 
       {/* Joueurs — les remplacés se retournent dans l'ordre des minutes (0,7 s puis +0,65 s par minute de changement) */}
       {positions.map(({ leftPct, topPct, player }, i) =>
-        player
-          ? <PlayerDot
-              key={i}
-              leftPct={leftPct}
-              topPct={topPct}
-              player={player}
-              teamColor={teamColor}
-              goalCount={goals?.[normName(player.shortName || player.name)] ?? 0}
-              subGoalCount={player.replacedBy ? (goals?.[normName(player.replacedBy.shortName || player.replacedBy.name)] ?? 0) : 0}
-              flipDelay={player.replacedBy ? 700 + subOrder.indexOf(minuteNum(player.replacedBy.minute)) * 650 : 0}
-            />
-          : null
+        player ? (
+          <PlayerDot
+            key={i}
+            leftPct={leftPct}
+            topPct={topPct}
+            player={player}
+            teamColor={teamColor}
+            goalCount={goals?.[normName(player.shortName || player.name)] ?? 0}
+            subGoalCount={
+              player.replacedBy ? (goals?.[normName(player.replacedBy.shortName || player.replacedBy.name)] ?? 0) : 0
+            }
+            flipDelay={player.replacedBy ? 700 + subOrder.indexOf(minuteNum(player.replacedBy.minute)) * 650 : 0}
+          />
+        ) : null,
       )}
     </div>
   )
@@ -689,76 +912,90 @@ function Pitch({ formation, positions, teamColor, goals }) {
 
 // ── Cellule joueur (liste) ────────────────────────────────────────────────────
 function PlayerCell({ player, isSub }) {
-  const cat      = posCat(player.position)
-  const catC     = CAT_COLOR[cat]
+  const cat = posCat(player.position)
+  const catC = CAT_COLOR[cat]
   // Si le code brut n'est pas reconnu, `player.position` peut être une chaîne
   // vide (ex: source qui renvoie une catégorie non mappée) — dans ce cas
   // `?? player.position` ne rattrape rien car '' n'est pas null/undefined,
   // et le poste s'affichait invisible plutôt qu'incompréhensible. On retombe
   // désormais sur positionName (texte brut de la source) puis sur '—'.
-  const posLabel = POS_LABEL[stripSide(player.position)]
-    || player.position
-    || player.positionName
-    || '—'
-  const nm       = formatName(player.name, player.shortName)
+  const posLabel = POS_LABEL[stripSide(player.position)] || player.position || player.positionName || '—'
+  const nm = formatName(player.name, player.shortName)
 
   return (
-    <div style={{
-      display: 'flex', alignItems: 'center', gap: 6,
-      padding: '5px 10px',
-      borderTop: '1px solid rgba(255,255,255,0.035)',
-      minWidth: 0,
-    }}>
-      <span style={{
-        fontSize:      8,
-        fontWeight:    700,
-        flexShrink:    0,
-        fontFamily:    'var(--sf-font-ui)',
-        letterSpacing: '0.03em',
-        color:         isSub ? 'rgba(255,255,255,0.38)' : catC,
-        background:    isSub ? 'rgba(255,255,255,0.05)' : alpha(catC, 0.1),
-        border:        `1px solid ${isSub ? 'rgba(255,255,255,0.1)' : alpha(catC, 0.28)}`,
-        borderRadius:  3,
-        padding:       '2px 5px',
-        minWidth:      28,
-        textAlign:     'center',
-      }}>
+    <div
+      style={{
+        display: 'flex',
+        alignItems: 'center',
+        gap: 6,
+        padding: '5px 10px',
+        borderTop: '1px solid rgba(255,255,255,0.035)',
+        minWidth: 0,
+      }}
+    >
+      <span
+        style={{
+          fontSize: 8,
+          fontWeight: 700,
+          flexShrink: 0,
+          fontFamily: 'var(--sf-font-ui)',
+          letterSpacing: '0.03em',
+          color: isSub ? 'rgba(255,255,255,0.38)' : catC,
+          background: isSub ? 'rgba(255,255,255,0.05)' : alpha(catC, 0.1),
+          border: `1px solid ${isSub ? 'rgba(255,255,255,0.1)' : alpha(catC, 0.28)}`,
+          borderRadius: 3,
+          padding: '2px 5px',
+          minWidth: 28,
+          textAlign: 'center',
+        }}
+      >
         {posLabel}
       </span>
-      <span style={{
-        flex:          1,
-        fontSize:      10.5,
-        fontWeight:    isSub && player.subOn == null ? 400 : 500,
-        // Remplaçant entré : en clair comme un titulaire ; titulaire sorti : un peu atténué.
-        color:         isSub ? (player.subOn != null ? 'rgba(255,255,255,0.85)' : 'rgba(255,255,255,0.38)')
-                             : (player.subOff != null ? 'rgba(255,255,255,0.5)' : 'rgba(255,255,255,0.85)'),
-        whiteSpace:    'nowrap',
-        overflow:      'hidden',
-        textOverflow:  'ellipsis',
-        minWidth:      0,
-      }}>
+      <span
+        style={{
+          flex: 1,
+          fontSize: 10.5,
+          fontWeight: isSub && player.subOn == null ? 400 : 500,
+          // Remplaçant entré : en clair comme un titulaire ; titulaire sorti : un peu atténué.
+          color: isSub
+            ? player.subOn != null
+              ? 'rgba(255,255,255,0.85)'
+              : 'rgba(255,255,255,0.38)'
+            : player.subOff != null
+              ? 'rgba(255,255,255,0.5)'
+              : 'rgba(255,255,255,0.85)',
+          whiteSpace: 'nowrap',
+          overflow: 'hidden',
+          textOverflow: 'ellipsis',
+          minWidth: 0,
+        }}
+      >
         {nm}
       </span>
       {/* Remplacements (20/11) : ↓ minute en rouge sur le titulaire sorti, ↑ minute en vert sur l'entrant */}
       {(isSub ? player.subOn : player.subOff) != null && (
-        <span style={{
-          fontSize:   9.5,
-          fontWeight: 800,
-          color:      isSub ? '#22c55e' : '#ef4444',
-          flexShrink: 0,
-          whiteSpace: 'nowrap',
-          fontFamily: 'var(--sf-font-ui)',
-        }}>
+        <span
+          style={{
+            fontSize: 9.5,
+            fontWeight: 800,
+            color: isSub ? '#22c55e' : '#ef4444',
+            flexShrink: 0,
+            whiteSpace: 'nowrap',
+            fontFamily: 'var(--sf-font-ui)',
+          }}
+        >
           {isSub ? '↑' : '↓'} {minuteLabel(isSub ? player.subOn : player.subOff)}
         </span>
       )}
-      <span style={{
-        fontSize:   9,
-        fontWeight: 700,
-        color:      'rgba(255,255,255,0.2)',
-        flexShrink: 0,
-        fontFamily: 'var(--sf-font-ui)',
-      }}>
+      <span
+        style={{
+          fontSize: 9,
+          fontWeight: 700,
+          color: 'rgba(255,255,255,0.2)',
+          flexShrink: 0,
+          fontFamily: 'var(--sf-font-ui)',
+        }}
+      >
         {player.number ?? ''}
       </span>
     </div>
@@ -768,23 +1005,27 @@ function PlayerCell({ player, isSub }) {
 // ── Grille titulaires / remplaçants ──────────────────────────────────────────
 function PlayerGrid({ starters, subs }) {
   const headerStyle = {
-    padding:       '5px 10px 4px',
-    fontSize:      8,
+    padding: '5px 10px 4px',
+    fontSize: 8,
     letterSpacing: '1.2px',
     textTransform: 'uppercase',
-    color:         'rgba(255,255,255,0.22)',
-    fontFamily:    'var(--sf-font-ui)',
+    color: 'rgba(255,255,255,0.22)',
+    fontFamily: 'var(--sf-font-ui)',
   }
   return (
     <div style={{ display: 'flex', borderTop: '1px solid rgba(255,255,255,0.06)' }}>
       <div style={{ flex: 1, minWidth: 0, borderRight: '1px solid rgba(255,255,255,0.06)' }}>
         <div style={headerStyle}>Titulaires</div>
-        {starters.map((p, i) => <PlayerCell key={i} player={p} isSub={false} />)}
+        {starters.map((p, i) => (
+          <PlayerCell key={i} player={p} isSub={false} />
+        ))}
       </div>
       {subs?.length > 0 && (
         <div style={{ flex: 1, minWidth: 0 }}>
           <div style={headerStyle}>⇄ Remplaçants</div>
-          {subs.map((p, i) => <PlayerCell key={i} player={p} isSub={true} />)}
+          {subs.map((p, i) => (
+            <PlayerCell key={i} player={p} isSub={true} />
+          ))}
         </div>
       )}
     </div>
@@ -800,87 +1041,109 @@ function PlayerGrid({ starters, subs }) {
 // réel associé. `singleTeam=true` masque l'onglet et force `home` comme
 // seule équipe affichée — opt-in, par défaut `false` : les 2 call sites
 // existants (MatchModal.jsx, ComposTab) sont strictement inchangés.
-export default function LineupPitch({ home, away, isCountry = false, hColor = '#ef4444', aColor = '#eadfdfe4', goals = {}, singleTeam = false }) {
+export default function LineupPitch({
+  home,
+  away,
+  isCountry = false,
+  hColor = '#ef4444',
+  aColor = '#eadfdfe4',
+  goals = {},
+  singleTeam = false,
+}) {
   const [activeTeam, setActiveTeam] = useState('home')
 
   if (!home?.starters?.length && !away?.starters?.length) return null
 
-  const team      = singleTeam || activeTeam === 'home' ? home : away
+  const team = singleTeam || activeTeam === 'home' ? home : away
   const teamColor = singleTeam || activeTeam === 'home' ? hColor : aColor
   const positions = getPositions(team.starters ?? [], team.formation)
 
   return (
-    <div style={{
-      background:   '#0a0c14',
-      borderRadius: '1rem',
-      overflow:     'hidden',
-      border:       '1px solid rgba(255,255,255,0.07)',
-      maxWidth:     '480px',
-      margin:       '0 auto',
-    }}>
+    <div
+      style={{
+        background: '#0a0c14',
+        borderRadius: '1rem',
+        overflow: 'hidden',
+        border: '1px solid rgba(255,255,255,0.07)',
+        maxWidth: '480px',
+        margin: '0 auto',
+      }}
+    >
       {/* Onglets équipes (masqués en mode singleTeam) */}
-      {!singleTeam && <div style={{ display: 'flex', borderBottom: '1px solid rgba(255,255,255,0.07)' }}>
-        {[
-          { key: 'home', t: home, c: hColor },
-          { key: 'away', t: away, c: aColor },
-        ].map(({ key, t, c }) => {
-          const act = activeTeam === key
-          return (
-            <button
-              key={key}
-              onClick={() => setActiveTeam(key)}
-              style={{
-                flex:          1,
-                padding:       '10px 8px',
-                cursor:        'pointer',
-                background:    act ? alpha(c, 0.08) : 'transparent',
-                border:        'none',
-                borderBottom:  `2px solid ${act ? c : 'transparent'}`,
-                display:       'flex',
-                flexDirection: 'column',
-                alignItems:    'center',
-                gap:           3,
-                transition:    'all .15s',
-              }}
-            >
-              {t?.crest && (
-                // data-crest="club"/"country" branché sur le système partagé
-                // de index.css (forme + object-fit + correctifs par équipe),
-                // au lieu de dupliquer la logique en inline comme avant.
-                <div data-crest={isCountry ? 'country' : 'club'} style={{ width: 24, height: 24, flexShrink: 0 }}>
-                  <img src={t.crest} alt="" data-team={t?.name} style={{ width: '100%', height: '100%' }} />
-                </div>
-              )}
-              <span style={{
-                fontSize:      10,
-                fontWeight:    700,
-                fontFamily:    'var(--sf-font-ui)',
-                textTransform: 'uppercase',
-                letterSpacing: '0.05em',
-                color:         act ? c : 'rgba(255,255,255,0.35)',
-              }}>
-                {t?.name ?? key}
-              </span>
-              {t?.formation && (
-                <span style={{
-                  fontSize:     9.5,
-                  fontFamily:   'var(--sf-font-ui)',
-                  color:        act ? c : 'rgba(255,255,255,0.2)',
-                  background:   act ? alpha(c, 0.1) : 'transparent',
-                  border:       `1px solid ${act ? alpha(c, 0.3) : 'transparent'}`,
-                  borderRadius: 4,
-                  padding:      '1px 6px',
-                }}>
-                  {t.formation}
+      {!singleTeam && (
+        <div style={{ display: 'flex', borderBottom: '1px solid rgba(255,255,255,0.07)' }}>
+          {[
+            { key: 'home', t: home, c: hColor },
+            { key: 'away', t: away, c: aColor },
+          ].map(({ key, t, c }) => {
+            const act = activeTeam === key
+            return (
+              <button
+                key={key}
+                onClick={() => setActiveTeam(key)}
+                style={{
+                  flex: 1,
+                  padding: '10px 8px',
+                  cursor: 'pointer',
+                  background: act ? alpha(c, 0.08) : 'transparent',
+                  border: 'none',
+                  borderBottom: `2px solid ${act ? c : 'transparent'}`,
+                  display: 'flex',
+                  flexDirection: 'column',
+                  alignItems: 'center',
+                  gap: 3,
+                  transition: 'all .15s',
+                }}
+              >
+                {t?.crest && (
+                  // data-crest="club"/"country" branché sur le système partagé
+                  // de index.css (forme + object-fit + correctifs par équipe),
+                  // au lieu de dupliquer la logique en inline comme avant.
+                  <div data-crest={isCountry ? 'country' : 'club'} style={{ width: 24, height: 24, flexShrink: 0 }}>
+                    <img src={t.crest} alt="" data-team={t?.name} style={{ width: '100%', height: '100%' }} />
+                  </div>
+                )}
+                <span
+                  style={{
+                    fontSize: 10,
+                    fontWeight: 700,
+                    fontFamily: 'var(--sf-font-ui)',
+                    textTransform: 'uppercase',
+                    letterSpacing: '0.05em',
+                    color: act ? c : 'rgba(255,255,255,0.35)',
+                  }}
+                >
+                  {t?.name ?? key}
                 </span>
-              )}
-            </button>
-          )
-        })}
-      </div>}
+                {t?.formation && (
+                  <span
+                    style={{
+                      fontSize: 9.5,
+                      fontFamily: 'var(--sf-font-ui)',
+                      color: act ? c : 'rgba(255,255,255,0.2)',
+                      background: act ? alpha(c, 0.1) : 'transparent',
+                      border: `1px solid ${act ? alpha(c, 0.3) : 'transparent'}`,
+                      borderRadius: 4,
+                      padding: '1px 6px',
+                    }}
+                  >
+                    {t.formation}
+                  </span>
+                )}
+              </button>
+            )
+          })}
+        </div>
+      )}
 
       {/* Terrain */}
-      <Pitch key={singleTeam ? 'home' : activeTeam} formation={team.formation} positions={positions} teamColor={teamColor} goals={goals} />
+      <Pitch
+        key={singleTeam ? 'home' : activeTeam}
+        formation={team.formation}
+        positions={positions}
+        teamColor={teamColor}
+        goals={goals}
+      />
 
       {/* Liste joueurs */}
       <PlayerGrid starters={team.starters ?? []} subs={team.subs ?? []} />

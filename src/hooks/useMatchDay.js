@@ -17,7 +17,7 @@ const ALL_COMP_IDS = COMPETITIONS.map(c => c.id)
 const DAY_MS = 86_400_000
 
 export function useMatchDay(dayOffset) {
-  const targetDate  = getTargetDate(dayOffset)
+  const targetDate = getTargetDate(dayOffset)
   const queryClient = useQueryClient()
   const { matches: rawMatches, loading } = useTodayMatches(targetDate)
   const { liveMatches, espnScores } = useLiveData()
@@ -26,8 +26,8 @@ export function useMatchDay(dayOffset) {
   const knockoutOverrides = useMemo(() => getKnockoutTeamOverrides(wcRounds), [wcRounds])
 
   const matches = useMemo(() => {
-    const extra = upcomingAllComps.filter(m =>
-      !isDuplicateMatch(m, rawMatches) && m.utcDate && localDateStr(m.utcDate) === targetDate
+    const extra = upcomingAllComps.filter(
+      m => !isDuplicateMatch(m, rawMatches) && m.utcDate && localDateStr(m.utcDate) === targetDate,
     )
     let merged = [...rawMatches, ...extra]
     if (dayOffset === 0 && liveMatches.length > 0) {
@@ -60,8 +60,10 @@ export function useMatchDay(dayOffset) {
     const endOfTargetDay = new Date(`${targetDate}T23:59:59`).getTime()
     const next = upcomingAllComps.find(m => new Date(m.utcDate).getTime() > endOfTargetDay)
     if (!next) return null
-    const today0 = new Date(); today0.setHours(0, 0, 0, 0)
-    const next0  = new Date(next.utcDate); next0.setHours(0, 0, 0, 0)
+    const today0 = new Date()
+    today0.setHours(0, 0, 0, 0)
+    const next0 = new Date(next.utcDate)
+    next0.setHours(0, 0, 0, 0)
     return Math.round((next0 - today0) / DAY_MS)
   }, [targetDate, upcomingAllComps])
 
@@ -71,8 +73,10 @@ export function useMatchDay(dayOffset) {
     const before = upcomingAllComps.filter(m => new Date(m.utcDate).getTime() < startOfTargetDay)
     if (before.length === 0) return 0
     const prev = before[before.length - 1]
-    const today0 = new Date(); today0.setHours(0, 0, 0, 0)
-    const prev0  = new Date(prev.utcDate); prev0.setHours(0, 0, 0, 0)
+    const today0 = new Date()
+    today0.setHours(0, 0, 0, 0)
+    const prev0 = new Date(prev.utcDate)
+    prev0.setHours(0, 0, 0, 0)
     return Math.max(0, Math.round((prev0 - today0) / DAY_MS))
   }, [targetDate, upcomingAllComps, dayOffset])
 
@@ -83,12 +87,21 @@ export function useMatchDay(dayOffset) {
     const id = setTimeout(() => {
       if (!cancelled) prefetchMatchesForDate(queryClient, getTargetDate(dayOffset + 1))
     }, 2000)
-    return () => { cancelled = true; clearTimeout(id) }
+    return () => {
+      cancelled = true
+      clearTimeout(id)
+    }
   }, [dayOffset, loading, queryClient])
 
   return {
-    matches, loading, targetDate, espnScores, liveMatches: liveNow,
-    formMapByComp, matchesByComp,
-    nextMatchDayOffset, prevMatchDayOffset,
+    matches,
+    loading,
+    targetDate,
+    espnScores,
+    liveMatches: liveNow,
+    formMapByComp,
+    matchesByComp,
+    nextMatchDayOffset,
+    prevMatchDayOffset,
   }
 }

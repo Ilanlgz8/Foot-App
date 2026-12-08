@@ -56,9 +56,9 @@ export function parseEspnClock(clock) {
     const base = parseInt(clock.split(':')[0], 10)
     return isNaN(base) ? null : { base, extra: 0 }
   }
-  const base  = parseInt(clock.slice(0, plusIdx).split(':')[0], 10)
+  const base = parseInt(clock.slice(0, plusIdx).split(':')[0], 10)
   const extra = parseInt(clock.slice(plusIdx + 1).split(':')[0], 10)
-  return (isNaN(base) || isNaN(extra)) ? null : { base, extra }
+  return isNaN(base) || isNaN(extra) ? null : { base, extra }
 }
 
 // ── Cap sur le temps additionnel en fin de période (90/105/120') ──────────
@@ -108,10 +108,7 @@ function interpolateEspnMinute(state) {
   // des données capturées AVANT le retour : évite le saut "49'+Δ = 55'" dû aux données stales.
   // window.__espnNeedsRefresh est posé par useLiveMinute au retour visible,
   // et devient obsolète dès que setEspnData repose espnCapturedAt = Date.now() (poll frais).
-  if (
-    typeof window.__espnNeedsRefresh === 'number' &&
-    state.espnCapturedAt < window.__espnNeedsRefresh
-  ) return null
+  if (typeof window.__espnNeedsRefresh === 'number' && state.espnCapturedAt < window.__espnNeedsRefresh) return null
 
   const elapsedMs = Date.now() - state.espnCapturedAt
   const elapsedMins = elapsedMs / 60_000
@@ -298,7 +295,7 @@ export function isUnfollowedCupMatch(match, now = Date.now()) {
 
 export function calcMinute(match) {
   const state = getMatchState(match.id)
-  const now   = Date.now()
+  const now = Date.now()
 
   // ── FT détecté localement ──
   // Quand ESPN/api-football détecte la fin du match, il écrit { ft: true } dans
@@ -325,9 +322,11 @@ export function calcMinute(match) {
   // "Débute" tant qu'ESPN n'a rien confirmé, quel que soit le statut FD.org,
   // sauf s'il indique déjà PAUSED/FINISHED (signe qu'on est allé plus loin).
   if (
-    match.status !== 'FINISHED' && match.status !== 'PAUSED' &&
+    match.status !== 'FINISHED' &&
+    match.status !== 'PAUSED' &&
     (!state.espnStatus || state.espnStatus === 'STATUS_SCHEDULED') &&
-    !state.kickoffAt && !state.pausedAt
+    !state.kickoffAt &&
+    !state.pausedAt
   ) {
     const utcMs = new Date(match.utcDate).getTime()
     if (now < utcMs) return null
@@ -400,8 +399,12 @@ export function calcMinute(match) {
       // connue (3/4 = prolongations) ou, à défaut, le dernier clock connu (≥ 90min
       // = on a dépassé le temps réglementaire, donc forcément une pause de prolong).
       const pastRegulation =
-        state.espnPeriod === 3 || state.espnPeriod === 4 ||
-        (() => { const p = parseEspnClock(state.espnClock); return p ? p.base >= 90 : false })()
+        state.espnPeriod === 3 ||
+        state.espnPeriod === 4 ||
+        (() => {
+          const p = parseEspnClock(state.espnClock)
+          return p ? p.base >= 90 : false
+        })()
       return pastRegulation ? 'Pause' : 'MT'
     }
     // ⚠️ SUPPRIMÉ (retour utilisateur : "j'ai eu comme quoi le match est fini
@@ -434,9 +437,7 @@ export function calcMinute(match) {
         if (interpolated && interpolated !== 'OVERRUN') return interpolated
         const parsed = parseEspnClock(state.espnClock)
         if (parsed) {
-          return parsed.extra > 0
-            ? `${parsed.base}+${parsed.extra}'`
-            : `${Math.max(1, parsed.base)}'`
+          return parsed.extra > 0 ? `${parsed.base}+${parsed.extra}'` : `${Math.max(1, parsed.base)}'`
         }
       }
       // Avant period=3 confirmé (fin des 90min+arrêts) : pas de minute fiable
@@ -447,7 +448,7 @@ export function calcMinute(match) {
     }
     if (
       state.espnStatus === 'STATUS_IN_PROGRESS' ||
-      state.espnStatus === 'STATUS_EXTRA_TIME'  ||
+      state.espnStatus === 'STATUS_EXTRA_TIME' ||
       state.espnStatus === 'STATUS_OVERTIME'
     ) {
       // ⚠️ REDESIGN (demande utilisateur, 15/08 : "pourquoi on redemande pas
@@ -476,7 +477,13 @@ export function calcMinute(match) {
       // faite sur l'heure PRÉVUE (match retardé, app ouverte en cours de route) et on les ignore.
       const espnNow = espnClockMinuteNow(state, now)
       const clockParsed = parseEspnClock(state.espnClock)
-      if ((state.espnPeriod ?? 1) === 1 && clockParsed && clockParsed.base === 0 && !clockParsed.extra && espnNow != null) {
+      if (
+        (state.espnPeriod ?? 1) === 1 &&
+        clockParsed &&
+        clockParsed.base === 0 &&
+        !clockParsed.extra &&
+        espnNow != null
+      ) {
         // Chrono pas encore lancé : coup d'envoi imminent, ou retardé si l'heure prévue est passée depuis 5 min.
         const utcMs = new Date(match.utcDate).getTime()
         return Number.isFinite(utcMs) && now - utcMs > 5 * 60_000 ? 'Retardé' : 'Débute'
@@ -502,7 +509,7 @@ export function calcMinute(match) {
       // depuis un relevé ESPN ancien (app revenue d'arrière-plan) dépasse le plafond. Après la 90e,
       // « Prolongation » reste la bonne hypothèse ; après la 120e il n'y a plus de prolongation
       // possible (fin ou tirs au but, confirmés au prochain relevé ESPN) → « 120+' ».
-      const overrunLabel = (p) => (p?.base === 120 ? "120+'" : 'Prolongation')
+      const overrunLabel = p => (p?.base === 120 ? "120+'" : 'Prolongation')
       const interpolated = interpolateEspnMinute(state)
       if (interpolated === 'OVERRUN') return overrunLabel(parseEspnClock(state.espnClock))
       if (interpolated) return interpolated
@@ -513,9 +520,7 @@ export function calcMinute(match) {
         // brut peut lui aussi être resté figé au-delà du raisonnable si le
         // dernier poll remonte à un moment déjà tardif de la pause.
         if (isEndOfPeriodBase(parsed.base) && parsed.extra > STOPPAGE_CAP) return overrunLabel(parsed)
-        return parsed.extra > 0
-          ? `${parsed.base}+${parsed.extra}'`
-          : `${Math.max(1, parsed.base)}'`
+        return parsed.extra > 0 ? `${parsed.base}+${parsed.extra}'` : `${Math.max(1, parsed.base)}'`
       }
     }
   }
@@ -617,8 +622,12 @@ export function getMatchPeriod(match) {
   // de détection que calcMinute : period déjà connu (3/4) ou clock ≥ 90min.
   if (status === 'STATUS_HALFTIME') {
     const pastRegulation =
-      period === 3 || period === 4 ||
-      (() => { const p = parseEspnClock(state.espnClock); return p ? p.base >= 90 : false })()
+      period === 3 ||
+      period === 4 ||
+      (() => {
+        const p = parseEspnClock(state.espnClock)
+        return p ? p.base >= 90 : false
+      })()
     return pastRegulation ? 'Prolongations' : 'Mi-temps'
   }
   // FD.org PAUSED override — prioritaire sur espnPeriod potentiellement stale.
@@ -628,12 +637,19 @@ export function getMatchPeriod(match) {
   //   FD.org peut rester PAUSED une ~poll de retard après la reprise.
   if (match.status === 'PAUSED' && period !== 2) return 'Mi-temps'
   if (status === 'STATUS_SHOOTOUT' || period === 5) return 'T.A.B.'
-  if (status === 'STATUS_EXTRA_TIME' || status === 'STATUS_OVERTIME' || status === 'STATUS_END_PERIOD' || period === 3 || period === 4) return 'Prolongations'
+  if (
+    status === 'STATUS_EXTRA_TIME' ||
+    status === 'STATUS_OVERTIME' ||
+    status === 'STATUS_END_PERIOD' ||
+    period === 3 ||
+    period === 4
+  )
+    return 'Prolongations'
   if (period === 2) return '2ème MT'
   if (period === 1) return '1ère MT'
 
   // Fallback FD.org sans ESPN
-  if (match.status === 'EXTRA_TIME')  return 'Prolongations'
+  if (match.status === 'EXTRA_TIME') return 'Prolongations'
   return null
 }
 
@@ -646,10 +662,10 @@ export function getMatchPeriod(match) {
 // un seul oubli lors de l'ajout d'une compétition nationale (Euro, Ligue des
 // Nations, CAN, Copa America) = drapeau affiché en blason carré quelque part
 // sans que ce soit repéré. Centralisé ici, un seul endroit à mettre à jour.
-const NATIONAL_TEAM_COMP_IDS   = new Set([2000, 2018]) // WC, Euro (id numérique football-data.org)
+const NATIONAL_TEAM_COMP_IDS = new Set([2000, 2018]) // WC, Euro (id numérique football-data.org)
 const NATIONAL_TEAM_COMP_CODES = new Set(['WC', 'EC', 'ECQ', 'NL', 'CAN', 'CANQ', 'COPA'])
 export function isNationalTeamComp(match) {
-  const id   = match?.competition?.id
+  const id = match?.competition?.id
   const code = match?.competition?.code
   return NATIONAL_TEAM_COMP_IDS.has(id) || NATIONAL_TEAM_COMP_CODES.has(code)
 }
@@ -722,7 +738,7 @@ export function sameJSON(a, b) {
 // si l'une des deux jouait "chez elle".
 const NEUTRAL_VENUE_COMP_CODES = new Set(['WC', 'EC', 'CAN', 'COPA'])
 export function isNeutralVenueComp(match) {
-  const id   = match?.competition?.id
+  const id = match?.competition?.id
   const code = match?.competition?.code
   return NATIONAL_TEAM_COMP_IDS.has(id) || NEUTRAL_VENUE_COMP_CODES.has(code)
 }
@@ -797,7 +813,8 @@ export function isRealFdMatchId(id) {
 // avant, garanti par construction (pas juste "testé").
 function looseTeamNameMatch(a, b) {
   try {
-    const ta = normalize(translateTeam(a)), tb = normalize(translateTeam(b))
+    const ta = normalize(translateTeam(a)),
+      tb = normalize(translateTeam(b))
     return !!ta && !!tb && ta === tb
   } catch {
     return false
@@ -834,8 +851,17 @@ function looseTeamNameMatch(a, b) {
 // chemin risqué (préfixe nu) est fermé, même compromis déjà accepté pour
 // 'real'/'deportivo'/etc.
 const AMBIGUOUS_BARE_PREFIXES = new Set([
-  'deportivo', 'real', 'racing', 'sporting', 'union', 'atletico', 'atleti',
-  'dynamo', 'dinamo', 'inter', 'club',
+  'deportivo',
+  'real',
+  'racing',
+  'sporting',
+  'union',
+  'atletico',
+  'atleti',
+  'dynamo',
+  'dinamo',
+  'inter',
+  'club',
 ])
 
 // ⚠️ AJOUT paramètre `compMatches` (constat utilisateur, 19/08 : "du jour au
@@ -863,10 +889,11 @@ const AMBIGUOUS_BARE_PREFIXES = new Set([
 // avant — le fix Deportivo/Alavés du 17/08 reste intact pour son usage
 // d'origine, aucune régression possible sur ces appelants.
 function isAmbiguousBarePrefixMatch(a, b, compMatches = null) {
-  const na = normalize(a), nb = normalize(b)
+  const na = normalize(a),
+    nb = normalize(b)
   if (!na || !nb || na === nb) return false
   const shorter = na.length <= nb.length ? na : nb
-  const longer  = na.length <= nb.length ? nb : na
+  const longer = na.length <= nb.length ? nb : na
   if (!AMBIGUOUS_BARE_PREFIXES.has(shorter) || !longer.startsWith(shorter)) return false
   if (!compMatches) return true
   // Dédoublonnage par id d'équipe (pas par nom) : name ET shortName du MÊME
@@ -876,7 +903,8 @@ function isAmbiguousBarePrefixMatch(a, b, compMatches = null) {
   const candidates = new Set()
   for (const m of compMatches) {
     for (const t of [m.homeTeam, m.awayTeam]) {
-      const n1 = normalize(t?.name ?? ''), n2 = normalize(t?.shortName ?? '')
+      const n1 = normalize(t?.name ?? ''),
+        n2 = normalize(t?.shortName ?? '')
       if (n1.startsWith(shorter) || n2.startsWith(shorter)) candidates.add(t?.id ?? `${n1}|${n2}`)
     }
   }
@@ -904,7 +932,8 @@ function resolveFdMatchIdLive(match, compMatches, { loose = false } = {}) {
   const awayId = resolveFdTeamId(match.awayTeam, compMatches, { loose, allowBarePrefix: true })
   if (homeId == null || awayId == null) return null
   const refTime = match.utcDate ? new Date(match.utcDate).getTime() : null
-  let best = null, bestDiff = Infinity
+  let best = null,
+    bestDiff = Infinity
   for (const m of compMatches) {
     const sameFixture =
       (m.homeTeam?.id === homeId && m.awayTeam?.id === awayId) ||
@@ -912,7 +941,10 @@ function resolveFdMatchIdLive(match, compMatches, { loose = false } = {}) {
     if (!sameFixture) continue
     if (refTime == null) return m.id
     const diff = Math.abs(new Date(m.utcDate).getTime() - refTime)
-    if (diff < bestDiff) { bestDiff = diff; best = m.id }
+    if (diff < bestDiff) {
+      bestDiff = diff
+      best = m.id
+    }
   }
   return best
 }
@@ -1017,10 +1049,13 @@ export function resolveFdTeamId(team, compMatches, { loose = false, strict = fal
   // (ex. ajout d'une entrée TEAM_NAMES_FR pour Deportivo), `loose` doit
   // pouvoir continuer à la trouver normalement.
   const teamNames = [team.name, team.shortName].filter(Boolean)
-  const matches = (candidate) => teamNames.some(n =>
-    (clubNameMatch(candidate ?? '', n) && !isAmbiguousBarePrefixMatch(candidate ?? '', n, allowBarePrefix ? compMatches : null)) ||
-    (loose && looseTeamNameMatch(candidate ?? '', n))
-  )
+  const matches = candidate =>
+    teamNames.some(
+      n =>
+        (clubNameMatch(candidate ?? '', n) &&
+          !isAmbiguousBarePrefixMatch(candidate ?? '', n, allowBarePrefix ? compMatches : null)) ||
+        (loose && looseTeamNameMatch(candidate ?? '', n)),
+    )
   // Chemin normal (match déjà FD.org, id déjà dans le même référentiel que
   // compMatches) : rien à résoudre, on ne fait jamais de recherche par nom
   // inutilement.
@@ -1071,10 +1106,16 @@ export function resolveFdTeamId(team, compMatches, { loose = false, strict = fal
     const sig = `${team.name ?? ''}|${team.shortName ?? ''}`
     if (!_loggedResolveFailures.has(sig)) {
       _loggedResolveFailures.add(sig)
-      console.warn(
-        '[resolveFdTeamId] échec de résolution par nom — "forme récente" sera vide pour ce club :',
-        { espnName: team.name, espnShortName: team.shortName, compSample: compMatches.slice(0, 3).map(m => ({ h: m.homeTeam?.name, hs: m.homeTeam?.shortName, a: m.awayTeam?.name, as: m.awayTeam?.shortName })) }
-      )
+      console.warn('[resolveFdTeamId] échec de résolution par nom — "forme récente" sera vide pour ce club :', {
+        espnName: team.name,
+        espnShortName: team.shortName,
+        compSample: compMatches.slice(0, 3).map(m => ({
+          h: m.homeTeam?.name,
+          hs: m.homeTeam?.shortName,
+          a: m.awayTeam?.name,
+          as: m.awayTeam?.shortName,
+        })),
+      })
     }
   }
   return giveUp()
@@ -1152,8 +1193,8 @@ const MIN_HT_MS = 10 * 60_000
 const ESPN_PAUSED_STATUSES = new Set(['STATUS_HALFTIME', 'STATUS_END_PERIOD'])
 
 export function canAnchorHalf2(state, now = Date.now()) {
-  if (!state?.pausedAt) return false          // pas de pause connue
-  if (state.half2Start) return false          // déjà ancré
+  if (!state?.pausedAt) return false // pas de pause connue
+  if (state.half2Start) return false // déjà ancré
   if (ESPN_PAUSED_STATUSES.has(state.espnStatus)) return false
   return now - state.pausedAt >= MIN_HT_MS
 }

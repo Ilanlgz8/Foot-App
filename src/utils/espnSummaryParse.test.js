@@ -8,7 +8,15 @@
 // ⚠️ BUG CORRIGÉ dans espnSummaryParse.js pour le détail des bugs réels que
 // ces tests figent.
 import { describe, it, expect } from 'vitest'
-import { extractMatchDetails, parseEspnRoster, compactEspnSummary, compactEspnStandings, normalize, fuzzyTeam, clubNameMatch } from './espnSummaryParse'
+import {
+  extractMatchDetails,
+  parseEspnRoster,
+  compactEspnSummary,
+  compactEspnStandings,
+  normalize,
+  fuzzyTeam,
+  clubNameMatch,
+} from './espnSummaryParse'
 
 // Payloads de test simplifiés mais avec les VRAIS noms de champs ESPN,
 // vérifiés par appel réel à site.api.espn.com/apis/v2/sports/soccer/{slug}/
@@ -44,15 +52,33 @@ describe('compactEspnStandings', () => {
 
   it('cas plat (1 seul enfant = la saison, pas un groupe) → table simple, groups vide', () => {
     const raw = {
-      children: [{
-        name: 'English Premier League 2025-2026',
-        standings: {
-          entries: [
-            espnStatEntry(359, 'Arsenal', 1, { points: 85, wins: 26, ties: 7, losses: 5, gamesPlayed: 38, pointsFor: 71, pointDifferential: 44 }),
-            espnStatEntry(360, 'Liverpool', 2, { points: 78, wins: 23, ties: 9, losses: 6, gamesPlayed: 38, pointsFor: 77, pointDifferential: 42 }),
-          ],
+      children: [
+        {
+          name: 'English Premier League 2025-2026',
+          standings: {
+            entries: [
+              espnStatEntry(359, 'Arsenal', 1, {
+                points: 85,
+                wins: 26,
+                ties: 7,
+                losses: 5,
+                gamesPlayed: 38,
+                pointsFor: 71,
+                pointDifferential: 44,
+              }),
+              espnStatEntry(360, 'Liverpool', 2, {
+                points: 78,
+                wins: 23,
+                ties: 9,
+                losses: 6,
+                gamesPlayed: 38,
+                pointsFor: 77,
+                pointDifferential: 42,
+              }),
+            ],
+          },
         },
-      }],
+      ],
     }
     const result = compactEspnStandings(raw)
     expect(result.groups).toEqual([])
@@ -75,11 +101,35 @@ describe('compactEspnStandings', () => {
       children: [
         {
           name: 'Group A1',
-          standings: { entries: [espnStatEntry(1, 'Italy', 2, { points: 4, wins: 1, ties: 1, losses: 0, gamesPlayed: 2, pointsFor: 3, pointDifferential: 1 })] },
+          standings: {
+            entries: [
+              espnStatEntry(1, 'Italy', 2, {
+                points: 4,
+                wins: 1,
+                ties: 1,
+                losses: 0,
+                gamesPlayed: 2,
+                pointsFor: 3,
+                pointDifferential: 1,
+              }),
+            ],
+          },
         },
         {
           name: 'Group A2',
-          standings: { entries: [espnStatEntry(2, 'Belgium', 1, { points: 6, wins: 2, ties: 0, losses: 0, gamesPlayed: 2, pointsFor: 5, pointDifferential: 4 })] },
+          standings: {
+            entries: [
+              espnStatEntry(2, 'Belgium', 1, {
+                points: 6,
+                wins: 2,
+                ties: 0,
+                losses: 0,
+                gamesPlayed: 2,
+                pointsFor: 5,
+                pointDifferential: 4,
+              }),
+            ],
+          },
         },
       ],
     }
@@ -93,7 +143,7 @@ describe('compactEspnStandings', () => {
     // d'autres "position 1" d'autres groupes) — même logique que
     // realGroups.flatMap() côté FD.org dans useStandings.js.
     expect(result.table).toHaveLength(2)
-    expect(result.table[0].team.name).toBe('Italy')   // groupe A1
+    expect(result.table[0].team.name).toBe('Italy') // groupe A1
     expect(result.table[1].team.name).toBe('Belgium') // groupe A2
   })
 
@@ -146,7 +196,7 @@ describe('normalize', () => {
 })
 
 describe('fuzzyTeam', () => {
-  it('matche un nom en 2 mots identique de part et d\'autre', () => {
+  it("matche un nom en 2 mots identique de part et d'autre", () => {
     expect(fuzzyTeam('Ivory Coast', 'Ivory Coast')).toBe(true)
   })
 
@@ -193,7 +243,7 @@ describe('clubNameMatch', () => {
     expect(clubNameMatch('Manchester City FC', 'Manchester United FC')).toBe(false)
   })
 
-  it('ne matche pas non plus d\'autres collisions de mot générique connues', () => {
+  it("ne matche pas non plus d'autres collisions de mot générique connues", () => {
     expect(clubNameMatch('Real Madrid', 'Real Sociedad')).toBe(false)
     expect(clubNameMatch('Inter Milan', 'Inter Miami')).toBe(false)
   })
@@ -229,19 +279,38 @@ describe('extractMatchDetails — buts et cartons', () => {
   it('extrait un but avec athletesInvolved (pas participants.athlete, absent en pratique)', () => {
     const comp = makeComp({
       details: [
-        { scoringPlay: true, team: { id: '11' }, clock: { displayValue: "106'" }, athletesInvolved: [{ shortName: 'F. Torres' }] },
+        {
+          scoringPlay: true,
+          team: { id: '11' },
+          clock: { displayValue: "106'" },
+          athletesInvolved: [{ shortName: 'F. Torres' }],
+        },
       ],
     })
     const { scorers, cards } = extractMatchDetails(comp, '11')
-    expect(scorers).toEqual([{ name: 'F. Torres', minute: "106'", team: 'home', ownGoal: false, penaltyKick: false, shootout: false }])
+    expect(scorers).toEqual([
+      { name: 'F. Torres', minute: "106'", team: 'home', ownGoal: false, penaltyKick: false, shootout: false },
+    ])
     expect(cards).toEqual([])
   })
 
   it('déduit un carton (jaune ou rouge) de scoringPlay:false, via le flag redCard', () => {
     const comp = makeComp({
       details: [
-        { scoringPlay: false, redCard: true, team: { id: '22' }, clock: { displayValue: "90+3'" }, athletesInvolved: [{ shortName: 'E. Fernández' }] },
-        { scoringPlay: false, redCard: false, team: { id: '22' }, clock: { displayValue: "41'" }, athletesInvolved: [{ shortName: 'L. Martínez' }] },
+        {
+          scoringPlay: false,
+          redCard: true,
+          team: { id: '22' },
+          clock: { displayValue: "90+3'" },
+          athletesInvolved: [{ shortName: 'E. Fernández' }],
+        },
+        {
+          scoringPlay: false,
+          redCard: false,
+          team: { id: '22' },
+          clock: { displayValue: "41'" },
+          athletesInvolved: [{ shortName: 'L. Martínez' }],
+        },
       ],
     })
     const { cards } = extractMatchDetails(comp, '11')
@@ -262,14 +331,34 @@ describe('extractMatchDetails — buts et cartons', () => {
   it('ajoute les jaunes manquants depuis commentary sans dupliquer ceux déjà dans details', () => {
     const comp = makeComp({
       details: [
-        { scoringPlay: false, redCard: false, team: { id: '22' }, clock: { displayValue: "41'" }, athletesInvolved: [{ shortName: 'L. Martínez' }] },
+        {
+          scoringPlay: false,
+          redCard: false,
+          team: { id: '22' },
+          clock: { displayValue: "41'" },
+          athletesInvolved: [{ shortName: 'L. Martínez' }],
+        },
       ],
     })
     const commentary = [
       // Déjà présent dans details (même minute/nom) → ne doit pas être dupliqué
-      { play: { type: { id: '94' }, clock: { displayValue: "41'" }, team: { displayName: 'Argentina' }, participants: [{ athlete: { shortName: 'L. Martínez' } }] } },
+      {
+        play: {
+          type: { id: '94' },
+          clock: { displayValue: "41'" },
+          team: { displayName: 'Argentina' },
+          participants: [{ athlete: { shortName: 'L. Martínez' } }],
+        },
+      },
       // Absent de details → doit être ajouté
-      { play: { type: { id: '94' }, clock: { displayValue: "44'" }, team: { displayName: 'Spain' }, participants: [{ athlete: { displayName: 'Breel Embolo' } }] } },
+      {
+        play: {
+          type: { id: '94' },
+          clock: { displayValue: "44'" },
+          team: { displayName: 'Spain' },
+          participants: [{ athlete: { displayName: 'Breel Embolo' } }],
+        },
+      },
     ]
     const { cards } = extractMatchDetails(comp, '11', commentary)
     expect(cards).toHaveLength(2)
@@ -280,7 +369,7 @@ describe('extractMatchDetails — buts et cartons', () => {
 describe('extractMatchDetails — stats', () => {
   it('accepte les deux noms de champ possibles pour les corners (wonCorners scoreboard vs corners summary)', () => {
     const withWonCorners = makeComp({ statsHome: [{ name: 'wonCorners', displayValue: '7' }], statsAway: [] })
-    const withCorners    = makeComp({ statsHome: [{ name: 'corners', displayValue: '7' }], statsAway: [] })
+    const withCorners = makeComp({ statsHome: [{ name: 'corners', displayValue: '7' }], statsAway: [] })
     expect(extractMatchDetails(withWonCorners, '11').stats.home.corners).toBe(7)
     expect(extractMatchDetails(withCorners, '11').stats.home.corners).toBe(7)
   })
@@ -316,8 +405,26 @@ describe('parseEspnRoster', () => {
       team: { displayName: 'Spain', abbreviation: 'ESP', color: '1e40af', alternateColor: 'ffffff' },
       formation: '4-3-3',
       athletes: [
-        { starter: true, order: 1, athlete: { displayName: 'Unai Simón', shortName: 'U. Simón', jersey: '1', position: { abbreviation: 'G', name: 'Goalkeeper' } } },
-        { starter: false, order: 12, athlete: { displayName: 'Ferran Torres', shortName: 'F. Torres', jersey: '11', position: { abbreviation: 'F', name: 'Forward' } } },
+        {
+          starter: true,
+          order: 1,
+          athlete: {
+            displayName: 'Unai Simón',
+            shortName: 'U. Simón',
+            jersey: '1',
+            position: { abbreviation: 'G', name: 'Goalkeeper' },
+          },
+        },
+        {
+          starter: false,
+          order: 12,
+          athlete: {
+            displayName: 'Ferran Torres',
+            shortName: 'F. Torres',
+            jersey: '11',
+            position: { abbreviation: 'F', name: 'Forward' },
+          },
+        },
       ],
     }
     const parsed = parseEspnRoster(roster)
@@ -328,7 +435,10 @@ describe('parseEspnRoster', () => {
   })
 
   it('retombe sur les 11 premiers par order si aucun starter explicite (tournoi sans ce flag)', () => {
-    const athletes = Array.from({ length: 14 }, (_, i) => ({ order: i, athlete: { displayName: `Joueur ${i}`, shortName: `J${i}` } }))
+    const athletes = Array.from({ length: 14 }, (_, i) => ({
+      order: i,
+      athlete: { displayName: `Joueur ${i}`, shortName: `J${i}` },
+    }))
     const roster = { team: { displayName: 'X' }, athletes }
     const parsed = parseEspnRoster(roster)
     expect(parsed.starters).toHaveLength(11)
@@ -343,14 +453,33 @@ describe('parseEspnRoster', () => {
 describe('compactEspnSummary', () => {
   it('compacte un summary complet (header.competitions) en { scorers, cards, stats, lineups }', () => {
     const json = {
-      header: { competitions: [makeComp({
-        details: [{ scoringPlay: true, team: { id: '11' }, clock: { displayValue: "106'" }, athletesInvolved: [{ shortName: 'F. Torres' }] }],
-        statsHome: [{ name: 'possessionPct', displayValue: '64' }],
-        statsAway: [{ name: 'possessionPct', displayValue: '36' }],
-      })] },
+      header: {
+        competitions: [
+          makeComp({
+            details: [
+              {
+                scoringPlay: true,
+                team: { id: '11' },
+                clock: { displayValue: "106'" },
+                athletesInvolved: [{ shortName: 'F. Torres' }],
+              },
+            ],
+            statsHome: [{ name: 'possessionPct', displayValue: '64' }],
+            statsAway: [{ name: 'possessionPct', displayValue: '36' }],
+          }),
+        ],
+      },
       rosters: [
-        { team: homeTeam, formation: '4-3-3', athletes: [{ starter: true, order: 1, athlete: { displayName: 'Unai Simón', shortName: 'U. Simón' } }] },
-        { team: awayTeam, formation: '4-4-2', athletes: [{ starter: true, order: 1, athlete: { displayName: 'E. Martínez', shortName: 'E. Martínez' } }] },
+        {
+          team: homeTeam,
+          formation: '4-3-3',
+          athletes: [{ starter: true, order: 1, athlete: { displayName: 'Unai Simón', shortName: 'U. Simón' } }],
+        },
+        {
+          team: awayTeam,
+          formation: '4-4-2',
+          athletes: [{ starter: true, order: 1, athlete: { displayName: 'E. Martínez', shortName: 'E. Martínez' } }],
+        },
       ],
     }
     const result = compactEspnSummary(json)
@@ -366,8 +495,18 @@ describe('compactEspnSummary', () => {
   it('retombe sur competitors[].roster quand summary.rosters est vide (cas CM)', () => {
     const comp = {
       competitors: [
-        { homeAway: 'home', team: homeTeam, statistics: [], roster: [{ starter: true, order: 1, athlete: { displayName: 'Unai Simón', shortName: 'U. Simón' } }] },
-        { homeAway: 'away', team: awayTeam, statistics: [], roster: [{ starter: true, order: 1, athlete: { displayName: 'E. Martínez', shortName: 'E. Martínez' } }] },
+        {
+          homeAway: 'home',
+          team: homeTeam,
+          statistics: [],
+          roster: [{ starter: true, order: 1, athlete: { displayName: 'Unai Simón', shortName: 'U. Simón' } }],
+        },
+        {
+          homeAway: 'away',
+          team: awayTeam,
+          statistics: [],
+          roster: [{ starter: true, order: 1, athlete: { displayName: 'E. Martínez', shortName: 'E. Martínez' } }],
+        },
       ],
       details: [],
     }
@@ -392,10 +531,12 @@ describe('compactEspnSummary', () => {
   it('préfère json.boxscore.teams à header.competitors quand les deux ont des stats', () => {
     const json = {
       header: { competitions: [makeComp({ statsHome: [{ name: 'possessionPct', displayValue: '40' }] })] },
-      boxscore: { teams: [
-        { homeAway: 'home', team: homeTeam, statistics: [{ name: 'possessionPct', displayValue: '64' }] },
-        { homeAway: 'away', team: awayTeam, statistics: [{ name: 'possessionPct', displayValue: '36' }] },
-      ] },
+      boxscore: {
+        teams: [
+          { homeAway: 'home', team: homeTeam, statistics: [{ name: 'possessionPct', displayValue: '64' }] },
+          { homeAway: 'away', team: awayTeam, statistics: [{ name: 'possessionPct', displayValue: '36' }] },
+        ],
+      },
     }
     expect(compactEspnSummary(json).stats.home.poss).toBe(64)
   })
@@ -411,40 +552,108 @@ describe('compactEspnSummary', () => {
 // ── Remplacements (20/11) — structure réelle ESPN (Rennes-Lille 08/11) ──────────
 import { compactEspnSummary as compactForSubs } from './espnSummaryParse'
 describe('remplacements ESPN', () => {
-  const ath = (id, name, starter, extra = {}) => ({ starter, jersey: String(id), athlete: { id: String(id), displayName: name, shortName: name }, position: { abbreviation: starter ? 'CM' : 'SUB' }, ...extra })
+  const ath = (id, name, starter, extra = {}) => ({
+    starter,
+    jersey: String(id),
+    athlete: { id: String(id), displayName: name, shortName: name },
+    position: { abbreviation: starter ? 'CM' : 'SUB' },
+    ...extra,
+  })
   const json = {
-    header: { competitions: [{ competitors: [
-      { homeAway: 'home', team: { id: '10' } },
-      { homeAway: 'away', team: { id: '20' } },
-    ] }] },
+    header: {
+      competitions: [
+        {
+          competitors: [
+            { homeAway: 'home', team: { id: '10' } },
+            { homeAway: 'away', team: { id: '20' } },
+          ],
+        },
+      ],
+    },
     rosters: [
-      { team: { id: '10', displayName: 'Home' }, roster: [ath(1, 'A1', true), ath(2, 'A2', true), ath(3, 'B3', false)] },
-      { team: { id: '20', displayName: 'Away' }, roster: [
-        ath(11, 'Verdonk', true, { subbedOut: true, plays: [{ substitution: false, clock: { displayValue: "55'" } }, { substitution: true, clock: { displayValue: "62'" } }] }),
-        ath(12, 'Haraldsson', true, { subbedOut: true, plays: [{ substitution: true, clock: { displayValue: "60'" } }] }),
-        ath(13, 'Perraud', false, { subbedIn: true, plays: [{ substitution: true, clock: { displayValue: "62'" } }] }),
-        ath(14, 'Bakwa', false, { subbedIn: true, subbedOut: true, plays: [{ substitution: true, clock: { displayValue: "60'" } }, { substitution: true, clock: { displayValue: "85'" } }] }),
-        ath(15, 'Giroud', false, { subbedIn: true, plays: [{ substitution: true, clock: { displayValue: "85'" } }] }),
-        ath(16, 'Gill', false),
-      ] },
+      {
+        team: { id: '10', displayName: 'Home' },
+        roster: [ath(1, 'A1', true), ath(2, 'A2', true), ath(3, 'B3', false)],
+      },
+      {
+        team: { id: '20', displayName: 'Away' },
+        roster: [
+          ath(11, 'Verdonk', true, {
+            subbedOut: true,
+            plays: [
+              { substitution: false, clock: { displayValue: "55'" } },
+              { substitution: true, clock: { displayValue: "62'" } },
+            ],
+          }),
+          ath(12, 'Haraldsson', true, {
+            subbedOut: true,
+            plays: [{ substitution: true, clock: { displayValue: "60'" } }],
+          }),
+          ath(13, 'Perraud', false, {
+            subbedIn: true,
+            plays: [{ substitution: true, clock: { displayValue: "62'" } }],
+          }),
+          ath(14, 'Bakwa', false, {
+            subbedIn: true,
+            subbedOut: true,
+            plays: [
+              { substitution: true, clock: { displayValue: "60'" } },
+              { substitution: true, clock: { displayValue: "85'" } },
+            ],
+          }),
+          ath(15, 'Giroud', false, { subbedIn: true, plays: [{ substitution: true, clock: { displayValue: "85'" } }] }),
+          ath(16, 'Gill', false),
+        ],
+      },
     ],
     keyEvents: [
-      { type: { type: 'substitution', text: 'Substitution' }, clock: { displayValue: "60'" }, team: { id: '20' }, participants: [{ athlete: { id: '14', displayName: 'Bakwa' } }, { athlete: { id: '12', displayName: 'Haraldsson' } }] },
-      { type: { type: 'substitution', text: 'Substitution' }, clock: { displayValue: "62'" }, team: { id: '20' }, participants: [{ athlete: { id: '13', displayName: 'Perraud' } }, { athlete: { id: '11', displayName: 'Verdonk' } }] },
-      { type: { type: 'substitution', text: 'Substitution' }, clock: { displayValue: "85'" }, team: { id: '20' }, participants: [{ athlete: { id: '15', displayName: 'Giroud' } }, { athlete: { id: '14', displayName: 'Bakwa' } }] },
+      {
+        type: { type: 'substitution', text: 'Substitution' },
+        clock: { displayValue: "60'" },
+        team: { id: '20' },
+        participants: [
+          { athlete: { id: '14', displayName: 'Bakwa' } },
+          { athlete: { id: '12', displayName: 'Haraldsson' } },
+        ],
+      },
+      {
+        type: { type: 'substitution', text: 'Substitution' },
+        clock: { displayValue: "62'" },
+        team: { id: '20' },
+        participants: [
+          { athlete: { id: '13', displayName: 'Perraud' } },
+          { athlete: { id: '11', displayName: 'Verdonk' } },
+        ],
+      },
+      {
+        type: { type: 'substitution', text: 'Substitution' },
+        clock: { displayValue: "85'" },
+        team: { id: '20' },
+        participants: [
+          { athlete: { id: '15', displayName: 'Giroud' } },
+          { athlete: { id: '14', displayName: 'Bakwa' } },
+        ],
+      },
     ],
   }
   const { lineups } = compactForSubs(json)
-  it('liste les changements de chaque équipe, dans l\'ordre', () => {
+  it("liste les changements de chaque équipe, dans l'ordre", () => {
     expect(lineups.home.changes).toEqual([])
-    expect(lineups.away.changes.map(c => `${c.minute} ${c.in.name}>${c.out.name}`)).toEqual(["60' Bakwa>Haraldsson", "62' Perraud>Verdonk", "85' Giroud>Bakwa"])
+    expect(lineups.away.changes.map(c => `${c.minute} ${c.in.name}>${c.out.name}`)).toEqual([
+      "60' Bakwa>Haraldsson",
+      "62' Perraud>Verdonk",
+      "85' Giroud>Bakwa",
+    ])
   })
   it('remplacé par le joueur qui a fini le match (chaîne suivie), minute du 1er changement', () => {
     const h = lineups.away.starters.find(p => p.name === 'Haraldsson')
     expect(h.replacedBy).toMatchObject({ name: 'Giroud', number: '15', minute: "60'" })
-    expect(lineups.away.starters.find(p => p.name === 'Verdonk').replacedBy).toMatchObject({ name: 'Perraud', minute: "62'" })
+    expect(lineups.away.starters.find(p => p.name === 'Verdonk').replacedBy).toMatchObject({
+      name: 'Perraud',
+      minute: "62'",
+    })
   })
-  it('minutes d\'entrée et de sortie sur chaque joueur', () => {
+  it("minutes d'entrée et de sortie sur chaque joueur", () => {
     const bakwa = lineups.away.subs.find(p => p.name === 'Bakwa')
     expect([bakwa.subOn, bakwa.subOff]).toEqual(["60'", "85'"])
     expect(lineups.away.starters.find(p => p.name === 'Verdonk').subOff).toBe("62'")

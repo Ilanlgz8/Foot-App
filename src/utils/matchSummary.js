@@ -19,12 +19,10 @@ export function buildMatchSummary({ homeName, awayName, hs, as, goals = [], isFi
   const counts = new Map()
   for (const g of named) counts.set(`${g.side}|${g.name}`, (counts.get(`${g.side}|${g.name}`) ?? 0) + 1)
   const top = [...counts.entries()].sort((a, b) => b[1] - a[1])[0]
-  const feat = top && top[1] >= 2
-    ? `${top[1] >= 3 ? 'Triplé' : 'Doublé'} de ${shortName(top[0].split('|')[1])}.`
-    : ''
+  const feat = top && top[1] >= 2 ? `${top[1] >= 3 ? 'Triplé' : 'Doublé'} de ${shortName(top[0].split('|')[1])}.` : ''
 
   if (!isFinished) {
-    if (hs === as) return hs === 0 ? 'Toujours 0-0 pour l\'instant.' : `Égalité ${hs}-${as} pour l'instant.`
+    if (hs === as) return hs === 0 ? "Toujours 0-0 pour l'instant." : `Égalité ${hs}-${as} pour l'instant.`
     const lead = hs > as ? homeName : awayName
     return `${lead} mène ${Math.max(hs, as)}-${Math.min(hs, as)}.${feat ? ' ' + feat : ''}`
   }
@@ -49,9 +47,10 @@ export function buildMatchSummary({ homeName, awayName, hs, as, goals = [], isFi
     const winning = sorted.filter(g => g.side === winSide)
     const decisive = winning[Math.min(hs, as)] // le but qui donne l'avantage définitif
     const dm = decisive ? minuteValue(decisive.minute) : 0
-    main = Math.abs(hs - as) === 1 && dm >= 85 && dm < 999
-      ? `${W} arrache la victoire face à ${L} en fin de match (${score}).`
-      : `Victoire ${score} de ${W} face à ${L}.`
+    main =
+      Math.abs(hs - as) === 1 && dm >= 85 && dm < 999
+        ? `${W} arrache la victoire face à ${L} en fin de match (${score}).`
+        : `Victoire ${score} de ${W} face à ${L}.`
   }
   return feat ? `${main} ${feat}` : main
 }

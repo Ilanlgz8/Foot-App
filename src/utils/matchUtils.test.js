@@ -4,7 +4,20 @@
 // prolongations/tab...). Objectif : figer ces cas limites déjà corrigés pour
 // ne pas avoir à refaire cette vérification manuelle à chaque nouveau bug.
 import { describe, it, expect, beforeEach, vi } from 'vitest'
-import { calcMinute, getMatchPeriod, mergeScore, finalScore, matchOutcome, resolveFdTeamId, resolveFdCrest, isRealFdMatchId, resolveFdMatchId, buildHeroSubline, canAnchorHalf2, isUnfollowedCupMatch } from './matchUtils'
+import {
+  calcMinute,
+  getMatchPeriod,
+  mergeScore,
+  finalScore,
+  matchOutcome,
+  resolveFdTeamId,
+  resolveFdCrest,
+  isRealFdMatchId,
+  resolveFdMatchId,
+  buildHeroSubline,
+  canAnchorHalf2,
+  isUnfollowedCupMatch,
+} from './matchUtils'
 import { setEspnData, setKickoffAt, setHalf2Start, trackMatchState, recordEspnMiss } from './matchStateTracker'
 
 const MID = 1
@@ -49,32 +62,38 @@ describe('finalScore', () => {
 
   it('match EXTRA_TIME (prolongations, sans tab) : fullTime déjà correct', () => {
     // Donnée réelle observée : fullTime = regularTime + extraTime, cohérent.
-    expect(finalScore({
-      fullTime: { home: 3, away: 2 },
-      regularTime: { home: 2, away: 2 },
-      extraTime: { home: 1, away: 0 },
-    })).toEqual({ home: 3, away: 2 })
+    expect(
+      finalScore({
+        fullTime: { home: 3, away: 2 },
+        regularTime: { home: 2, away: 2 },
+        extraTime: { home: 1, away: 0 },
+      }),
+    ).toEqual({ home: 3, away: 2 })
   })
 
   it('match PENALTY_SHOOTOUT : ignore fullTime (qui inclut les tab) et renvoie le score 120min', () => {
     // Donnée réelle observée en prod (CM 2026, 8e de finale) : fullTime={4,5}
     // inclut à tort les tirs au but (penalties={3,4}) en plus du score réel
     // 120min (regularTime+extraTime={1,1}). Le bug corrigé ici.
-    expect(finalScore({
-      fullTime: { home: 4, away: 5 },
-      regularTime: { home: 1, away: 1 },
-      extraTime: { home: 0, away: 0 },
-      penalties: { home: 3, away: 4 },
-    })).toEqual({ home: 1, away: 1 })
+    expect(
+      finalScore({
+        fullTime: { home: 4, away: 5 },
+        regularTime: { home: 1, away: 1 },
+        extraTime: { home: 0, away: 0 },
+        penalties: { home: 3, away: 4 },
+      }),
+    ).toEqual({ home: 1, away: 1 })
   })
 
   it('match PENALTY_SHOOTOUT après prolongations non-nulles', () => {
-    expect(finalScore({
-      fullTime: { home: 3, away: 4 },
-      regularTime: { home: 1, away: 1 },
-      extraTime: { home: 1, away: 1 },
-      penalties: { home: 1, away: 2 },
-    })).toEqual({ home: 2, away: 2 })
+    expect(
+      finalScore({
+        fullTime: { home: 3, away: 4 },
+        regularTime: { home: 1, away: 1 },
+        extraTime: { home: 1, away: 1 },
+        penalties: { home: 1, away: 2 },
+      }),
+    ).toEqual({ home: 2, away: 2 })
   })
 
   it('score absent ou vide : renvoie {home:null, away:null}', () => {
@@ -97,15 +116,17 @@ describe('matchOutcome', () => {
   })
 
   it('tirs au but : jamais nul, decide par score.penalties (pas le score 120min à égalité)', () => {
-    expect(matchOutcome({
-      score: {
-        duration: 'PENALTY_SHOOTOUT',
-        fullTime: { home: 4, away: 5 },
-        regularTime: { home: 1, away: 1 },
-        extraTime: { home: 0, away: 0 },
-        penalties: { home: 3, away: 4 },
-      },
-    })).toBe('away')
+    expect(
+      matchOutcome({
+        score: {
+          duration: 'PENALTY_SHOOTOUT',
+          fullTime: { home: 4, away: 5 },
+          regularTime: { home: 1, away: 1 },
+          extraTime: { home: 0, away: 0 },
+          penalties: { home: 3, away: 4 },
+        },
+      }),
+    ).toBe('away')
   })
 
   it('match pas terminé (score manquant) : renvoie null', () => {
@@ -156,11 +177,11 @@ describe('calcMinute', () => {
       utcDate: '2026-07-03T18:50:00.000Z',
       score: { fullTime: { home: 1, away: 0 } },
     })
-    expect(calcMinute(withGoal)).toBe('10\'')
+    expect(calcMinute(withGoal)).toBe("10'")
   })
 
   it('isUnfollowedCupMatch : coupe jamais suivie par ESPN après la fenêtre = masquée', () => {
-    const cup = (o) => baseMatch({ isCup: true, status: 'TIMED', utcDate: '2026-07-03T18:40:00.000Z', ...o })
+    const cup = o => baseMatch({ isCup: true, status: 'TIMED', utcDate: '2026-07-03T18:40:00.000Z', ...o })
     expect(isUnfollowedCupMatch(cup({}))).toBe(true)
     expect(isUnfollowedCupMatch(cup({ utcDate: '2026-07-03T18:55:00.000Z' }))).toBe(false) // dans la fenêtre
     expect(isUnfollowedCupMatch(cup({ status: 'IN_PLAY' }))).toBe(false)
@@ -175,7 +196,7 @@ describe('calcMinute', () => {
   it('interpole la minute en temps réglementaire depuis le dernier poll ESPN (bootstrap, half2Start pas encore ancré)', () => {
     setEspnData(MID, { espnClock: '42:00', espnStatus: 'STATUS_IN_PROGRESS', espnPeriod: 2 })
     vi.advanceTimersByTime(90_000) // +1min30 depuis le poll
-    expect(calcMinute(baseMatch())).toBe('43\'')
+    expect(calcMinute(baseMatch())).toBe("43'")
   })
 
   it('1ère MT : chronomètre depuis kickoffAt (ancre réelle), pas depuis le clock ESPN — reste juste même si espnClock/espnCapturedAt sont périmés', () => {
@@ -226,7 +247,7 @@ describe('calcMinute', () => {
     expect(calcMinute(baseMatch())).toBe('Prolongation')
   })
 
-  it('espnMissStreak : cesse de faire confiance à un espnStatus resté figé après plusieurs échecs de matching consécutifs, et retombe sur les heuristiques locales au lieu d\'extrapoler indéfiniment', () => {
+  it("espnMissStreak : cesse de faire confiance à un espnStatus resté figé après plusieurs échecs de matching consécutifs, et retombe sur les heuristiques locales au lieu d'extrapoler indéfiniment", () => {
     // Mi-temps détectée 15min plus tôt, puis reprise de la 2e MT confirmée par
     // ESPN à la 46e minute réelle (pausedAt ET half2Start tous deux ancrés,
     // comme dans le vrai flux HT→2H de useLiveMinute.js — le fallback
@@ -261,7 +282,7 @@ describe('calcMinute', () => {
     expect(calcMinute(baseMatch())).toBe('Prolongation')
   })
 
-  it('reprend la numérotation normale dès qu\'ESPN confirme le vrai début de la 1ère prolongation', () => {
+  it("reprend la numérotation normale dès qu'ESPN confirme le vrai début de la 1ère prolongation", () => {
     setEspnData(MID, { espnClock: '91:00', espnStatus: 'STATUS_IN_PROGRESS', espnPeriod: 3 })
     expect(calcMinute(baseMatch())).toBe("91'")
     vi.advanceTimersByTime(90_000)
@@ -283,7 +304,7 @@ describe('calcMinute', () => {
     expect(calcMinute(baseMatch())).toBe('Prolongation')
   })
 
-  it('temps additionnel de la 2e prolongation dépassé (retour d\'arrière-plan) : « 120+\' », jamais « Prolongation »', () => {
+  it("temps additionnel de la 2e prolongation dépassé (retour d'arrière-plan) : « 120+' », jamais « Prolongation »", () => {
     setEspnData(MID, { espnClock: '120:00+2:00', espnStatus: 'STATUS_IN_PROGRESS', espnPeriod: 4 })
     expect(calcMinute(baseMatch())).toBe("120+2'")
     vi.advanceTimersByTime(20 * 60_000)
@@ -295,7 +316,7 @@ describe('calcMinute', () => {
     expect(calcMinute(baseMatch())).toBe('TAB')
   })
 
-  it('n\'affiche PLUS null si ESPN indique FINAL mais que le FT n\'est pas encore confirmé (bug réel signalé : "j\'ai eu comme quoi le match est fini alors qu\'il est pas fini, on est encore dans le temps additionnel")', () => {
+  it("n'affiche PLUS null si ESPN indique FINAL mais que le FT n'est pas encore confirmé (bug réel signalé : \"j'ai eu comme quoi le match est fini alors qu'il est pas fini, on est encore dans le temps additionnel\")", () => {
     // Simule un match en tout début de temps additionnel de la 2ème MT (46min
     // après la reprise, donc minute réelle 90+2) sur lequel ESPN vient
     // d'envoyer un STATUS_FINAL — potentiel glitch ponctuel de l'API ESPN, PAS
@@ -350,13 +371,17 @@ describe('getMatchPeriod', () => {
 // depuis Programme (100% FD.org, mêmes id) fonctionne.
 describe('resolveFdTeamId', () => {
   const compMatches = [
-    { homeTeam: { id: 86,  name: 'Real Madrid CF',     shortName: 'Real Madrid' },
-      awayTeam: { id: 81,  name: 'FC Barcelona',       shortName: 'Barça' } },
-    { homeTeam: { id: 78,  name: 'Club Atlético de Madrid', shortName: 'Atleti' },
-      awayTeam: { id: 86,  name: 'Real Madrid CF',     shortName: 'Real Madrid' } },
+    {
+      homeTeam: { id: 86, name: 'Real Madrid CF', shortName: 'Real Madrid' },
+      awayTeam: { id: 81, name: 'FC Barcelona', shortName: 'Barça' },
+    },
+    {
+      homeTeam: { id: 78, name: 'Club Atlético de Madrid', shortName: 'Atleti' },
+      awayTeam: { id: 86, name: 'Real Madrid CF', shortName: 'Real Madrid' },
+    },
   ]
 
-  it('renvoie l\'id tel quel si déjà connu dans compMatches (cas normal, FD.org natif)', () => {
+  it("renvoie l'id tel quel si déjà connu dans compMatches (cas normal, FD.org natif)", () => {
     expect(resolveFdTeamId({ id: 86, name: 'Real Madrid CF' }, compMatches)).toBe(86)
   })
 
@@ -370,11 +395,11 @@ describe('resolveFdTeamId', () => {
     expect(resolveFdTeamId({ id: 999, name: 'FC Barcelona', shortName: 'Barcelona' }, compMatches)).toBe(81)
   })
 
-  it('retombe sur l\'id d\'origine si aucune correspondance trouvée', () => {
+  it("retombe sur l'id d'origine si aucune correspondance trouvée", () => {
     expect(resolveFdTeamId({ id: 555, name: 'Équipe inconnue' }, compMatches)).toBe(555)
   })
 
-  it('retombe sur l\'id d\'origine si compMatches est vide/pas encore chargé', () => {
+  it("retombe sur l'id d'origine si compMatches est vide/pas encore chargé", () => {
     expect(resolveFdTeamId({ id: 244, name: 'Real Madrid' }, [])).toBe(244)
     expect(resolveFdTeamId({ id: 244, name: 'Real Madrid' }, undefined)).toBe(244)
   })
@@ -393,7 +418,7 @@ describe('resolveFdTeamId', () => {
   // fixture à 2 id — on préfère `null` (aucune donnée) à un id emprunté à
   // une autre équipe par coïncidence numérique.
   describe('option { strict }', () => {
-    it('renvoie null (pas l\'id brut) si aucune correspondance trouvée', () => {
+    it("renvoie null (pas l'id brut) si aucune correspondance trouvée", () => {
       expect(resolveFdTeamId({ id: 555, name: 'Équipe inconnue' }, compMatches, { strict: true })).toBeNull()
     })
 
@@ -406,7 +431,7 @@ describe('resolveFdTeamId', () => {
       expect(resolveFdTeamId({ id: 244, name: 'Real Madrid' }, compMatches, { strict: true })).toBe(86)
     })
 
-    it('renvoie l\'id tel quel si déjà connu dans compMatches (chemin normal inchangé)', () => {
+    it("renvoie l'id tel quel si déjà connu dans compMatches (chemin normal inchangé)", () => {
       expect(resolveFdTeamId({ id: 86, name: 'Real Madrid CF' }, compMatches, { strict: true })).toBe(86)
     })
   })
@@ -427,11 +452,11 @@ describe('resolveFdTeamId', () => {
     // ESPN pour Deportivo qui coïnciderait PAR HASARD avec 81 ne doit jamais
     // être accepté comme "id de Deportivo" juste parce que 81 existe déjà
     // dans compMatches (sous le nom de Barcelone, pas de Deportivo).
-    it('avec { strict: true } : ignore l\'id trouvé si le nom associé ne correspond pas → null, pas 81', () => {
+    it("avec { strict: true } : ignore l'id trouvé si le nom associé ne correspond pas → null, pas 81", () => {
       expect(resolveFdTeamId({ id: 81, name: 'RC Deportivo' }, compMatches, { strict: true })).toBeNull()
     })
 
-    it('sans strict : retombe sur l\'id brut (comportement par défaut inchangé, non protégé)', () => {
+    it("sans strict : retombe sur l'id brut (comportement par défaut inchangé, non protégé)", () => {
       expect(resolveFdTeamId({ id: 81, name: 'RC Deportivo' }, compMatches)).toBe(81)
     })
 
@@ -448,10 +473,14 @@ describe('resolveFdTeamId', () => {
   // complet strict). Ce test fige le comportement correct pour ne pas
   // régresser.
   const plCompMatches = [
-    { homeTeam: { id: 65, name: 'Manchester City FC',   shortName: 'Man City' },
-      awayTeam: { id: 91, name: 'AFC Bournemouth',      shortName: 'Bournemouth' } },
-    { homeTeam: { id: 66, name: 'Manchester United FC', shortName: 'Man United' },
-      awayTeam: { id: 65, name: 'Manchester City FC',   shortName: 'Man City' } },
+    {
+      homeTeam: { id: 65, name: 'Manchester City FC', shortName: 'Man City' },
+      awayTeam: { id: 91, name: 'AFC Bournemouth', shortName: 'Bournemouth' },
+    },
+    {
+      homeTeam: { id: 66, name: 'Manchester United FC', shortName: 'Man United' },
+      awayTeam: { id: 65, name: 'Manchester City FC', shortName: 'Man City' },
+    },
   ]
 
   it('ne confond pas 2 clubs qui partagent juste un mot (Manchester City vs Manchester United)', () => {
@@ -475,8 +504,10 @@ describe('resolveFdTeamId', () => {
   // COMPLET valide (au sens de clubNameMatch) du nom officiel réel d'un
   // autre club de la même ligue, "Deportivo Alavés".
   const pdCompMatches = [
-    { homeTeam: { id: 263, name: 'Deportivo Alavés', shortName: 'Alavés' },
-      awayTeam: { id: 559, name: 'Sevilla FC',        shortName: 'Sevilla' } },
+    {
+      homeTeam: { id: 263, name: 'Deportivo Alavés', shortName: 'Alavés' },
+      awayTeam: { id: 559, name: 'Sevilla FC', shortName: 'Sevilla' },
+    },
   ]
 
   it('ne confond pas Deportivo (La Corogne) avec Deportivo Alavés (mot générique seul)', () => {
@@ -502,8 +533,10 @@ describe('resolveFdTeamId', () => {
   // même collision que Deportivo/Alavés).
   describe('option { allowBarePrefix }', () => {
     const laLigaCompMatches = [
-      { homeTeam: { id: 92,  name: 'Real Sociedad de Fútbol', shortName: 'Real Sociedad' },
-        awayTeam: { id: 90,  name: 'Villarreal CF',           shortName: 'Villarreal' } },
+      {
+        homeTeam: { id: 92, name: 'Real Sociedad de Fútbol', shortName: 'Real Sociedad' },
+        awayTeam: { id: 90, name: 'Villarreal CF', shortName: 'Villarreal' },
+      },
     ]
 
     it('résout un mot générique seul si un SEUL club de la compétition y correspond', () => {
@@ -517,8 +550,10 @@ describe('resolveFdTeamId', () => {
     it('reste refusé avec allowBarePrefix si PLUSIEURS clubs de la compétition partagent le mot (vraie collision)', () => {
       const multiReal = [
         ...laLigaCompMatches,
-        { homeTeam: { id: 86, name: 'Real Madrid CF', shortName: 'Real Madrid' },
-          awayTeam: { id: 81, name: 'FC Barcelona',    shortName: 'Barça' } },
+        {
+          homeTeam: { id: 86, name: 'Real Madrid CF', shortName: 'Real Madrid' },
+          awayTeam: { id: 81, name: 'FC Barcelona', shortName: 'Barça' },
+        },
       ]
       expect(resolveFdTeamId({ id: 999, name: 'Real' }, multiReal, { allowBarePrefix: true })).toBe(999)
     })
@@ -545,25 +580,27 @@ describe('resolveFdTeamId', () => {
 // un blason vide.
 describe('resolveFdCrest', () => {
   const compMatches = [
-    { homeTeam: { id: 86, name: 'Real Madrid CF', crest: 'https://fd.org/86.svg' },
-      awayTeam: { id: 81, name: 'FC Barcelona',   crest: 'https://fd.org/81.svg' } },
+    {
+      homeTeam: { id: 86, name: 'Real Madrid CF', crest: 'https://fd.org/86.svg' },
+      awayTeam: { id: 81, name: 'FC Barcelona', crest: 'https://fd.org/81.svg' },
+    },
   ]
 
-  it('renvoie l\'écusson FD.org trouvé via l\'id résolu', () => {
+  it("renvoie l'écusson FD.org trouvé via l'id résolu", () => {
     expect(resolveFdCrest({ crest: 'https://espn.com/rm.png' }, 86, compMatches)).toBe('https://fd.org/86.svg')
   })
 
-  it('retombe sur l\'écusson d\'origine si l\'id résolu ne correspond à aucun club connu', () => {
+  it("retombe sur l'écusson d'origine si l'id résolu ne correspond à aucun club connu", () => {
     expect(resolveFdCrest({ crest: 'https://espn.com/x.png' }, null, compMatches)).toBe('https://espn.com/x.png')
     expect(resolveFdCrest({ crest: 'https://espn.com/x.png' }, 999, compMatches)).toBe('https://espn.com/x.png')
   })
 
-  it('retombe sur l\'écusson d\'origine si compMatches est vide/pas encore chargé', () => {
+  it("retombe sur l'écusson d'origine si compMatches est vide/pas encore chargé", () => {
     expect(resolveFdCrest({ crest: 'https://espn.com/x.png' }, 86, [])).toBe('https://espn.com/x.png')
     expect(resolveFdCrest({ crest: 'https://espn.com/x.png' }, 86, undefined)).toBe('https://espn.com/x.png')
   })
 
-  it('renvoie null sans planter si ni l\'équipe ni compMatches ne donnent d\'écusson', () => {
+  it("renvoie null sans planter si ni l'équipe ni compMatches ne donnent d'écusson", () => {
     expect(resolveFdCrest(null, null, compMatches)).toBeNull()
     expect(resolveFdCrest({}, 999, compMatches)).toBeNull()
   })
@@ -589,20 +626,26 @@ describe('isRealFdMatchId', () => {
 
 describe('resolveFdMatchId', () => {
   const compMatches = [
-    { id: 542447, utcDate: '2025-09-22T18:45:00Z',
+    {
+      id: 542447,
+      utcDate: '2025-09-22T18:45:00Z',
       homeTeam: { id: 516, name: 'Olympique de Marseille' },
-      awayTeam: { id: 524, name: 'Paris Saint-Germain FC' } },
-    { id: 500001, utcDate: '2025-02-01T20:00:00Z',
+      awayTeam: { id: 524, name: 'Paris Saint-Germain FC' },
+    },
+    {
+      id: 500001,
+      utcDate: '2025-02-01T20:00:00Z',
       homeTeam: { id: 524, name: 'Paris Saint-Germain FC' },
-      awayTeam: { id: 516, name: 'Olympique de Marseille' } },
+      awayTeam: { id: 516, name: 'Olympique de Marseille' },
+    },
   ]
 
-  it('renvoie l\'id tel quel si déjà un vrai id FD.org (match natif Programme)', () => {
+  it("renvoie l'id tel quel si déjà un vrai id FD.org (match natif Programme)", () => {
     const match = { id: 542447, homeTeam: { id: 516 }, awayTeam: { id: 524 } }
     expect(resolveFdMatchId(match, compMatches)).toBe(542447)
   })
 
-  it('résout l\'id FD.org réel pour un match sourcé ESPN (Accueil), au plus proche de la date', () => {
+  it("résout l'id FD.org réel pour un match sourcé ESPN (Accueil), au plus proche de la date", () => {
     const match = {
       id: 'espn-FL1-401700001',
       utcDate: '2025-09-22T18:45:00Z',
@@ -640,11 +683,14 @@ describe('resolveFdMatchId', () => {
   // test de bout en bout au niveau resolveFdMatchId (celui réellement appelé
   // par useH2H) pour figer le comportement correct, pas juste au niveau de
   // resolveFdTeamId isolé.
-  it('résout le H2H d\'un match à venir sourcé ESPN même avec un nom d\'équipe générique seul (Real)', () => {
+  it("résout le H2H d'un match à venir sourcé ESPN même avec un nom d'équipe générique seul (Real)", () => {
     const laLigaCompMatches = [
-      { id: 700001, utcDate: '2025-10-04T14:00:00Z',
+      {
+        id: 700001,
+        utcDate: '2025-10-04T14:00:00Z',
         homeTeam: { id: 92, name: 'Real Sociedad de Fútbol', shortName: 'Real Sociedad' },
-        awayTeam: { id: 90, name: 'Villarreal CF',           shortName: 'Villarreal' } },
+        awayTeam: { id: 90, name: 'Villarreal CF', shortName: 'Villarreal' },
+      },
     ]
     const match = {
       id: 'espn-PD-401700003',
@@ -678,8 +724,10 @@ describe('resolveFdMatchId', () => {
 // nouveau chemin — garantie par construction, pas seulement par ces tests.
 describe('resolveFdTeamId — option { loose } (bug Toulouse-Lyon)', () => {
   const fl1CompMatches = [
-    { homeTeam: { id: 511, name: 'Toulouse FC', shortName: 'Toulouse' },
-      awayTeam: { id: 523, name: 'Olympique Lyonnais', shortName: 'Olympique Lyon' } },
+    {
+      homeTeam: { id: 511, name: 'Toulouse FC', shortName: 'Toulouse' },
+      awayTeam: { id: 523, name: 'Olympique Lyonnais', shortName: 'Olympique Lyon' },
+    },
   ]
 
   it('sans { loose } (défaut), "Lyon" (nom ESPN) ne résout PAS vers l\'id FD.org — comportement inchangé', () => {
@@ -697,9 +745,12 @@ describe('resolveFdTeamId — option { loose } (bug Toulouse-Lyon)', () => {
 
 describe('resolveFdMatchId — option { loose } (bug Toulouse-Lyon)', () => {
   const fl1CompMatches = [
-    { id: 600001, utcDate: '2025-10-04T18:00:00Z',
+    {
+      id: 600001,
+      utcDate: '2025-10-04T18:00:00Z',
       homeTeam: { id: 511, name: 'Toulouse FC', shortName: 'Toulouse' },
-      awayTeam: { id: 523, name: 'Olympique Lyonnais', shortName: 'Olympique Lyon' } },
+      awayTeam: { id: 523, name: 'Olympique Lyonnais', shortName: 'Olympique Lyon' },
+    },
   ]
   const espnMatch = {
     id: 'espn-FL1-401700099',
@@ -720,8 +771,7 @@ describe('resolveFdMatchId — option { loose } (bug Toulouse-Lyon)', () => {
 // ── buildHeroSubline ─────────────────────────────────────────────────────────
 describe('buildHeroSubline — ligne "Journée N · date" du bandeau', () => {
   it('assemble journée et date', () => {
-    expect(buildHeroSubline({ matchday: 2, utcDate: '2026-08-28T18:45:00Z' }))
-      .toBe('Journée 2 · vendredi 28 août')
+    expect(buildHeroSubline({ matchday: 2, utcDate: '2026-08-28T18:45:00Z' })).toBe('Journée 2 · vendredi 28 août')
   })
 
   it('se réduit à la date quand la journée manque (match sourcé ESPN)', () => {
@@ -754,9 +804,9 @@ describe('canAnchorHalf2 — ne jamais ancrer la 2ème MT pendant la pause', () 
   const enPause = (over = {}) => ({ pausedAt: T, ...over })
 
   it('refuse tant que la pause est trop courte pour être finie', () => {
-    expect(canAnchorHalf2(enPause(), T + 1_000)).toBe(false)          // 1s
-    expect(canAnchorHalf2(enPause(), T + 5 * 60_000)).toBe(false)     // 5 min
-    expect(canAnchorHalf2(enPause(), T + 9 * 60_000)).toBe(false)     // 9 min
+    expect(canAnchorHalf2(enPause(), T + 1_000)).toBe(false) // 1s
+    expect(canAnchorHalf2(enPause(), T + 5 * 60_000)).toBe(false) // 5 min
+    expect(canAnchorHalf2(enPause(), T + 9 * 60_000)).toBe(false) // 9 min
   })
 
   it('accepte une fois la durée plausible d’une mi-temps atteinte', () => {
@@ -768,7 +818,7 @@ describe('canAnchorHalf2 — ne jamais ancrer la 2ème MT pendant la pause', () 
     // STATUS_END_PERIOD est le trou du garde-fou d'origine : ESPN y passe
     // AVANT STATUS_HALFTIME, et seul STATUS_HALFTIME était testé.
     expect(canAnchorHalf2(enPause({ espnStatus: 'STATUS_END_PERIOD' }), T + 20 * 60_000)).toBe(false)
-    expect(canAnchorHalf2(enPause({ espnStatus: 'STATUS_HALFTIME' }),   T + 20 * 60_000)).toBe(false)
+    expect(canAnchorHalf2(enPause({ espnStatus: 'STATUS_HALFTIME' }), T + 20 * 60_000)).toBe(false)
   })
 
   it('accepte quand ESPN annonce le jeu repris', () => {
@@ -796,7 +846,7 @@ describe('calcMinute — match retardé (le chrono ESPN fait foi)', () => {
     expect(calcMinute(delayed())).toBe('Retardé')
   })
 
-  it("statut ESPN STATUS_DELAYED → « Retardé »", () => {
+  it('statut ESPN STATUS_DELAYED → « Retardé »', () => {
     setEspnData(MID, { espnClock: "0'", espnStatus: 'STATUS_DELAYED', espnPeriod: 1 })
     expect(calcMinute(delayed())).toBe('Retardé')
   })
@@ -814,13 +864,13 @@ describe('calcMinute — match retardé (le chrono ESPN fait foi)', () => {
     expect(calcMinute(delayed())).toBe("54'")
   })
 
-  it("1re MT : repère kickoffAt faux de 95 min → la minute suit le chrono ESPN", () => {
+  it('1re MT : repère kickoffAt faux de 95 min → la minute suit le chrono ESPN', () => {
     setKickoffAt(MID, Date.now() - (95 + 12) * 60_000)
     setEspnData(MID, { espnClock: "12'", espnStatus: 'STATUS_IN_PROGRESS', espnPeriod: 1 })
     expect(calcMinute(delayed())).toBe("12'")
   })
 
-  it("repère juste (écart ≤ 3 min avec ESPN) → on garde le repère local, plus fluide", () => {
+  it('repère juste (écart ≤ 3 min avec ESPN) → on garde le repère local, plus fluide', () => {
     setHalf2Start(MID, Date.now() - 7 * 60_000) // 53'
     setEspnData(MID, { espnClock: "51'", espnStatus: 'STATUS_IN_PROGRESS', espnPeriod: 2 })
     expect(calcMinute(baseMatch())).toBe("53'")

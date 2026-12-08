@@ -19,7 +19,9 @@
 // Pas de règle connue = pas de zone (jamais une zone inventée).
 
 const Z = (label, start, end, kind) => ({
-  label, start, end,
+  label,
+  start,
+  end,
   dotClassName: `classement__zoneDot classement__zoneDot--${kind}`,
   cardClassName: `classement__zoneCard--${kind}`,
 })
@@ -31,7 +33,10 @@ const BIG4_EUROPE = [
 ]
 const FL1_EUROPE = [
   Z('Ligue des champions', 1, 3, 'ucl'),
-  { ...Z('Qualif. Ligue des champions', 4, 4, 'barrage'), dotClassName: 'classement__zoneDot classement__L1__zoneDot--barrage' },
+  {
+    ...Z('Qualif. Ligue des champions', 4, 4, 'barrage'),
+    dotClassName: 'classement__zoneDot classement__L1__zoneDot--barrage',
+  },
   Z('Europa League', 5, 6, 'uel'),
   Z('Conférence League', 7, 7, 'uecl'),
 ]
@@ -45,18 +50,22 @@ const GROUP_BEST_THIRDS = [
   Z('Meilleurs 3es', 3, 3, 'barrage'),
   Z('Éliminé', 4, 4, 'elimine'),
 ]
-const GROUP_TOP2 = [
-  Z('Qualifié', 1, 2, 'ucl'),
-  Z('Éliminé', 3, 4, 'elimine'),
-]
+const GROUP_TOP2 = [Z('Qualifié', 1, 2, 'ucl'), Z('Éliminé', 3, 4, 'elimine')]
 
 const TOP = {
   FL1: FL1_EUROPE,
-  PL: BIG4_EUROPE, PD: BIG4_EUROPE, BL1: BIG4_EUROPE, SA: BIG4_EUROPE,
+  PL: BIG4_EUROPE,
+  PD: BIG4_EUROPE,
+  BL1: BIG4_EUROPE,
+  SA: BIG4_EUROPE,
   FL2: [Z('Montée en Ligue 1', 1, 2, 'ucl'), Z('Play-offs', 3, 5, 'barrage')],
-  L3:  [Z('Montée en Ligue 2', 1, 2, 'ucl'), Z("Play-off d'accession", 3, 6, 'barrage')],
-  CL: LEAGUE_PHASE, UEL: LEAGUE_PHASE, UECL: LEAGUE_PHASE,
-  WC: GROUP_BEST_THIRDS, EC: GROUP_BEST_THIRDS, CAN: GROUP_BEST_THIRDS,
+  L3: [Z('Montée en Ligue 2', 1, 2, 'ucl'), Z("Play-off d'accession", 3, 6, 'barrage')],
+  CL: LEAGUE_PHASE,
+  UEL: LEAGUE_PHASE,
+  UECL: LEAGUE_PHASE,
+  WC: GROUP_BEST_THIRDS,
+  EC: GROUP_BEST_THIRDS,
+  CAN: GROUP_BEST_THIRDS,
   COPA: GROUP_TOP2,
 }
 
@@ -65,10 +74,10 @@ const RELEGATION = {
   FL1: { direct: 2, playoff: 1 },
   BL1: { direct: 2, playoff: 1 },
   FL2: { direct: 2, playoff: 1 },
-  PL:  { direct: 3, playoff: 0 },
-  PD:  { direct: 3, playoff: 0 },
-  SA:  { direct: 3, playoff: 0 },
-  L3:  { direct: 3, playoff: 0 },
+  PL: { direct: 3, playoff: 0 },
+  PD: { direct: 3, playoff: 0 },
+  SA: { direct: 3, playoff: 0 },
+  L3: { direct: 3, playoff: 0 },
 }
 
 function relegationZones(compId, teamCount) {
@@ -89,11 +98,24 @@ function nationsLeagueZones(groupName) {
   const s = String(groupName ?? '')
   const letter = (/league[\s_]*([A-D])/i.exec(s) ?? /group[\s_]*([A-D])[\s_]*\d/i.exec(s))?.[1]?.toUpperCase()
   switch (letter) {
-    case 'A': return [Z('Quarts de finale', 1, 2, 'ucl'), Z('Maintien ou barrage', 3, 3, 'barrage'), Z('Barrage ou relégation', 4, 4, 'relegBarrage')]
-    case 'B': return [Z('Montée en Ligue A', 1, 1, 'ucl'), Z('Barrage montée', 2, 2, 'barrage'), Z('Barrage relégation', 4, 4, 'relegBarrage')]
-    case 'C': return [Z('Montée en Ligue B', 1, 1, 'ucl'), Z('Barrage montée', 2, 2, 'barrage')]
-    case 'D': return [Z('Montée en Ligue C', 1, 3, 'ucl')]
-    default:  return []
+    case 'A':
+      return [
+        Z('Quarts de finale', 1, 2, 'ucl'),
+        Z('Maintien ou barrage', 3, 3, 'barrage'),
+        Z('Barrage ou relégation', 4, 4, 'relegBarrage'),
+      ]
+    case 'B':
+      return [
+        Z('Montée en Ligue A', 1, 1, 'ucl'),
+        Z('Barrage montée', 2, 2, 'barrage'),
+        Z('Barrage relégation', 4, 4, 'relegBarrage'),
+      ]
+    case 'C':
+      return [Z('Montée en Ligue B', 1, 1, 'ucl'), Z('Barrage montée', 2, 2, 'barrage')]
+    case 'D':
+      return [Z('Montée en Ligue C', 1, 3, 'ucl')]
+    default:
+      return []
   }
 }
 
@@ -113,7 +135,13 @@ export function getStandingsRules(compId, { teamCount = 0, groupName = null } = 
 
 // Légende d'une page à plusieurs groupes : toutes les zones différentes, sans doublon.
 export function mergeRulesForLegend(ruleLists) {
-  const seen = new Set(), out = []
-  for (const list of ruleLists) for (const r of list) if (!seen.has(r.label)) { seen.add(r.label); out.push(r) }
+  const seen = new Set(),
+    out = []
+  for (const list of ruleLists)
+    for (const r of list)
+      if (!seen.has(r.label)) {
+        seen.add(r.label)
+        out.push(r)
+      }
   return out
 }

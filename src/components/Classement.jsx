@@ -5,7 +5,12 @@ import { createPortal } from 'react-dom'
 import { useLocation } from 'react-router-dom'
 import './../classement.css'
 import './../compHeader.css'
-import { TOP_COMPETITIONS as allCompetitions, NO_STANDINGS_COMPS, NO_SCORERS_COMPS, resolveCompFamily } from '../data/competitions'
+import {
+  TOP_COMPETITIONS as allCompetitions,
+  NO_STANDINGS_COMPS,
+  NO_SCORERS_COMPS,
+  resolveCompFamily,
+} from '../data/competitions'
 import CompFamilyMenu from './CompFamilyMenu'
 import { buildLigue3FormMap } from '../utils/ligue3'
 import { lockBodyScroll } from '../utils/scrollLock'
@@ -33,7 +38,6 @@ import { usePersistedState } from '../hooks/usePersistedState'
 // TendancesView mis de côté (voir commentaire plus bas) — import retiré,
 // fichier conservé pour être retravaillé plus tard.
 
-
 function Classement() {
   const location = useLocation()
   // Navigation explicite (ex: depuis MatchModal "voir le classement du groupe")
@@ -42,7 +46,7 @@ function Classement() {
   // compétition/le groupe déjà consultés (usePersistedState, voir Match.jsx/
   // Resultat.jsx pour le même pattern).
   const navCompId = location.state?.compId ?? null
-  const initGroup = location.state?.group  ?? null   // ex: "GROUP_A"
+  const initGroup = location.state?.group ?? null // ex: "GROUP_A"
 
   // Persistés dans sessionStorage : App.jsx remonte cette page à chaque
   // retour depuis /match/:id (voir usePersistedState) — sans ça, revenir
@@ -62,11 +66,24 @@ function Classement() {
   // Menu déroulant du nom (12/11) : `pickedComp` = compétition du sélecteur, `selectedComp` =
   // celle dont on affiche le classement (Ligue 2/Ligue 3 choisies dans le menu). Pas de coupe ici.
   const [subComp, setSubComp] = usePersistedState('shared_subComp', null)
-  const { family, active: famActive, dataComp: selectedComp } = resolveCompFamily(pickedComp, subComp, { withCup: false, exclude: NO_STANDINGS_COMPS })
-  const setSelectedComp = useCallback(id => { setSubComp(null); setPickedComp(id) }, [setSubComp, setPickedComp])
+  const {
+    family,
+    active: famActive,
+    dataComp: selectedComp,
+  } = resolveCompFamily(pickedComp, subComp, { withCup: false, exclude: NO_STANDINGS_COMPS })
+  const setSelectedComp = useCallback(
+    id => {
+      setSubComp(null)
+      setPickedComp(id)
+    },
+    [setSubComp, setPickedComp],
+  )
   // Migration : Ligue 3/Ligue 2 n'ont été des choix du sélecteur que quelques minutes le 12/11.
   useEffect(() => {
-    if (pickedComp === 'L3' || pickedComp === 'FL2') { setSubComp(pickedComp); setPickedComp('FL1') }
+    if (pickedComp === 'L3' || pickedComp === 'FL2') {
+      setSubComp(pickedComp)
+      setPickedComp('FL1')
+    }
   }, [pickedComp, setPickedComp, setSubComp])
   const [view, setView] = usePersistedState('classement_view', 'classement') // 'classement' | 'buteurs'
   const [search, setSearch] = usePersistedState('classement_search', '')
@@ -98,7 +115,7 @@ function Classement() {
 
   useEffect(() => {
     if (!compOpen) return
-    const onClick = (e) => {
+    const onClick = e => {
       if (compHeroRef.current?.contains(e.target)) return
       if (e.target.closest?.('.compHeader__pickerWrap')) return
       setCompOpen(false)
@@ -120,7 +137,7 @@ function Classement() {
   // simplement remonté : aucun appel réseau supplémentaire, juste réutilisé
   // plus tôt dans la fonction (ordre des hooks sans incidence sur le résultat).
   const { matches: wcSched, loading: wcSchedLoading } = useMatches(selectedComp, 'SCHEDULED')
-  const { matches: wcFin,   loading: wcFinLoading   } = useMatches(selectedComp, 'FINISHED')
+  const { matches: wcFin, loading: wcFinLoading } = useMatches(selectedComp, 'FINISHED')
 
   // ⚠️ RETIRÉ hasLiveMatch (calculé ici via useLiveData/liveMatches, passé à
   // useStandings pour son refetchInterval de 5min) — devenu inutile, voir le
@@ -137,7 +154,9 @@ function Classement() {
   // compétition affichée, revisiter la page ne retape plus jamais FD.org/ESPN
   // inutilement (le classement ne PEUT physiquement pas avoir changé).
   const todayStr = new Date().toLocaleDateString('sv-SE') // 'YYYY-MM-DD' en heure locale
-  const hasMatchToday = !wcSchedLoading && !wcFinLoading &&
+  const hasMatchToday =
+    !wcSchedLoading &&
+    !wcFinLoading &&
     [...wcSched, ...wcFin].some(m => m.utcDate && new Date(m.utcDate).toLocaleDateString('sv-SE') === todayStr)
 
   // ⚠️ AJOUT `scorersLiveWindow` (02/11, idée utilisateur : "si on détecte
@@ -166,8 +185,7 @@ function Classement() {
   // partout plutôt que dupliquée.
   // 04/11 : un seul appel quand TOUS les matchs du dernier jour de cette compétition sont finis, puis
   // cache 6h (voir scorersUpdateDue, useScorers.js) — plus de fenêtre « live » à 5min.
-  const scorersLiveWindow = !wcSchedLoading && !wcFinLoading &&
-    scorersUpdateDue(wcFin, selectedComp, wcSched)
+  const scorersLiveWindow = !wcSchedLoading && !wcFinLoading && scorersUpdateDue(wcFin, selectedComp, wcSched)
 
   // ⚠️ delayMs CORRIGÉ (26/07, audit "élimine tous les 429" demandé par
   // l'utilisateur) : le stagger précédent (2s/4s) supposait qu'espacer les 3
@@ -196,7 +214,9 @@ function Classement() {
     const id = setInterval(() => setNowTs(Date.now()), 60_000)
     return () => clearInterval(id)
   }, [])
-  const liveWindow = !wcSchedLoading && !wcFinLoading &&
+  const liveWindow =
+    !wcSchedLoading &&
+    !wcFinLoading &&
     [...wcSched, ...wcFin].some(m => {
       const ko = Date.parse(m.utcDate)
       return Number.isFinite(ko) && nowTs >= ko - 60_000 && nowTs <= ko + 150 * 60_000
@@ -215,19 +235,34 @@ function Classement() {
   // withServerResults) — forme, rattrapage du classement et flèches bougent dès la fin du match.
   const { matches: serverToday } = useTodayMatches()
   const formCompMatches = useMemo(
-    () => (ownForm ? [] : withServerResults(fdFormCompMatches, serverToday, selectedComp, (team, ms) => resolveFdTeamId(team, ms, { loose: true, strict: true }))),
-    [ownForm, fdFormCompMatches, serverToday, selectedComp]
+    () =>
+      ownForm
+        ? []
+        : withServerResults(fdFormCompMatches, serverToday, selectedComp, (team, ms) =>
+            resolveFdTeamId(team, ms, { loose: true, strict: true }),
+          ),
+    [ownForm, fdFormCompMatches, serverToday, selectedComp],
   )
   // ⚠️ NL/CAN/COPA/UEL/UECL rejoignent le sélecteur (26/09) : useScorers sait
   // désormais aller chercher ces 5 via ESPN plutôt que FD.org, qui ne les
   // couvre pas (voir ESPN_SOURCED_SCORERS_COMPS, competitions.js, et le
   // commentaire détaillé dans useScorers.js) — aucun garde-fou nécessaire ici,
   // même mécanisme que pour Classement/Forme.
-  const { scorers, loading: scorersLoading, error: scorersError } = useScorers(selectedComp, scorersLiveWindow, 12_000, { live: liveWindow })
+  const {
+    scorers,
+    loading: scorersLoading,
+    error: scorersError,
+  } = useScorers(selectedComp, scorersLiveWindow, 12_000, { live: liveWindow })
   // Sélections nationales (crest rond, pas d'écusson club) — WC/EC déjà là,
   // NL/CAN/COPA ajoutées le 26/09 en même temps que leur classement.
-  const isCountryComp = selectedComp === 'WC' || selectedComp === 'EC'
-    || selectedComp === 'NL' || selectedComp === 'CAN' || selectedComp === 'CANQ' || selectedComp === 'ECQ' || selectedComp === 'COPA'
+  const isCountryComp =
+    selectedComp === 'WC' ||
+    selectedComp === 'EC' ||
+    selectedComp === 'NL' ||
+    selectedComp === 'CAN' ||
+    selectedComp === 'CANQ' ||
+    selectedComp === 'ECQ' ||
+    selectedComp === 'COPA'
   // ⚠️ AJOUT (26/09, filet pour NO_SCORERS_COMPS ci-dessus) : le bouton
   // "Buteurs" est caché pour ces comps, mais `view` est persisté
   // (usePersistedState) — un utilisateur déjà sur la vue "buteurs" avant de
@@ -247,7 +282,7 @@ function Classement() {
   function matchesTeamSearch(team) {
     if (!searchNorm) return true
     const translated = translateTeam(team?.shortName || team?.name || '').toLowerCase()
-    const raw         = (team?.name ?? '').toLowerCase()
+    const raw = (team?.name ?? '').toLowerCase()
     return translated.includes(searchNorm) || raw.includes(searchNorm)
   }
   function matchesScorerSearch(s) {
@@ -271,7 +306,9 @@ function Classement() {
   // 09/11 : classement football-data.org en retard sur les matchs terminés → rattrapé
   // (voir catchUpStandings, standingsLive.js).
   const standingsLive = reconcileStandings(
-    catchUpStandings(standings, formCompMatches, (team, ms) => resolveFdTeamId(team, ms, { loose: true, strict: true })),
+    catchUpStandings(standings, formCompMatches, (team, ms) =>
+      resolveFdTeamId(team, ms, { loose: true, strict: true }),
+    ),
     liveNow,
   )
   const filteredStandings = standingsLive.filter(row => matchesTeamSearch(row.team))
@@ -282,9 +319,7 @@ function Classement() {
   // le badge affiché reste le vrai rang même quand la recherche réduit la liste
   // (sinon un joueur classé 15e chercherait à s'afficher "#1" une fois seul
   // dans la liste filtrée).
-  const filteredScorers = scorerBase
-    .map((s, i) => ({ ...s, _rank: i }))
-    .filter(matchesScorerSearch)
+  const filteredScorers = scorerBase.map((s, i) => ({ ...s, _rank: i })).filter(matchesScorerSearch)
 
   // Par défaut (pas de recherche) : top 25 uniquement. En recherche : on
   // cherche dans la liste complète déjà récupérée par useScorers (limit=500,
@@ -303,7 +338,9 @@ function Classement() {
   // Reset à la page 1 si la recherche ou la compétition change, sinon on peut
   // se retrouver sur une page vide/hors limites après un filtrage qui réduit
   // le nombre total de pages.
-  useEffect(() => { setScorerPage(0) }, [searchNorm, selectedComp, view])
+  useEffect(() => {
+    setScorerPage(0)
+  }, [searchNorm, selectedComp, view])
   const paginationEnabled = !!searchNorm
   const scorerPageCount = Math.max(1, Math.ceil(displayScorers.length / SCORERS_PER_PAGE))
   const pagedScorers = paginationEnabled
@@ -319,7 +356,7 @@ function Classement() {
   // Fetch dédié à l'onglet Tendances retiré avec l'onglet lui-même (mis de
   // côté, voir TendancesView.jsx) — évite un appel réseau pour rien.
 
-  const selectedCompetition = competitions.find((c) => c.id === pickedComp)
+  const selectedCompetition = competitions.find(c => c.id === pickedComp)
 
   // Arrivée depuis un match (ex. GROUP_A, CdM) : on fait défiler jusqu'au groupe — il n'y a plus
   // de fenêtre de groupe à ouvrir (12/11, voir MultiGroupView).
@@ -329,14 +366,22 @@ function Classement() {
     const found = groups.find(g => normG(g.name) === initGroup)
     if (found) {
       didAutoOpen.current = true
-      setTimeout(() => document.getElementById(`classement-group-${normG(found.name)}`)?.scrollIntoView({ block: 'start', behavior: 'smooth' }), 300)
+      setTimeout(
+        () =>
+          document
+            .getElementById(`classement-group-${normG(found.name)}`)
+            ?.scrollIntoView({ block: 'start', behavior: 'smooth' }),
+        300,
+      )
     }
   }, [groups, initGroup])
 
   const isMultiGroup = groups.length > 1
   // Zones (19/11) : source unique, règles 2026-27 vérifiées — voir src/data/standingsRules.js.
   const qualificationRules = isMultiGroup
-    ? mergeRulesForLegend(groups.map(g => getStandingsRules(selectedComp, { teamCount: g.table?.length ?? 0, groupName: g.name })))
+    ? mergeRulesForLegend(
+        groups.map(g => getStandingsRules(selectedComp, { teamCount: g.table?.length ?? 0, groupName: g.name })),
+      )
     : getStandingsRules(selectedComp, { teamCount: standings.length })
 
   // Flèches ▲▼ (19/11) : évolution depuis AVANT la dernière journée, recalculée à partir des matchs
@@ -349,17 +394,26 @@ function Classement() {
     // Une seule source à la fois : matchs football-data.org (mêmes ids que le classement) si on les a,
     // sinon ceux de la compétition (ESPN / FFF). Mélanger les deux faussait le recomptage : ids ESPN
     // et football-data.org différents, parfois identiques pour deux clubs différents (19/11, Bundesliga).
-    const base = (!ownForm && formCompMatches?.length) ? formCompMatches : (wcFin ?? [])
+    const base = !ownForm && formCompMatches?.length ? formCompMatches : (wcFin ?? [])
     for (const m of [...base, ...liveNow]) {
       if (m?.id == null || seen.has(m.id)) continue
-      seen.add(m.id); movementMatches.push(m)
+      seen.add(m.id)
+      movementMatches.push(m)
     }
   }
-  const resolveMovementId = team => ownForm ? team?.id : resolveFdTeamId(team, movementMatches, { loose: true, strict: true })
-  const movement = isMultiGroup ? null : keepMovementUntilNextRound(
-    selectedComp, computeStandingsMovement(standingsLive, movementMatches, resolveMovementId), standingsLive.map(r => r.team?.id))
+  const resolveMovementId = team =>
+    ownForm ? team?.id : resolveFdTeamId(team, movementMatches, { loose: true, strict: true })
+  const movement = isMultiGroup
+    ? null
+    : keepMovementUntilNextRound(
+        selectedComp,
+        computeStandingsMovement(standingsLive, movementMatches, resolveMovementId),
+        standingsLive.map(r => r.team?.id),
+      )
   const groupMovement = isMultiGroup
-    ? Object.fromEntries(groups.map(g => [g.name, computeStandingsMovement(g.table, movementMatches, resolveMovementId)]))
+    ? Object.fromEntries(
+        groups.map(g => [g.name, computeStandingsMovement(g.table, movementMatches, resolveMovementId)]),
+      )
     : null
 
   /* Affichage multi-groupes (CdM, etc.) */
@@ -395,7 +449,10 @@ function Classement() {
                 compact={false}
                 formMap={formMap}
                 compMatches={formCompMatches}
-                qualificationRules={getStandingsRules(selectedComp, { teamCount: groups.find(g => g.name === group.name)?.table?.length ?? group.table.length, groupName: group.name })}
+                qualificationRules={getStandingsRules(selectedComp, {
+                  teamCount: groups.find(g => g.name === group.name)?.table?.length ?? group.table.length,
+                  groupName: group.name,
+                })}
                 movement={groupMovement?.[group.name] ?? null}
                 isCountry={isCountryComp}
               />
@@ -412,25 +469,44 @@ function Classement() {
       <div className="classement__backdrop classement__backdrop--two" />
 
       <div className="classement__layout">
-
         {/* ── Mobile : header compétition vedette (Option B) ── */}
         <div className={`compHeader${compOpen ? ' compHeader--open' : ''}`}>
           <div className="compHeader__hero" ref={compHeroRef} onClick={() => setCompOpen(o => !o)}>
             {(famActive?.emblem ?? selectedCompetition?.emblem) && (
-              <img src={famActive?.emblem ?? selectedCompetition.emblem} alt="" className="compHeader__logo"
-                onError={e => e.currentTarget.style.display = 'none'} />
+              <img
+                src={famActive?.emblem ?? selectedCompetition.emblem}
+                alt=""
+                className="compHeader__logo"
+                onError={e => (e.currentTarget.style.display = 'none')}
+              />
             )}
             <div className="compHeader__info">
-              {family.length > 0
-                ? <CompFamilyMenu family={family} active={famActive} onPick={setSubComp} fallbackName={selectedCompetition?.name} />
-                : <span className="compHeader__name">{selectedCompetition?.name}</span>}
+              {family.length > 0 ? (
+                <CompFamilyMenu
+                  family={family}
+                  active={famActive}
+                  onPick={setSubComp}
+                  fallbackName={selectedCompetition?.name}
+                />
+              ) : (
+                <span className="compHeader__name">{selectedCompetition?.name}</span>
+              )}
             </div>
-            <button className="compHeader__btn" aria-label={compOpen ? 'Fermer la liste des compétitions' : 'Changer de compétition'}>
+            <button
+              className="compHeader__btn"
+              aria-label={compOpen ? 'Fermer la liste des compétitions' : 'Changer de compétition'}
+            >
               {compOpen ? 'Fermer' : 'Changer'}
               <svg
                 className={`compHeader__btnChevron${compOpen ? ' compHeader__btnChevron--open' : ''}`}
-                width="10" height="10" viewBox="0 0 24 24" fill="none"
-                stroke="currentColor" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round"
+                width="10"
+                height="10"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth="3"
+                strokeLinecap="round"
+                strokeLinejoin="round"
               >
                 <polyline points="9 18 15 12 9 6" />
               </svg>
@@ -441,27 +517,35 @@ function Classement() {
               <span key={c.id} className={`compHeader__dot${c.id === pickedComp ? ' compHeader__dot--active' : ''}`} />
             ))}
           </div>
-          {compAnchor && createPortal(
-            <div
-              className={`compHeader__pickerWrap${compOpen ? ' compHeader__pickerWrap--open' : ''}`}
-              style={{ top: compAnchor.top, left: compAnchor.left, width: compAnchor.width }}
-            >
-              <div className="compHeader__picker">
-                {competitions.map(comp => (
-                  <button
-                    key={comp.id}
-                    className={`compHeader__item${comp.id === pickedComp ? ' compHeader__item--active' : ''}`}
-                    onClick={() => { setSelectedComp(comp.id); setCompOpen(false) }}
-                  >
-                    <img src={comp.emblem} alt="" className="compHeader__itemLogo"
-                      onError={e => e.currentTarget.style.display = 'none'} />
-                    <span className="compHeader__itemName">{comp.name}</span>
-                  </button>
-                ))}
-              </div>
-            </div>,
-            document.body
-          )}
+          {compAnchor &&
+            createPortal(
+              <div
+                className={`compHeader__pickerWrap${compOpen ? ' compHeader__pickerWrap--open' : ''}`}
+                style={{ top: compAnchor.top, left: compAnchor.left, width: compAnchor.width }}
+              >
+                <div className="compHeader__picker">
+                  {competitions.map(comp => (
+                    <button
+                      key={comp.id}
+                      className={`compHeader__item${comp.id === pickedComp ? ' compHeader__item--active' : ''}`}
+                      onClick={() => {
+                        setSelectedComp(comp.id)
+                        setCompOpen(false)
+                      }}
+                    >
+                      <img
+                        src={comp.emblem}
+                        alt=""
+                        className="compHeader__itemLogo"
+                        onError={e => (e.currentTarget.style.display = 'none')}
+                      />
+                      <span className="compHeader__itemName">{comp.name}</span>
+                    </button>
+                  ))}
+                </div>
+              </div>,
+              document.body,
+            )}
         </div>
 
         {/* ── Desktop : sidebar liste ── */}
@@ -474,11 +558,16 @@ function Classement() {
                 onClick={() => setSelectedComp(comp.id)}
                 className={`classement__sidebarItem ${pickedComp === comp.id ? 'classement__sidebarItem--active' : ''}`}
               >
-                <img src={comp.emblem} alt=""
+                <img
+                  src={comp.emblem}
+                  alt=""
                   className="classement__sidebarLogo"
-                  onError={e => e.currentTarget.style.display = 'none'} />
+                  onError={e => (e.currentTarget.style.display = 'none')}
+                />
                 <span className="classement__sidebarName classement__sidebarName--full">{comp.name}</span>
-                <span className="classement__sidebarName classement__sidebarName--short">{comp.shortName ?? comp.name}</span>
+                <span className="classement__sidebarName classement__sidebarName--short">
+                  {comp.shortName ?? comp.name}
+                </span>
                 {pickedComp === comp.id && <span className="classement__sidebarDot" />}
               </button>
             ))}
@@ -487,238 +576,288 @@ function Classement() {
 
         {/* Contenu principal */}
         <main className="classement__main">
-      <div className="classement__panel">
+          <div className="classement__panel">
+            {/* Header */}
+            <div className="classement__panelHeader">
+              <div>
+                <h1 className="classement__panelTitle">Classement</h1>
+              </div>
 
-        {/* Header */}
-        <div className="classement__panelHeader">
-          <div>
-            <h1 className="classement__panelTitle">Classement</h1>
-          </div>
+              {/* Grand écran : menu du nom (le header mobile est masqué) */}
+              {family.length > 0 && (
+                <div className="compFamily__desktopOnly">
+                  <CompFamilyMenu
+                    family={family}
+                    active={famActive}
+                    onPick={setSubComp}
+                    fallbackName={selectedCompetition?.name}
+                    variant="desktop"
+                  />
+                </div>
+              )}
 
-          {/* Grand écran : menu du nom (le header mobile est masqué) */}
-          {family.length > 0 && (
-            <div className="compFamily__desktopOnly">
-              <CompFamilyMenu family={family} active={famActive} onPick={setSubComp} fallbackName={selectedCompetition?.name} variant="desktop" />
-            </div>
-          )}
-
-          {/* Toggle classement / buteurs */}
-          <div className="classement__viewToggle">
-            <button
-              className={`classement__viewBtn ${view === 'classement' ? 'classement__viewBtn--active' : ''}`}
-              onClick={() => setView('classement')}
-            >
-              Classement
-            </button>
-            {/* ⚠️ Caché pour NO_SCORERS_COMPS (voir competitions.js) — aucune
+              {/* Toggle classement / buteurs */}
+              <div className="classement__viewToggle">
+                <button
+                  className={`classement__viewBtn ${view === 'classement' ? 'classement__viewBtn--active' : ''}`}
+                  onClick={() => setView('classement')}
+                >
+                  Classement
+                </button>
+                {/* ⚠️ Caché pour NO_SCORERS_COMPS (voir competitions.js) — aucune
                 source fiable pour ces comps (dernier essai ESPN /statistics
                 retiré le 26/09, données prouvées fausses par recoupement avec
                 les standings). Mieux vaut ne rien afficher qu'un classement
                 trompeur. */}
-            {!NO_SCORERS_COMPS.has(selectedComp) && (
-              <button
-                className={`classement__viewBtn ${view === 'buteurs' ? 'classement__viewBtn--active' : ''}`}
-                onClick={() => setView('buteurs')}
-              >
-                Buteurs
-              </button>
-            )}
-            {/* Onglet "Tendances" mis de côté pour être retravaillé plus tard —
+                {!NO_SCORERS_COMPS.has(selectedComp) && (
+                  <button
+                    className={`classement__viewBtn ${view === 'buteurs' ? 'classement__viewBtn--active' : ''}`}
+                    onClick={() => setView('buteurs')}
+                  >
+                    Buteurs
+                  </button>
+                )}
+                {/* Onglet "Tendances" mis de côté pour être retravaillé plus tard —
                 voir TendancesView.jsx / tendances.css (conservés, pas supprimés). */}
-          </div>
-        </div>
-
-        {/* Recherche équipe/buteur — filtre côté client */}
-        <div className="classement__searchWrap">
-          <input
-            type="text"
-            className="classement__searchInput"
-            placeholder={
-              view === 'buteurs' ? 'Rechercher un buteur ou une équipe…' : 'Rechercher une équipe…'
-            }
-            value={search}
-            onChange={e => setSearch(e.target.value)}
-          />
-          {search && (
-            <button className="classement__searchClear" onClick={() => setSearch('')} aria-label="Effacer la recherche">✕</button>
-          )}
-        </div>
-
-        {/* Légende zones — masquée si vide (NL/CAN/COPA/UEL/UECL/EC, voir
-            competitionRules plus haut : pas de zone plutôt qu'une zone fausse). */}
-        {view === 'classement' && qualificationRules.length > 0 && (
-          <div className="classement__zoneStrip">
-            {qualificationRules.map(rule => (
-              <div key={rule.label} className={`classement__zoneCard ${rule.cardClassName}`}>
-                <span className={rule.dotClassName} />
-                <strong>{rule.label}</strong>
               </div>
-            ))}
-          </div>
-        )}
+            </div>
 
-        {/* ── Vue Buteurs ── */}
-        {view === 'buteurs' && (
-          <>
-            {scorersBusy && (
-              <div className="classement__scorersList">
-                {Array.from({ length: 8 }).map((_, i) => (
-                  <div key={i} className="classement__scorerRow" style={{ pointerEvents: 'none' }}>
-                    <div className="sk" style={{ width: '1.1rem', height: '1.1rem', margin: '0 auto' }} />
-                    <div style={{ display: 'flex', flexDirection: 'column', gap: '0.3rem', flex: 1 }}>
-                      <div className="sk" style={{ width: `${6 + (i % 3)}rem`, height: '0.85rem' }} />
-                      <div style={{ display: 'flex', alignItems: 'center', gap: '0.3rem' }}>
-                        <div className="sk" style={{ width: '1.1rem', height: '1.1rem', borderRadius: '50%' }} />
-                        <div className="sk" style={{ width: '4rem', height: '0.65rem' }} />
-                      </div>
-                    </div>
-                    <div style={{ display: 'flex', gap: '0.5rem' }}>
-                      <div className="sk" style={{ width: '2.5rem', height: '2.5rem', borderRadius: '0.5rem' }} />
-                      <div className="sk" style={{ width: '2.5rem', height: '2.5rem', borderRadius: '0.5rem' }} />
-                    </div>
+            {/* Recherche équipe/buteur — filtre côté client */}
+            <div className="classement__searchWrap">
+              <input
+                type="text"
+                className="classement__searchInput"
+                placeholder={view === 'buteurs' ? 'Rechercher un buteur ou une équipe…' : 'Rechercher une équipe…'}
+                value={search}
+                onChange={e => setSearch(e.target.value)}
+              />
+              {search && (
+                <button
+                  className="classement__searchClear"
+                  onClick={() => setSearch('')}
+                  aria-label="Effacer la recherche"
+                >
+                  ✕
+                </button>
+              )}
+            </div>
+
+            {/* Légende zones — masquée si vide (NL/CAN/COPA/UEL/UECL/EC, voir
+            competitionRules plus haut : pas de zone plutôt qu'une zone fausse). */}
+            {view === 'classement' && qualificationRules.length > 0 && (
+              <div className="classement__zoneStrip">
+                {qualificationRules.map(rule => (
+                  <div key={rule.label} className={`classement__zoneCard ${rule.cardClassName}`}>
+                    <span className={rule.dotClassName} />
+                    <strong>{rule.label}</strong>
                   </div>
                 ))}
               </div>
             )}
-            {!scorersBusy && scorersErrorMsg && (
+
+            {/* ── Vue Buteurs ── */}
+            {view === 'buteurs' && (
+              <>
+                {scorersBusy && (
+                  <div className="classement__scorersList">
+                    {Array.from({ length: 8 }).map((_, i) => (
+                      <div key={i} className="classement__scorerRow" style={{ pointerEvents: 'none' }}>
+                        <div className="sk" style={{ width: '1.1rem', height: '1.1rem', margin: '0 auto' }} />
+                        <div style={{ display: 'flex', flexDirection: 'column', gap: '0.3rem', flex: 1 }}>
+                          <div className="sk" style={{ width: `${6 + (i % 3)}rem`, height: '0.85rem' }} />
+                          <div style={{ display: 'flex', alignItems: 'center', gap: '0.3rem' }}>
+                            <div className="sk" style={{ width: '1.1rem', height: '1.1rem', borderRadius: '50%' }} />
+                            <div className="sk" style={{ width: '4rem', height: '0.65rem' }} />
+                          </div>
+                        </div>
+                        <div style={{ display: 'flex', gap: '0.5rem' }}>
+                          <div className="sk" style={{ width: '2.5rem', height: '2.5rem', borderRadius: '0.5rem' }} />
+                          <div className="sk" style={{ width: '2.5rem', height: '2.5rem', borderRadius: '0.5rem' }} />
+                        </div>
+                      </div>
+                    ))}
+                  </div>
+                )}
+                {!scorersBusy && scorersErrorMsg && (
+                  <p className="classement__state">
+                    {scorersErrorMsg === RATE_LIMITED_MESSAGE ? scorersErrorMsg : 'Données non disponibles.'}
+                  </p>
+                )}
+                {!scorersBusy && !scorersErrorMsg && scorerBase.length === 0 && (
+                  <p className="classement__state">Aucun buteur disponible.</p>
+                )}
+                {!scorersBusy && !scorersErrorMsg && scorerBase.length > 0 && displayScorers.length === 0 && (
+                  <p className="classement__state">Aucun buteur ne correspond à « {search} ».</p>
+                )}
+                {!scorersBusy && displayScorers.length > 0 && (
+                  <div className="classement__scorersList">
+                    {pagedScorers.map(s => {
+                      const i = s._rank
+                      const playerName = s.player?.name ?? '?'
+                      const initials = playerName
+                        .split(' ')
+                        .map(w => w[0])
+                        .slice(0, 2)
+                        .join('')
+                        .toUpperCase()
+                      const hue = (playerName.charCodeAt(0) * 37 + (playerName.charCodeAt(1) || 0) * 13) % 360
+                      const isTop3 = i < 3
+
+                      return (
+                        <div
+                          key={s.player?.id ?? i}
+                          className={`classement__scorerRow ${isTop3 ? `classement__scorerRow--top${i + 1}` : ''}`}
+                        >
+                          {/* Rang */}
+                          <div className="classement__scorerRankWrap">
+                            <span className="classement__scorerRank">{i + 1}</span>
+                          </div>
+
+                          {/* Avatar initiales */}
+                          <div className="classement__scorerAvatar" style={{ '--av-hue': hue }}>
+                            {initials}
+                          </div>
+
+                          {/* Nom + équipe */}
+                          <div className="classement__scorerInfo">
+                            <span className="classement__scorerName">{playerName}</span>
+                            <div className="classement__scorerTeamRow">
+                              {s.team?.crest && (
+                                <div
+                                  className="classement__scorerCrestWrap"
+                                  data-crest={isCountryComp ? 'country' : 'club'}
+                                >
+                                  <img
+                                    src={s.team.crest}
+                                    alt=""
+                                    className="classement__scorerCrest"
+                                    data-team={s.team?.name}
+                                    onError={e => (e.currentTarget.style.display = 'none')}
+                                  />
+                                </div>
+                              )}
+                              <span className="classement__scorerTeam">
+                                {translateTeam(s.team?.shortName || s.team?.name || '')}
+                              </span>
+                            </div>
+                          </div>
+
+                          {/* Stats */}
+                          <div className="classement__scorerStats">
+                            <div className="classement__scorerStatItem classement__scorerStatItem--goals">
+                              <span className="classement__scorerGoals">{s.goals ?? 0}</span>
+                              <span className="classement__scorerStatLabel">G</span>
+                            </div>
+                            <div className="classement__scorerStatItem classement__scorerStatItem--assists">
+                              <span className="classement__scorerAssists">{s.assists ?? '—'}</span>
+                              <span className="classement__scorerStatLabel">A</span>
+                            </div>
+                          </div>
+                        </div>
+                      )
+                    })}
+                  </div>
+                )}
+                {!scorersBusy && paginationEnabled && displayScorers.length > SCORERS_PER_PAGE && (
+                  <div className="classement__scorersPageNav">
+                    <button
+                      className="classement__scorersPageBtn"
+                      onClick={() => setScorerPage(p => Math.max(0, p - 1))}
+                      disabled={scorerPage <= 0}
+                    >
+                      ‹
+                    </button>
+                    <span className="classement__scorersPageLabel">
+                      Page {scorerPage + 1} / {scorerPageCount}
+                    </span>
+                    <button
+                      className="classement__scorersPageBtn"
+                      onClick={() => setScorerPage(p => Math.min(scorerPageCount - 1, p + 1))}
+                      disabled={scorerPage >= scorerPageCount - 1}
+                    >
+                      ›
+                    </button>
+                  </div>
+                )}
+              </>
+            )}
+
+            {/* Skeleton classement */}
+            {view === 'classement' && loading && (
+              <div className="classement__tableWrap">
+                <table className="classement__table">
+                  <thead>
+                    <tr>
+                      <th>Pos</th>
+                      <th>Équipe</th>
+                      <th>MJ</th>
+                      <th>Pts</th>
+                      <th>V</th>
+                      <th>N</th>
+                      <th>D</th>
+                      <th>Diff</th>
+                      <th>BM</th>
+                      <th>Forme</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {Array.from({ length: 10 }).map((_, i) => (
+                      <tr key={i} className="classement__row">
+                        <td>
+                          <div className="sk" style={{ width: '1.2rem', height: '0.8rem' }} />
+                        </td>
+                        <td>
+                          <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem' }}>
+                            <div
+                              className="sk"
+                              style={{ width: '1.5rem', height: '1.5rem', borderRadius: '50%', flexShrink: 0 }}
+                            />
+                            <div className="sk" style={{ width: `${5 + (i % 3)}rem`, height: '0.8rem' }} />
+                          </div>
+                        </td>
+                        {Array.from({ length: 7 }).map((_, j) => (
+                          <td key={j}>
+                            <div className="sk" style={{ width: '1.5rem', height: '0.8rem', margin: '0 auto' }} />
+                          </td>
+                        ))}
+                        <td>
+                          <div style={{ display: 'flex', gap: '0.2rem' }}>
+                            {Array.from({ length: 5 }).map((_, k) => (
+                              <div
+                                key={k}
+                                className="sk"
+                                style={{ width: '1.35rem', height: '1.35rem', borderRadius: '0.3rem' }}
+                              />
+                            ))}
+                          </div>
+                        </td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+            )}
+            {view === 'classement' && error && (
               <p className="classement__state">
-                {scorersErrorMsg === RATE_LIMITED_MESSAGE ? scorersErrorMsg : 'Données non disponibles.'}
+                {error === RATE_LIMITED_MESSAGE ? error : 'Classement non disponible pour cette compétition.'}
               </p>
             )}
-            {!scorersBusy && !scorersErrorMsg && scorerBase.length === 0 && (
-              <p className="classement__state">Aucun buteur disponible.</p>
-            )}
-            {!scorersBusy && !scorersErrorMsg && scorerBase.length > 0 && displayScorers.length === 0 && (
-              <p className="classement__state">Aucun buteur ne correspond à « {search} ».</p>
-            )}
-            {!scorersBusy && displayScorers.length > 0 && (
-              <div className="classement__scorersList">
-                {pagedScorers.map((s) => {
-                  const i = s._rank
-                  const playerName = s.player?.name ?? '?'
-                  const initials   = playerName.split(' ').map(w => w[0]).slice(0, 2).join('').toUpperCase()
-                  const hue        = (playerName.charCodeAt(0) * 37 + (playerName.charCodeAt(1) || 0) * 13) % 360
-                  const isTop3     = i < 3
 
-                  return (
-                    <div
-                      key={s.player?.id ?? i}
-                      className={`classement__scorerRow ${isTop3 ? `classement__scorerRow--top${i + 1}` : ''}`}
-                    >
-                      {/* Rang */}
-                      <div className="classement__scorerRankWrap">
-                        <span className="classement__scorerRank">{i + 1}</span>
-                      </div>
-
-                      {/* Avatar initiales */}
-                      <div className="classement__scorerAvatar" style={{ '--av-hue': hue }}>
-                        {initials}
-                      </div>
-
-                      {/* Nom + équipe */}
-                      <div className="classement__scorerInfo">
-                        <span className="classement__scorerName">{playerName}</span>
-                        <div className="classement__scorerTeamRow">
-                          {s.team?.crest && (
-                            <div className="classement__scorerCrestWrap" data-crest={isCountryComp ? 'country' : 'club'}><img src={s.team.crest} alt="" className="classement__scorerCrest" data-team={s.team?.name}
-                              onError={e => e.currentTarget.style.display = 'none'} /></div>
-                          )}
-                          <span className="classement__scorerTeam">
-                            {translateTeam(s.team?.shortName || s.team?.name || '')}
-                          </span>
-                        </div>
-                      </div>
-
-                      {/* Stats */}
-                      <div className="classement__scorerStats">
-                        <div className="classement__scorerStatItem classement__scorerStatItem--goals">
-                          <span className="classement__scorerGoals">{s.goals ?? 0}</span>
-                          <span className="classement__scorerStatLabel">G</span>
-                        </div>
-                        <div className="classement__scorerStatItem classement__scorerStatItem--assists">
-                          <span className="classement__scorerAssists">{s.assists ?? '—'}</span>
-                          <span className="classement__scorerStatLabel">A</span>
-                        </div>
-                      </div>
-                    </div>
-                  )
-                })}
-              </div>
-            )}
-            {!scorersBusy && paginationEnabled && displayScorers.length > SCORERS_PER_PAGE && (
-              <div className="classement__scorersPageNav">
-                <button
-                  className="classement__scorersPageBtn"
-                  onClick={() => setScorerPage(p => Math.max(0, p - 1))}
-                  disabled={scorerPage <= 0}
-                >‹</button>
-                <span className="classement__scorersPageLabel">
-                  Page {scorerPage + 1} / {scorerPageCount}
-                </span>
-                <button
-                  className="classement__scorersPageBtn"
-                  onClick={() => setScorerPage(p => Math.min(scorerPageCount - 1, p + 1))}
-                  disabled={scorerPage >= scorerPageCount - 1}
-                >›</button>
-              </div>
-            )}
-          </>
-        )}
-
-        {/* Skeleton classement */}
-        {view === 'classement' && loading && (
-          <div className="classement__tableWrap">
-            <table className="classement__table">
-              <thead>
-                <tr>
-                  <th>Pos</th><th>Équipe</th><th>MJ</th><th>Pts</th>
-                  <th>V</th><th>N</th><th>D</th><th>Diff</th><th>BM</th><th>Forme</th>
-                </tr>
-              </thead>
-              <tbody>
-                {Array.from({ length: 10 }).map((_, i) => (
-                  <tr key={i} className="classement__row">
-                    <td><div className="sk" style={{ width: '1.2rem', height: '0.8rem' }} /></td>
-                    <td>
-                      <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem' }}>
-                        <div className="sk" style={{ width: '1.5rem', height: '1.5rem', borderRadius: '50%', flexShrink: 0 }} />
-                        <div className="sk" style={{ width: `${5 + (i % 3)}rem`, height: '0.8rem' }} />
-                      </div>
-                    </td>
-                    {Array.from({ length: 7 }).map((_, j) => (
-                      <td key={j}><div className="sk" style={{ width: '1.5rem', height: '0.8rem', margin: '0 auto' }} /></td>
-                    ))}
-                    <td>
-                      <div style={{ display: 'flex', gap: '0.2rem' }}>
-                        {Array.from({ length: 5 }).map((_, k) => (
-                          <div key={k} className="sk" style={{ width: '1.35rem', height: '1.35rem', borderRadius: '0.3rem' }} />
-                        ))}
-                      </div>
-                    </td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
-        )}
-        {view === 'classement' && error && (
-          <p className="classement__state">
-            {error === RATE_LIMITED_MESSAGE ? error : 'Classement non disponible pour cette compétition.'}
-          </p>
-        )}
-
-        {/* Tableau(x) */}
-        {view === 'classement' && !loading && !error && standings.length > 0 && (
-          isMultiGroup
-            // Appelée comme fonction JS normale, pas comme composant JSX (<MultiGroupView />) :
-            // sinon React voit une "nouvelle" identité de composant à chaque render de
-            // Classement (fonction redéclarée à chaque fois) et démonte/remonte tout le
-            // sous-arbre (tableaux de chaque groupe) au lieu de le mettre à jour. En
-            // l'appelant directement, le JSX retourné devient part du render de Classement
-            // lui-même — même sortie visuelle, sans le remount inutile.
-            ? MultiGroupView()
-            : filteredStandings.length > 0
-              ? <StandingsTable
+            {/* Tableau(x) */}
+            {view === 'classement' &&
+              !loading &&
+              !error &&
+              standings.length > 0 &&
+              (isMultiGroup ? (
+                // Appelée comme fonction JS normale, pas comme composant JSX (<MultiGroupView />) :
+                // sinon React voit une "nouvelle" identité de composant à chaque render de
+                // Classement (fonction redéclarée à chaque fois) et démonte/remonte tout le
+                // sous-arbre (tableaux de chaque groupe) au lieu de le mettre à jour. En
+                // l'appelant directement, le JSX retourné devient part du render de Classement
+                // lui-même — même sortie visuelle, sans le remount inutile.
+                MultiGroupView()
+              ) : filteredStandings.length > 0 ? (
+                <StandingsTable
                   rows={filteredStandings}
                   formMap={formMap}
                   compMatches={formCompMatches}
@@ -726,16 +865,16 @@ function Classement() {
                   movement={movement}
                   isCountry={isCountryComp}
                 />
-              : <p className="classement__state">Aucune équipe ne correspond à « {search} ».</p>
-        )}
+              ) : (
+                <p className="classement__state">Aucune équipe ne correspond à « {search} ».</p>
+              ))}
 
-        {view === 'classement' && !loading && !error && standings.length === 0 && (
-          <p className="classement__state">Aucune donnée disponible.</p>
-        )}
+            {view === 'classement' && !loading && !error && standings.length === 0 && (
+              <p className="classement__state">Aucune donnée disponible.</p>
+            )}
 
-        {/* Vue Tendances mise de côté — voir TendancesView.jsx (conservé, pas branché) */}
-
-      </div>
+            {/* Vue Tendances mise de côté — voir TendancesView.jsx (conservé, pas branché) */}
+          </div>
         </main>
       </div>
     </section>

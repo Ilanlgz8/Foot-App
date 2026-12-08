@@ -25,11 +25,20 @@ export function WatchBadge({ match, variant = 'hero' }) {
   const className = `watchBadge watchBadge--${variant}`
   const content = (
     <>
-      <svg className="watchBadge__icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+      <svg
+        className="watchBadge__icon"
+        viewBox="0 0 24 24"
+        fill="none"
+        stroke="currentColor"
+        strokeWidth="2"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+        aria-hidden="true"
+      >
         <rect x="3" y="5" width="18" height="13" rx="2" />
         <path d="M8 21h8M12 18v3" />
       </svg>
-      {b.free && <span className="watchBadge__free">Gratuit{' '}</span>}
+      {b.free && <span className="watchBadge__free">Gratuit </span>}
       {b.name}
     </>
   )

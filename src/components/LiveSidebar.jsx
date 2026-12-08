@@ -12,7 +12,7 @@ import { useNavigate } from 'react-router-dom'
 import { useState, useEffect } from 'react'
 import { useLiveData } from '../context/LiveProvider'
 import { getMatchState, isRecentlyFinished, shouldShowLiveWidget } from '../utils/matchStateTracker'
-import { calcMinute, getMatchPeriod, mergeScore, finalScore , isNationalTeamComp } from '../utils/matchUtils'
+import { calcMinute, getMatchPeriod, mergeScore, finalScore, isNationalTeamComp } from '../utils/matchUtils'
 import { translateTeam } from '../data/teamNames'
 import { TEAM_SHORT } from '../data/teamShortNames'
 
@@ -26,7 +26,7 @@ function shortenName(name) {
 }
 
 function SidebarRow({ match, isActive, onClick }) {
-  const matchSt   = getMatchState(match.id)
+  const matchSt = getMatchState(match.id)
   const isTermine = matchSt.ft === true
 
   // Ticker 5s — même logique que LiveCard/MatchHeader, pour que la minute
@@ -40,10 +40,10 @@ function SidebarRow({ match, isActive, onClick }) {
 
   const minute = isTermine ? null : calcMinute(match)
   const period = getMatchPeriod(match)
-  const label  = isTermine ? 'Terminé' : (period ?? minute ?? 'À suivre')
+  const label = isTermine ? 'Terminé' : (period ?? minute ?? 'À suivre')
 
-  const fs  = finalScore(match.score)
-  const hs  = mergeScore(match._espn?.home, fs.home ?? match.score?.halfTime?.home)
+  const fs = finalScore(match.score)
+  const hs = mergeScore(match._espn?.home, fs.home ?? match.score?.halfTime?.home)
   const as_ = mergeScore(match._espn?.away, fs.away ?? match.score?.halfTime?.away)
 
   const homeName = shortenName(translateTeam(match.homeTeam?.shortName || match.homeTeam?.name || '?'))
@@ -51,22 +51,27 @@ function SidebarRow({ match, isActive, onClick }) {
   const isWC = isNationalTeamComp(match)
 
   return (
-    <button
-      className={`lmpSide__row${isActive ? ' lmpSide__row--active' : ''}`}
-      onClick={onClick}
-    >
+    <button className={`lmpSide__row${isActive ? ' lmpSide__row--active' : ''}`} onClick={onClick}>
       <span className={`lmpSide__badge${isTermine ? ' lmpSide__badge--ft' : ''}`}>{label}</span>
       <span className="lmpSide__team">
-        {match.homeTeam?.crest
-          ? <span className="lmpSide__crestWrap" data-crest={isWC ? 'country' : 'club'}><img src={match.homeTeam.crest} alt="" className="lmpSide__crest" data-team={match.homeTeam?.name} /></span>
-          : <span className="lmpSide__crestFb">{homeName?.[0] ?? ''}</span>}
+        {match.homeTeam?.crest ? (
+          <span className="lmpSide__crestWrap" data-crest={isWC ? 'country' : 'club'}>
+            <img src={match.homeTeam.crest} alt="" className="lmpSide__crest" data-team={match.homeTeam?.name} />
+          </span>
+        ) : (
+          <span className="lmpSide__crestFb">{homeName?.[0] ?? ''}</span>
+        )}
         <span className="lmpSide__name">{homeName}</span>
         <span className="lmpSide__score">{hs ?? '-'}</span>
       </span>
       <span className="lmpSide__team">
-        {match.awayTeam?.crest
-          ? <span className="lmpSide__crestWrap" data-crest={isWC ? 'country' : 'club'}><img src={match.awayTeam.crest} alt="" className="lmpSide__crest" data-team={match.awayTeam?.name} /></span>
-          : <span className="lmpSide__crestFb">{awayName?.[0] ?? ''}</span>}
+        {match.awayTeam?.crest ? (
+          <span className="lmpSide__crestWrap" data-crest={isWC ? 'country' : 'club'}>
+            <img src={match.awayTeam.crest} alt="" className="lmpSide__crest" data-team={match.awayTeam?.name} />
+          </span>
+        ) : (
+          <span className="lmpSide__crestFb">{awayName?.[0] ?? ''}</span>
+        )}
         <span className="lmpSide__name">{awayName}</span>
         <span className="lmpSide__score">{as_ ?? '-'}</span>
       </span>
@@ -96,9 +101,7 @@ export function LiveSidebar({ activeMatchId }) {
   // précédent (qui n'avait unifié que Live.jsx et Accueil.jsx) — c'est elle
   // qui reproduisait le bug. shouldShowLiveWidget (matchStateTracker.js) est
   // désormais la SEULE décision, utilisée ici aussi.
-  const matches = liveMatches
-    .filter(shouldShowLiveWidget)
-    .map(m => ({ ...m, _espn: espnScores[m.id] ?? null }))
+  const matches = liveMatches.filter(shouldShowLiveWidget).map(m => ({ ...m, _espn: espnScores[m.id] ?? null }))
 
   if (matches.length === 0) return null
 

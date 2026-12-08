@@ -20,15 +20,19 @@ try {
   }
 } catch {}
 const API_KEY = process.env.FOOTBALL_DATA_API_KEY || process.env.API_KEY
-if (!API_KEY) { console.error('Clé API manquante (.env.local)'); process.exit(1) }
+if (!API_KEY) {
+  console.error('Clé API manquante (.env.local)')
+  process.exit(1)
+}
 
 const comp = process.argv[2] || 'PL'
 const season = Number(process.argv[3] || new Date().getFullYear() - 1)
 
 const sleep = ms => new Promise(r => setTimeout(r, ms))
 async function fetchSeason(code, yr, retry = true) {
-  const res = await fetch(`https://api.football-data.org/v4/competitions/${code}/matches?season=${yr}`,
-    { headers: { 'X-Auth-Token': API_KEY } })
+  const res = await fetch(`https://api.football-data.org/v4/competitions/${code}/matches?season=${yr}`, {
+    headers: { 'X-Auth-Token': API_KEY },
+  })
   if (res.status === 429 && retry) {
     console.log('  quota football-data.org atteint, nouvel essai dans 65 s...')
     await sleep(65000)
@@ -40,8 +44,12 @@ async function fetchSeason(code, yr, retry = true) {
     .sort((a, b) => new Date(a.utcDate) - new Date(b.utcDate))
 }
 async function tryFetch(code, yr) {
-  try { return await fetchSeason(code, yr) }
-  catch (e) { console.log(`  (ignoré : ${e.message})`); return [] }
+  try {
+    return await fetchSeason(code, yr)
+  } catch (e) {
+    console.log(`  (ignoré : ${e.message})`)
+    return []
+  }
 }
 
 // Elo : EXACTEMENT le code de l'app (src/utils/elo.js), pour que le test mesure ce qui tourne.
@@ -59,23 +67,30 @@ function restDays(teamId, date, allMatches) {
 // Moins de 4 jours de repos = pénalité, croissante jusqu'à 2 jours.
 const tired = r => Math.max(0, Math.min(1, (4 - r) / 2))
 
-function norm(p) { const s = p.home + p.draw + p.away; return { home: p.home / s, draw: p.draw / s, away: p.away / s } }
+function norm(p) {
+  const s = p.home + p.draw + p.away
+  return { home: p.home / s, draw: p.draw / s, away: p.away / s }
+}
 function recentForm(id, list, before) {
-  return list.filter(m => new Date(m.utcDate) < before && (m.homeTeam?.id === id || m.awayTeam?.id === id))
-    .slice(-5).map(m => outcomeForTeam(m, id)).filter(Boolean)
+  return list
+    .filter(m => new Date(m.utcDate) < before && (m.homeTeam?.id === id || m.awayTeam?.id === id))
+    .slice(-5)
+    .map(m => outcomeForTeam(m, id))
+    .filter(Boolean)
 }
 
 async function run() {
   console.log(`Récupération ${comp} ${season} et ${comp} ${season - 1}...`)
   const cur = await fetchSeason(comp, season)
   const prev = await tryFetch(comp, season - 1)
-  const cl = []  // fatigue écartée (19/11 : moins bon sur les 4 championnats)
+  const cl = [] // fatigue écartée (19/11 : moins bon sur les 4 championnats)
   const allComps = [...cur, ...cl].sort((a, b) => new Date(a.utcDate) - new Date(b.utcDate))
 
   const W_ELO = [0, 0.35, 0.5, 0.65, 0.8, 1]
   const variants = []
-  for (const w of W_ELO) for (const mode of w ? (prev.length ? ['chaud', 'froid'] : ['froid']) : ['—'])
-    variants.push({ w, mode, f: 0, brier: 0, ll: 0, fav: 0 })
+  for (const w of W_ELO)
+    for (const mode of w ? (prev.length ? ['chaud', 'froid'] : ['froid']) : ['—'])
+      variants.push({ w, mode, f: 0, brier: 0, ll: 0, fav: 0 })
   let n = 0
 
   for (const m of cur) {
@@ -84,18 +99,21 @@ async function run() {
     const fs = finalScore(m.score)
     const act = fs.home > fs.away ? 'home' : fs.home < fs.away ? 'away' : 'draw'
     if (prior.length >= 10) {
-      const h = m.homeTeam.id, a = m.awayTeam.id
+      const h = m.homeTeam.id,
+        a = m.awayTeam.id
       const base = calcPronoAdvanced(h, a, prior, recentForm(h, cur, date), recentForm(a, cur, date))
       const b = norm({ home: base.home / 100, draw: base.draw / 100, away: base.away / 100 })
-      const RW = buildEloTable(prev, cur, date), RC = buildEloTable([], cur, date)
+      const RW = buildEloTable(prev, cur, date),
+        RC = buildEloTable([], cur, date)
       const eW = eloProbs(RW.get(h), RW.get(a))
       const eC = eloProbs(RC.get(h), RC.get(a))
-      const th = tired(restDays(h, date, allComps)), ta = tired(restDays(a, date, allComps))
+      const th = tired(restDays(h, date, allComps)),
+        ta = tired(restDays(a, date, allComps))
       for (const v of variants) {
         const e = v.mode === 'froid' ? eC : eW
         const bl = v.w ? blendWithElo(base, e, v.w) : base
         let p = norm({ home: bl.home / 100, draw: bl.draw / 100, away: bl.away / 100 })
-        const shift = v.f * (th - ta)  // >0 : domicile plus fatigué
+        const shift = v.f * (th - ta) // >0 : domicile plus fatigué
         p = norm({ home: Math.max(0.01, p.home - shift), draw: p.draw, away: Math.max(0.01, p.away + shift) })
         v.brier += ['home', 'draw', 'away'].reduce((s, k) => s + (p[k] - (k === act ? 1 : 0)) ** 2, 0)
         v.ll += -Math.log(Math.max(1e-9, p[act]))
@@ -106,14 +124,24 @@ async function run() {
     }
   }
 
-  if (!n) { console.log('Pas assez de matchs.'); return }
+  if (!n) {
+    console.log('Pas assez de matchs.')
+    return
+  }
   const ref = variants[0]
   console.log(`\n${n} matchs évalués (${comp} ${season}). Plus bas = mieux pour Brier et log loss.\n`)
   console.log('poids Elo  Elo départ  Brier    log loss  favori ok   gain vs actuel (log loss)')
   for (const v of variants) {
     const gain = (ref.ll - v.ll) / n
-    console.log(`${String(Math.round(v.w * 100)).padStart(6)} %  ${v.mode.padEnd(10)}  ${(v.brier / n).toFixed(4)}   ${(v.ll / n).toFixed(4)}    ${((v.fav / n) * 100).toFixed(1).padStart(5)} %    ${gain >= 0 ? '+' : ''}${gain.toFixed(4)}`)
+    console.log(
+      `${String(Math.round(v.w * 100)).padStart(6)} %  ${v.mode.padEnd(10)}  ${(v.brier / n).toFixed(4)}   ${(v.ll / n).toFixed(4)}    ${((v.fav / n) * 100).toFixed(1).padStart(5)} %    ${gain >= 0 ? '+' : ''}${gain.toFixed(4)}`,
+    )
   }
-  console.log('\nLigne "0 %" = modèle actuel de l\'app. Un gain vaut la peine s\'il se répète sur plusieurs championnats.')
+  console.log(
+    '\nLigne "0 %" = modèle actuel de l\'app. Un gain vaut la peine s\'il se répète sur plusieurs championnats.',
+  )
 }
-run().catch(e => { console.error('Erreur :', e.message); process.exit(1) })
+run().catch(e => {
+  console.error('Erreur :', e.message)
+  process.exit(1)
+})
