@@ -184,7 +184,16 @@ Historique complet de chaque problème/correction : `docs/HISTORIQUE.md` (dépla
 ### Déploiement
 - **Usine logicielle (08/12)** : `.github/workflows/ci.yml`. Sur chaque PR et push sur `main` : job Front (`npm ci`, `lint`, `format:check`, `test`, `build`) + job Worker (`wrangler deploy --dry-run`). Sur push sur `main` seulement, si tout est vert et la variable GitHub `ENABLE_WORKER_DEPLOY=true` : déploiement du Worker (`cloudflare/wrangler-action`, secrets GitHub `CLOUDFLARE_API_TOKEN` / `CLOUDFLARE_ACCOUNT_ID`). Travail par branche + PR, `main` protégée. Avant de committer : `npm run format` (Prettier, config `.prettierrc.json`). ⚠️ `index.html` exclu de Prettier : ses scripts inline ont leur empreinte sha256 figée dans la CSP de vercel.json. Règles ESLint react-hooks récentes en avertissement (eslint.config.js).
 - **Chaque modif (08/12, demande utilisateur)** : Claude gère tout le circuit — branche depuis `main` à jour, commit (après `npm run format`, lint, tests, build en local), push de la branche, PR (API REST GitHub), attente des checks verts, merge, puis remise du Mac de l'utilisateur sur `main` (`git switch main && git pull`). Jamais de push direct sur `main` (protégée). Ensuite : dire à l'utilisateur de recharger l'app 2 fois.
-- **Équipe d'agents (08/12, demande utilisateur)** : `.claude/agents/relecteur.md` et `.claude/agents/testeur.md`. Pour TOUT type de tâche (code, bug, texte de notif, design, recherche, CI…) : avant de la présenter comme terminée ou de merger, la faire relire par le **relecteur** (à froid, sans avoir vu le travail se faire), corriger ce qu'il remonte, et dire à l'utilisateur ce qu'il a trouvé. Dès qu'une tâche touche de la logique (direct, cotes, classements, forme, pronos, notifs, Worker, rapprochement des sources) : faire écrire et lancer les tests par le **testeur**. Pas pour une simple question ou un changement trivial (une ligne de texte).
+- **Équipe d'agents (08/12, demande utilisateur : « le modèle suffisant qui consomme le moins »)** — fiches dans `.claude/agents/` :
+
+  | Agent | Modèle | Quand |
+  |---|---|---|
+  | **chercheur** | Haiku (le moins cher) | localiser du code (« où est… », « qui utilise… ») au lieu de lire de gros fichiers soi-même |
+  | **testeur** | Sonnet | toute tâche qui touche de la logique (direct, cotes, classements, forme, pronos, notifs, Worker, rapprochement des sources) : écrit et lance les tests |
+  | **relecteur** | Sonnet | relecture à froid de toute tâche **substantielle** (code, bug, logique, texte de notif, recherche, CI, design) avant de la présenter comme terminée ou de merger ; corriger ce qu'il remonte et le dire à l'utilisateur |
+  | **agent principal** | modèle de la session (Opus) | conception, décisions, bugs difficiles, code du direct/Worker/cotes, dialogue avec l'utilisateur |
+
+  Pas d'agent pour une simple question, une réponse de conversation ou un changement trivial (une ligne de texte, un renommage) : le coût d'un agent (il relit le projet à froid) dépasse alors le gain. Pour une relecture d'une zone critique (minute du direct, détection des buts/fins, verrous anti-doublon du Worker, cotes), passer `model: opus` à l'appel du relecteur.
 - Front : déployé par Vercel à chaque merge sur `main`. Worker : déployé par GitHub Actions au même moment (plus de `npm run deploy` à la main, sauf secours) ; retour arrière `npx wrangler rollback` ou PR de revert.
 - Observability Cloudflare activée (gratuit) : CPU réel par passe.
 
