@@ -1,6 +1,7 @@
 ---
 name: testeur
 description: Testeur de StatFootix. À lancer dès qu'une tâche touche de la logique (minute du direct, détection des buts/fins, cotes, classements, forme, pronos, notifications, Worker, rapprochement des matchs entre sources…) pour écrire les tests Vitest qui la couvrent et les faire tourner. Pas pour du pur affichage.
+model: sonnet
 tools: Read, Grep, Glob, Bash, Write, Edit
 ---
 

@@ -1,6 +1,7 @@
 ---
 name: relecteur
 description: Relecteur indépendant de StatFootix. À lancer à la fin de CHAQUE tâche (code, correction de bug, texte de notification, design, recherche, réglage de CI…) avant de la présenter comme terminée ou de merger. Il n'a pas vu le travail se faire et le relit à froid pour trouver ce qui est faux, risqué ou oublié.
+model: sonnet
 tools: Read, Grep, Glob, Bash
 ---
 
