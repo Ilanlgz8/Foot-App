@@ -8,7 +8,7 @@
 import { useNavigate, useLocation } from 'react-router-dom'
 import { useState, useEffect, useRef, useCallback } from 'react'
 import { isCardLive, isUnfollowedCupMatch } from '../utils/matchUtils'
-import { getMatchState, isRecentlyFinished } from '../utils/matchStateTracker'
+import { hasEndedHere, isRecentlyFinished, visibleUntilEnd } from '../utils/matchStateTracker'
 import { useMatchDay } from '../hooks/useMatchDay'
 import { getDayLabel } from '../utils/dayUtils'
 import { groupMatchesByCompetition } from '../utils/competitionGroups'
@@ -23,11 +23,7 @@ const nbMatchs = n => `${n} match${n > 1 ? 's' : ''}`
 
 // Un match terminé quitte la liste quelques secondes après son coup de sifflet
 // (même règle que `stillVisibleToday` de l'Accueil).
-const stillVisible = m =>
-  m != null &&
-  m.status !== 'FINISHED' &&
-  !isUnfollowedCupMatch(m) &&
-  (getMatchState(m.id).ft ? isRecentlyFinished(m.id) : true)
+const stillVisible = m => m != null && m.status !== 'FINISHED' && !isUnfollowedCupMatch(m) && visibleUntilEnd(m.id)
 
 function dayDateLabel(offset) {
   const d = new Date()
@@ -160,7 +156,7 @@ export default function Live() {
     const justEnded = [...prevLiveIdsRef.current].filter(id => {
       if (currentlyLiveIds.has(id)) return false
       const m = byId.get(id)
-      return getMatchState(id).ft === true || m?.status === 'FINISHED'
+      return hasEndedHere(id) || m?.status === 'FINISHED'
     })
     prevLiveIdsRef.current = currentlyLiveIds
     if (justEnded.length === 0) return

@@ -6,7 +6,7 @@ import { useUpcomingMatchesAllComps } from '../hooks/useMatchs'
 import { useWcKnockout, getKnockoutTeamOverrides, applyKnockoutTeamOverrides } from '../hooks/useWcKnockout'
 import { useTeamFormMulti } from '../hooks/useTeamForm'
 import { useLiveData } from '../context/LiveProvider'
-import { getMatchState, isRecentlyFinished, shouldShowLiveWidget } from '../utils/matchStateTracker'
+import { isRecentlyFinished, shouldShowLiveWidget, visibleUntilEnd } from '../utils/matchStateTracker'
 import { useMatchEndedRefresh } from '../hooks/useMatchEndedRefresh'
 import { isCardLive, isUnfollowedCupMatch } from '../utils/matchUtils'
 import { COMPETITIONS, SINGLE_MATCH_COMPS, DOMESTIC_CUPS } from '../data/competitions'
@@ -412,10 +412,7 @@ function Accueil() {
     // comme terminé même si la liste n'a pas encore reçu FINISHED — on attend juste la fin de sa fenêtre
     // « Terminé » (isRecentlyFinished) pour ne pas couper l'affichage du score final.
     const hasUpcoming = matches.some(
-      m =>
-        m.status !== 'FINISHED' &&
-        !MDJ_STATUSES.DEAD_STATUSES.has(m.status) &&
-        (getMatchState(m.id).ft !== true || isRecentlyFinished(m.id)),
+      m => m.status !== 'FINISHED' && !MDJ_STATUSES.DEAD_STATUSES.has(m.status) && visibleUntilEnd(m.id),
     )
     if (hasUpcoming) return
 
@@ -627,10 +624,7 @@ function Accueil() {
   // avant que la card ne s'efface — comportement déjà en place pour la liste,
   // conservé tel quel.
   const stillVisibleToday = m =>
-    m != null &&
-    m.status !== 'FINISHED' &&
-    !isUnfollowedCupMatch(m) &&
-    (getMatchState(m.id).ft ? isRecentlyFinished(m.id) : true)
+    m != null && m.status !== 'FINISHED' && !isUnfollowedCupMatch(m) && visibleUntilEnd(m.id)
 
   const matchPanelMatches = useMemo(() => {
     const base =

@@ -256,6 +256,22 @@ export function isRecentlyFinished(matchId, graceMs = TERMINE_GRACE_MS) {
   return Date.now() - termineAt < graceMs
 }
 
+// ── Fin de match connue de ce téléphone (09/12) ─────────────────────────────
+// Constat utilisateur du 09/12 (Rayo–Athletic) : le nettoyage 5 min après la fin (clearMatchState
+// preserveEnded) retirait `ft` ; tout ce qui lit `ft` (listes de l'Accueil et de la page Direct, cartes,
+// minute, cotes…) pouvait alors réafficher le match « en direct » s'il n'était pas encore FINISHED côté
+// football-data.org, pendant que « Résultats récents » le donnait « Terminé ». `ft` est désormais
+// GARDÉ jusqu'à l'expiration de l'état (3 h) ; seul un faux FT corrigé (clearFtFlags) l'enlève.
+// Règle d'affichage partagée par l'Accueil et la page Direct : un match fini reste visible le temps
+// de sa fenêtre « Terminé » (isRecentlyFinished), puis plus jamais.
+export function hasEndedHere(matchId) {
+  return getMatchState(matchId).ft === true
+}
+
+export function visibleUntilEnd(matchId) {
+  return hasEndedHere(matchId) ? isRecentlyFinished(matchId) : true
+}
+
 // ── Décision unique : faut-il encore afficher ce match comme "en direct" ───
 // ⚠️ AJOUT (constat utilisateur : le widget de la page Live réapparaissait
 // après être passé par l'Accueil et être revenu, alors que la card Accueil,
@@ -368,6 +384,9 @@ export function clearMatchState(matchId, { preserveEnded = false } = {}) {
             liveState: 'ended',
             endedAt: stored.endedAt ?? Date.now(),
             endedEspnEventId: stored.endedEspnEventId ?? null,
+            // 09/12 : `ft` gardé (voir hasEndedHere) — sans `termineAt`, donc pas de nouvelle
+            // fenêtre « Terminé » de 8 s (isRecentlyFinished reste faux).
+            ...(stored.ft === true ? { ft: true } : {}),
           }),
         )
         return
