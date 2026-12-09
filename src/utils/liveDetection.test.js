@@ -23,6 +23,7 @@ import {
   pickUnsentGoalScorers,
   pickScorersForNewGoals,
   goalSignature,
+  isStaleFinalDone,
 } from './liveDetection'
 
 describe('normalizeEspnStatus', () => {
@@ -482,4 +483,32 @@ describe('extractEspnScorers — tirs au but (18/11)', () => {
     expect(scorers).toHaveLength(1)
     expect(scorers[0].name).toBe('A. Buteur')
   })
+})
+
+// 09/12 — bug réel : Rayo–Athletic, interrompu le 10/10 à la 24e, repris le 09/12 (même id ESPN).
+describe('match interrompu puis repris', () => {
+  it('abandonné / suspendu (post, non terminé) → jamais STATUS_FINAL', () => {
+    const post = { state: 'post', completed: false }
+    expect(normalizeEspnStatus({ type: { name: 'STATUS_ABANDONED', ...post } })).toBe('STATUS_POSTPONED')
+    expect(normalizeEspnStatus({ type: { name: 'STATUS_SUSPENDED', ...post } })).toBe('STATUS_POSTPONED')
+    expect(FINAL_ESPN.has(normalizeEspnStatus({ type: { name: 'STATUS_ABANDONED', ...post } }))).toBe(false)
+  })
+  it('suspendu en cours de match → reste en cours ; programmé → programmé', () => {
+    expect(normalizeEspnStatus({ type: { name: 'STATUS_SUSPENDED', state: 'in' } })).toBe('STATUS_IN_PROGRESS')
+    expect(normalizeEspnStatus({ type: { name: 'STATUS_ABANDONED', state: 'pre' } })).toBe('STATUS_SCHEDULED')
+  })
+
+  const evt = (state, date) => ({ id: '401882849', date, competitions: [{ status: { type: { state } } }] })
+  const closedAt = Date.parse('2026-12-09T10:00:00Z')
+  it('clôture antérieure au coup d’envoi de la reprise + en cours → périmée', () =>
+    expect(isStaleFinalDone(String(closedAt), evt('in', '2026-12-09T19:00Z'))).toBe(true))
+  it('« en cours » ESPN passager APRÈS une vraie fin (coup d’envoi antérieur) → clôture gardée', () =>
+    expect(isStaleFinalDone(String(closedAt), evt('in', '2026-12-09T08:00Z'))).toBe(false))
+  it('match pas en cours → clôture gardée', () => {
+    expect(isStaleFinalDone(String(closedAt), evt('post', '2026-12-09T19:00Z'))).toBe(false)
+    expect(isStaleFinalDone(String(closedAt), evt('pre', '2026-12-09T19:00Z'))).toBe(false)
+  })
+  it('ancienne valeur sans date (« 1 ») + en cours → clôture gardée (prudence)', () =>
+    expect(isStaleFinalDone('1', evt('in', '2026-12-09T19:00Z'))).toBe(false))
+  it('pas de clôture → rien', () => expect(isStaleFinalDone(null, evt('in', '2026-12-09T19:00Z'))).toBe(false))
 })

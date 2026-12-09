@@ -70,6 +70,7 @@ import {
   parseMin,
   pickScorersForNewGoals,
   goalSignature,
+  isStaleFinalDone,
 } from '../../src/utils/liveDetection.js'
 
 // EXTRA_NOTIFY_SLUGS (coupes nationales + NL/CAN/COPA, voir espnSlugs.js) :
@@ -457,7 +458,7 @@ async function recheckFinalMatch(
         // Clos définitivement — voir finalDoneKey en tête de boucle dans
         // runOnePass (bug corrigé : notifs "Fin de match" répétées des heures
         // après la vraie fin).
-        .set(`finalDone:${eventId}`, '1', { ex: FINAL_DONE_TTL })
+        .set(`finalDone:${eventId}`, String(Date.now()), { ex: FINAL_DONE_TTL })
         .get(recapKey)
         .srem('cron:liveIds', String(eventId))
         .exec({ keepErrors: true })
@@ -1557,6 +1558,9 @@ async function runOnePass(env) {
   // PENDANT cette passe (1ère fois) n'est pas concerné, traité normalement
   // comme avant.
   let alreadyDoneIds = new Set()
+  // 09/12 : clôtures périmées (match repris) effacées dans CETTE passe — voir isStaleFinalDone.
+  // Gardées ici car l'effacement a lieu AVANT la lecture groupée `batchedReads` (qui ne les voit plus).
+  const reopenedIds = new Set()
   // ⚠️ AJOUT (15/10, demande explicite utilisateur après le fix sadd/srem
   // groupé du même jour : "si une notif part pas à temps, ne la laisse pas
   // en attente — si elle a plus de 5min de retard, on l'enlève, on l'envoie
@@ -1591,8 +1595,23 @@ async function runOnePass(env) {
       const keys = [...allEvents.map(({ evt }) => `finalDone:${evt.id}`), HEARTBEAT_KEY]
       const flags = await kv.mget(...keys)
       allEvents.forEach(({ evt }, i) => {
-        if (flags[i]) alreadyDoneIds.add(evt.id)
+        if (!flags[i]) return
+        // 09/12 : match interrompu puis REPRIS (même id ESPN) — clôture périmée, voir
+        // isStaleFinalDone (liveDetection.js). On l'efface (et la notif « Fin de match » déjà
+        // éventuellement envoyée à tort) pour que buts et vraie fin soient de nouveau notifiés.
+        if (isStaleFinalDone(flags[i], evt)) reopenedIds.add(evt.id)
+        else alreadyDoneIds.add(evt.id)
       })
+      if (reopenedIds.size) {
+        log.push(`[finalDone] match repris, clôture effacée : ${[...reopenedIds].join(', ')}`)
+        try {
+          const p = kv.pipeline()
+          for (const id of reopenedIds) p.del(`finalDone:${id}`).del(`push:espn:ft:${id}`)
+          await p.exec({ keepErrors: true })
+        } catch (e) {
+          log.push(`[finalDone] effacement échoué=${e.message}`)
+        }
+      }
       const prevHeartbeat = flags[flags.length - 1]
       if (prevHeartbeat) {
         const gapMs = now.getTime() - Number(prevHeartbeat)
@@ -1989,10 +2008,14 @@ async function runOnePass(env) {
       // valeurs dans le même ordre, 0 sous-requête supplémentaire ici (le
       // mget global, lui, a déjà été payé 1 seule fois avant la boucle).
       const reads = batchedReads.get(eventId) ?? [null, null, null, null, null]
-      const prevState = reads[0] ?? null
+      // 09/12 : clôture périmée (match repris, voir isStaleFinalDone) → l'état lu date d'AVANT la
+      // reprise : on repart d'une observation de base (prevState null → `baseline` plus bas) pour ne
+      // pas envoyer en retard, d'un coup, les buts déjà marqués depuis la reprise.
+      const reopenedClosure = reopenedIds.has(evt.id) || isStaleFinalDone(reads[3], evt)
+      const prevState = reopenedClosure ? null : (reads[0] ?? null)
       const rawTrack = reads[1] ?? null
       const rawCardTrack = reads[2] ?? null
-      const alreadyDone = reads[3] ?? null
+      const alreadyDone = reopenedClosure ? null : (reads[3] ?? null)
       const recapRaw = reads[4] ?? null
 
       // Match déjà confirmé clos pour de bon lors d'une passe précédente (voir
@@ -2132,7 +2155,9 @@ async function runOnePass(env) {
       // les deux, reverté. Puis "encadré" des deux côtés (même jour, demande
       // explicite) — le "!" retiré au profit de la symétrie visuelle des 2
       // points rouges (choix assumé, à ajuster si préféré avec le "!" gardé).
-      if (isLive && notPostponed && koAcquired) {
+      // 09/12 : pas de « Coup d'envoi » à la réouverture d'un match repris (vue en plein match, la
+      // notif partirait en retard) ; koKey est quand même pris ci-dessus → pas d'envoi plus tard non plus.
+      if (isLive && notPostponed && koAcquired && !reopenedClosure) {
         const koSent = await sendToVercel(
           env,
           { title: "🔴 Coup d'envoi 🔴", body: `${homeTeam} – ${awayTeam}`, url: '/live' },
@@ -2503,7 +2528,7 @@ async function runOnePass(env) {
         )
         if (ftSent) {
           try {
-            await kv.set(finalDoneKey, '1', { ex: FINAL_DONE_TTL })
+            await kv.set(finalDoneKey, String(Date.now()), { ex: FINAL_DONE_TTL })
           } catch {}
           // ⚠️ Gaté par underFinalSafeLimit (voir FINAL_SAFE_THRESHOLD) — bonus
           // non-essentiels (résumé/warm FD.org), JAMAIS la notif "Fin de match"
