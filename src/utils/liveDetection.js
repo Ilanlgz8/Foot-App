@@ -56,11 +56,40 @@ export const KNOWN_ESPN_STATUS = new Set([
 export function normalizeEspnStatus(st) {
   const name = st?.type?.name ?? ''
   if (KNOWN_ESPN_STATUS.has(name)) return name
+  // 09/12 (bug réel : Rayo–Athletic, interrompu le 10/10 à la 24e, repris le 09/12) : un match
+  // ABANDONNÉ/SUSPENDU (ESPN `state: 'post'`, `completed: false`) tombait dans le filet « post →
+  // STATUS_FINAL » plus bas : le Worker le croyait fini, le classait clos (`finalDone`) et ne le
+  // suivait plus du tout à sa reprise. Ce n'est jamais une fin de match : reporté tant qu'il n'est pas
+  // en cours, en cours s'il l'est (interruption temporaire).
+  if (name === 'STATUS_ABANDONED' || name === 'STATUS_SUSPENDED') {
+    if (st?.type?.state === 'in') return 'STATUS_IN_PROGRESS'
+    if (st?.type?.state === 'pre') return 'STATUS_SCHEDULED'
+    return 'STATUS_POSTPONED'
+  }
   if (name === 'STATUS_FIRST_HALF' || name === 'STATUS_SECOND_HALF') return 'STATUS_IN_PROGRESS'
   if (st?.type?.completed === true) return 'STATUS_FINAL'
   if (st?.type?.state === 'in') return 'STATUS_IN_PROGRESS'
   if (st?.type?.state === 'post') return 'STATUS_FINAL'
   return name || 'STATUS_SCHEDULED'
+}
+
+// Clôture `finalDone:{id}` du Worker devenue fausse (09/12, même bug que ci-dessus) : un match
+// interrompu puis REPRIS plus tard garde le même identifiant ESPN ; s'il avait été classé clos, le
+// Worker le sautait entièrement (aucune notif de but) et publiait `final: true` pendant qu'il se jouait.
+// Valeur de la clé : instant de la clôture (ms, depuis le 09/12) ; '1' = ancienne valeur sans date.
+// Clôture périmée seulement si ESPN donne le match EN COURS et que son coup d'envoi (ESPN met à jour
+// la date d'un match repris) est POSTÉRIEUR à la clôture. Un « en cours » ESPN passager APRÈS une
+// vraie fin (coup d'envoi antérieur à la clôture) ne rouvre donc jamais le match. Ancienne valeur
+// sans date : impossible de comparer → clôture GARDÉE (prudence ; elle expire d'elle-même en 54 h).
+export function isStaleFinalDone(value, evt) {
+  if (!value) return false
+  const comp = evt?.competitions?.[0]
+  const state = (comp?.status ?? evt?.status)?.type?.state
+  if (state !== 'in') return false
+  const closedAt = Number(value)
+  if (!Number.isFinite(closedAt) || closedAt < 1e12) return false
+  const kickoff = Date.parse(evt?.date ?? comp?.date)
+  return Number.isFinite(kickoff) && kickoff > closedAt
 }
 
 // ── FIFA live — matching flou par nom d'équipe ─────────────────────────────
