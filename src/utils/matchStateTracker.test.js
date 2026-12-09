@@ -18,6 +18,8 @@ import {
   getRecentlyFinishedMatches,
   shouldShowLiveWidget,
   clearFtFlags,
+  hasEndedHere,
+  visibleUntilEnd,
 } from './matchStateTracker'
 
 const MID = 1
@@ -207,5 +209,43 @@ describe('markRecentlyFinished / getRecentlyFinishedMatches — matchday/stage',
     const [m] = getRecentlyFinishedMatches('PD')
     expect(m.matchday).toBeNull()
     expect(m.stage).toBeNull()
+  })
+})
+
+// 09/12 — constat utilisateur (Rayo–Athletic) : 5 min après la fin, le nettoyage retire `ft` mais
+// garde `ended` ; l'Accueil et la page Direct (qui ne lisaient que `ft`) réaffichaient le match
+// pendant que « Résultats récents » le donnait « Terminé ».
+describe('visibleUntilEnd / hasEndedHere — fin connue après le nettoyage 5 min', () => {
+  const ftNow = id =>
+    localStorage.setItem(
+      `foot_ms_${id}`,
+      JSON.stringify({ ft: true, termineAt: Date.now(), liveState: 'ended', endedAt: Date.now() }),
+    )
+  it('jamais vu → visible', () => {
+    expect(hasEndedHere(10)).toBe(false)
+    expect(visibleUntilEnd(10)).toBe(true)
+  })
+  it('juste terminé → visible le temps de la fenêtre « Terminé »', () => {
+    ftNow(11)
+    expect(visibleUntilEnd(11)).toBe(true)
+  })
+  it('terminé depuis plus de 8 s → caché', () => {
+    localStorage.setItem('foot_ms_12', JSON.stringify({ ft: true, termineAt: Date.now() - 60_000, liveState: 'ended' }))
+    expect(visibleUntilEnd(12)).toBe(false)
+  })
+  it('après le nettoyage 5 min (ft retiré, ended gardé) → reste caché', () => {
+    ftNow(13)
+    clearMatchState(13, { preserveEnded: true })
+    expect(getMatchState(13).ft).toBeUndefined()
+    expect(hasEndedHere(13)).toBe(true)
+    expect(visibleUntilEnd(13)).toBe(false)
+    expect(shouldShowLiveWidget({ id: 13, status: 'IN_PLAY' })).toBe(false)
+  })
+  it('faux FT corrigé (repasse en direct) → de nouveau visible', () => {
+    ftNow(14)
+    setLiveState(14, 'live')
+    clearFtFlags(14)
+    expect(hasEndedHere(14)).toBe(false)
+    expect(visibleUntilEnd(14)).toBe(true)
   })
 })
