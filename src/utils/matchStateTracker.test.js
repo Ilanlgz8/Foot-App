@@ -74,10 +74,12 @@ describe('clearMatchState({ preserveEnded: true })', () => {
     )
     clearMatchState(MID, { preserveEnded: true })
     const st = getMatchState(MID)
-    // Tout le reste (kickoffAt, espnClock, ft...) doit bien être effacé
+    // Le reste (kickoffAt, espnClock, termineAt...) doit bien être effacé
     expect(st.kickoffAt).toBeUndefined()
     expect(st.espnClock).toBeUndefined()
-    expect(st.ft).toBeUndefined()
+    expect(st.termineAt).toBeUndefined()
+    // 09/12 : `ft` est GARDÉ (voir hasEndedHere) — sinon le match réapparaissait en direct
+    expect(st.ft).toBe(true)
     // Mais l'info nécessaire à isFalseEndedReversal doit survivre
     expect(getLiveState(MID)).toEqual({ state: 'ended', since: null, endedAt: 1000, espnEventId: '401882918' })
   })
@@ -212,10 +214,10 @@ describe('markRecentlyFinished / getRecentlyFinishedMatches — matchday/stage',
   })
 })
 
-// 09/12 — constat utilisateur (Rayo–Athletic) : 5 min après la fin, le nettoyage retire `ft` mais
-// garde `ended` ; l'Accueil et la page Direct (qui ne lisaient que `ft`) réaffichaient le match
-// pendant que « Résultats récents » le donnait « Terminé ».
-describe('visibleUntilEnd / hasEndedHere — fin connue après le nettoyage 5 min', () => {
+// 09/12 — constat utilisateur (Rayo–Athletic) : le nettoyage 5 min après la fin retirait `ft` ;
+// l'Accueil et la page Direct (qui lisent `ft`) réaffichaient alors le match pendant que
+// « Résultats récents » le donnait « Terminé ». `ft` est désormais gardé.
+describe('visibleUntilEnd / hasEndedHere — fin gardée après le nettoyage 5 min', () => {
   const ftNow = id =>
     localStorage.setItem(
       `foot_ms_${id}`,
@@ -233,16 +235,24 @@ describe('visibleUntilEnd / hasEndedHere — fin connue après le nettoyage 5 mi
     localStorage.setItem('foot_ms_12', JSON.stringify({ ft: true, termineAt: Date.now() - 60_000, liveState: 'ended' }))
     expect(visibleUntilEnd(12)).toBe(false)
   })
-  it('après le nettoyage 5 min (ft retiré, ended gardé) → reste caché', () => {
+  it('après le nettoyage 5 min : ft gardé (sans termineAt) → reste caché, sans nouvelle fenêtre de 8 s', () => {
     ftNow(13)
     clearMatchState(13, { preserveEnded: true })
-    expect(getMatchState(13).ft).toBeUndefined()
-    expect(hasEndedHere(13)).toBe(true)
+    const st = getMatchState(13)
+    expect(st.ft).toBe(true)
+    expect(st.termineAt).toBeUndefined()
+    expect(st.liveState).toBe('ended')
     expect(visibleUntilEnd(13)).toBe(false)
     expect(shouldShowLiveWidget({ id: 13, status: 'IN_PLAY' })).toBe(false)
   })
+  it('match reporté/annulé (ended sans ft) → pas caché par cette règle', () => {
+    setLiveState(15, 'ended', { endedAt: Date.now() })
+    expect(hasEndedHere(15)).toBe(false)
+    expect(visibleUntilEnd(15)).toBe(true)
+  })
   it('faux FT corrigé (repasse en direct) → de nouveau visible', () => {
     ftNow(14)
+    clearMatchState(14, { preserveEnded: true })
     setLiveState(14, 'live')
     clearFtFlags(14)
     expect(hasEndedHere(14)).toBe(false)

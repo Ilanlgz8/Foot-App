@@ -257,16 +257,15 @@ export function isRecentlyFinished(matchId, graceMs = TERMINE_GRACE_MS) {
 }
 
 // ── Fin de match connue de ce téléphone (09/12) ─────────────────────────────
-// Deux marques posées ensemble à la fin d'un match (confirmFt, useLiveMinute.js) : `ft` (« Terminé »,
-// RETIRÉE par le nettoyage 5 min après) et `liveState: 'ended'` (GARDÉE). Les listes de l'Accueil et
-// de la page Direct ne regardaient que `ft` : 5 min après la fin, un match encore non FINISHED dans la
-// liste (football-data.org en retard) y RÉAPPARAISSAIT, pendant que « Résultats récents » (qui lit
-// aussi `ended`) le donnait « Terminé » — constat utilisateur du 09/12 (Rayo–Athletic). Une seule
-// règle désormais, partagée : un match fini reste visible le temps de sa fenêtre « Terminé »
-// (isRecentlyFinished), puis plus jamais — sauf faux FT corrigé (setLiveState 'live' + clearFtFlags).
+// Constat utilisateur du 09/12 (Rayo–Athletic) : le nettoyage 5 min après la fin (clearMatchState
+// preserveEnded) retirait `ft` ; tout ce qui lit `ft` (listes de l'Accueil et de la page Direct, cartes,
+// minute, cotes…) pouvait alors réafficher le match « en direct » s'il n'était pas encore FINISHED côté
+// football-data.org, pendant que « Résultats récents » le donnait « Terminé ». `ft` est désormais
+// GARDÉ jusqu'à l'expiration de l'état (3 h) ; seul un faux FT corrigé (clearFtFlags) l'enlève.
+// Règle d'affichage partagée par l'Accueil et la page Direct : un match fini reste visible le temps
+// de sa fenêtre « Terminé » (isRecentlyFinished), puis plus jamais.
 export function hasEndedHere(matchId) {
-  const st = getMatchState(matchId)
-  return st.ft === true || st.liveState === 'ended'
+  return getMatchState(matchId).ft === true
 }
 
 export function visibleUntilEnd(matchId) {
@@ -329,11 +328,6 @@ export function shouldShowLiveWidget(match) {
     if (!recent) _dismissedFt.add(match.id)
     return recent
   }
-  // 09/12 : `ft` retiré par le nettoyage 5 min, mais fin toujours connue (`ended`) → jamais réaffiché.
-  if (state.liveState === 'ended') {
-    _dismissedFt.add(match.id)
-    return false
-  }
   return match.status === 'IN_PLAY' || match.status === 'PAUSED' || match.status === 'SCHEDULED'
 }
 
@@ -390,6 +384,9 @@ export function clearMatchState(matchId, { preserveEnded = false } = {}) {
             liveState: 'ended',
             endedAt: stored.endedAt ?? Date.now(),
             endedEspnEventId: stored.endedEspnEventId ?? null,
+            // 09/12 : `ft` gardé (voir hasEndedHere) — sans `termineAt`, donc pas de nouvelle
+            // fenêtre « Terminé » de 8 s (isRecentlyFinished reste faux).
+            ...(stored.ft === true ? { ft: true } : {}),
           }),
         )
         return
