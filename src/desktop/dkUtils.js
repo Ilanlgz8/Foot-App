@@ -5,6 +5,8 @@ import { accentFor } from '../utils/competitionGroups'
 import { getMatchState } from '../utils/matchStateTracker'
 import { isCardLive } from '../utils/matchUtils'
 import { shortenName } from '../utils/shortenName'
+import ligue1Tile from '../assets/leagues/ligue1-2026.png'
+import ligue1Clean from '../assets/leagues/ligue1-2026-transparent.png'
 
 export const teamLabel = t => shortenName(translateTeam(t?.shortName || t?.name || '?'))
 
@@ -51,4 +53,12 @@ export function finishedView(match, finalScore) {
           ? 'Après prol.'
           : null,
   }
+}
+
+// Logo de la compétition d'un match (même choix que les blocs du mobile, Cocoon : logo Ligue 1 détouré).
+export function compEmblem(match) {
+  const e = match?.isCup
+    ? (match.competition?.emblem ?? compForMatch(match)?.emblem)
+    : (compForMatch(match)?.emblem ?? match?.competition?.emblem)
+  return e === ligue1Tile ? ligue1Clean : (e ?? null)
 }

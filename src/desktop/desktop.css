@@ -215,10 +215,11 @@
   color: #fff;
 }
 .dk-center__top--live {
-  color: #ff6b6b;
+  color: #fff;
 }
+/* Mi-temps (« MT ») en rouge (12/12, demande utilisateur) */
 .dk-center__top--ht {
-  color: #fcd34d;
+  color: #ff3b3b;
 }
 .dk-center__top--done {
   color: #ef4444;
@@ -1092,7 +1093,7 @@
   color: #fff;
 }
 .dk-mh__minute--ht {
-  color: #fcd34d;
+  color: #ff3b3b;
 }
 .dk-mh__minute--done {
   font-size: 14px;
@@ -1542,4 +1543,35 @@
 }
 .dk-panel .hubCocoon .dk-tiles {
   padding: 4px 2px 2px;
+}
+
+/* Minute des cartes du direct : plus grosse, blanche */
+.dk-lc .dk-center__top {
+  font-size: 17px;
+  margin-bottom: 9px;
+}
+.dk-lc__logo {
+  width: 18px;
+  height: 18px;
+  object-fit: contain;
+  flex: 0 0 auto;
+}
+/* Cotes (bloc du mobile) : sans le titre « Pronostic en direct », traits de séparation visibles */
+#root .dk-page .modal__liveProno__title {
+  display: none;
+}
+:root #root .dk-page .modal__liveProno__pill + .modal__liveProno__pill::before {
+  background: rgba(255, 255, 255, 0.45);
+}
+/* Un seul match pour un championnat : centré */
+.dk-tiles > :only-child {
+  grid-column: 1 / -1;
+  width: calc(50% - 4px);
+  justify-self: center;
+}
+
+.dk-mh__logo {
+  width: 30px;
+  height: 30px;
+  object-fit: contain;
 }
