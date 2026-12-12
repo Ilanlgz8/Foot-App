@@ -5,7 +5,8 @@
 //   data-odds  = 'jaune'            (…avec ce réglage en plus, voir theme-sobre.css)
 // puis modifié ici depuis la page Profil, sans rechargement.
 const KEY = 'sf_theme'
-const THEMES = ['sobre', 'neon', 'jaune']
+// 'jaune' retiré le 13/12 (demande utilisateur) : un ancien choix « jaune » repasse en Sobre.
+const THEMES = ['sobre', 'neon']
 
 export function getTheme() {
   try {
@@ -25,8 +26,19 @@ export function setTheme(t) {
   }
   const root = document.documentElement
   root.setAttribute('data-theme', v === 'neon' ? 'neon' : 'sobre')
-  if (v === 'jaune') root.setAttribute('data-odds', 'jaune')
-  else root.removeAttribute('data-odds')
+  root.removeAttribute('data-odds')
+}
+
+// Démarrage : le script inline d'index.html pose encore data-odds="jaune" pour un ancien choix
+// « Jaune » (son empreinte est figée dans la CSP, on n'y touche pas) — on le corrige ici, avant le
+// 1er rendu.
+export function migrateRemovedThemes() {
+  try {
+    if (localStorage.getItem(KEY) === 'jaune') setTheme('sobre')
+  } catch {
+    /* navigation privée */
+  }
+  document.documentElement.removeAttribute('data-odds')
 }
 
 // ── Cotes sur les cartes (18/11) ─────────────────────────────────────────────────────────────────
