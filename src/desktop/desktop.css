@@ -1986,3 +1986,22 @@
 .dk-tick--static .dk-tick__item:last-child {
   border-right: 0;
 }
+
+/* Match à venir (12/12) : date au-dessus, heure du coup d'envoi (police des heures du mobile) */
+.dk-mh__minute--date {
+  font-family: var(--sf-font-ui, 'Inter', system-ui, sans-serif);
+  font-size: 13px;
+  font-weight: 800;
+  letter-spacing: 1.2px;
+  text-transform: uppercase;
+  color: rgba(255, 255, 255, 0.75);
+  white-space: nowrap;
+}
+.dk-mh__ko {
+  font-family: 'Lexend', var(--sf-font-ui, system-ui), sans-serif;
+  font-weight: 700;
+  font-size: 48px;
+  line-height: 0.9;
+  color: #fff;
+  font-variant-numeric: tabular-nums;
+}
