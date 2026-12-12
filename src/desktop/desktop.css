@@ -326,7 +326,7 @@
   border: 1px solid rgba(255, 255, 255, 0.06);
 }
 .dk-item--tile:hover {
-  background: #1b1c21;
+  background: #15161a;
 }
 .dk-item--live {
   padding-top: 20px;
@@ -1947,7 +1947,7 @@
 :root {
   --dk-bg: #131418;
   --dk-panel: #0e0f12;
-  --dk-card: #15161a;
+  --dk-card: #0a0b0d;
 }
 @media (min-width: 1025px) {
   html:root[data-theme] body,
