@@ -62,7 +62,7 @@ function BigTimeline({ scorers, cards, now, extra }) {
   const t = buildTimeline({ scorers, cards, now, extra })
   const pos = m => `${(m / t.scale) * 100}%`
   return (
-    <div className="dk-btl" style={{ height: 96 + 60 * t.maxLevel }} aria-label="Déroulement du match">
+    <div className="dk-btl" style={{ height: 100 + 64 * t.maxLevel }} aria-label="Déroulement du match">
       <span className="dk-btl__lbl dk-btl__lbl--l">0′</span>
       <span className="dk-btl__lbl dk-btl__lbl--r">{t.scale}′</span>
       <div className="dk-btl__in">
@@ -108,7 +108,9 @@ function Hero({ match, espn, homeCrest, awayCrest, onBack }) {
   const away = { ...match.awayTeam, crest: awayCrest ?? match.awayTeam?.crest }
   // Statut sous le score (12/12) — pas à la mi-temps : « MT » est déjà affiché en rouge au-dessus.
   const status =
-    !view.isTermine && !view.isHalftime && label !== 'MT' && PERIOD[period] !== 'Mi-temps' ? PERIOD[period] : null
+    !view.isTermine && !pens && !view.isHalftime && label !== 'MT' && PERIOD[period] !== 'Mi-temps'
+      ? PERIOD[period]
+      : null
 
   return (
     <section className="dk-mh" style={{ '--acc': compAccent(match) }}>
@@ -176,7 +178,12 @@ function Hero({ match, espn, homeCrest, awayCrest, onBack }) {
         scorers={scorers}
         cards={cards}
         now={timelineProgress(label, { isTermine: view.isTermine, period })}
-        extra={period === 'Prolongations' || period === 'T.A.B.'}
+        extra={
+          period === 'Prolongations' ||
+          period === 'T.A.B.' ||
+          pens ||
+          ['EXTRA_TIME', 'PENALTY_SHOOTOUT'].includes(match.score?.duration)
+        }
       />
     </section>
   )
