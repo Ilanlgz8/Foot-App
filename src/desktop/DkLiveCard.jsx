@@ -2,13 +2,12 @@
 // championnat, minute pile au-dessus du tiret, score à hauteur des logos, buteurs de chaque côté,
 // cotes du direct. (Frise retirée le 12/12 à la demande de l'utilisateur : illisible sur fond sombre.) Minute/score : useLiveScoreView ; cotes : useMatchOdds ; lignes
 // buteurs/rouges : shareLines (MatchActions.jsx) — rien de recalculé ici.
-import { useMatchOdds } from '../hooks/useMatchOdds'
-import { AnimatedOdd } from '../components/AnimatedOdd'
 import { getMatchPeriod } from '../utils/matchUtils'
 import { shareLines } from '../components/MatchActions'
+import { LiveOddsBlock } from '../components/MatchModal'
 import { useLiveScoreView } from './useLiveScoreView'
 import { DkTeam, DkCenter, ScoreText } from './DkMatch'
-import { compAccent, compName, liveLabel, teamLabel } from './dkUtils'
+import { compAccent, compName, liveLabel } from './dkUtils'
 
 function Lines({ lines }) {
   return (
@@ -33,16 +32,8 @@ export function DkLiveCard({ match, espn, onClick }) {
   const view = useLiveScoreView(match, espn)
   const { label, tone } = liveLabel(view)
   const period = getMatchPeriod(match)
-  const odds = useMatchOdds(match, espn)
-  const qualif = odds?.qualification
-  const o = qualif ? { ...odds.odds, ...qualif.odds } : odds?.odds
   const scorers = espn?.scorers ?? []
   const cards = espn?.cards ?? []
-  const cells = [
-    { key: 'home', label: teamLabel(match.homeTeam) },
-    ...(qualif ? [] : [{ key: 'draw', label: 'Nul' }]),
-    { key: 'away', label: teamLabel(match.awayTeam) },
-  ]
   const note = view.repriseImminente
     ? 'Reprise imminente'
     : view.repriseDans != null
@@ -80,18 +71,9 @@ export function DkLiveCard({ match, espn, onClick }) {
         <span />
         <Lines lines={shareLines(scorers, cards, 'away')} />
       </span>
-      {o && (
-        <span className="dk-odds dk-odds--card">
-          {cells.map(c => (
-            <span key={c.key} className="dk-odds__cell">
-              <span className="dk-odds__lbl">{c.label}</span>
-              <span className="dk-odds__val">
-                <AnimatedOdd value={o[c.key]} />
-              </span>
-            </span>
-          ))}
-        </span>
-      )}
+      <span className="dk-lc__odds">
+        <LiveOddsBlock match={match} />
+      </span>
     </button>
   )
 }

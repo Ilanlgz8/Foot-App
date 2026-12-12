@@ -12,7 +12,7 @@ import { NewsCarousel } from '../accueil/NewsCarousel'
 import { DkMatchItem, DkLiveRow } from './DkMatch'
 import { DkMatchDuJour } from './DkMatchDuJour'
 import { DkMiniTable } from './DkStandings'
-import { DkCompHead } from './DkCompHead'
+import { Cocoon } from '../hub/Cocoon'
 import './desktop.css'
 
 const plural = (n, w) => `${n} ${w}${n > 1 ? 's' : ''}`
@@ -73,9 +73,9 @@ export function AccueilDesktop({
             </header>
             {dayLoading && dayMatches.length === 0 && <p className="dk-empty">Chargement des matchs…</p>}
             {!dayLoading && dayMatches.length === 0 && <p className="dk-empty">{emptyText}</p>}
+            {/* Un bloc coloré par championnat, comme sur mobile (Cocoon) — 12/12 */}
             {groups.map(g => (
-              <div key={g.key} className="dk-group">
-                <DkCompHead group={g} />
+              <Cocoon key={g.key} group={g} count={plural(g.matches.length, 'match')} alwaysBody>
                 <div className="dk-tiles">
                   {g.matches.map(m => (
                     <DkMatchItem
@@ -87,7 +87,7 @@ export function AccueilDesktop({
                     />
                   ))}
                 </div>
-              </div>
+              </Cocoon>
             ))}
           </section>
         </div>
