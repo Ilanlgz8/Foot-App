@@ -18,6 +18,7 @@ import { useMatchEndedRefresh } from '../hooks/useMatchEndedRefresh'
 import '../accueil.css'
 import '../live.css'
 import '../hub/hub.css'
+import { LiveDesktop } from '../desktop/LiveDesktop'
 
 const nbMatchs = n => `${n} match${n > 1 ? 's' : ''}`
 
@@ -242,6 +243,17 @@ export default function Live() {
   const onMatchClick = useCallback(m => navigate(`/match/${m.id}`, { state: { match: m } }), [navigate])
   const onLiveClick = useCallback(m => navigate(`/live/${m.id}`), [navigate])
 
+  // Version ordinateur (≥ 1025 px, maquette validée le 12/12) : même état, autre affichage.
+  const [isDesktop, setIsDesktop] = useState(
+    () => typeof window !== 'undefined' && window.matchMedia('(min-width: 1025px)').matches,
+  )
+  useEffect(() => {
+    const mq = window.matchMedia('(min-width: 1025px)')
+    const onChange = () => setIsDesktop(mq.matches)
+    mq.addEventListener('change', onChange)
+    return () => mq.removeEventListener('change', onChange)
+  }, [])
+
   const toggleGroup = key =>
     setClosed(prev => {
       const next = new Set(prev)
@@ -266,6 +278,30 @@ export default function Live() {
       ))}
     </div>
   )
+
+  if (isDesktop) {
+    return (
+      <section className="live__page live__page--dk">
+        <LiveDesktop
+          activeTab={activeTab}
+          setTab={setTab}
+          live={live}
+          progMatches={progMatches}
+          loading={loading}
+          espnScores={espnScores}
+          dayTitle={getDayLabel(dayOffset)}
+          dayDate={dayDateLabel(dayOffset)}
+          dayOffset={dayOffset}
+          prevDay={prevMatchDayOffset}
+          nextDay={nextMatchDayOffset}
+          goToDay={goToDay}
+          onMatchClick={onMatchClick}
+          onLiveClick={onLiveClick}
+          onResults={() => navigate('/resultats')}
+        />
+      </section>
+    )
+  }
 
   return (
     <section className="live__page">

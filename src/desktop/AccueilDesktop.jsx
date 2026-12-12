@@ -12,36 +12,10 @@ import { NewsCarousel } from '../accueil/NewsCarousel'
 import { DkMatchItem, DkLiveRow } from './DkMatch'
 import { DkMatchDuJour } from './DkMatchDuJour'
 import { DkMiniTable } from './DkStandings'
+import { DkCompHead } from './DkCompHead'
 import './desktop.css'
 
 const plural = (n, w) => `${n} ${w}${n > 1 ? 's' : ''}`
-
-function groupSub(g) {
-  const m = g.matches.find(x => x.matchday != null && x.stage === 'REGULAR_SEASON')
-  return m ? `${m.matchday}e journée` : null
-}
-
-function CompHead({ group }) {
-  const sub = groupSub(group)
-  return (
-    <div className="dk-comphead">
-      {group.emblem ? (
-        <img
-          className="dk-comphead__logo"
-          src={group.emblem}
-          alt=""
-          onError={e => (e.currentTarget.style.display = 'none')}
-        />
-      ) : (
-        <span className="dk-comphead__dot" style={{ background: group.accent }} />
-      )}
-      <span className="dk-comphead__txt">
-        <span className="dk-comphead__name">{group.name}</span>
-        {sub && <span className="dk-comphead__sub">{sub}</span>}
-      </span>
-    </div>
-  )
-}
 
 export function AccueilDesktop({
   banner,
@@ -101,7 +75,7 @@ export function AccueilDesktop({
             {!dayLoading && dayMatches.length === 0 && <p className="dk-empty">{emptyText}</p>}
             {groups.map(g => (
               <div key={g.key} className="dk-group">
-                <CompHead group={g} />
+                <DkCompHead group={g} />
                 <div className="dk-tiles">
                   {g.matches.map(m => (
                     <DkMatchItem
