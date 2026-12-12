@@ -391,6 +391,15 @@ function Navbar() {
           >
             <TeamSearchIcon />
           </NavLink>
+          {/* Une seule instance de usePushNotifications (relecture 12/12) : la cloche sur ordinateur
+              (elle fait aussi la resynchro), sinon PushResync comme avant. */}
+          {wide ? (
+            <span className="sfHeader__bell">
+              <NotificationBell />
+            </span>
+          ) : (
+            <PushResync />
+          )}
           <NavLink
             to="/profil"
             className={({ isActive }) =>
@@ -403,15 +412,6 @@ function Navbar() {
           >
             <ProfileIcon />
           </NavLink>
-          {/* Une seule instance de usePushNotifications (relecture 12/12) : la cloche sur ordinateur
-              (elle fait aussi la resynchro), sinon PushResync comme avant. */}
-          {wide ? (
-            <span className="sfHeader__bell">
-              <NotificationBell />
-            </span>
-          ) : (
-            <PushResync />
-          )}
         </div>
       </div>
     </header>
