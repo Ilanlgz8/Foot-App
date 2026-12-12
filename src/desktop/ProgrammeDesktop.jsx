@@ -116,7 +116,7 @@ export function ProgrammeDesktop({
                 variant="desktop"
               />
             )}
-            <DkSeg value={mode} options={options} onChange={setMode} label="Affichage" />
+            <DkSeg value={searching ? 'jour' : mode} options={options} onChange={setMode} label="Affichage" />
           </>
         )
       }

@@ -1306,10 +1306,15 @@ function Matchs() {
     // Override AVANT le filtre de recherche : sinon un match dont le vrai
     // qualifié (bracket) correspond à la recherche, mais dont le nom encore
     // caché en cache ("à déterminer") ne correspond pas, serait exclu à tort.
-    return applyKnockoutTeamOverrides(activeMatches, knockoutOverrides)
-      .filter(m => m.status === 'TIMED' || m.status === 'SCHEDULED')
-      .filter(m => matchesTeamSearch(m.homeTeam) || matchesTeamSearch(m.awayTeam))
-  }, [activeMatches, knockoutOverrides, searchNorm])
+    return (
+      applyKnockoutTeamOverrides(activeMatches, knockoutOverrides)
+        .filter(m => m.status === 'TIMED' || m.status === 'SCHEDULED')
+        // 12/12 (relecture) : mêmes règles « à venir » que la vue par journée — sinon un match
+        // commencé il y a 2 h (ou donné commencé par le serveur) réapparaissait en recherche.
+        .filter(m => !kickoffLongPast(m) && !startedOnServer(m, serverStarted))
+        .filter(m => matchesTeamSearch(m.homeTeam) || matchesTeamSearch(m.awayTeam))
+    )
+  }, [activeMatches, knockoutOverrides, searchNorm, serverStarted])
 
   /* ── Helpers ── */
   const handleSelectComp = id => {
