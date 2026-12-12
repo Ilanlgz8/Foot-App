@@ -13,11 +13,12 @@ import { CalendarMatchButton, shareLines, ShareMatchButton } from '../components
 import { ComposTab, H2HTabContent, LiveOddsBlock, LiveStatsTab, useLiveSubstitutions } from '../components/MatchModal'
 import { useLiveScoreView } from './useLiveScoreView'
 import { DkTeam, ScoreText } from './DkMatch'
-import { compAccent, compEmblem, compName, kickoffHour, liveLabel, teamLabel } from './dkUtils'
+import { compAccent, compName, kickoffHour, liveLabel, teamLabel } from './dkUtils'
 import { baseMinute, buildTimeline } from './timeline'
 import { buildMatchFlow } from './matchFlow'
 import { DkMatchTable } from './DkMatchTable'
 import { DkTicker } from './DkTicker'
+import { DkCompLogo } from './DkCompLogo'
 import './desktop.css'
 
 const PERIOD = {
@@ -65,7 +66,7 @@ function BigTimeline({ scorers, cards, now, extra }) {
   const t = buildTimeline({ scorers, cards, now, extra })
   const pos = m => `${(m / t.scale) * 100}%`
   return (
-    <div className="dk-btl" style={{ height: 100 + 64 * t.maxLevel }} aria-label="Déroulement du match">
+    <div className="dk-btl" aria-label="Déroulement du match">
       <span className="dk-btl__lbl dk-btl__lbl--l">0′</span>
       <span className="dk-btl__lbl dk-btl__lbl--r">{t.scale}′</span>
       <div className="dk-btl__in">
@@ -75,19 +76,28 @@ function BigTimeline({ scorers, cards, now, extra }) {
         <span className="dk-btl__ht" style={{ left: pos(45) }}>
           MT
         </span>
-        {t.marks.map((x, i) => (
-          <span key={i} className={`dk-btl__mark dk-btl__mark--${x.side}`} style={{ left: pos(x.m), '--lv': x.level }}>
-            {x.side === 'h' && <span className="dk-btl__min">{x.minute}</span>}
-            {x.red ? (
-              <span className="dk-btl__red" />
-            ) : (
-              <span className="dk-ball dk-ball--l" aria-hidden="true">
-                ⚽
-              </span>
-            )}
-            {x.side === 'a' && <span className="dk-btl__min">{x.minute}</span>}
-          </span>
-        ))}
+        {t.marks.map((g, i) => {
+          const icons = (
+            <span className="dk-btl__icons">
+              {g.items.map((x, k) =>
+                x.red ? (
+                  <span key={k} className="dk-btl__red" />
+                ) : (
+                  <span key={k} className="dk-ball dk-ball--l" aria-hidden="true">
+                    ⚽
+                  </span>
+                ),
+              )}
+            </span>
+          )
+          const mins = <span className="dk-btl__min">{g.items.map(x => x.minute).join(' ')}</span>
+          return (
+            <span key={i} className={`dk-btl__mark dk-btl__mark--${g.side}`} style={{ left: pos(g.m) }}>
+              {g.side === 'h' ? mins : icons}
+              {g.side === 'h' ? icons : mins}
+            </span>
+          )
+        })}
       </div>
     </div>
   )
@@ -130,7 +140,7 @@ function Hero({ match, espn, homeCrest, awayCrest, onBack, finished = false, upc
         <button type="button" className="dk-mh__back" onClick={onBack} aria-label="Retour">
           ‹
         </button>
-        {compEmblem(match) && <img className="dk-mh__logo" src={compEmblem(match)} alt="" />}
+        <DkCompLogo match={match} size={30} />
         <span className="dk-mh__comp">
           <b>{[compName(match), matchday].filter(Boolean).join(' · ')}</b>
           {tv && <span>{tv}</span>}

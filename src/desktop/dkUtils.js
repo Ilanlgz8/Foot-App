@@ -62,3 +62,13 @@ export function compEmblem(match) {
     : (compForMatch(match)?.emblem ?? match?.competition?.emblem)
   return e === ligue1Tile ? ligue1Clean : (e ?? null)
 }
+
+// Logo « à fond plein » (tuile Bundesliga, Premier League, Serie A…) : coins arrondis comme sur
+// mobile (.hubCocoon__logo--opaque). Le logo Ligue 1 est détouré (ligue1Clean) : pas de tuile.
+export function compEmblemOpaque(match) {
+  if (compEmblem(match) === ligue1Clean) return false
+  const comp = compForMatch(match)
+  return match?.isCup ? false : comp?.emblemOpaque === true
+}
+export const isLigue1Clean = src => src === ligue1Clean
+export const cleanEmblem = src => (src === ligue1Tile ? ligue1Clean : src)
