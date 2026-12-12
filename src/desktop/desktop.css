@@ -2164,10 +2164,10 @@
 /* Page du match : petit trait entre la forme et les buteurs (comme sur mobile) */
 .dk-mh__lines:not(:empty)::before {
   content: '';
-  width: 44px;
+  width: 90px;
   height: 1px;
-  margin: 2px 0 6px;
-  background: rgba(255, 255, 255, 0.2);
+  margin: 4px 0 8px;
+  background: rgba(255, 255, 255, 0.32);
 }
 /* Frise : actions proches regroupées sur une seule marque */
 .dk-btl {
