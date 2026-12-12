@@ -123,7 +123,8 @@ function titleFor(scorer, S, level, score) {
   return `⚽ ${cry} ${bang} ${score}`
 }
 const scoreOnly = (home, away, h, a) => `${home.name} ${h}-${a} ${away.name}`
-const withComp = (text, slug) => [text, compLabel(slug)].filter(Boolean).join(' · ')
+// Compétition sur sa propre ligne, en bas (12/12, choix utilisateur « A »).
+const withComp = (text, slug) => [text, compLabel(slug)].filter(Boolean).join('\n')
 
 // « de » + nom de joueur, sans article : de Sotoca, d'Ugarte, de Le Normand.
 const dePlayer = n => (/^[aeiouyàâéèêëîïôöûüh]/i.test(n) ? `d'${n}` : `de ${n}`)
