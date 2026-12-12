@@ -1938,6 +1938,7 @@
 }
 .dk-list .dk-cards > :only-child {
   width: auto;
+  justify-self: stretch;
 }
 
 /* ── Teintes ordinateur (12/12, demande utilisateur : « trop noir, un peu mort ») : un gris
@@ -1955,6 +1956,9 @@
   html:root[data-theme] #root .classement,
   html:root[data-theme] #root .live__page {
     background: var(--dk-bg);
+  }
+  html:root[data-theme] #root .sfHeader {
+    background: rgba(27, 29, 35, 0.92);
   }
   #root .dk-page .hubCocoon {
     background: linear-gradient(180deg, color-mix(in srgb, var(--acc) 18%, var(--dk-panel)) 0%, var(--dk-panel) 150px);
