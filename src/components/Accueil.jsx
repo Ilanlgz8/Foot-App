@@ -23,6 +23,7 @@ import { LiveCard } from './LiveCardWidget'
 import { getTargetDate, getDayLabel, isDuplicateMatch } from '../utils/dayUtils'
 import '../accueil.css'
 import '../live.css'
+import { AccueilDesktop } from '../desktop/AccueilDesktop'
 
 // Même logique de priorité que pickMatchDuJour (Mondial > Ligue des Champions
 // > les 5 grands championnats à égalité) — réutilisée ici pour choisir quelle
@@ -638,6 +639,57 @@ function Accueil() {
   // Résultats récents partagés (panneau résultats + page « Tous les résultats ») — logique
   // déplacée telle quelle dans utils/recentResults.js (17/11). Recalculée à chaque render, comme avant.
   const resultPanel = buildRecentResults({ resultsSourceMatches, filteredResults, espnScores, liveMatches })
+
+  // ── Version ORDINATEUR (≥ 1025 px, maquette validée le 12/12) : vue dédiée, mêmes données.
+  // Sur ordinateur (décision utilisateur 12/12) : plusieurs matchs par championnat (en cours +
+  // à venir) et Résultats récents toujours visibles, même pendant le direct — le mobile garde ses
+  // règles (1 match par championnat, résultats masqués pendant le direct sur l'ancienne vue).
+  if (isDesktop) {
+    const dayMatches =
+      dayOffset === 0 ? filteredMatches.filter(m => m.id !== matchDuJour?.id && stillVisibleToday(m)) : filteredMatches
+    return (
+      <section className="accueil accueil--dk">
+        <AccueilDesktop
+          banner={
+            favMatch && (
+              <div className="dk-banner">
+                <MyTeamBanner
+                  match={favMatch.match}
+                  isLive={favMatch.isLive}
+                  espnScore={espnScores[favMatch.match.id]}
+                  onClick={() =>
+                    favMatch.isLive
+                      ? navigate(`/live/${favMatch.match.id}`)
+                      : navigate(`/match/${favMatch.match.id}`, { state: { match: favMatch.match } })
+                  }
+                />
+              </div>
+            )
+          }
+          matchDuJour={matchDuJour && stillVisibleToday(matchDuJour) ? matchDuJour : null}
+          espnScores={espnScores}
+          liveMatches={desktopLiveMatches}
+          dayMatches={dayMatches}
+          dayLoading={matchesLoading}
+          dayTitle={dayOffset === 0 ? 'Matchs du jour' : getDayLabel(dayOffset)}
+          emptyText={dayOffset === 0 ? "Plus de match à suivre aujourd'hui." : 'Aucun match ce jour-là.'}
+          results={resultPanel}
+          resultsLoading={resultsLoading}
+          news={news}
+          newsLoading={newsLoading}
+          newsError={newsError}
+          onMatch={handlePanelMatchClick}
+          onLive={handlePanelLiveClick}
+          onOpenMatch={m =>
+            isCardLive(m) ? navigate(`/live/${m.id}`) : navigate(`/match/${m.id}`, { state: { match: m } })
+          }
+          onSeeAllMatches={() => navigate('/live', { state: { tab: 'prog', dayOffset } })}
+          onSeeAllResults={() => navigate('/tous-les-resultats')}
+          onSeeAllLive={() => navigate('/live')}
+        />
+      </section>
+    )
+  }
 
   return (
     <section className="accueil">

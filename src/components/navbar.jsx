@@ -32,6 +32,7 @@ function useLiveCount(liveMatches) {
   }, [])
   return liveMatches.filter(m => isCardLive(m) && !espnSaysFinal(m.id)).length
 }
+import NotificationBell from './NotificationBell'
 import '../profil.css' // icône profil du haut d'écran (.sfProfileBtn)
 import { usePushNotifications } from '../hooks/usePushNotifications'
 
@@ -116,9 +117,11 @@ function TeamSearchIcon() {
 
 const NAV = [
   { name: 'Accueil', href: '/' },
+  { name: 'Direct', href: '/live' },
   { name: 'Programme', href: '/matchs' },
   { name: 'Résultats', href: '/resultats' },
   { name: 'Classement', href: '/classement' },
+  { name: 'Pronos', href: '/pronos' },
 ]
 
 /* Icônes tab bar — variante outline (inactif) + variante pleine (actif).
@@ -349,7 +352,8 @@ function Navbar() {
           <span>Stat</span>Footix
         </NavLink>
 
-        {/* Liens — desktop uniquement */}
+        {/* Liens — desktop uniquement. 12/12 (maquette ordinateur validée) : menu centré en pilule,
+            « Direct » dedans (point rouge + nombre de matchs en cours) et Pronos ajouté. */}
         <nav className="sfHeader__nav" aria-label="Navigation principale">
           {NAV.map(item => (
             <NavLink
@@ -358,27 +362,14 @@ function Navbar() {
               end={item.href === '/'}
               className={({ isActive }) => (isActive ? 'sfNavLink sfNavLink--active' : 'sfNavLink')}
             >
+              {item.href === '/live' && <span className="sfNavLink__dot" aria-hidden="true" />}
               {item.name}
+              {item.href === '/live' && liveCount > 0 && <span className="sfNavLink__count">{liveCount}</span>}
             </NavLink>
           ))}
         </nav>
 
         <div className="sfHeader__right">
-          {/* DIRECT — desktop uniquement, toujours présent (comme l'orb
-                mobile) : pill neutre par défaut, rouge/pulse + badge
-                uniquement si des matchs sont en cours. */}
-          <NavLink
-            to="/live"
-            className={({ isActive }) =>
-              ['sfLiveBtn', liveCount > 0 ? 'sfLiveBtn--live' : '', isActive ? 'sfLiveBtn--active' : '']
-                .filter(Boolean)
-                .join(' ')
-            }
-          >
-            {liveCount > 0 && <span className="sfLiveBtn__dot" />}
-            DIRECT
-            {liveCount > 0 && <span className="sfLiveBtn__count">{liveCount}</span>}
-          </NavLink>
           <NavLink
             to="/equipe"
             className={({ isActive }) => (isActive ? 'teamSearchBtn teamSearchBtn--active' : 'teamSearchBtn')}
@@ -387,6 +378,9 @@ function Navbar() {
           >
             <TeamSearchIcon />
           </NavLink>
+          <span className="sfHeader__bell">
+            <NotificationBell />
+          </span>
           <NavLink
             to="/profil"
             className={({ isActive }) =>

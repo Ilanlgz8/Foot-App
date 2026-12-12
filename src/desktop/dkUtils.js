@@ -1,0 +1,33 @@
+// Petites fonctions des cartes ordinateur (séparées des composants pour le rechargement à chaud).
+import { translateTeam } from '../data/teamNames'
+import { compForMatch } from '../data/competitions'
+import { accentFor } from '../utils/competitionGroups'
+import { getMatchState } from '../utils/matchStateTracker'
+import { isCardLive } from '../utils/matchUtils'
+import { shortenName } from '../utils/shortenName'
+
+export const teamLabel = t => shortenName(translateTeam(t?.shortName || t?.name || '?'))
+
+export const kickoffHour = utcDate =>
+  new Date(utcDate).toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit' })
+
+export const compAccent = match => accentFor(match?.competition?.code)
+
+export function compName(match) {
+  if (match?.isCup) return match.competition?.name ?? ''
+  return compForMatch(match)?.name ?? match?.competition?.name ?? ''
+}
+
+// Minute affichée par une carte : « 71' », « MT »… ; ton jaune à la mi-temps (comme le mobile).
+export function liveLabel(view) {
+  const label = view.minute ?? (view.isHalftime ? 'MT' : '–')
+  const tone = label === 'MT' || view.isHalftime ? 'ht' : 'live'
+  return { label, tone }
+}
+
+// État d'un match pour l'affichage : en direct / terminé / à venir.
+export function matchPhase(match) {
+  if (isCardLive(match)) return 'live'
+  if (match.status === 'FINISHED' || getMatchState(match.id).ft === true) return 'done'
+  return 'upcoming'
+}
