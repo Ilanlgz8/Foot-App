@@ -20,7 +20,7 @@ describe('buildTimeline', () => {
     const t = buildTimeline({ scorers: [{ team: 'home', minute: "45'+4'" }], now: 60 })
     expect(t.scale).toBe(90)
     expect(t.marks[0].m).toBe(45)
-    expect(t.marks[0].minute).toBe("45+4'")
+    expect(t.marks[0].items[0].minute).toBe("45+4'")
   })
   it('90+3 ne passe pas la barre à 120 min hors prolongation', () => {
     const t = buildTimeline({ scorers: [{ team: 'away', minute: "90'+3'" }], now: 90 })
@@ -41,18 +41,29 @@ describe('buildTimeline', () => {
     expect(t.marks).toHaveLength(0)
     expect(t.scale).toBe(90)
   })
-  it('décale les marques trop proches du même côté', () => {
+  it('regroupe les marques trop proches du même côté, à la même hauteur', () => {
     const t = buildTimeline({
       scorers: [
-        { team: 'home', minute: "45'+1'" },
-        { team: 'home', minute: "45'+4'" },
+        { team: 'home', minute: "38'" },
+        { team: 'home', minute: "41'" },
         { team: 'away', minute: "45'+2'" },
         { team: 'home', minute: "70'" },
       ],
     })
     const home = t.marks.filter(x => x.side === 'h')
-    expect(home.map(x => x.level)).toEqual([0, 1, 0])
-    expect(t.marks.find(x => x.side === 'a').level).toBe(0)
-    expect(t.maxLevel).toBe(1)
+    expect(home).toHaveLength(2)
+    expect(home[0].items.map(x => x.minute)).toEqual(["38'", "41'"])
+    expect(home[0].m).toBeCloseTo(39.5)
+    expect(home[1].items).toHaveLength(1)
+    expect(t.marks.filter(x => x.side === 'a')).toHaveLength(1)
+  })
+  it('un groupe ne sort jamais de la barre', () => {
+    const t = buildTimeline({
+      scorers: [
+        { team: 'home', minute: "90'+1'" },
+        { team: 'home', minute: "88'" },
+      ],
+    })
+    expect(t.marks[0].m).toBeLessThanOrEqual(90)
   })
 })

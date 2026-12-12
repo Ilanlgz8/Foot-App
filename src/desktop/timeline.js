@@ -6,8 +6,7 @@
 //   90+3 au bout de la barre — jamais au-delà (sinon un but de la 1re période débordait sur la
 //   2e, et un 90+3 étirait la barre à 120 min) ;
 // - la barre ne va jusqu'à 120 min QUE si le match est (ou a été) en prolongation ;
-// - deux marques trop proches du même côté sont décalées sur une 2e (3e) ligne pour que leurs
-//   minutes ne se chevauchent pas.
+// - deux marques trop proches du même côté sont regroupées en une seule marque (voir plus bas).
 
 // Minute de base d'un libellé ESPN : « 45'+4' » → 45, « 90+3' » → 90, « 67' » → 67.
 export function baseMinute(label) {
@@ -22,8 +21,6 @@ export function cleanMinute(label) {
   if (!m) return s
   return m[2] ? `${m[1]}+${m[2]}'` : `${m[1]}'`
 }
-
-const MAX_LEVEL = 2
 
 export function buildTimeline({ scorers = [], cards = [], now = 0, extra = false }) {
   const raw = [
@@ -42,20 +39,33 @@ export function buildTimeline({ scorers = [], cards = [], now = 0, extra = false
   // terminé après prolongation, la période n'étant plus renseignée).
   const isExtra = extra || raw.some(x => x.m > 90)
   const scale = isExtra ? 120 : 90
-  // Écart minimal entre deux marques d'un même côté (≈ largeur d'une minute « 45+4' »)
-  const gap = scale * 0.07
-
-  const marks = raw.map(x => ({ ...x, m: Math.min(x.m, scale) })).sort((a, b) => a.m - b.m)
-  let maxLevel = 0
+  // Marques trop proches d'un même côté (12/12, demande utilisateur : plus de marque « relevée »
+  // sur une 2e ligne) : regroupées en UNE marque, toutes à la même hauteur — icônes côte à côte et
+  // minutes à la suite (« 38' 41' »), posée au milieu du groupe. Deux groupes se touchent si leur
+  // écart est inférieur à la moitié de leurs largeurs cumulées (une action ≈ 7 % de la barre).
+  const unit = scale * 0.07
+  const sorted = raw.map(x => ({ ...x, m: Math.min(x.m, scale) })).sort((a, b) => a.m - b.m)
+  const marks = []
   for (const side of ['h', 'a']) {
-    const last = new Array(MAX_LEVEL + 1).fill(-Infinity)
-    for (const x of marks.filter(k => k.side === side)) {
-      let level = last.findIndex(p => x.m - p >= gap)
-      if (level === -1) level = last.indexOf(Math.min(...last)) // toutes prises : la plus ancienne
-      last[level] = x.m
-      x.level = level
-      maxLevel = Math.max(maxLevel, level)
+    let groups = sorted.filter(k => k.side === side).map(x => ({ side, items: [x], m: x.m }))
+    let merged = true
+    while (merged) {
+      merged = false
+      for (let k = 0; k < groups.length - 1; k++) {
+        const a = groups[k]
+        const b = groups[k + 1]
+        if (b.m - a.m < ((a.items.length + b.items.length) / 2) * unit) {
+          const items = [...a.items, ...b.items]
+          groups.splice(k, 2, { side, items, m: (items[0].m + items[items.length - 1].m) / 2 })
+          merged = true
+          break
+        }
+      }
     }
+    // Ne pas sortir de la barre
+    groups = groups.map(g => ({ ...g, m: Math.min(Math.max(g.m, 0), scale) }))
+    marks.push(...groups)
   }
-  return { scale, marks, maxLevel, done: Math.max(0, Math.min(now, scale)) }
+  marks.sort((a, b) => a.m - b.m)
+  return { scale, marks, done: Math.max(0, Math.min(now, scale)) }
 }

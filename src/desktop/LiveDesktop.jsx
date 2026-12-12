@@ -8,6 +8,7 @@ import { isCardLive } from '../utils/matchUtils'
 import { DkMatchItem } from './DkMatch'
 import { DkLiveCard } from './DkLiveCard'
 import { DkCompHead } from './DkCompHead'
+import { DkCompLogo } from './DkCompLogo'
 import { buildLiveFeed } from './liveFeed'
 import { teamLabel } from './dkUtils'
 import './desktop.css'
@@ -45,7 +46,11 @@ function Rail({ activeTab, onTab, liveCount, groups, compFilter, setCompFilter, 
           className={`dk-rail__comp${compFilter === g.key ? ' is-on' : ''}`}
           onClick={() => setCompFilter(compFilter === g.key ? null : g.key)}
         >
-          {g.emblem ? <img src={g.emblem} alt="" /> : <span className="dk-rail__sq" style={{ background: g.accent }} />}
+          {g.emblem ? (
+            <DkCompLogo src={g.emblem} opaque={g.emblemOpaque} size={20} />
+          ) : (
+            <span className="dk-rail__sq" style={{ background: g.accent }} />
+          )}
           <span className="dk-rail__label">{g.name}</span>
           <span className="dk-rail__n">{g.matches.length}</span>
         </button>

@@ -1,6 +1,6 @@
 // Cadre des pages Résultats et Programme sur ordinateur (maquette validée le 12/12) :
 // colonne de gauche « Tous » + championnats, en-tête (titre, affichage, recherche), contenu.
-import { compEmblem } from './dkUtils'
+import { DkCompLogo } from './DkCompLogo'
 
 export function DkSeg({ value, options, onChange, label }) {
   return (
@@ -52,7 +52,6 @@ export function DkListShell({
         )}
         <p className="dk-list__lbl">Championnats</p>
         {comps.map(c => {
-          const emblem = compEmblem({ competition: { code: c.id, emblem: c.emblem } }) ?? c.emblem
           return (
             <button
               key={c.id}
@@ -61,7 +60,7 @@ export function DkListShell({
               onClick={() => onPick(c.id)}
             >
               <span className="dk-list__logo">
-                {emblem && <img src={emblem} alt="" onError={e => (e.currentTarget.style.display = 'none')} />}
+                <DkCompLogo src={c.emblem} opaque={c.emblemOpaque} size={20} />
               </span>
               <span>{c.name}</span>
             </button>

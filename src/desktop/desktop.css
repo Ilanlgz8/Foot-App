@@ -2146,3 +2146,35 @@
   padding: 8px 18px;
   font-size: 12.5px;
 }
+
+/* Logos de compétition comme sur mobile (12/12) : largeur naturelle, coins arrondis pour les
+   logos à fond plein (tuiles). */
+.dk-clogo {
+  display: block;
+  width: auto;
+  object-fit: contain;
+  flex: 0 0 auto;
+}
+.dk-clogo[data-opaque='1'] {
+  border-radius: 26%;
+}
+.dk-list__logo {
+  width: 36px;
+}
+/* Page du match : petit trait entre la forme et les buteurs (comme sur mobile) */
+.dk-mh__lines:not(:empty)::before {
+  content: '';
+  width: 44px;
+  height: 1px;
+  margin: 2px 0 6px;
+  background: rgba(255, 255, 255, 0.2);
+}
+/* Frise : actions proches regroupées sur une seule marque */
+.dk-btl {
+  height: 100px;
+}
+.dk-btl__icons {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+}

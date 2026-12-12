@@ -1,3 +1,4 @@
+import { DkCompLogo } from './DkCompLogo'
 // En-tête de compétition (logo + nom + journée) des listes ordinateur.
 function groupSub(g) {
   const m = g.matches.find(x => x.matchday != null && x.stage === 'REGULAR_SEASON')
@@ -9,12 +10,7 @@ export function DkCompHead({ group, right = null }) {
   return (
     <div className="dk-comphead">
       {group.emblem ? (
-        <img
-          className="dk-comphead__logo"
-          src={group.emblem}
-          alt=""
-          onError={e => (e.currentTarget.style.display = 'none')}
-        />
+        <DkCompLogo src={group.emblem} opaque={group.emblemOpaque} size={22} />
       ) : (
         <span className="dk-comphead__dot" style={{ background: group.accent }} />
       )}
