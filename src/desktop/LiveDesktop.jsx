@@ -70,7 +70,13 @@ function Feed({ items, onLive }) {
               <span className="dk-feed__crest">{team?.crest && <img src={team.crest} alt="" />}</span>
               <span className="dk-feed__txt">
                 <span className="dk-feed__title">
-                  {it.kind === 'red' ? <span className="dk-redcard" /> : <span className="dk-goal" />}
+                  {it.kind === 'red' ? (
+                    <span className="dk-redcard" />
+                  ) : (
+                    <span className="dk-ball" aria-hidden="true">
+                      ⚽
+                    </span>
+                  )}
                   {it.kind === 'red'
                     ? `Carton rouge · ${it.name}`
                     : `But de ${it.name}${it.ownGoal ? ' (csc)' : it.penalty ? ' (pen.)' : ''}`}

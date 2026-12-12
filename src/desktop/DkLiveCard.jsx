@@ -21,7 +21,9 @@ function Lines({ lines }) {
           {l.kind === 'red' ? (
             <span className="dk-redcard" aria-label="Carton rouge" />
           ) : (
-            <span className="dk-goal" aria-hidden="true" />
+            <span className="dk-ball" aria-hidden="true">
+              ⚽
+            </span>
           )}
           {l.name} {l.minutes}
         </span>
