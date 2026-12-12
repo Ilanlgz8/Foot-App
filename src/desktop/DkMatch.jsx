@@ -13,7 +13,7 @@ import { formKey } from '../hooks/useTeamForm'
 import { FormDiamonds } from '../accueil/FormDiamonds'
 import { teamLabel, kickoffHour, compName, liveLabel, matchPhase, finishedView } from './dkUtils'
 
-export function DkTeam({ team, match, size = 'm' }) {
+export function DkTeam({ team, match, size = 'm', form = null }) {
   const name = teamLabel(team)
   const national = isNationalTeamComp(match)
   return (
@@ -26,6 +26,8 @@ export function DkTeam({ team, match, size = 'm' }) {
         )}
       </span>
       <span className="dk-team__name">{name}</span>
+      {/* Forme récente DANS la colonne de l'équipe : centrée pile sous le logo et le nom (12/12) */}
+      {form && form.length > 0 && <FormDiamonds form={form} />}
     </span>
   )
 }
@@ -85,18 +87,6 @@ function formPair(match, formMap, compMatches) {
   ]
 }
 
-export function DkFormRow({ match, formMap, compMatches, className = 'dk-item__form' }) {
-  const [h, a] = formPair(match, formMap, compMatches)
-  if (h.length === 0 && a.length === 0) return null
-  return (
-    <span className={className}>
-      <FormDiamonds form={h} />
-      <span />
-      <FormDiamonds form={a} />
-    </span>
-  )
-}
-
 export function DkMatchItem({
   match,
   espn,
@@ -108,6 +98,7 @@ export function DkMatchItem({
   compMatches,
 }) {
   const phase = matchPhase(match)
+  const [hForm, aForm] = form ? formPair(match, formMap, compMatches) : [null, null]
   let center
   if (phase === 'live') center = <LiveCenter match={match} espn={espn} />
   else if (phase === 'done') {
@@ -128,11 +119,10 @@ export function DkMatchItem({
     <button type="button" className={`dk-item${tile ? ' dk-item--tile' : ''}`} onClick={() => onClick?.(match)}>
       {showComp && <span className="dk-item__comp">{compName(match)}</span>}
       <span className="dk-item__row">
-        <DkTeam team={match.homeTeam} match={match} />
+        <DkTeam team={match.homeTeam} match={match} form={hForm} />
         {center}
-        <DkTeam team={match.awayTeam} match={match} />
+        <DkTeam team={match.awayTeam} match={match} form={aForm} />
       </span>
-      {form && <DkFormRow match={match} formMap={formMap} compMatches={compMatches} />}
     </button>
   )
 }

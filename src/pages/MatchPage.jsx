@@ -65,6 +65,9 @@ import { getBroadcaster } from '../data/broadcasters'
 import { frNum } from '../utils/frNum'
 import { useLiveData } from '../context/LiveProvider'
 import { useIsDesktop } from '../desktop/useIsDesktop'
+import { useTodayMatches } from '../hooks/useTodayMatches'
+import { clubNameMatch } from '../utils/espnSummaryParse'
+import { localDayKey } from '../desktop/dayGroups'
 import { LiveMatchDesktop } from '../desktop/LiveMatchDesktop'
 import { LiveStatsTab } from '../components/MatchModal'
 
@@ -1053,6 +1056,36 @@ export default function MatchPage() {
 
   // Même correction que dans MatchPageHero — voir le commentaire là-bas.
   const isFinished = rawMatch?.status === 'FINISHED' || (rawMatch?.id != null && getMatchState(rawMatch.id).ft === true)
+  // Ordinateur (13/12) : football-data.org peut laisser un match terminé en « à venir » des heures
+  // après la fin. Si le flux du serveur (ESPN, même données que l'Accueil) le donne terminé, la page
+  // ordinateur l'affiche comme tel, avec son score. Mobile inchangé.
+  // Jour du match (heure locale) seulement quand il est susceptible d'être dans ce cas — sinon le
+  // jour courant, déjà en cache (aucune requête en plus dans le cas normal).
+  const staleCandidate =
+    isDesktop &&
+    !isFinished &&
+    (rawMatch?.status === 'TIMED' || rawMatch?.status === 'SCHEDULED') &&
+    // eslint-disable-next-line react-hooks/purity
+    Date.now() - new Date(rawMatch?.utcDate ?? 0).getTime() > 3 * 60 * 60 * 1000
+  const { matches: feedToday } = useTodayMatches(staleCandidate ? localDayKey(rawMatch.utcDate) : undefined)
+  const feedDone = useMemo(() => {
+    if (!isDesktop || isFinished || !rawMatch?.utcDate) return null
+    if (rawMatch.status !== 'TIMED' && rawMatch.status !== 'SCHEDULED') return null
+    const t = new Date(rawMatch.utcDate).getTime()
+    // eslint-disable-next-line react-hooks/purity
+    if (Date.now() - t < 3 * 60 * 60 * 1000) return null
+    const nm = team => team?.name ?? team?.shortName ?? ''
+    return (
+      (feedToday ?? []).find(
+        m =>
+          m.status === 'FINISHED' &&
+          Math.abs(new Date(m.utcDate).getTime() - t) < 6 * 60 * 60 * 1000 &&
+          clubNameMatch(nm(m.homeTeam), nm(rawMatch.homeTeam)) &&
+          clubNameMatch(nm(m.awayTeam), nm(rawMatch.awayTeam)),
+      ) ?? null
+    )
+  }, [isDesktop, isFinished, rawMatch, feedToday])
+  const doneForDesktop = isFinished || !!feedDone
   const compId = rawMatch?.competition?.code ?? null
 
   // compMatches est nécessaire même pour un match terminé désormais : le
@@ -1162,7 +1195,11 @@ export default function MatchPage() {
   // : même appel que dans MatchPageHero (React Query dédup par queryKey donc
   // aucun fetch réseau supplémentaire) — nécessaire ICI pour transmettre les
   // buteurs à ComposTab, qui ne fait pas ce fetch lui-même.
-  const { espnData: composEspnData } = useEspnMatchDetail(isFinished ? match : null, match?.competition?.id, isFinished)
+  const { espnData: composEspnData } = useEspnMatchDetail(
+    doneForDesktop ? match : null,
+    match?.competition?.id,
+    doneForDesktop,
+  )
   const composScorers = composEspnData?.scorers ?? []
   const homeShort = translateTeam(match?.homeTeam?.shortName || match?.homeTeam?.name || '?')
   const awayShort = translateTeam(match?.awayTeam?.shortName || match?.awayTeam?.name || '?')
@@ -1293,7 +1330,8 @@ export default function MatchPage() {
 
   // Ordinateur (12/12, demande utilisateur) : un match TERMINÉ reprend la page du direct
   // (bandeau, déroulement, statistiques, compositions, classement) au lieu des onglets mobiles.
-  if (isDesktop && isFinished) {
+  if (isDesktop && doneForDesktop) {
+    const shown = feedDone ? { ...match, status: 'FINISHED', score: feedDone.score ?? match.score } : match
     // Mêmes sources que le hero mobile (MatchPageHero) : score et tirs au but = football-data.org
     // + instantané ESPN de fin de match + suivi direct, jamais en baisse (mergeScore).
     const cached = getEspnData(match.id)
@@ -1304,17 +1342,17 @@ export default function MatchPage() {
       scorers: composEspnData?.scorers ?? [],
       cards: composEspnData?.cards ?? [],
       homeShootout: mergeScore(
-        mergeScore(match.score?.penalties?.home ?? null, cached?.homeShootout ?? null),
+        mergeScore(shown.score?.penalties?.home ?? null, cached?.homeShootout ?? null),
         live?.homeShootout ?? null,
       ),
       awayShootout: mergeScore(
-        mergeScore(match.score?.penalties?.away ?? null, cached?.awayShootout ?? null),
+        mergeScore(shown.score?.penalties?.away ?? null, cached?.awayShootout ?? null),
         live?.awayShootout ?? null,
       ),
     }
     return (
       <LiveMatchDesktop
-        match={match}
+        match={shown}
         dataMatch={dataMatch}
         espn={espn}
         compId={compId}
@@ -1327,9 +1365,9 @@ export default function MatchPage() {
         subs={composEspnData?.subs ?? []}
         statsNode={
           composEspnData?.stats ? (
-            <LiveStatsTab match={match} espnScore={{ stats: composEspnData.stats }} hideScorers />
+            <LiveStatsTab match={shown} espnScore={{ stats: composEspnData.stats }} hideScorers />
           ) : (
-            <MpMatchStats match={match} dataMatch={dataMatch} />
+            <MpMatchStats match={shown} dataMatch={dataMatch} />
           )
         }
       />

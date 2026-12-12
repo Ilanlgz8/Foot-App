@@ -2190,3 +2190,7 @@
 .dk-mh__line > .dk-redcard {
   margin: 0 3px;
 }
+/* Forme récente dans la colonne de l'équipe (centrée sous logo + nom) */
+.dk-team .formDiamonds {
+  margin-top: 2px;
+}
