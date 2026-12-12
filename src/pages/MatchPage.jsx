@@ -64,6 +64,9 @@ import { ShareMatchButton, CalendarMatchButton } from '../components/MatchAction
 import { getBroadcaster } from '../data/broadcasters'
 import { frNum } from '../utils/frNum'
 import { useLiveData } from '../context/LiveProvider'
+import { useIsDesktop } from '../desktop/useIsDesktop'
+import { LiveMatchDesktop } from '../desktop/LiveMatchDesktop'
+import { LiveStatsTab } from '../components/MatchModal'
 
 // ── Fetch fallback si accès direct par URL ────────────────────────────────────
 // Match introuvable dans les listes déjà chargées → rechercher dans le cache React Query
@@ -1042,6 +1045,7 @@ export default function MatchPage() {
   const navigate = useNavigate()
   const location = useLocation()
 
+  const isDesktop = useIsDesktop()
   const stateMatch = location.state?.match ?? null
   const { data: fetchedMatch, isLoading, isError: matchError } = useMatchData(matchId, stateMatch)
   const rawMatch = stateMatch ?? fetchedMatch
@@ -1250,6 +1254,40 @@ export default function MatchPage() {
   }
   if (isLoading || !match) {
     return <MpPageSkeleton />
+  }
+
+  // Ordinateur (12/12, demande utilisateur) : un match TERMINÉ reprend la page du direct
+  // (bandeau, déroulement, statistiques, compositions, classement) au lieu des onglets mobiles.
+  if (isDesktop && isFinished) {
+    const pen = match.score?.duration === 'PENALTY_SHOOTOUT' ? match.score?.penalties : null
+    const espn = {
+      scorers: composEspnData?.scorers ?? [],
+      cards: composEspnData?.cards ?? [],
+      homeShootout: pen?.home ?? null,
+      awayShootout: pen?.away ?? null,
+    }
+    return (
+      <LiveMatchDesktop
+        match={match}
+        dataMatch={dataMatch}
+        espn={espn}
+        compId={compId}
+        compMatches={compMatches}
+        h2hRows={h2hRows}
+        h2hLoading={h2hLoading}
+        h2hHomeId={h2hHomeId}
+        onBack={() => navigate(-1)}
+        finished
+        subs={composEspnData?.subs ?? []}
+        statsNode={
+          composEspnData?.stats ? (
+            <LiveStatsTab match={match} espnScore={{ stats: composEspnData.stats }} hideScorers />
+          ) : (
+            <MpMatchStats match={match} dataMatch={dataMatch} />
+          )
+        }
+      />
+    )
   }
 
   return (
