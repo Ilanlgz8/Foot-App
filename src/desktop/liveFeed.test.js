@@ -43,4 +43,26 @@ describe('buildLiveFeed', () => {
   it('sans données ESPN : fil vide', () => {
     expect(buildLiveFeed([m1], {})).toEqual([])
   })
+  it("45+2' reste avant la pause", () => {
+    const a = { id: 3, utcDate: '2026-12-12T15:00:00Z', homeTeam: {}, awayTeam: {} }
+    const b = { id: 4, utcDate: '2026-12-12T15:00:00Z', homeTeam: {}, awayTeam: {} }
+    const e = {
+      3: { scorers: [{ name: 'X', minute: "45'+2'", team: 'home' }] },
+      4: { scorers: [{ name: 'Y', minute: "50'", team: 'home' }] },
+    }
+    // X à 15:47, Y à 15:00 + 50 + 15 = 16:05 → Y en haut
+    expect(buildLiveFeed([a, b], e).map(x => x.name)).toEqual(['Y', 'X'])
+  })
+  it('clés uniques même pour deux buts identiques', () => {
+    const e = {
+      1: {
+        scorers: [
+          { name: 'A', minute: "10'", team: 'home' },
+          { name: 'A', minute: "10'", team: 'home' },
+        ],
+      },
+    }
+    const keys = buildLiveFeed([{ id: 1, utcDate: '2026-12-12T15:00:00Z' }], e).map(x => x.key)
+    expect(new Set(keys).size).toBe(2)
+  })
 })

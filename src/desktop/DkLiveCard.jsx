@@ -33,7 +33,6 @@ function Lines({ lines }) {
 // Frise : avancée jusqu'à la minute actuelle, repère de mi-temps, buts (rond blanc) et rouges.
 export function Timeline({ scorers = [], cards = [], minute, ht }) {
   const now = ht ? 45 : (minuteNumber(minute) ?? 0)
-  const pos = m => `${(Math.min(m, 92) / 92) * 100}%`
   const marks = [
     ...scorers
       .filter(s => !s.shootout)
@@ -42,11 +41,14 @@ export function Timeline({ scorers = [], cards = [], minute, ht }) {
       .filter(c => c.red)
       .map(c => ({ m: minuteNumber(c.minute), side: c.team === 'home' ? 'h' : 'a', red: true })),
   ].filter(x => x.m != null)
+  // Échelle 0-92 ; étendue jusqu'à 122 en prolongation ou si une action dépasse (relecture 12/12).
+  const scale = Math.max(92, now > 90 || marks.some(x => x.m > 92) ? 122 : 92)
+  const pos = m => `${(Math.min(m, scale) / scale) * 100}%`
   return (
     <span className="dk-tl" aria-hidden="true">
       <span className="dk-tl__track" />
       <span className="dk-tl__done" style={{ width: pos(Math.min(now, 90)) }} />
-      <span className="dk-tl__ht" />
+      <span className="dk-tl__ht" style={{ left: pos(45) }} />
       {marks.map((x, i) => (
         <span
           key={i}

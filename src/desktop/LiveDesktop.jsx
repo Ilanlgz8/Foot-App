@@ -107,11 +107,18 @@ export function LiveDesktop({
   const [compFilter, setCompFilter] = useState(null)
   const list = activeTab === 'live' ? live : progMatches
   const groups = groupMatchesByCompetition(list)
-  const shown = compFilter ? groups.filter(g => g.key === compFilter) : groups
+  // Filtre ignoré si la compétition n'a plus de match (fin du dernier match, autre jour) — relecture 12/12.
+  const activeFilter = groups.some(g => g.key === compFilter) ? compFilter : null
+  const shown = activeFilter ? groups.filter(g => g.key === activeFilter) : groups
   const feed = buildLiveFeed(live, espnScores)
   const changeTab = t => {
     setCompFilter(null)
     setTab(t)
+  }
+  const changeDay = off => {
+    if (off == null) return
+    setCompFilter(null)
+    goToDay(off)
   }
 
   return (
@@ -121,7 +128,7 @@ export function LiveDesktop({
         onTab={changeTab}
         liveCount={live.length}
         groups={groups}
-        compFilter={compFilter}
+        compFilter={activeFilter}
         setCompFilter={setCompFilter}
         onResults={onResults}
       />
@@ -163,7 +170,7 @@ export function LiveDesktop({
                   type="button"
                   aria-label="Jour précédent"
                   disabled={prevDay == null}
-                  onClick={() => goToDay(prevDay)}
+                  onClick={() => changeDay(prevDay)}
                 >
                   ‹
                 </button>
@@ -175,7 +182,7 @@ export function LiveDesktop({
                   type="button"
                   aria-label="Jour suivant"
                   disabled={nextDay == null}
-                  onClick={() => goToDay(nextDay)}
+                  onClick={() => changeDay(nextDay)}
                 >
                   ›
                 </button>
@@ -187,7 +194,7 @@ export function LiveDesktop({
                 <b>{dayOffset === 0 ? "Plus de match à suivre aujourd'hui" : 'Aucun match ce jour-là'}</b>
                 <span>Les matchs terminés sont dans « Résultats ».</span>
                 {nextDay != null && (
-                  <button type="button" className="dk-link" onClick={() => goToDay(nextDay)}>
+                  <button type="button" className="dk-link" onClick={() => changeDay(nextDay)}>
                     Prochain jour de matchs →
                   </button>
                 )}

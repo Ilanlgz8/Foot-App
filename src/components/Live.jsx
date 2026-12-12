@@ -294,7 +294,7 @@ export default function Live() {
           dayOffset={dayOffset}
           prevDay={prevMatchDayOffset}
           nextDay={nextMatchDayOffset}
-          goToDay={off => off != null && goToDay(off)}
+          goToDay={goToDay}
           onMatchClick={onMatchClick}
           onLiveClick={onLiveClick}
           onResults={() => navigate('/resultats')}
