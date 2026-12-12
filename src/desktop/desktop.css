@@ -1482,3 +1482,18 @@
 .dk-compos {
   min-width: 0;
 }
+
+/* Ballons ⚽ sur les frises (12/12, constat : le rond blanc s'affichait noir chez l'utilisateur) */
+.dk-tl__mark--goal {
+  width: auto;
+  height: auto;
+  margin-left: 0;
+  transform: translateX(-50%);
+  background: none;
+  box-shadow: none;
+  font-size: 11px;
+  line-height: 1;
+}
+.dk-compos .dk-panel__head {
+  padding-bottom: 4px;
+}
