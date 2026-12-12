@@ -6,6 +6,7 @@
 //
 // Disposition : colonne principale (Match du jour, Matchs du jour) + colonne de droite
 // (En direct, Résultats récents), puis Actualités sur toute la largeur.
+import { useState } from 'react'
 import { groupMatchesByCompetition } from '../utils/competitionGroups'
 import { isCardLive } from '../utils/matchUtils'
 import { NewsCarousel } from '../accueil/NewsCarousel'
@@ -17,6 +18,7 @@ import { ResultCard } from '../components/ResultCard'
 import './desktop.css'
 
 const plural = (n, w) => `${n} ${w}${n > 1 ? 's' : ''}`
+const SHOWN = 2
 
 export function AccueilDesktop({
   banner,
@@ -42,6 +44,14 @@ export function AccueilDesktop({
   matchesByComp,
   onOpenStandings,
 }) {
+  const [openKeys, setOpenKeys] = useState(() => new Set())
+  const toggle = key =>
+    setOpenKeys(prev => {
+      const next = new Set(prev)
+      if (next.has(key)) next.delete(key)
+      else next.add(key)
+      return next
+    })
   const groups = groupMatchesByCompetition(dayMatches)
   const liveCount = dayMatches.filter(isCardLive).length
   const recent = [...results].sort((a, b) => new Date(b.utcDate) - new Date(a.utcDate)).slice(0, 6)
@@ -75,24 +85,44 @@ export function AccueilDesktop({
             {dayLoading && dayMatches.length === 0 && <p className="dk-empty">Chargement des matchs…</p>}
             {!dayLoading && dayMatches.length === 0 && <p className="dk-empty">{emptyText}</p>}
             {/* Un bloc coloré par championnat, comme sur mobile (Cocoon) — 12/12 */}
-            {groups.map(g => (
-              <Cocoon key={g.key} group={g} count={plural(g.matches.length, 'match')} alwaysBody>
-                <div className="dk-tiles">
-                  {g.matches.map(m => (
-                    <DkMatchItem
-                      key={m.id}
-                      match={m}
-                      espn={espnScores[m.id]}
-                      tile
-                      form
-                      formMap={formMapByComp?.[m.competition?.code] ?? null}
-                      compMatches={matchesByComp?.[m.competition?.code] ?? null}
-                      onClick={x => (isCardLive(x) ? onLive(x) : onMatch(x))}
-                    />
-                  ))}
-                </div>
-              </Cocoon>
-            ))}
+            {groups.map(g => {
+              // 12/12 : 2 matchs par championnat (ceux en direct d'abord), le reste via « Voir les N
+              // matchs » ou la flèche de l'en-tête — comme le cocon repliable du mobile.
+              const isOpen = openKeys.has(g.key)
+              const sorted = [...g.matches.filter(m => isCardLive(m)), ...g.matches.filter(m => !isCardLive(m))]
+              const shown = isOpen ? sorted : sorted.slice(0, SHOWN)
+              const more = g.matches.length - SHOWN
+              return (
+                <Cocoon
+                  key={g.key}
+                  group={g}
+                  count={plural(g.matches.length, 'match')}
+                  open={isOpen}
+                  alwaysBody
+                  onToggle={more > 0 ? () => toggle(g.key) : undefined}
+                >
+                  <div className="dk-tiles">
+                    {shown.map(m => (
+                      <DkMatchItem
+                        key={m.id}
+                        match={m}
+                        espn={espnScores[m.id]}
+                        tile
+                        form
+                        formMap={formMapByComp?.[m.competition?.code] ?? null}
+                        compMatches={matchesByComp?.[m.competition?.code] ?? null}
+                        onClick={x => (isCardLive(x) ? onLive(x) : onMatch(x))}
+                      />
+                    ))}
+                  </div>
+                  {more > 0 && (
+                    <button type="button" className="dk-more dk-more--cocoon" onClick={() => toggle(g.key)}>
+                      {isOpen ? 'Réduire' : `Voir les ${g.matches.length} matchs`}
+                    </button>
+                  )}
+                </Cocoon>
+              )
+            })}
           </section>
         </div>
 
