@@ -222,7 +222,7 @@
   color: #ff3b3b;
 }
 .dk-center__top--done {
-  color: #ef4444;
+  color: #fff;
   font-size: 10px;
   letter-spacing: 0.15em;
   text-transform: uppercase;
@@ -1087,7 +1087,7 @@
   font-size: 14px;
   letter-spacing: 0.15em;
   text-transform: uppercase;
-  color: #ef4444;
+  color: #fff;
 }
 .dk-mh__dot {
   position: absolute;
