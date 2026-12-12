@@ -436,6 +436,10 @@ describe('reconstructedScoreReliable — score reconstitué par le Worker', () =
     const goals = [g('home', "5'", 'Y'), g('away', "10'", 'X')]
     expect(reconstructedScoreReliable({ ...base, scorer: goals[1], goals, home: 1, away: 1 })).toBe(true)
   })
+  it('but adverse à la même minute affichée → pas sûr', () => {
+    const goals = [g('home', "23'", 'Y'), g('away', "23'", 'X')]
+    expect(reconstructedScoreReliable({ ...base, scorer: goals[1], goals, home: 1, away: 1 })).toBe(false)
+  })
   it('liste incomplète pour l’adversaire ou buteur inconnu → pas sûr', () => {
     expect(
       reconstructedScoreReliable({

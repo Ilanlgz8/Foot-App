@@ -112,7 +112,8 @@ export function reconstructedScoreReliable({ side, pendingSides, goalIndex, targ
   if (!known) return false
   const otherGoals = dedupeGoals(sortGoals(goals)).filter(g => g.team === other)
   if (otherGoals.length !== otherCount) return false
-  return otherGoals.every(g => minuteKey(g.minute) <= minuteKey(known.minute))
+  // Strictement antérieurs : à la même minute affichée, l'ordre est inconnu → pas sûr.
+  return otherGoals.every(g => minuteKey(g.minute) < minuteKey(known.minute))
 }
 
 function titleFor(scorer, S, level) {
