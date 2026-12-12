@@ -37,13 +37,16 @@ export function DkTicker({ currentId }) {
   const { liveMatches, espnScores } = useLiveData()
   const others = (liveMatches ?? []).filter(m => m.id !== currentId && isCardLive(m))
   if (others.length === 0) return null
-  // Une moitié de piste assez longue pour remplir la largeur (au moins 6 cartes, en répétant
-  // s'il y a peu de matchs), puis doublée : la piste glisse d'une moitié et recommence sans à-coup.
-  const half = []
-  while (half.length < 6) half.push(...others)
-  const items = [...half, ...half]
+  // 1 ou 2 matchs : affichés fixes, centrés, sans doublon (demande utilisateur 12/12). Défilement
+  // seulement à partir de 3 matchs : liste doublée, la piste glisse d'une moitié et recommence.
+  const scroll = others.length > 2
+  const items = scroll ? [...others, ...others] : others
   return (
-    <section className="dk-tick" aria-label="Autres matchs en cours" style={{ '--dur': `${half.length * 7}s` }}>
+    <section
+      className={'dk-tick' + (scroll ? '' : ' dk-tick--static')}
+      aria-label="Autres matchs en cours"
+      style={{ '--dur': `${others.length * 8}s` }}
+    >
       <div className="dk-tick__track">
         {items.map((m, i) => (
           <TickerItem

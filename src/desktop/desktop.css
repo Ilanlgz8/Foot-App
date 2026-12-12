@@ -1973,3 +1973,16 @@
 .dk-recent > * {
   margin: 0 !important;
 }
+/* 1 ou 2 matchs : fixes et centrés, pas de défilement */
+.dk-tick--static {
+  -webkit-mask-image: none;
+  mask-image: none;
+}
+.dk-tick--static .dk-tick__track {
+  width: 100%;
+  justify-content: center;
+  animation: none;
+}
+.dk-tick--static .dk-tick__item:last-child {
+  border-right: 0;
+}
