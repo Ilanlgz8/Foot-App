@@ -82,37 +82,83 @@ function maxDeficitBefore(goals, side, uptoIdx) {
   return worst
 }
 
+// ESPN liste parfois un même but deux fois (ex. « Goal » + « Penalty - Scored ») : un but par
+// équipe + joueur + minute.
+function dedupeGoals(goals) {
+  const seen = new Set()
+  return goals.filter(g => {
+    const k = `${g.team}|${g.name}|${g.minute}`
+    if (seen.has(k)) return false
+    seen.add(k)
+    return true
+  })
+}
+
+function titleFor(scorer, S, level) {
+  const bang = '!'.repeat(level)
+  if (scorer?.ownGoal) return `⚽ CONTRE SON CAMP ${bang}`
+  if (scorer) return `⚽ ${up(surname(scorer.name))} ${bang}`
+  return `⚽ BUT ${up(deName(S))} ${bang}`
+}
+
+// « de » + nom de joueur, sans article : de Sotoca, d'Ugarte, de Le Normand.
+const dePlayer = n => (/^[aeiouyàâéèêëîïôöûüh]/i.test(n) ? `d'${n}` : `de ${n}`)
+
 /**
  * Notif de but.
  * @param p.slug     compétition ESPN
  * @param p.home / p.away  { name (affiché, FR), names (noms bruts ESPN) }
  * @param p.side     'home' | 'away' (équipe qui marque)
- * @param p.homeScore / p.awayScore  score JUSTE APRÈS ce but
+ * @param p.homeScore / p.awayScore  score juste après ce but, tel que le Worker le reconstitue
+ * @param p.currentHome / p.currentAway  score ESPN actuel (peut déjà inclure d'autres buts)
+ * @param p.reliable  false si le score reconstitué peut être faux (but de l'autre équipe pas encore
+ *                    traité dans la même passe, envoi précédent en échec…)
  * @param p.scorer   { name, minute, ownGoal, penaltyKick } ou null (buteur inconnu)
  * @param p.goals    tous les buts connus du match (les 2 équipes), pour remontada / doublé
  */
 export function goalNotif(p) {
-  const { slug, home, away, side, homeScore: h, awayScore: a, scorer } = p
+  const { slug, home, away, side } = p
+  const scorer = p.scorer?.name && p.scorer.name !== '?' ? p.scorer : null
   const S = side === 'home' ? home : away
   const sName = cap(phraseName(team(S)))
+  const curH = p.currentHome ?? p.homeScore
+  const curA = p.currentAway ?? p.awayScore
+
+  // Score juste après CE but : 1) recompté sur la liste ESPN si elle couvre tous les buts du score
+  // actuel (exact, même si plusieurs buts sont arrivés d'un coup) ; 2) sinon le score reconstitué
+  // par le Worker s'il est sûr ; 3) sinon on ne raconte rien (score actuel + minute).
+  const all = dedupeGoals(sortGoals(p.goals))
+  const idx =
+    scorer && all.length === curH + curA
+      ? all.findIndex(g => g.team === side && g.name === scorer.name && g.minute === scorer.minute)
+      : -1
+  let h, a
+  if (idx >= 0) {
+    const upto = all.slice(0, idx + 1)
+    h = upto.filter(g => g.team === 'home').length
+    a = upto.length - h
+  } else if (p.reliable !== false) {
+    h = p.homeScore
+    a = p.awayScore
+  } else {
+    const min0 = scorer ? minuteText(scorer.minute) : ''
+    const first = [scorer?.penaltyKick ? 'Sur penalty' : null, min0 ? `But à la ${min0}` : 'But']
+      .filter(Boolean)
+      .join(' · ')
+    return { title: titleFor(scorer, S, 1), body: `${first}\n${scoreLine(home, away, curH, curA, slug)}` }
+  }
+
   const s = side === 'home' ? h : a
   const o = side === 'home' ? a : h
   const before = s - 1
   const min = scorer ? minuteText(scorer.minute) : ''
   const late = scorer ? isLateMinute(scorer.minute) : false
   const early = scorer ? isEarlyMinute(scorer.minute) && h + a === 1 : false
-
-  // La liste ESPN couvre-t-elle tous les buts jusqu'à celui-ci ? Sinon pas de remontada/doublé.
-  // Buts jusqu'à celui-ci (d'autres peuvent arriver dans la même passe du Worker).
-  const goals = sortGoals(p.goals).filter(x => !scorer || minuteKey(x.minute) <= minuteKey(scorer.minute))
-  const complete = goals.length === h + a && !!scorer
-  const idx = complete
-    ? goals.findIndex(g => g.team === side && g.name === scorer.name && g.minute === scorer.minute)
-    : -1
-  const deficit = idx >= 0 ? maxDeficitBefore(goals, side, idx) : 0
+  // Remontada / doublé seulement avec la liste complète (idx trouvé) — jamais devinés.
+  const deficit = idx >= 0 ? maxDeficitBefore(all, side, idx) : 0
   const tally =
     idx >= 0 && !scorer.ownGoal
-      ? goals.slice(0, idx + 1).filter(g => g.team === side && !g.ownGoal && g.name === scorer.name).length
+      ? all.slice(0, idx + 1).filter(g => g.team === side && !g.ownGoal && g.name === scorer.name).length
       : 1
 
   const takesLead = before === o && s > o
@@ -142,20 +188,14 @@ export function goalNotif(p) {
   let level = 1
   if ((late && (takesLead || equalizes)) || remontada || tally >= 3) level = 3
   else if (tally === 2 || early || (isBig(slug, home, away) && (takesLead || equalizes))) level = 2
-  const bang = '!'.repeat(level)
 
-  const title = scorer?.ownGoal
-    ? `⚽ CONTRE SON CAMP ${bang}`
-    : scorer
-      ? `⚽ ${up(surname(scorer.name))} ${bang}`
-      : `⚽ BUT ${up(deName(S))} ${bang}`
-  return { title, body: `${line1}\n${scoreLine(home, away, h, a, slug)}` }
+  return { title: titleFor(scorer, S, level), body: `${line1}\n${scoreLine(home, away, h, a, slug)}` }
 }
 
 export function goalCancelledNotif({ slug, home, away, side, homeScore, awayScore, scorerName, minute }) {
   const S = side === 'home' ? home : away
   const min = minuteText(minute)
-  const who = scorerName ? `Le but ${deName({ name: surname(scorerName) })}` : `Le but ${deName(S)}`
+  const who = scorerName ? `Le but ${dePlayer(surname(scorerName))}` : `Le but ${deName(S)}`
   const line1 = `${who} ne compte pas${min ? ` · ${min}` : ''}`
   return { title: '❌ BUT REFUSÉ', body: `${line1}\n${scoreLine(home, away, homeScore, awayScore, slug)}` }
 }

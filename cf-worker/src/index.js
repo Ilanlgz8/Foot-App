@@ -2387,6 +2387,11 @@ async function runOnePass(env) {
               side,
               homeScore: side === 'home' ? goalIndex + 1 : track.home,
               awayScore: side === 'away' ? goalIndex + 1 : track.away,
+              currentHome: home,
+              currentAway: away,
+              // Reconstitution sûre seulement si l'autre équipe n'a pas de but en attente (sinon
+              // notifText recompte sur la liste ESPN, ou n'affiche que le score actuel).
+              reliable: side === 'home' ? track.away === away : track.home === home,
               scorer,
               goals: allGoals(),
             })

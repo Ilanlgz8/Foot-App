@@ -188,6 +188,71 @@ describe('but', () => {
     })
     expect(n.body.split('\n')[0]).toBe("Lens ouvre le score · 45+2'")
   })
+  it('deux buts dans la même passe (OM 10e puis PSG 12e) : score recompté sur la liste', () => {
+    const goals = [g('away', "10'", 'M. Greenwood'), g('home', "12'", 'K. Mbappé')]
+    // Le Worker traite le domicile d'abord : son score reconstitué (1-0) serait faux
+    const n = goalNotif({
+      slug: 'fra.1',
+      home: LENS,
+      away: OM,
+      side: 'home',
+      homeScore: 1,
+      awayScore: 0,
+      currentHome: 1,
+      currentAway: 1,
+      reliable: false,
+      scorer: goals[1],
+      goals,
+    })
+    expect(n.body).toBe("Lens égalise · 12'\nLens 1-1 OM · Ligue 1")
+  })
+  it('score pas sûr et liste incomplète : aucune phrase inventée', () => {
+    const n = goalNotif({
+      slug: 'fra.1',
+      home: LENS,
+      away: OM,
+      side: 'home',
+      homeScore: 1,
+      awayScore: 0,
+      currentHome: 1,
+      currentAway: 1,
+      reliable: false,
+      scorer: g('home', "12'", 'K. Mbappé'),
+      goals: [],
+    })
+    expect(n).toEqual({ title: '⚽ MBAPPÉ !', body: "But à la 12'\nLens 1-1 OM · Ligue 1" })
+  })
+  it('penalty listé deux fois par ESPN : dédoublonné, doublé détecté', () => {
+    const pen = g('home', "67'", 'F. Sotoca', { penaltyKick: true })
+    const goals = [g('home', "10'", 'F. Sotoca'), pen, { ...pen }]
+    const n = goalNotif({
+      slug: 'fra.1',
+      home: LENS,
+      away: OM,
+      side: 'home',
+      homeScore: 2,
+      awayScore: 0,
+      currentHome: 2,
+      currentAway: 0,
+      scorer: pen,
+      goals,
+    })
+    expect(n.title).toBe('⚽ SOTOCA !!')
+    expect(n.body.split('\n')[0]).toBe("Sur penalty · Doublé ! Lens mène 2-0 · 67'")
+  })
+  it('buteur « ? » (ESPN sans joueur) = buteur inconnu', () => {
+    const n = goalNotif({
+      slug: 'fra.1',
+      home: LENS,
+      away: OM,
+      side: 'home',
+      homeScore: 1,
+      awayScore: 0,
+      scorer: g('home', "30'", '?'),
+      goals: [],
+    })
+    expect(n.title).toBe('⚽ BUT DE LENS !')
+  })
   it('buteur inconnu', () => {
     const n = goalNotif({
       slug: 'fra.1',
@@ -205,6 +270,32 @@ describe('but', () => {
 })
 
 describe('autres notifs', () => {
+  it('but refusé : nom de joueur sans article', () => {
+    expect(
+      goalCancelledNotif({
+        slug: 'esp.1',
+        home: LENS,
+        away: OM,
+        side: 'home',
+        homeScore: 0,
+        awayScore: 0,
+        scorerName: 'R. Le Normand',
+        minute: "20'",
+      }).body.split('\n')[0],
+    ).toBe("Le but de Le Normand ne compte pas · 20'")
+    expect(
+      goalCancelledNotif({
+        slug: 'fra.1',
+        home: LENS,
+        away: OM,
+        side: 'home',
+        homeScore: 0,
+        awayScore: 0,
+        scorerName: 'M. Ugarte',
+        minute: "20'",
+      }).body.split('\n')[0],
+    ).toBe("Le but d'Ugarte ne compte pas · 20'")
+  })
   it('but refusé', () => {
     const n = goalCancelledNotif({
       slug: 'fra.1',
