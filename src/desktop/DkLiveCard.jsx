@@ -1,17 +1,14 @@
 // Carte d'un match EN DIRECT — version ordinateur (maquette 12/12) : carte sobre au liseré du
 // championnat, minute pile au-dessus du tiret, score à hauteur des logos, buteurs de chaque côté,
-// frise du match (buts au-dessus pour l'équipe à domicile, en dessous pour l'extérieur, cartons
-// rouges), cotes du direct. Minute/score : useLiveScoreView ; cotes : useMatchOdds ; lignes
+// cotes du direct. (Frise retirée le 12/12 à la demande de l'utilisateur : illisible sur fond sombre.) Minute/score : useLiveScoreView ; cotes : useMatchOdds ; lignes
 // buteurs/rouges : shareLines (MatchActions.jsx) — rien de recalculé ici.
 import { useMatchOdds } from '../hooks/useMatchOdds'
+import { AnimatedOdd } from '../components/AnimatedOdd'
 import { getMatchPeriod } from '../utils/matchUtils'
 import { shareLines } from '../components/MatchActions'
 import { useLiveScoreView } from './useLiveScoreView'
 import { DkTeam, DkCenter, ScoreText } from './DkMatch'
 import { compAccent, compName, liveLabel, teamLabel } from './dkUtils'
-import { minuteNumber } from './liveFeed'
-
-const fmtOdd = o => (o == null || !isFinite(o) ? '–' : o.toFixed(2).replace('.', ','))
 
 function Lines({ lines }) {
   return (
@@ -26,38 +23,6 @@ function Lines({ lines }) {
             </span>
           )}
           {l.name} {l.minutes}
-        </span>
-      ))}
-    </span>
-  )
-}
-
-// Frise : avancée jusqu'à la minute actuelle, repère de mi-temps, buts (rond blanc) et rouges.
-export function Timeline({ scorers = [], cards = [], minute, ht }) {
-  const now = ht ? 45 : (minuteNumber(minute) ?? 0)
-  const marks = [
-    ...scorers
-      .filter(s => !s.shootout)
-      .map(s => ({ m: minuteNumber(s.minute), side: s.team === 'home' ? 'h' : 'a', red: false })),
-    ...cards
-      .filter(c => c.red)
-      .map(c => ({ m: minuteNumber(c.minute), side: c.team === 'home' ? 'h' : 'a', red: true })),
-  ].filter(x => x.m != null)
-  // Échelle 0-92 ; étendue jusqu'à 122 en prolongation ou si une action dépasse (relecture 12/12).
-  const scale = Math.max(92, now > 90 || marks.some(x => x.m > 92) ? 122 : 92)
-  const pos = m => `${(Math.min(m, scale) / scale) * 100}%`
-  return (
-    <span className="dk-tl" aria-hidden="true">
-      <span className="dk-tl__track" />
-      <span className="dk-tl__done" style={{ width: pos(Math.min(now, 90)) }} />
-      <span className="dk-tl__ht" style={{ left: pos(45) }} />
-      {marks.map((x, i) => (
-        <span
-          key={i}
-          className={`dk-tl__mark dk-tl__mark--${x.side}${x.red ? ' dk-tl__mark--red' : ' dk-tl__mark--goal'}`}
-          style={{ left: pos(x.m) }}
-        >
-          {!x.red && '⚽'}
         </span>
       ))}
     </span>
@@ -115,13 +80,14 @@ export function DkLiveCard({ match, espn, onClick }) {
         <span />
         <Lines lines={shareLines(scorers, cards, 'away')} />
       </span>
-      <Timeline scorers={scorers} cards={cards} minute={label} ht={tone === 'ht'} />
       {o && (
         <span className="dk-odds dk-odds--card">
           {cells.map(c => (
             <span key={c.key} className="dk-odds__cell">
               <span className="dk-odds__lbl">{c.label}</span>
-              <span className="dk-odds__val">{fmtOdd(o[c.key])}</span>
+              <span className="dk-odds__val">
+                <AnimatedOdd value={o[c.key]} />
+              </span>
             </span>
           ))}
         </span>

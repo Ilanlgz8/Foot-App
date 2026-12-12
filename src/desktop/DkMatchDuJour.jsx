@@ -3,14 +3,13 @@
 // score au centre, forme récente, cotes avec barre de probabilité.
 // Cotes : useMatchOdds, le calcul unique de l'app (même règle de qualification que MatchDuJourCard).
 import { useMatchOdds } from '../hooks/useMatchOdds'
+import { AnimatedOdd } from '../components/AnimatedOdd'
 import { getBroadcaster } from '../data/broadcasters'
 import { finalScore } from '../utils/matchUtils'
 import { useLiveScoreView } from './useLiveScoreView'
 import { useMatchStandings, findRow } from './standingsLookup'
 import { DkTeam, DkCenter, ScoreText } from './DkMatch'
 import { compAccent, compName, finishedView, kickoffHour, liveLabel, matchPhase, teamLabel } from './dkUtils'
-
-const fmtOdd = o => (o == null || !isFinite(o) ? '–' : o.toFixed(2).replace('.', ','))
 
 function FormDots({ form }) {
   const last = (form ?? []).slice(-5)
@@ -107,7 +106,9 @@ export function DkMatchDuJour({ match, espn, onClick }) {
           {cells.map(c => (
             <span key={c.key} className="dk-odds__cell">
               <span className="dk-odds__lbl">{c.label}</span>
-              <span className="dk-odds__val">{fmtOdd(odds[c.key])}</span>
+              <span className="dk-odds__val">
+                <AnimatedOdd value={odds[c.key]} />
+              </span>
               <span className="dk-odds__bar">
                 <span style={{ width: `${Math.round(pct[c.key] ?? 0)}%` }} />
               </span>

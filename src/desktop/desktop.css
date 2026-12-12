@@ -1156,7 +1156,7 @@
   background: rgba(0, 0, 0, 0.25);
   border: 1px solid rgba(255, 255, 255, 0.12);
 }
-.dk-mh__odd span {
+.dk-mh__odd > span {
   font-size: 11px;
   font-weight: 800;
   letter-spacing: 1px;
@@ -1313,7 +1313,7 @@
   font-family: 'Inter', system-ui, sans-serif;
   font-weight: 900;
   font-size: 15px;
-  color: #ff6b6b;
+  color: #fff;
 }
 .dk-flow__min--mark {
   color: #8b90a3;
@@ -1358,9 +1358,11 @@
 }
 .dk-in {
   color: #4ade80;
+  font-weight: 900;
 }
 .dk-out {
   color: #f87171;
+  font-weight: 900;
 }
 .dk-flow__score {
   font-family: 'Inter', system-ui, sans-serif;
@@ -1496,4 +1498,16 @@
 }
 .dk-compos .dk-panel__head {
   padding-bottom: 4px;
+}
+
+.dk-compos {
+  padding: 18px 10px 10px;
+}
+
+/* Cotes animées (AnimatedOdd) : chiffre blanc, vert/rouge seulement pendant un changement (comme le mobile) */
+#root .dk-page .oddAnim:not(.oddAnim--up):not(.oddAnim--down) {
+  color: #fff;
+}
+#root .dk-page .oddAnim {
+  font-style: normal;
 }
