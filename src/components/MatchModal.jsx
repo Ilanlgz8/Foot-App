@@ -1413,7 +1413,8 @@ function buildGoalCounts(scorers = []) {
   return counts
 }
 
-export function ComposTab({ match, dataMatch, compMatches, scorers = [] }) {
+// dual (version ordinateur, 12/12) : les deux équipes sur le même terrain.
+export function ComposTab({ match, dataMatch, compMatches, scorers = [], dual = false }) {
   const isFinished = match?.status === 'FINISHED'
   const isUpcoming = !isFinished
 
@@ -1566,6 +1567,7 @@ export function ComposTab({ match, dataMatch, compMatches, scorers = [] }) {
           isCountry={isWC}
           hColor={pitchHome.main}
           aColor={pitchAway.main}
+          dual={dual}
           goals={goalCounts}
         />
       </div>
@@ -1605,6 +1607,7 @@ export function ComposTab({ match, dataMatch, compMatches, scorers = [] }) {
             isCountry={isWC}
             hColor={pitchHome.main}
             aColor={pitchAway.main}
+            dual={dual}
           />
         </div>
       </div>

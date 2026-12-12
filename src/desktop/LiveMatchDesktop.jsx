@@ -331,7 +331,7 @@ export function LiveMatchDesktop({
             <header className="dk-panel__head">
               <h2>Compositions</h2>
             </header>
-            <ComposTab match={match} compMatches={compMatches} scorers={espn?.scorers ?? []} />
+            <ComposTab match={match} compMatches={compMatches} scorers={espn?.scorers ?? []} dual />
           </section>
         </div>
       </div>
