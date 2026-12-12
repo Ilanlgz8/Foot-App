@@ -722,7 +722,7 @@ function Resultats() {
   )
 
   if (isDesktop) {
-    const dkView = dkMode === 'poule' && !isWC ? 'jour' : dkMode
+    const dkView = dkMode === 'poule' && !(isWC && wcGroups.length > 0) ? 'jour' : dkMode
     return (
       <>
         <ResultatsDesktop
@@ -766,7 +766,14 @@ function Resultats() {
             older: () => goToRoundIndex(currentIndex + 1),
             newer: () => goToRoundIndex(currentIndex - 1),
           }}
-          pouleBoard={pouleBoard}
+          pouleBoard={
+            searchNorm && filteredWcGroups.length === 0 ? (
+              <p className="dk-list__state">Aucune équipe ne correspond à « {search} ».</p>
+            ) : (
+              pouleBoard
+            )
+          }
+          listKey={`${selectedComp}|${showingCupList ? 'cup' : 'league'}|${dkView}`}
           emptyMessage={emptyMessage}
         />
         {groupModal}

@@ -14,7 +14,7 @@ import './desktop.css'
 
 const card = m => <ResultCard key={m.id} match={m} />
 
-function TousDays({ matchesSearch }) {
+function TousDays({ matchesSearch, searching }) {
   const { matches, loading } = useRecentDaysMatches(7)
   const days = useMemo(
     () =>
@@ -25,7 +25,12 @@ function TousDays({ matchesSearch }) {
     [matches, matchesSearch],
   )
   if (loading && days.length === 0) return <p className="dk-list__state">Chargement…</p>
-  if (days.length === 0) return <p className="dk-list__state">Aucun résultat ces 7 derniers jours.</p>
+  if (days.length === 0)
+    return (
+      <p className="dk-list__state">
+        {searching ? 'Aucun résultat ne correspond à cette recherche.' : 'Aucun résultat ces 7 derniers jours.'}
+      </p>
+    )
   return <DkDayList days={days} byComp renderCard={card} countWord={['match terminé', 'matchs terminés']} />
 }
 
@@ -51,6 +56,7 @@ export function ResultatsDesktop({
   round,
   pouleBoard,
   emptyMessage,
+  listKey,
 }) {
   const days = useMemo(() => groupByLocalDay(matches, 'desc'), [matches])
   const options = [
@@ -61,7 +67,7 @@ export function ResultatsDesktop({
   const searching = !!search.trim()
 
   let body
-  if (allMode) body = <TousDays matchesSearch={matchesSearch} />
+  if (allMode) body = <TousDays matchesSearch={matchesSearch} searching={searching} />
   else if (loading && matches.length === 0) body = <p className="dk-list__state">Chargement…</p>
   else if (error && matches.length === 0) body = <p className="dk-list__state dk-list__state--err">{error}</p>
   else if (mode === 'poule' && pouleBoard) body = pouleBoard
@@ -89,7 +95,7 @@ export function ResultatsDesktop({
         <div className="dk-cards">{round.matches.map(card)}</div>
       </section>
     )
-  else body = <DkDayList days={days} renderCard={card} countWord={['match terminé', 'matchs terminés']} />
+  else body = <DkDayList key={listKey} days={days} renderCard={card} countWord={['match terminé', 'matchs terminés']} />
 
   return (
     <DkListShell
