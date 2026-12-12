@@ -2111,11 +2111,12 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  gap: 3.5px;
+  gap: 4.5px;
 }
 .dk-page .formDiamonds__item {
-  width: 6px;
-  height: 6px;
+  /* même taille que sur mobile (8 px, écart 4,5 px — mesuré le 13/12) */
+  width: 8px;
+  height: 8px;
   border-radius: 1.5px;
   transform: rotate(45deg);
   flex-shrink: 0;
@@ -2133,7 +2134,7 @@
   background: #ef4444;
 }
 .dk-mh .formDiamonds {
-  gap: 5px;
+  gap: 4.5px;
 }
 .dk-mh .formDiamonds__item {
   width: 8px;

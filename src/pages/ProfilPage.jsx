@@ -5,6 +5,9 @@
  * Mentions légales. Rien n'est inventé : les chiffres viennent des mêmes stockages locaux que
  * les pages Pronos et Favoris.
  */
+import '@fontsource/lexend/latin-400.css'
+import '@fontsource/lexend/latin-500.css'
+import '@fontsource/lexend/latin-600.css'
 import { useState } from 'react'
 import { Link } from 'react-router-dom'
 import { usePushNotifications } from '../hooks/usePushNotifications'
@@ -198,13 +201,6 @@ export default function ProfilPage() {
             onPick={pickTheme}
             title="Néon"
             sub="Le style d'origine de StatFootix"
-          />
-          <ThemeCard
-            id="jaune"
-            active={theme === 'jaune'}
-            onPick={pickTheme}
-            title="Jaune"
-            sub="Sobre, avec les cotes en jaune"
           />
         </div>
         <p className="profil__note">Ton choix est gardé sur ce téléphone.</p>

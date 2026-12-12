@@ -69,7 +69,6 @@ import { useTodayMatches } from '../hooks/useTodayMatches'
 import { clubNameMatch } from '../utils/espnSummaryParse'
 import { localDayKey } from '../desktop/dayGroups'
 import { LiveMatchDesktop } from '../desktop/LiveMatchDesktop'
-import { LiveStatsTab } from '../components/MatchModal'
 
 // ── Fetch fallback si accès direct par URL ────────────────────────────────────
 // Match introuvable dans les listes déjà chargées → rechercher dans le cache React Query
@@ -1363,13 +1362,8 @@ export default function MatchPage() {
         onBack={() => navigate(-1)}
         finished
         subs={composEspnData?.subs ?? []}
-        statsNode={
-          composEspnData?.stats ? (
-            <LiveStatsTab match={shown} espnScore={{ stats: composEspnData.stats }} hideScorers />
-          ) : (
-            <MpMatchStats match={shown} dataMatch={dataMatch} />
-          )
-        }
+        // Mêmes statistiques que la page mobile d'un match terminé (MpMatchStats), même police (13/12).
+        statsNode={<MpMatchStats match={shown} dataMatch={dataMatch} />}
       />
     )
   }
