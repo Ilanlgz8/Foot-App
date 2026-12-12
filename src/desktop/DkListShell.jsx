@@ -1,0 +1,94 @@
+// Cadre des pages Résultats et Programme sur ordinateur (maquette validée le 12/12) :
+// colonne de gauche « Tous » + championnats, en-tête (titre, affichage, recherche), contenu.
+import { compEmblem } from './dkUtils'
+
+export function DkSeg({ value, options, onChange, label }) {
+  return (
+    <div className="dk-seg" role="group" aria-label={label}>
+      {options.map(o => (
+        <button
+          key={o.value}
+          type="button"
+          className={'dk-seg__btn' + (o.value === value ? ' is-on' : '')}
+          aria-pressed={o.value === value}
+          onClick={() => onChange(o.value)}
+        >
+          {o.label}
+        </button>
+      ))}
+    </div>
+  )
+}
+
+export function DkListShell({
+  title,
+  subtitle,
+  comps,
+  pickedComp,
+  allActive,
+  onAll,
+  onPick,
+  controls,
+  search,
+  onSearch,
+  children,
+}) {
+  return (
+    <div className="dk-page dk-list">
+      <aside className="dk-list__side" aria-label="Compétitions">
+        <button type="button" className={'dk-list__item' + (allActive ? ' is-on' : '')} onClick={onAll}>
+          <span className="dk-list__all" aria-hidden="true" />
+          <span>Tous</span>
+        </button>
+        <p className="dk-list__lbl">Championnats</p>
+        {comps.map(c => {
+          const emblem = compEmblem({ competition: { code: c.id, emblem: c.emblem } }) ?? c.emblem
+          return (
+            <button
+              key={c.id}
+              type="button"
+              className={'dk-list__item' + (!allActive && pickedComp === c.id ? ' is-on' : '')}
+              onClick={() => onPick(c.id)}
+            >
+              <span className="dk-list__logo">
+                {emblem && <img src={emblem} alt="" onError={e => (e.currentTarget.style.display = 'none')} />}
+              </span>
+              <span>{c.name}</span>
+            </button>
+          )
+        })}
+      </aside>
+      <main className="dk-list__main">
+        <div className="dk-list__head">
+          <span className="dk-list__title">
+            <h1>{title}</h1>
+            {subtitle && <span>{subtitle}</span>}
+          </span>
+          <span className="dk-list__ctrls">{controls}</span>
+          <label className="dk-list__search">
+            <svg
+              width="16"
+              height="16"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth="2"
+              aria-hidden="true"
+            >
+              <circle cx="11" cy="11" r="7" />
+              <path d="M20 20l-3.5-3.5" />
+            </svg>
+            <span className="dk-sr">Rechercher une équipe</span>
+            <input value={search} onChange={e => onSearch(e.target.value)} placeholder="PSG, Lens, Real…" />
+            {search && (
+              <button type="button" onClick={() => onSearch('')} aria-label="Effacer la recherche">
+                ✕
+              </button>
+            )}
+          </label>
+        </div>
+        {children}
+      </main>
+    </div>
+  )
+}

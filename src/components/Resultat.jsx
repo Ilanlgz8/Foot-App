@@ -39,6 +39,8 @@ import { getMatchState, getRecentlyFinishedMatches, clearRecentlyFinished } from
 import { mergeScore } from '../utils/matchUtils'
 import { usePersistedState, NAV_POSITION_TTL } from '../hooks/usePersistedState'
 import { fuzzyTeam } from '../utils/espnSummaryParse'
+import { useIsDesktop } from '../desktop/useIsDesktop'
+import { ResultatsDesktop } from '../desktop/ResultatsDesktop'
 
 // ⚠️ BUG CORRIGÉ (02/11, captures d'écran utilisateur : Sassuolo-Fiorentina
 // affiché EN DOUBLE dans "Journée 10" Serie A, avec 2 scores différents —
@@ -293,6 +295,10 @@ function Resultats() {
   // chaque retour depuis /match/:id) pour ne pas retomber sur 'comp' à
   // chaque clic sur un résultat depuis l'onglet "Tous".
   const [mainView, setMainView] = usePersistedState('resultats_mainView', 'comp') // 'comp' | 'tous'
+  // Ordinateur (12/12) : vue propre (ResultatsDesktop), affichage « Par jour » / « Par journée »
+  // (/ « Par poule » pour la CdM et l'Euro).
+  const isDesktop = useIsDesktop()
+  const [dkMode, setDkMode] = usePersistedState('resultats_dkMode', 'jour')
   const [openedGroup, setOpenedGroup] = useState(null)
   const [compOpen, setCompOpen] = useState(false)
   const [search, setSearch] = useState('')
@@ -638,6 +644,143 @@ function Resultats() {
     return wcGroups.filter(g => groupTeams(matchesByGroup.get(g) ?? []).some(matchesTeamSearch))
   }, [wcGroups, searchNorm, matchesByGroup, matchesTeamSearch])
 
+  const groupModal = openedGroup && (
+    <GroupModal
+      title={formatGroupName(openedGroup)}
+      matches={(matchesByGroup.get(openedGroup) ?? []).sort((a, b) => new Date(b.utcDate) - new Date(a.utcDate))}
+      renderMatch={m => <MatchCard key={m.id} match={m} />}
+      emptyMessage="Aucun résultat."
+      onClose={() => setOpenedGroup(null)}
+    />
+  )
+  const pouleBoard = (
+    <div className="matchs__wcBoard">
+      {filteredWcGroups.map(g => {
+        const gMatches = matchesByGroup.get(g) ?? []
+        const teams = groupTeams(gMatches)
+        const letter = g.replace('GROUP_', '')
+        return (
+          <button key={g} className="matchs__wcGroupCard" onClick={() => setOpenedGroup(g)}>
+            <div className="matchs__wcGroupCard__top">
+              <span className="matchs__wcGroupCard__label">Groupe</span>
+              <span className="matchs__wcGroupCard__name">{letter}</span>
+            </div>
+            <ul className="matchs__wcGroupCard__teams">
+              {teams.map(t => (
+                <li key={t.id} className="matchs__wcGroupCard__team">
+                  {t.crest ? (
+                    <div className="matchs__wcGroupCard__crestWrap" data-crest="country">
+                      <img
+                        src={t.crest}
+                        alt=""
+                        className="matchs__wcGroupCard__crest"
+                        data-team={t.name}
+                        onError={e => (e.currentTarget.style.display = 'none')}
+                      />
+                    </div>
+                  ) : (
+                    <span className="matchs__wcGroupCard__crestFallback">{(t.shortName || t.name)?.[0]}</span>
+                  )}
+                  <span className="matchs__wcGroupCard__teamName">{translateTeam(t.shortName || t.name)}</span>
+                </li>
+              ))}
+            </ul>
+            <div className="matchs__wcGroupCard__footer">
+              <span>
+                {gMatches.length} résultat{gMatches.length !== 1 ? 's' : ''}
+              </span>
+              <span className="matchs__wcGroupCard__cta">Voir →</span>
+            </div>
+          </button>
+        )
+      })}
+    </div>
+  )
+  const emptyMessage = (
+    <>
+      {famActive && famActive.kind === 'comp' && famActive.id !== pickedComp
+        ? `Aucun résultat de ${famActive.name} pour le moment.`
+        : showingCupList
+          ? `Aucun résultat de ${DOMESTIC_CUPS[selectedComp]?.name} pour le moment.`
+          : 'Aucun résultat disponible.'}
+      {/* 12/11 (constat utilisateur : aucun résultat de Coupe de France alors que des matchs
+                  ont eu lieu) : vérifié, ESPN publie le calendrier des tours régionaux (7e tour) mais
+                  JAMAIS leurs scores (matchs restés « à venir ») ; les scores n'arrivent qu'à partir
+                  des 32es de finale (décembre), comme la saison dernière. */}
+      {showingCupList && selectedComp === 'FL1' && (
+        <span style={{ display: 'block', marginTop: 6 }} className="resultats__stateNote">
+          {' '}
+          Les scores des premiers tours ne sont pas publiés par notre source : ils apparaîtront à partir des 32es de
+          finale.
+        </span>
+      )}
+    </>
+  )
+  const matchesSearchAll = useCallback(
+    m => matchesTeamSearch(m.homeTeam) || matchesTeamSearch(m.awayTeam),
+    [matchesTeamSearch],
+  )
+
+  if (isDesktop) {
+    const dkView = dkMode === 'poule' && !(isWC && wcGroups.length > 0) ? 'jour' : dkMode
+    return (
+      <>
+        <ResultatsDesktop
+          comps={SWITCHER_COMPETITIONS}
+          pickedComp={pickedComp}
+          allMode={mainView === 'tous'}
+          onAll={() => setMainView('tous')}
+          onPick={id => {
+            setSelectedComp(id)
+            setCurrentRoundKey(null)
+            setViewMode('journee')
+            setOpenedGroup(null)
+            setMainView('comp')
+            if (dkMode === 'poule') setDkMode('jour')
+          }}
+          family={family}
+          famActive={famActive}
+          onPickFamily={k => {
+            setSubComp(k)
+            setCurrentRoundKey(null)
+          }}
+          compName={showingCupList ? DOMESTIC_CUPS[selectedComp]?.name : (famActive?.name ?? currentComp?.name)}
+          mode={dkView}
+          setMode={v => {
+            setDkMode(v)
+            setViewMode(v === 'poule' ? 'poule' : 'journee')
+          }}
+          isWC={isWC && wcGroups.length > 0}
+          search={search}
+          onSearch={setSearch}
+          matchesSearch={matchesSearchAll}
+          loading={loading}
+          error={error}
+          matches={filteredMatches}
+          round={{
+            label: currentRoundLabel,
+            date: currentRoundDate,
+            matches: currentMatches,
+            canOlder: currentIndex < total - 1,
+            canNewer: currentIndex > 0,
+            older: () => goToRoundIndex(currentIndex + 1),
+            newer: () => goToRoundIndex(currentIndex - 1),
+          }}
+          pouleBoard={
+            searchNorm && filteredWcGroups.length === 0 ? (
+              <p className="dk-list__state">Aucune équipe ne correspond à « {search} ».</p>
+            ) : (
+              pouleBoard
+            )
+          }
+          listKey={`${selectedComp}|${showingCupList ? 'cup' : 'league'}|${dkView}`}
+          emptyMessage={emptyMessage}
+        />
+        {groupModal}
+      </>
+    )
+  }
+
   return (
     <section className="resultats">
       <div className="resultats__backdrop resultats__backdrop--one" />
@@ -925,89 +1068,15 @@ function Resultats() {
                 filteredWcGroups.length === 0 && (
                   <p className="resultats__state">Aucune équipe ne correspond à « {search} ».</p>
                 )}
-              {!loading && viewMode === 'poule' && wcGroups.length > 0 && (
-                <div className="matchs__wcBoard">
-                  {filteredWcGroups.map(g => {
-                    const gMatches = matchesByGroup.get(g) ?? []
-                    const teams = groupTeams(gMatches)
-                    const letter = g.replace('GROUP_', '')
-                    return (
-                      <button key={g} className="matchs__wcGroupCard" onClick={() => setOpenedGroup(g)}>
-                        <div className="matchs__wcGroupCard__top">
-                          <span className="matchs__wcGroupCard__label">Groupe</span>
-                          <span className="matchs__wcGroupCard__name">{letter}</span>
-                        </div>
-                        <ul className="matchs__wcGroupCard__teams">
-                          {teams.map(t => (
-                            <li key={t.id} className="matchs__wcGroupCard__team">
-                              {t.crest ? (
-                                <div className="matchs__wcGroupCard__crestWrap" data-crest="country">
-                                  <img
-                                    src={t.crest}
-                                    alt=""
-                                    className="matchs__wcGroupCard__crest"
-                                    data-team={t.name}
-                                    onError={e => (e.currentTarget.style.display = 'none')}
-                                  />
-                                </div>
-                              ) : (
-                                <span className="matchs__wcGroupCard__crestFallback">
-                                  {(t.shortName || t.name)?.[0]}
-                                </span>
-                              )}
-                              <span className="matchs__wcGroupCard__teamName">
-                                {translateTeam(t.shortName || t.name)}
-                              </span>
-                            </li>
-                          ))}
-                        </ul>
-                        <div className="matchs__wcGroupCard__footer">
-                          <span>
-                            {gMatches.length} résultat{gMatches.length !== 1 ? 's' : ''}
-                          </span>
-                          <span className="matchs__wcGroupCard__cta">Voir →</span>
-                        </div>
-                      </button>
-                    )
-                  })}
-                </div>
-              )}
+              {!loading && viewMode === 'poule' && wcGroups.length > 0 && pouleBoard}
 
-              {!loading && !error && activeMatches.length === 0 && (
-                <p className="resultats__state">
-                  {famActive && famActive.kind === 'comp' && famActive.id !== pickedComp
-                    ? `Aucun résultat de ${famActive.name} pour le moment.`
-                    : showingCupList
-                      ? `Aucun résultat de ${DOMESTIC_CUPS[selectedComp]?.name} pour le moment.`
-                      : 'Aucun résultat disponible.'}
-                  {/* 12/11 (constat utilisateur : aucun résultat de Coupe de France alors que des matchs
-                  ont eu lieu) : vérifié, ESPN publie le calendrier des tours régionaux (7e tour) mais
-                  JAMAIS leurs scores (matchs restés « à venir ») ; les scores n'arrivent qu'à partir
-                  des 32es de finale (décembre), comme la saison dernière. */}
-                  {showingCupList && selectedComp === 'FL1' && (
-                    <span style={{ display: 'block', marginTop: 6 }} className="resultats__stateNote">
-                      {' '}
-                      Les scores des premiers tours ne sont pas publiés par notre source : ils apparaîtront à partir des
-                      32es de finale.
-                    </span>
-                  )}
-                </p>
-              )}
+              {!loading && !error && activeMatches.length === 0 && <p className="resultats__state">{emptyMessage}</p>}
             </>
           )}
         </main>
       </div>
 
-      {/* Modal résultats d'un groupe */}
-      {openedGroup && (
-        <GroupModal
-          title={formatGroupName(openedGroup)}
-          matches={(matchesByGroup.get(openedGroup) ?? []).sort((a, b) => new Date(b.utcDate) - new Date(a.utcDate))}
-          renderMatch={m => <MatchCard key={m.id} match={m} />}
-          emptyMessage="Aucun résultat."
-          onClose={() => setOpenedGroup(null)}
-        />
-      )}
+      {groupModal}
     </section>
   )
 }

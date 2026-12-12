@@ -1597,3 +1597,248 @@
   font-size: 30px;
   margin-bottom: 12px;
 }
+
+/* ── Résultats / Programme (ordinateur, 12/12) ── */
+.dk-list {
+  display: flex;
+  gap: 28px;
+  align-items: flex-start;
+}
+.dk-list__side {
+  flex: 0 0 230px;
+  position: sticky;
+  top: 24px;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+.dk-list__item {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 9px 10px;
+  border: 0;
+  border-radius: 12px;
+  background: transparent;
+  color: #c4c7d4;
+  font: 600 14px var(--sf-font-ui, 'Inter', system-ui, sans-serif);
+  text-align: left;
+  cursor: pointer;
+}
+.dk-list__item:hover {
+  background: rgba(255, 255, 255, 0.04);
+}
+.dk-list__item.is-on {
+  background: rgba(255, 255, 255, 0.08);
+  color: #fff;
+  font-weight: 700;
+}
+.dk-list__all {
+  width: 22px;
+  height: 22px;
+  border-radius: 7px;
+  background: linear-gradient(135deg, #ff3b3b, #8a1d92);
+}
+.dk-list__logo {
+  width: 22px;
+  height: 22px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.dk-list__logo img {
+  max-width: 22px;
+  max-height: 22px;
+  object-fit: contain;
+}
+.dk-list__lbl {
+  margin: 10px 0 6px 10px;
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: 1.4px;
+  text-transform: uppercase;
+  color: #8b90a3;
+}
+.dk-list__main {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+}
+.dk-list__head {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  flex-wrap: wrap;
+}
+.dk-list__title {
+  display: flex;
+  flex-direction: column;
+}
+.dk-list__title h1 {
+  margin: 0;
+  font-size: 28px;
+  font-weight: 900;
+  letter-spacing: -0.6px;
+}
+.dk-list__title span {
+  font-size: 13px;
+  color: #8b90a3;
+}
+.dk-list__ctrls {
+  margin-left: auto;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.dk-seg {
+  display: flex;
+  padding: 4px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.04);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+}
+.dk-seg__btn {
+  padding: 7px 14px;
+  border: 0;
+  border-radius: 999px;
+  background: transparent;
+  color: #c4c7d4;
+  font: 700 13px var(--sf-font-ui, 'Inter', system-ui, sans-serif);
+  cursor: pointer;
+}
+.dk-seg__btn.is-on {
+  background: #fff;
+  color: #07080c;
+}
+.dk-list__search {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 0 14px;
+  height: 42px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.04);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  color: #8b90a3;
+}
+.dk-list__search input {
+  width: 160px;
+  background: transparent;
+  border: 0;
+  outline: 0;
+  color: #fff;
+  font: 500 14px var(--sf-font-ui, 'Inter', system-ui, sans-serif);
+}
+.dk-list__search button {
+  border: 0;
+  background: none;
+  color: #8b90a3;
+  cursor: pointer;
+}
+.dk-list__state {
+  padding: 40px 0;
+  text-align: center;
+  color: #8b90a3;
+}
+.dk-list__state--err {
+  color: #f87171;
+}
+.dk-days {
+  display: flex;
+  flex-direction: column;
+  gap: 28px;
+}
+.dk-day {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+.dk-day__head {
+  display: flex;
+  align-items: baseline;
+  gap: 10px;
+  padding: 0 2px;
+}
+.dk-day__head h2 {
+  margin: 0;
+  font-size: 20px;
+  font-weight: 900;
+  letter-spacing: -0.3px;
+}
+.dk-day__rel {
+  font-size: 12px;
+  font-weight: 800;
+  letter-spacing: 1px;
+  text-transform: uppercase;
+  color: #ff3b3b;
+}
+.dk-day__count {
+  margin-left: auto;
+  font-size: 13px;
+  color: #8b90a3;
+}
+.dk-cards {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+}
+.dk-cards > * {
+  margin: 0 !important;
+  min-width: 0;
+}
+.dk-more {
+  align-self: center;
+  padding: 10px 20px;
+  border-radius: 999px;
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  background: rgba(255, 255, 255, 0.04);
+  color: #fff;
+  font: 700 13px var(--sf-font-ui, 'Inter', system-ui, sans-serif);
+  cursor: pointer;
+}
+.dk-round {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 18px;
+}
+.dk-round span {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  min-width: 220px;
+}
+.dk-round b {
+  font-size: 18px;
+  font-weight: 900;
+}
+.dk-round small {
+  font-size: 12px;
+  color: #8b90a3;
+}
+.dk-round button {
+  width: 38px;
+  height: 38px;
+  border-radius: 50%;
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  background: rgba(255, 255, 255, 0.04);
+  color: #fff;
+  font-size: 22px;
+  line-height: 1;
+  cursor: pointer;
+}
+.dk-round button:disabled {
+  opacity: 0.3;
+  cursor: default;
+}
+.dk-list .hubCocoon + .hubCocoon {
+  margin-top: 4px;
+}
+/* Un seul match : centré (comme les tuiles de l'Accueil) */
+.dk-cards > :only-child {
+  grid-column: 1 / -1;
+  width: calc(50% - 5px);
+  justify-self: center;
+}
