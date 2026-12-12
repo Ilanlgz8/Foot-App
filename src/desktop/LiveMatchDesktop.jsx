@@ -7,11 +7,11 @@ import { useHalftimeAnchor } from '../hooks/useHalftimeAnchor'
 import { getMatchPeriod, isNationalTeamComp } from '../utils/matchUtils'
 import { getBroadcaster } from '../data/broadcasters'
 import { NO_STANDINGS_COMPS } from '../data/competitions'
-import { shareLines, ShareMatchButton } from '../components/MatchActions'
+import { CalendarMatchButton, shareLines, ShareMatchButton } from '../components/MatchActions'
 import { ComposTab, H2HTabContent, LiveOddsBlock, LiveStatsTab, useLiveSubstitutions } from '../components/MatchModal'
 import { useLiveScoreView } from './useLiveScoreView'
 import { DkTeam, ScoreText } from './DkMatch'
-import { compAccent, compEmblem, compName, liveLabel, teamLabel } from './dkUtils'
+import { compAccent, compEmblem, compName, kickoffHour, liveLabel, teamLabel } from './dkUtils'
 import { baseMinute, buildTimeline } from './timeline'
 import { buildMatchFlow } from './matchFlow'
 import { DkMatchTable } from './DkMatchTable'
@@ -91,7 +91,7 @@ function BigTimeline({ scorers, cards, now, extra }) {
   )
 }
 
-function Hero({ match, espn, homeCrest, awayCrest, onBack, finished = false }) {
+function Hero({ match, espn, homeCrest, awayCrest, onBack, finished = false, upcoming = false }) {
   const liveView = useLiveScoreView(match, espn)
   // Match terminé ouvert depuis Résultats (12/12) : jamais suivi en direct sur ce téléphone, donc
   // `finished` force l'état « terminé » (le score, lui, vient toujours de useLiveScoreView).
@@ -99,6 +99,10 @@ function Hero({ match, espn, homeCrest, awayCrest, onBack, finished = false }) {
   useHalftimeAnchor(match, view.isHalftime)
   const { label, tone } = liveLabel(view)
   const minuteText = view.isTermine ? 'Terminé' : label
+  // Match à venir (12/12) : date au-dessus, heure du coup d'envoi à la place du score.
+  const dateText = upcoming
+    ? new Date(match.utcDate).toLocaleDateString('fr-FR', { weekday: 'long', day: 'numeric', month: 'long' })
+    : null
   const period = getMatchPeriod(match)
   const scorers = espn?.scorers ?? []
   const cards = espn?.cards ?? []
@@ -128,35 +132,54 @@ function Hero({ match, espn, homeCrest, awayCrest, onBack, finished = false }) {
           {tv && <span>{tv}</span>}
         </span>
         <span className="dk-mh__actions">
-          <ShareMatchButton
-            match={match}
-            homeName={teamLabel(match.homeTeam)}
-            awayName={teamLabel(match.awayTeam)}
-            homeCrest={home.crest}
-            awayCrest={away.crest}
-            hs={view.hs}
-            as={view.as_}
-            scorers={scorers}
-            cards={cards}
-            isFinished={view.isTermine}
-            statusLabel={minuteText}
-            compName={compName(match)}
-          />
+          {upcoming ? (
+            <CalendarMatchButton
+              match={match}
+              homeName={teamLabel(match.homeTeam)}
+              awayName={teamLabel(match.awayTeam)}
+              compName={compName(match)}
+              channel={tv ?? null}
+            />
+          ) : (
+            <ShareMatchButton
+              match={match}
+              homeName={teamLabel(match.homeTeam)}
+              awayName={teamLabel(match.awayTeam)}
+              homeCrest={home.crest}
+              awayCrest={away.crest}
+              hs={view.hs}
+              as={view.as_}
+              scorers={scorers}
+              cards={cards}
+              isFinished={view.isTermine}
+              statusLabel={minuteText}
+              compName={compName(match)}
+            />
+          )}
         </span>
       </div>
 
       <div className="dk-mh__row">
         <DkTeam team={home} match={match} size="xxl" />
         <span className="dk-mh__center">
-          <span className={`dk-mh__minute dk-mh__minute--${view.isTermine ? 'done' : tone}`}>
-            {!view.isTermine && <span className="dk-mh__dot" aria-hidden="true" />}
-            {/['′]$/.test(minuteText) && <span className="dk-ghost">'</span>}
-            {minuteText}
-          </span>
-          <span className="dk-score dk-score--xxl">
-            <ScoreText hs={view.hs} as_={view.as_} />
-          </span>
-          {(status || pens) && (
+          {upcoming ? (
+            <>
+              <span className="dk-mh__minute dk-mh__minute--date">{dateText}</span>
+              <span className="dk-mh__ko">{kickoffHour(match.utcDate)}</span>
+            </>
+          ) : (
+            <>
+              <span className={`dk-mh__minute dk-mh__minute--${view.isTermine ? 'done' : tone}`}>
+                {!view.isTermine && <span className="dk-mh__dot" aria-hidden="true" />}
+                {/['′]$/.test(minuteText) && <span className="dk-ghost">'</span>}
+                {minuteText}
+              </span>
+              <span className="dk-score dk-score--xxl">
+                <ScoreText hs={view.hs} as_={view.as_} />
+              </span>
+            </>
+          )}
+          {!upcoming && (status || pens) && (
             <span className="dk-mh__under">
               {status && <span className="dk-mh__status">{status}</span>}
               {pens && (
@@ -168,9 +191,13 @@ function Hero({ match, espn, homeCrest, awayCrest, onBack, finished = false }) {
           )}
         </span>
         <DkTeam team={away} match={match} size="xxl" />
-        <HeroLines lines={shareLines(scorers, cards, 'home')} />
-        <span />
-        <HeroLines lines={shareLines(scorers, cards, 'away')} />
+        {!upcoming && (
+          <>
+            <HeroLines lines={shareLines(scorers, cards, 'home')} />
+            <span />
+            <HeroLines lines={shareLines(scorers, cards, 'away')} />
+          </>
+        )}
       </div>
 
       {!view.isTermine && (
@@ -178,17 +205,19 @@ function Hero({ match, espn, homeCrest, awayCrest, onBack, finished = false }) {
           <LiveOddsBlock match={match} />
         </div>
       )}
-      <BigTimeline
-        scorers={scorers}
-        cards={cards}
-        now={timelineProgress(label, { isTermine: view.isTermine, period })}
-        extra={
-          period === 'Prolongations' ||
-          period === 'T.A.B.' ||
-          pens ||
-          ['EXTRA_TIME', 'PENALTY_SHOOTOUT'].includes(match.score?.duration)
-        }
-      />
+      {!upcoming && (
+        <BigTimeline
+          scorers={scorers}
+          cards={cards}
+          now={timelineProgress(label, { isTermine: view.isTermine, period })}
+          extra={
+            period === 'Prolongations' ||
+            period === 'T.A.B.' ||
+            pens ||
+            ['EXTRA_TIME', 'PENALTY_SHOOTOUT'].includes(match.score?.duration)
+          }
+        />
+      )}
     </section>
   )
 }
@@ -290,23 +319,27 @@ export function LiveMatchDesktop({
   subs = null,
   statsNode = null,
   dataMatch = null,
+  upcoming = false,
 }) {
   const national = isNationalTeamComp(match)
   return (
     <div className="dk-page dk-mp">
       <h1 className="dk-sr">
-        {teamLabel(match.homeTeam)} – {teamLabel(match.awayTeam)} {finished ? '· terminé' : 'en direct'}
+        {teamLabel(match.homeTeam)} – {teamLabel(match.awayTeam)}{' '}
+        {upcoming ? '· à venir' : finished ? '· terminé' : 'en direct'}
       </h1>
       <div className="dk-mp__cols">
         <div className="dk-col">
-          <Flow
-            match={match}
-            espn={espn}
-            homeCrest={homeCrest}
-            awayCrest={awayCrest}
-            finished={finished}
-            subsOverride={subs}
-          />
+          {!upcoming && (
+            <Flow
+              match={match}
+              espn={espn}
+              homeCrest={homeCrest}
+              awayCrest={awayCrest}
+              finished={finished}
+              subsOverride={subs}
+            />
+          )}
           {(h2hLoading || h2hRows?.length > 0) && (
             <section className="dk-panel">
               <header className="dk-panel__head">
@@ -327,6 +360,7 @@ export function LiveMatchDesktop({
             awayCrest={awayCrest}
             onBack={onBack}
             finished={finished}
+            upcoming={upcoming}
           />
           <DkTicker currentId={match.id} />
           <section className="dk-panel dk-mstats">

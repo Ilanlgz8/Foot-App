@@ -1257,6 +1257,37 @@ export default function MatchPage() {
     return <MpPageSkeleton />
   }
 
+  // Ordinateur (12/12, demande utilisateur) : un match À VENIR reprend aussi la page du direct —
+  // heure à la place du score, cotes, face-à-face, classement, stats saison / forme, compos probables.
+  if (isDesktop && !isFinished && (match.status === 'TIMED' || match.status === 'SCHEDULED')) {
+    return (
+      <LiveMatchDesktop
+        match={match}
+        dataMatch={dataMatch}
+        espn={null}
+        compId={compId}
+        compMatches={compMatches}
+        h2hRows={h2hRows}
+        h2hLoading={h2hLoading}
+        h2hHomeId={h2hHomeId}
+        onBack={() => navigate(-1)}
+        upcoming
+        statsNode={
+          formLoading ? (
+            <MpStatsSkeleton />
+          ) : isLastSeason || compMatches.length === 0 ? (
+            <p className="pm__noData">Stats saison et forme récente disponibles dès le début de la saison</p>
+          ) : (
+            <>
+              <MpSeasonStats match={match} compMatches={compMatches} hideForm />
+              <PreMatchSection match={match} compMatches={compMatches} hideStats />
+            </>
+          )
+        }
+      />
+    )
+  }
+
   // Ordinateur (12/12, demande utilisateur) : un match TERMINÉ reprend la page du direct
   // (bandeau, déroulement, statistiques, compositions, classement) au lieu des onglets mobiles.
   if (isDesktop && isFinished) {
