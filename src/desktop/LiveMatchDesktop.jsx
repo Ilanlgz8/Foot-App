@@ -12,7 +12,7 @@ import { ComposTab, H2HTabContent, LiveOddsBlock, LiveStatsTab, useLiveSubstitut
 import { useLiveScoreView } from './useLiveScoreView'
 import { DkTeam, ScoreText } from './DkMatch'
 import { compAccent, compEmblem, compName, liveLabel, teamLabel } from './dkUtils'
-import { minuteNumber } from './liveFeed'
+import { baseMinute, buildTimeline } from './timeline'
 import { buildMatchFlow } from './matchFlow'
 import { DkMatchTable } from './DkMatchTable'
 import './desktop.css'
@@ -44,75 +44,48 @@ function HeroLines({ lines }) {
   )
 }
 
-// Grande frise avec le nom et la minute de chaque action.
 // Avancée de la frise selon la minute affichée (relecture 12/12 : les libellés sans chiffre
-// — Pause, Prolongation, TAB, Terminé — ne doivent ni vider ni figer la barre).
+// — Pause, Prolongation, TAB, Terminé — ne doivent ni vider ni figer la barre). Le temps
+// additionnel ne fait pas avancer la barre au-delà de la fin de sa période (45+4 → 45).
 function timelineProgress(label, { isTermine, period }) {
   if (isTermine) return 999
   if (label === 'MT') return 45
-  const n = minuteNumber(label)
+  const n = baseMinute(label)
   if (n != null) return n
   if (period === 'Prolongations' || period === 'T.A.B.') return 120
   if (label === 'Pause' || label === 'Prolongation' || label === 'TAB') return 90
   return 0 // pas encore commencé (« Débute », « Retardé », « – »)
 }
 
+// Grande frise : ⚽ + minute pour chaque but, carton rouge + minute (voir timeline.js).
 function BigTimeline({ scorers, cards, now, extra }) {
-  const marks = [
-    ...scorers
-      .filter(s => !s.shootout)
-      .map(s => ({
-        m: minuteNumber(s.minute),
-        side: s.team === 'home' ? 'h' : 'a',
-        red: false,
-        name: s.name,
-        minute: s.minute,
-      })),
-    ...cards
-      .filter(c => c.red)
-      .map(c => ({
-        m: minuteNumber(c.minute),
-        side: c.team === 'home' ? 'h' : 'a',
-        red: true,
-        name: c.name,
-        minute: c.minute,
-      })),
-  ].filter(x => x.m != null)
-  const scale = extra || now > 90 || marks.some(x => x.m > 92) ? 122 : 92
-  const pos = m => `${(Math.min(m, scale) / scale) * 100}%`
+  const t = buildTimeline({ scorers, cards, now, extra })
+  const pos = m => `${(m / t.scale) * 100}%`
   return (
-    <div className="dk-btl" aria-label="Déroulement du match">
-      <span className="dk-btl__track" />
-      <span className="dk-btl__done" style={{ width: pos(Math.min(now, scale === 92 ? 90 : 120)) }} />
-      <span className="dk-btl__ht" style={{ left: pos(45) }} />
-      <span className="dk-btl__lbl" style={{ left: 0 }}>
-        0′
-      </span>
-      <span className="dk-btl__lbl dk-btl__lbl--c" style={{ left: pos(45) }}>
-        MT
-      </span>
-      <span className="dk-btl__lbl dk-btl__lbl--r">{scale === 92 ? '90′' : '120′'}</span>
-      {marks.map((x, i) => (
-        <span key={i} className={`dk-btl__mark dk-btl__mark--${x.side}`} style={{ left: pos(x.m) }}>
-          {x.side === 'h' && (
-            <span className="dk-btl__name">
-              {x.name} {x.minute}
-            </span>
-          )}
-          {x.red ? (
-            <span className="dk-btl__red" />
-          ) : (
-            <span className="dk-ball dk-ball--l" aria-hidden="true">
-              ⚽
-            </span>
-          )}
-          {x.side === 'a' && (
-            <span className="dk-btl__name">
-              {x.name} {x.minute}
-            </span>
-          )}
+    <div className="dk-btl" style={{ height: 100 + 64 * t.maxLevel }} aria-label="Déroulement du match">
+      <span className="dk-btl__lbl dk-btl__lbl--l">0′</span>
+      <span className="dk-btl__lbl dk-btl__lbl--r">{t.scale}′</span>
+      <div className="dk-btl__in">
+        <span className="dk-btl__track" />
+        <span className="dk-btl__done" style={{ width: pos(t.done) }} />
+        {t.scale === 120 && <span className="dk-btl__tick" style={{ left: pos(90) }} />}
+        <span className="dk-btl__ht" style={{ left: pos(45) }}>
+          MT
         </span>
-      ))}
+        {t.marks.map((x, i) => (
+          <span key={i} className={`dk-btl__mark dk-btl__mark--${x.side}`} style={{ left: pos(x.m), '--lv': x.level }}>
+            {x.side === 'h' && <span className="dk-btl__min">{x.minute}</span>}
+            {x.red ? (
+              <span className="dk-btl__red" />
+            ) : (
+              <span className="dk-ball dk-ball--l" aria-hidden="true">
+                ⚽
+              </span>
+            )}
+            {x.side === 'a' && <span className="dk-btl__min">{x.minute}</span>}
+          </span>
+        ))}
+      </div>
     </div>
   )
 }
@@ -133,6 +106,11 @@ function Hero({ match, espn, homeCrest, awayCrest, onBack }) {
   const pens = (period === 'T.A.B.' && (hSo != null || aSo != null)) || (view.isTermine && (hSo ?? 0) + (aSo ?? 0) > 0)
   const home = { ...match.homeTeam, crest: homeCrest ?? match.homeTeam?.crest }
   const away = { ...match.awayTeam, crest: awayCrest ?? match.awayTeam?.crest }
+  // Statut sous le score (12/12) — pas à la mi-temps : « MT » est déjà affiché en rouge au-dessus.
+  const status =
+    !view.isTermine && !pens && !view.isHalftime && label !== 'MT' && PERIOD[period] !== 'Mi-temps'
+      ? PERIOD[period]
+      : null
 
   return (
     <section className="dk-mh" style={{ '--acc': compAccent(match) }}>
@@ -160,7 +138,6 @@ function Hero({ match, espn, homeCrest, awayCrest, onBack }) {
             statusLabel={minuteText}
             compName={compName(match)}
           />
-          {period && PERIOD[period] && <span className="dk-mh__period">{PERIOD[period]}</span>}
         </span>
       </div>
 
@@ -175,9 +152,14 @@ function Hero({ match, espn, homeCrest, awayCrest, onBack }) {
           <span className="dk-score dk-score--xxl">
             <ScoreText hs={view.hs} as_={view.as_} />
           </span>
-          {pens && (
-            <span className="dk-mh__pens">
-              T.A.B {espn?.homeShootout ?? 0}-{espn?.awayShootout ?? 0}
+          {(status || pens) && (
+            <span className="dk-mh__under">
+              {status && <span className="dk-mh__status">{status}</span>}
+              {pens && (
+                <span className="dk-mh__pens">
+                  T.A.B {espn?.homeShootout ?? 0}-{espn?.awayShootout ?? 0}
+                </span>
+              )}
             </span>
           )}
         </span>
@@ -196,13 +178,18 @@ function Hero({ match, espn, homeCrest, awayCrest, onBack }) {
         scorers={scorers}
         cards={cards}
         now={timelineProgress(label, { isTermine: view.isTermine, period })}
-        extra={period === 'Prolongations' || period === 'T.A.B.'}
+        extra={
+          period === 'Prolongations' ||
+          period === 'T.A.B.' ||
+          pens ||
+          ['EXTRA_TIME', 'PENALTY_SHOOTOUT'].includes(match.score?.duration)
+        }
       />
     </section>
   )
 }
 
-function Flow({ match, espn }) {
+function Flow({ match, espn, homeCrest, awayCrest }) {
   const view = useLiveScoreView(match, espn)
   const { data: subs } = useLiveSubstitutions(espn, !!espn)
   const { label } = liveLabel(view)
@@ -217,20 +204,27 @@ function Flow({ match, espn }) {
     pastHalf:
       view.isTermine || ['2ème MT', 'Prolongations', 'T.A.B.'].includes(getMatchPeriod(match)) || label === 'Pause',
   })
+  const national = isNationalTeamComp(match)
+  // Logo de l'équipe sur chaque ligne (12/12) : plus lisible que la couleur.
+  const crestOf = side =>
+    side === 'home' ? (homeCrest ?? match.homeTeam?.crest) : (awayCrest ?? match.awayTeam?.crest)
   return (
     <section className="dk-panel dk-flow">
       <header className="dk-panel__head">
         <h2>Déroulement</h2>
-        <span className="dk-flow__legend">
-          <span className="dk-flow__sq dk-flow__sq--home" />
-          {teamLabel(match.homeTeam)}
-          <span className="dk-flow__sq dk-flow__sq--away" />
-          {teamLabel(match.awayTeam)}
-        </span>
       </header>
       {items.map(it => (
         <div key={it.key} className={`dk-flow__row dk-flow__row--${it.side ?? 'none'}`}>
           <span className={`dk-flow__min${it.kind === 'mark' ? ' dk-flow__min--mark' : ''}`}>{it.minute}</span>
+          <span className="dk-flow__crest" data-crest={national ? 'country' : 'club'}>
+            {it.side && crestOf(it.side) && (
+              <img
+                src={crestOf(it.side)}
+                alt={teamLabel(it.side === 'home' ? match.homeTeam : match.awayTeam)}
+                onError={e => (e.currentTarget.style.display = 'none')}
+              />
+            )}
+          </span>
           <span className="dk-flow__ic">
             {it.kind === 'goal' && (
               <span className="dk-ball dk-ball--l" aria-hidden="true">
@@ -295,7 +289,7 @@ export function LiveMatchDesktop({
       </h1>
       <div className="dk-mp__cols">
         <div className="dk-col">
-          <Flow match={match} espn={espn} />
+          <Flow match={match} espn={espn} homeCrest={homeCrest} awayCrest={awayCrest} />
           {(h2hLoading || h2hRows?.length > 0) && (
             <section className="dk-panel">
               <header className="dk-panel__head">
