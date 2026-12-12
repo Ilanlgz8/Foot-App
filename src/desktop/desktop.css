@@ -1569,7 +1569,9 @@
 /* Traits penchés entre les cotes : blanc grisé bien visible sur fond sombre (12/12). !important : la règle
    du thème (theme-sobre.css) a la même force et peut passer après. */
 #root .dk-page .modal__liveProno__pill + .modal__liveProno__pill::before {
-  background: rgba(255, 255, 255, 0.85) !important;
+  background: none !important;
+  width: 0 !important;
+  border-left: 2px solid rgba(255, 255, 255, 0.85);
 }
 /* Un seul match pour un championnat : centré */
 .dk-tiles > :only-child {

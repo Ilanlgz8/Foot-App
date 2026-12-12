@@ -1,3 +1,10 @@
+/* L'app est sombre par nature : le dire au navigateur (12/12). Sans ça, un navigateur en « mode sombre
+   forcé » (Chrome, Opera…) assombrit lui-même les petits éléments clairs — constat utilisateur : les
+   traits blancs entre les cotes s'affichaient presque noirs sur ordinateur. */
+:root {
+  color-scheme: dark;
+}
+
 @import 'tailwindcss';
 
 /* =========================================================
