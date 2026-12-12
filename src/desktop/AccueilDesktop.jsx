@@ -1,0 +1,154 @@
+// Accueil — version ORDINATEUR (≥ 1025 px), maquette « StatFootix 2027 » validée le 12/12.
+// Rendu seulement quand Accueil.jsx est en mode ordinateur : le mobile garde sa page inchangée.
+// Toutes les données (matchs, direct, résultats, actus) viennent d'Accueil.jsx, déjà calculées :
+// cette vue ne fait AUCUNE requête en plus (pas de classement ici — retiré le 23/07, voir
+// Accueil.jsx : appel football-data.org en trop sur ordinateur).
+//
+// Disposition : colonne principale (Match du jour, Matchs du jour) + colonne de droite
+// (En direct, Résultats récents), puis Actualités sur toute la largeur.
+import { groupMatchesByCompetition } from '../utils/competitionGroups'
+import { isCardLive } from '../utils/matchUtils'
+import { NewsCarousel } from '../accueil/NewsCarousel'
+import { DkMatchItem, DkLiveRow } from './DkMatch'
+import { DkMatchDuJour } from './DkMatchDuJour'
+import './desktop.css'
+
+const plural = (n, w) => `${n} ${w}${n > 1 ? 's' : ''}`
+
+function groupSub(g) {
+  const m = g.matches.find(x => x.matchday != null && x.stage === 'REGULAR_SEASON')
+  return m ? `${m.matchday}e journée` : null
+}
+
+function CompHead({ group }) {
+  const sub = groupSub(group)
+  return (
+    <div className="dk-comphead">
+      {group.emblem ? (
+        <img
+          className="dk-comphead__logo"
+          src={group.emblem}
+          alt=""
+          onError={e => (e.currentTarget.style.display = 'none')}
+        />
+      ) : (
+        <span className="dk-comphead__dot" style={{ background: group.accent }} />
+      )}
+      <span className="dk-comphead__txt">
+        <span className="dk-comphead__name">{group.name}</span>
+        {sub && <span className="dk-comphead__sub">{sub}</span>}
+      </span>
+    </div>
+  )
+}
+
+export function AccueilDesktop({
+  banner,
+  matchDuJour,
+  espnScores,
+  liveMatches,
+  dayMatches,
+  dayLoading,
+  dayTitle,
+  emptyText,
+  results,
+  resultsLoading,
+  news,
+  newsLoading,
+  newsError,
+  onMatch,
+  onLive,
+  onOpenMatch,
+  onSeeAllMatches,
+  onSeeAllResults,
+  onSeeAllLive,
+}) {
+  const groups = groupMatchesByCompetition(dayMatches)
+  const liveCount = dayMatches.filter(isCardLive).length
+  const recent = [...results].sort((a, b) => new Date(b.utcDate) - new Date(a.utcDate)).slice(0, 6)
+
+  return (
+    <div className="dk-page">
+      {banner}
+      <div className="dk-grid">
+        <div className="dk-col">
+          {matchDuJour && (
+            <DkMatchDuJour
+              match={matchDuJour}
+              espn={espnScores[matchDuJour.id]}
+              onClick={() => onOpenMatch(matchDuJour)}
+            />
+          )}
+
+          <section className="dk-panel">
+            <header className="dk-panel__head">
+              <h2>{dayTitle}</h2>
+              {dayMatches.length > 0 && (
+                <span className="dk-panel__meta">
+                  {plural(dayMatches.length, 'match')}
+                  {liveCount > 0 ? ` · ${liveCount} en direct` : ''}
+                </span>
+              )}
+              <button type="button" className="dk-link" onClick={onSeeAllMatches}>
+                Tout le programme
+              </button>
+            </header>
+            {dayLoading && dayMatches.length === 0 && <p className="dk-empty">Chargement des matchs…</p>}
+            {!dayLoading && dayMatches.length === 0 && <p className="dk-empty">{emptyText}</p>}
+            {groups.map(g => (
+              <div key={g.key} className="dk-group">
+                <CompHead group={g} />
+                <div className="dk-tiles">
+                  {g.matches.map(m => (
+                    <DkMatchItem
+                      key={m.id}
+                      match={m}
+                      espn={espnScores[m.id]}
+                      tile
+                      onClick={x => (isCardLive(x) ? onLive(x) : onMatch(x))}
+                    />
+                  ))}
+                </div>
+              </div>
+            ))}
+          </section>
+        </div>
+
+        <div className="dk-col dk-col--side">
+          {liveMatches.length > 0 && (
+            <section className="dk-panel">
+              <header className="dk-panel__head">
+                <span className="dk-livedot" aria-hidden="true" />
+                <h2>En direct</h2>
+                <button type="button" className="dk-link" onClick={onSeeAllLive}>
+                  Tout voir
+                </button>
+              </header>
+              {liveMatches.map(m => (
+                <DkLiveRow key={m.id} match={m} espn={espnScores[m.id]} onClick={onLive} />
+              ))}
+            </section>
+          )}
+
+          <section className="dk-panel">
+            <header className="dk-panel__head">
+              <h2>Résultats récents</h2>
+              <button type="button" className="dk-link" onClick={onSeeAllResults}>
+                Tous
+              </button>
+            </header>
+            {resultsLoading && recent.length === 0 && <p className="dk-empty">Chargement…</p>}
+            {!resultsLoading && recent.length === 0 && <p className="dk-empty">Aucun résultat récent.</p>}
+            {recent.map(m => (
+              <DkMatchItem key={m.id} match={m} espn={espnScores[m.id]} showComp onClick={onMatch} />
+            ))}
+          </section>
+        </div>
+      </div>
+
+      <div className="dk-news">
+        <NewsCarousel news={news} loading={newsLoading} error={newsError} perPage={4} />
+      </div>
+    </div>
+  )
+}

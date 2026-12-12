@@ -15,21 +15,12 @@
  * du code.
  */
 import { useState, useRef, useEffect, useLayoutEffect } from 'react'
-import { getMatchState } from '../utils/matchStateTracker'
-import { calcMinute, getMatchPeriod, mergeScore, finalScore, isNationalTeamComp } from '../utils/matchUtils'
+import { getMatchPeriod, isNationalTeamComp } from '../utils/matchUtils'
+import { useLiveScoreView } from '../desktop/useLiveScoreView'
 import { translateTeam } from '../data/teamNames'
-import { TEAM_SHORT } from '../data/teamShortNames'
+import { shortenName } from '../utils/shortenName'
 import { groupScorers } from '../utils/groupScorers'
 import '../live.css'
-
-function shortenName(name) {
-  if (!name) return name
-  if (TEAM_SHORT[name]) return TEAM_SHORT[name]
-  if (name.length <= 13) return name
-  const words = name.trim().split(/\s+/)
-  if (words.length < 2) return name
-  return `${words[0][0]}. ${words.slice(1).join(' ')}`
-}
 
 function PeriodBadge({ match }) {
   const period = getMatchPeriod(match)
@@ -100,36 +91,9 @@ function ScorerColumns({ scorers: allScorers = [] }) {
 // "En direct" desktop, voir accueil__liveWidgetsGrid) — comportement/rendu
 // strictement identique dans les deux contextes.
 export function LiveCard({ match, espn, onClick }) {
-  const matchSt = getMatchState(match.id)
-  const isTermine = matchSt.ft === true
-
-  // Ticker : force un re-render toutes les 5s pour que calcMinute() avance
-  // en temps réel entre les polls ESPN (interpolation sans limite après background)
-  const [, setTick] = useState(0)
-  useEffect(() => {
-    if (isTermine) return
-    const id = setInterval(() => setTick(t => t + 1), 5_000)
-    return () => clearInterval(id)
-  }, [isTermine])
-
-  const minute = isTermine ? null : calcMinute(match)
-  // Reprise : match en pause selon FD.org OU ESPN → déclenche le compte à rebours
-  const isHalftime = match.status === 'PAUSED' || matchSt.espnStatus === 'STATUS_HALFTIME'
-  // Une seule valeur, utilisée de façon cohérente pour tout ce render — le
-  // ticker 5s ci-dessus force le prochain recalcul, pas besoin de plus.
-  const pauseElapsed =
-    isHalftime && matchSt.pausedAt && !matchSt.half2Start
-      ? // eslint-disable-next-line react-hooks/purity
-        Date.now() - matchSt.pausedAt
-      : null
-  const repriseImminente = pauseElapsed != null && pauseElapsed >= 15 * 60_000
-  const repriseDans =
-    pauseElapsed != null && pauseElapsed < 15 * 60_000
-      ? Math.max(1, Math.ceil((15 * 60_000 - pauseElapsed) / 60_000))
-      : null
-  const fsLiveCard = finalScore(match.score)
-  const hs = mergeScore(espn?.home, fsLiveCard.home ?? match.score?.halfTime?.home)
-  const as_ = mergeScore(espn?.away, fsLiveCard.away ?? match.score?.halfTime?.away)
+  // Minute + score : logique partagée avec la version ordinateur (src/desktop/useLiveScoreView.js),
+  // extraite telle quelle d'ici le 12/12 — même comportement.
+  const { isTermine, minute, repriseImminente, repriseDans, hs, as_, isLive } = useLiveScoreView(match, espn)
   const homeName = shortenName(translateTeam(match.homeTeam?.shortName || match.homeTeam?.name || '?'))
   const awayName = shortenName(translateTeam(match.awayTeam?.shortName || match.awayTeam?.name || '?'))
 
@@ -155,7 +119,6 @@ export function LiveCard({ match, espn, onClick }) {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [])
 
-  const isLive = !isTermine && (match.status === 'IN_PLAY' || match.status === 'PAUSED' || minute !== null)
   // Blason (club, pas de cercle forcé) vs drapeau (pays, cercle) — voir index.css
   const isWC = isNationalTeamComp(match)
 

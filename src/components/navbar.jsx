@@ -32,12 +32,25 @@ function useLiveCount(liveMatches) {
   }, [])
   return liveMatches.filter(m => isCardLive(m) && !espnSaysFinal(m.id)).length
 }
+import NotificationBell from './NotificationBell'
 import '../profil.css' // icône profil du haut d'écran (.sfProfileBtn)
 import { usePushNotifications } from '../hooks/usePushNotifications'
 
 // La cloche (17/11) est passée dans la page Profil. Son hook faisait aussi, à chaque lancement,
 // le re-envoi silencieux de l'abonnement push au serveur (voir usePushNotifications) : on le
 // garde monté ici, sans rien afficher, pour ne pas perdre ce re-envoi.
+function useWide() {
+  const q = '(min-width: 640px)'
+  const [wide, setWide] = useState(() => typeof window !== 'undefined' && window.matchMedia(q).matches)
+  useEffect(() => {
+    const mq = window.matchMedia(q)
+    const on = () => setWide(mq.matches)
+    mq.addEventListener('change', on)
+    return () => mq.removeEventListener('change', on)
+  }, [])
+  return wide
+}
+
 function PushResync() {
   usePushNotifications()
   return null
@@ -116,9 +129,11 @@ function TeamSearchIcon() {
 
 const NAV = [
   { name: 'Accueil', href: '/' },
+  { name: 'Direct', href: '/live' },
   { name: 'Programme', href: '/matchs' },
   { name: 'Résultats', href: '/resultats' },
   { name: 'Classement', href: '/classement' },
+  { name: 'Pronos', href: '/pronos' },
 ]
 
 /* Icônes tab bar — variante outline (inactif) + variante pleine (actif).
@@ -320,6 +335,7 @@ function Navbar() {
   // recalcule déjà naturellement au rythme du polling ESPN/FD.org
   // (LiveProvider), exactement comme la card Accueil.
   const liveCount = useLiveCount(liveMatches)
+  const wide = useWide()
 
   return (
     <header className="sfHeader">
@@ -349,7 +365,8 @@ function Navbar() {
           <span>Stat</span>Footix
         </NavLink>
 
-        {/* Liens — desktop uniquement */}
+        {/* Liens — desktop uniquement. 12/12 (maquette ordinateur validée) : menu centré en pilule,
+            « Direct » dedans (point rouge + nombre de matchs en cours) et Pronos ajouté. */}
         <nav className="sfHeader__nav" aria-label="Navigation principale">
           {NAV.map(item => (
             <NavLink
@@ -358,27 +375,14 @@ function Navbar() {
               end={item.href === '/'}
               className={({ isActive }) => (isActive ? 'sfNavLink sfNavLink--active' : 'sfNavLink')}
             >
+              {item.href === '/live' && liveCount > 0 && <span className="sfNavLink__dot" aria-hidden="true" />}
               {item.name}
+              {item.href === '/live' && liveCount > 0 && <span className="sfNavLink__count">{liveCount}</span>}
             </NavLink>
           ))}
         </nav>
 
         <div className="sfHeader__right">
-          {/* DIRECT — desktop uniquement, toujours présent (comme l'orb
-                mobile) : pill neutre par défaut, rouge/pulse + badge
-                uniquement si des matchs sont en cours. */}
-          <NavLink
-            to="/live"
-            className={({ isActive }) =>
-              ['sfLiveBtn', liveCount > 0 ? 'sfLiveBtn--live' : '', isActive ? 'sfLiveBtn--active' : '']
-                .filter(Boolean)
-                .join(' ')
-            }
-          >
-            {liveCount > 0 && <span className="sfLiveBtn__dot" />}
-            DIRECT
-            {liveCount > 0 && <span className="sfLiveBtn__count">{liveCount}</span>}
-          </NavLink>
           <NavLink
             to="/equipe"
             className={({ isActive }) => (isActive ? 'teamSearchBtn teamSearchBtn--active' : 'teamSearchBtn')}
@@ -387,6 +391,15 @@ function Navbar() {
           >
             <TeamSearchIcon />
           </NavLink>
+          {/* Une seule instance de usePushNotifications (relecture 12/12) : la cloche sur ordinateur
+              (elle fait aussi la resynchro), sinon PushResync comme avant. */}
+          {wide ? (
+            <span className="sfHeader__bell">
+              <NotificationBell />
+            </span>
+          ) : (
+            <PushResync />
+          )}
           <NavLink
             to="/profil"
             className={({ isActive }) =>
@@ -399,7 +412,6 @@ function Navbar() {
           >
             <ProfileIcon />
           </NavLink>
-          <PushResync />
         </div>
       </div>
     </header>
