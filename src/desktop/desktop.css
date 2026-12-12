@@ -2024,3 +2024,64 @@
   text-overflow: ellipsis;
   white-space: nowrap;
 }
+
+/* Forme récente (12/12) : losanges sous chaque équipe — tuiles et page du match */
+.dk-item__form {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 90px minmax(0, 1fr);
+  justify-items: center;
+  margin-top: 6px;
+}
+.dk-mh__team {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+}
+/* Tuiles de l'Accueil / du Direct : heure, score et diffuseur plus gros (12/12) */
+.dk-item--tile .dk-hour {
+  font-size: 24px;
+}
+.dk-item--tile .dk-score {
+  font-size: 24px;
+}
+.dk-item--tile .dk-center__bottom {
+  font-size: 12.5px;
+  font-weight: 600;
+  color: #a3a8b8;
+}
+/* Losanges de forme : copie des règles d'accueil.css (chargé seulement avec l'Accueil — une
+   page de match ouverte directement ne l'a pas). Mêmes valeurs. */
+.dk-page .formDiamonds {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 3.5px;
+}
+.dk-page .formDiamonds__item {
+  width: 6px;
+  height: 6px;
+  border-radius: 1.5px;
+  transform: rotate(45deg);
+  flex-shrink: 0;
+  box-shadow:
+    0 0 0 1px rgba(0, 0, 0, 0.35),
+    0 0 2px rgba(0, 0, 0, 0.4);
+}
+.dk-page .formDiamonds__item--w {
+  background: #4ade80;
+}
+.dk-page .formDiamonds__item--d {
+  background: #facc15;
+}
+.dk-page .formDiamonds__item--l {
+  background: #ef4444;
+}
+.dk-mh .formDiamonds {
+  gap: 5px;
+}
+.dk-mh .formDiamonds__item {
+  width: 8px;
+  height: 8px;
+}

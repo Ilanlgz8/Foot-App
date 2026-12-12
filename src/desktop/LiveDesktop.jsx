@@ -219,6 +219,7 @@ export function LiveDesktop({
                       match={m}
                       espn={espnScores[m.id]}
                       tile
+                      form
                       onClick={x => (isCardLive(x) ? onLiveClick(x) : onMatchClick(x))}
                     />
                   ))}
