@@ -54,9 +54,11 @@ export function Timeline({ scorers = [], cards = [], minute, ht }) {
       {marks.map((x, i) => (
         <span
           key={i}
-          className={`dk-tl__mark dk-tl__mark--${x.side}${x.red ? ' dk-tl__mark--red' : ''}`}
+          className={`dk-tl__mark dk-tl__mark--${x.side}${x.red ? ' dk-tl__mark--red' : ' dk-tl__mark--goal'}`}
           style={{ left: pos(x.m) }}
-        />
+        >
+          {!x.red && '⚽'}
+        </span>
       ))}
     </span>
   )

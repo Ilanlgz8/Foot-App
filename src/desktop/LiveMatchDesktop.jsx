@@ -101,7 +101,13 @@ function BigTimeline({ scorers, cards, now, extra }) {
               {x.name} {x.minute}
             </span>
           )}
-          <span className={x.red ? 'dk-btl__red' : 'dk-btl__dot'} />
+          {x.red ? (
+            <span className="dk-btl__red" />
+          ) : (
+            <span className="dk-ball dk-ball--l" aria-hidden="true">
+              ⚽
+            </span>
+          )}
           {x.side === 'a' && (
             <span className="dk-btl__name">
               {x.name} {x.minute}
@@ -307,26 +313,26 @@ export function LiveMatchDesktop({
               <H2HTabContent match={match} rows={h2hRows} isLoading={h2hLoading} homeId={h2hHomeId} />
             </section>
           )}
+          {!national && compId && !match.isCup && !NO_STANDINGS_COMPS.has(compId) && (
+            <DkMatchTable match={match} compId={compId} />
+          )}
         </div>
         <div className="dk-col">
           <Hero match={match} espn={espn} homeCrest={homeCrest} awayCrest={awayCrest} onBack={onBack} />
-          <section className="dk-panel dk-compos">
-            <header className="dk-panel__head">
-              <h2>Compositions</h2>
-            </header>
-            <ComposTab match={match} compMatches={compMatches} scorers={espn?.scorers ?? []} />
-          </section>
-        </div>
-        <div className="dk-col">
           <section className="dk-panel dk-mstats">
             <header className="dk-panel__head">
               <h2>Statistiques</h2>
             </header>
             <LiveStatsTab match={match} espnScore={espnForStats} hideScorers />
           </section>
-          {!national && compId && !match.isCup && !NO_STANDINGS_COMPS.has(compId) && (
-            <DkMatchTable match={match} compId={compId} />
-          )}
+        </div>
+        <div className="dk-col">
+          <section className="dk-panel dk-compos">
+            <header className="dk-panel__head">
+              <h2>Compositions</h2>
+            </header>
+            <ComposTab match={match} compMatches={compMatches} scorers={espn?.scorers ?? []} />
+          </section>
         </div>
       </div>
     </div>
