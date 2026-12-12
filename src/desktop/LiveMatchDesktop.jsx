@@ -5,7 +5,6 @@
 // classement. Toutes les données viennent de LiveMatchPage.jsx et des hooks partagés.
 import { useHalftimeAnchor } from '../hooks/useHalftimeAnchor'
 import { useMatchOdds } from '../hooks/useMatchOdds'
-import { FormDiamonds } from '../accueil/FormDiamonds'
 import { getMatchPeriod, isNationalTeamComp } from '../utils/matchUtils'
 import { getBroadcaster } from '../data/broadcasters'
 import { NO_STANDINGS_COMPS } from '../data/competitions'
@@ -181,8 +180,7 @@ function Hero({ match, espn, homeCrest, awayCrest, onBack, finished = false, upc
 
       <div className="dk-mh__row">
         <span className="dk-mh__team">
-          <DkTeam team={home} match={match} size="xxl" />
-          <FormDiamonds form={(odds?.hForm ?? []).slice(-5)} />
+          <DkTeam team={home} match={match} size="xxl" form={(odds?.hForm ?? []).slice(-5)} />
         </span>
         <span className="dk-mh__center">
           {upcoming ? (
@@ -214,8 +212,7 @@ function Hero({ match, espn, homeCrest, awayCrest, onBack, finished = false, upc
           )}
         </span>
         <span className="dk-mh__team">
-          <DkTeam team={away} match={match} size="xxl" />
-          <FormDiamonds form={(odds?.aForm ?? []).slice(-5)} />
+          <DkTeam team={away} match={match} size="xxl" form={(odds?.aForm ?? []).slice(-5)} />
         </span>
         {!upcoming && (
           <>
