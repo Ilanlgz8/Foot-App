@@ -4,14 +4,13 @@
 // rouges), cotes du direct. Minute/score : useLiveScoreView ; cotes : useMatchOdds ; lignes
 // buteurs/rouges : shareLines (MatchActions.jsx) — rien de recalculé ici.
 import { useMatchOdds } from '../hooks/useMatchOdds'
+import { AnimatedOdd } from '../components/AnimatedOdd'
 import { getMatchPeriod } from '../utils/matchUtils'
 import { shareLines } from '../components/MatchActions'
 import { useLiveScoreView } from './useLiveScoreView'
 import { DkTeam, DkCenter, ScoreText } from './DkMatch'
 import { compAccent, compName, liveLabel, teamLabel } from './dkUtils'
 import { minuteNumber } from './liveFeed'
-
-const fmtOdd = o => (o == null || !isFinite(o) ? '–' : o.toFixed(2).replace('.', ','))
 
 function Lines({ lines }) {
   return (
@@ -121,7 +120,9 @@ export function DkLiveCard({ match, espn, onClick }) {
           {cells.map(c => (
             <span key={c.key} className="dk-odds__cell">
               <span className="dk-odds__lbl">{c.label}</span>
-              <span className="dk-odds__val">{fmtOdd(o[c.key])}</span>
+              <span className="dk-odds__val">
+                <AnimatedOdd value={o[c.key]} />
+              </span>
             </span>
           ))}
         </span>

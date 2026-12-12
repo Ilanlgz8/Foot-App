@@ -7,6 +7,7 @@ import { useMatchOdds } from '../hooks/useMatchOdds'
 import { useHalftimeAnchor } from '../hooks/useHalftimeAnchor'
 import { getMatchPeriod, isNationalTeamComp } from '../utils/matchUtils'
 import { getBroadcaster } from '../data/broadcasters'
+import { AnimatedOdd } from '../components/AnimatedOdd'
 import { NO_STANDINGS_COMPS } from '../data/competitions'
 import { shareLines, ShareMatchButton } from '../components/MatchActions'
 import { ComposTab, H2HTabContent, LiveStatsTab, useLiveSubstitutions } from '../components/MatchModal'
@@ -25,7 +26,6 @@ const PERIOD = {
   '1ère MT': '1re mi-temps',
   '2ème MT': '2e mi-temps',
 }
-const fmtOdd = o => (o == null || !isFinite(o) ? '–' : o.toFixed(2).replace('.', ','))
 
 function HeroLines({ lines }) {
   return (
@@ -201,7 +201,9 @@ function Hero({ match, espn, homeCrest, awayCrest, onBack }) {
           {cells.map(c => (
             <span key={c.key} className="dk-mh__odd">
               <span>{c.label}</span>
-              <b>{fmtOdd(o[c.key])}</b>
+              <b>
+                <AnimatedOdd value={o[c.key]} />
+              </b>
             </span>
           ))}
         </div>
@@ -264,7 +266,7 @@ function Flow({ match, espn }) {
           <span className="dk-flow__txt">
             {it.kind === 'sub' ? (
               <b>
-                <span className="dk-in">{it.inName} ↑</span> <span className="dk-out">{it.outName} ↓</span>
+                {it.inName} <span className="dk-in">↑</span> {it.outName} <span className="dk-out">↓</span>
               </b>
             ) : (
               <b>{it.title}</b>
