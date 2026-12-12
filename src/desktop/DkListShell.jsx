@@ -31,15 +31,18 @@ export function DkListShell({
   controls,
   search,
   onSearch,
+  searchPlaceholder = 'PSG, Lens, Real…',
   children,
 }) {
   return (
     <div className="dk-page dk-list">
       <aside className="dk-list__side" aria-label="Compétitions">
-        <button type="button" className={'dk-list__item' + (allActive ? ' is-on' : '')} onClick={onAll}>
-          <span className="dk-list__all" aria-hidden="true" />
-          <span>Tous</span>
-        </button>
+        {onAll && (
+          <button type="button" className={'dk-list__item' + (allActive ? ' is-on' : '')} onClick={onAll}>
+            <span className="dk-list__all" aria-hidden="true" />
+            <span>Tous</span>
+          </button>
+        )}
         <p className="dk-list__lbl">Championnats</p>
         {comps.map(c => {
           const emblem = compEmblem({ competition: { code: c.id, emblem: c.emblem } }) ?? c.emblem
@@ -79,7 +82,7 @@ export function DkListShell({
               <path d="M20 20l-3.5-3.5" />
             </svg>
             <span className="dk-sr">Rechercher une équipe</span>
-            <input value={search} onChange={e => onSearch(e.target.value)} placeholder="PSG, Lens, Real…" />
+            <input value={search} onChange={e => onSearch(e.target.value)} placeholder={searchPlaceholder} />
             {search && (
               <button type="button" onClick={() => onSearch('')} aria-label="Effacer la recherche">
                 ✕
