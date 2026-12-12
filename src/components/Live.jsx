@@ -283,6 +283,8 @@ export default function Live() {
     return (
       <section className="live__page live__page--dk">
         <LiveDesktop
+          formMapByComp={formMapByComp}
+          matchesByComp={matchesByComp}
           activeTab={activeTab}
           setTab={setTab}
           live={live}

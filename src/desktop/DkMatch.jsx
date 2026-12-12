@@ -9,6 +9,8 @@
 import { getBroadcaster } from '../data/broadcasters'
 import { finalScore, isNationalTeamComp, minuteLabelValue } from '../utils/matchUtils'
 import { useLiveScoreView } from './useLiveScoreView'
+import { useMatchOdds } from '../hooks/useMatchOdds'
+import { FormDiamonds } from '../accueil/FormDiamonds'
 import { teamLabel, kickoffHour, compName, liveLabel, matchPhase, finishedView } from './dkUtils'
 
 export function DkTeam({ team, match, size = 'm' }) {
@@ -68,7 +70,34 @@ function LiveCenter({ match, espn }) {
 }
 
 // Carte compacte (Matchs du jour, Résultats récents…). `tile` = fond léger et bordure.
-export function DkMatchItem({ match, espn, onClick, tile = false, showComp = false }) {
+// Forme récente (5 derniers matchs) sous chaque équipe — mêmes données que les cartes du mobile
+// (useMatchOdds → formMap de useTeamForm, déjà chargé : aucune requête en plus). 12/12.
+// formMap/compMatches : ceux de la page (Accueil, Direct), comme les cartes du mobile — sinon
+// useMatchOdds les charge lui-même.
+export function DkFormRow({ match, formMap, compMatches, className = 'dk-item__form' }) {
+  const o = useMatchOdds(match, undefined, formMap !== undefined ? { formMap, compMatches } : {})
+  const h = (o?.hForm ?? []).slice(-5)
+  const a = (o?.aForm ?? []).slice(-5)
+  if (h.length === 0 && a.length === 0) return null
+  return (
+    <span className={className}>
+      <FormDiamonds form={h} />
+      <span />
+      <FormDiamonds form={a} />
+    </span>
+  )
+}
+
+export function DkMatchItem({
+  match,
+  espn,
+  onClick,
+  tile = false,
+  showComp = false,
+  form = false,
+  formMap,
+  compMatches,
+}) {
   const phase = matchPhase(match)
   let center
   if (phase === 'live') center = <LiveCenter match={match} espn={espn} />
@@ -94,6 +123,7 @@ export function DkMatchItem({ match, espn, onClick, tile = false, showComp = fal
         {center}
         <DkTeam team={match.awayTeam} match={match} />
       </span>
+      {form && <DkFormRow match={match} formMap={formMap} compMatches={compMatches} />}
     </button>
   )
 }

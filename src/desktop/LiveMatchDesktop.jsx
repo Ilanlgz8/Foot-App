@@ -4,6 +4,8 @@
 // compositions (le terrain vertical du mobile, ComposTab) | statistiques (chiffres seuls) +
 // classement. Toutes les données viennent de LiveMatchPage.jsx et des hooks partagés.
 import { useHalftimeAnchor } from '../hooks/useHalftimeAnchor'
+import { useMatchOdds } from '../hooks/useMatchOdds'
+import { FormDiamonds } from '../accueil/FormDiamonds'
 import { getMatchPeriod, isNationalTeamComp } from '../utils/matchUtils'
 import { getBroadcaster } from '../data/broadcasters'
 import { NO_STANDINGS_COMPS } from '../data/competitions'
@@ -93,6 +95,8 @@ function BigTimeline({ scorers, cards, now, extra }) {
 
 function Hero({ match, espn, homeCrest, awayCrest, onBack, finished = false, upcoming = false }) {
   const liveView = useLiveScoreView(match, espn)
+  // Forme récente sous chaque équipe (12/12) : même source que les cartes (useMatchOdds).
+  const odds = useMatchOdds(match)
   // Match terminé ouvert depuis Résultats (12/12) : jamais suivi en direct sur ce téléphone, donc
   // `finished` force l'état « terminé » (le score, lui, vient toujours de useLiveScoreView).
   const view = finished ? { ...liveView, isTermine: true, isHalftime: false } : liveView
@@ -160,7 +164,10 @@ function Hero({ match, espn, homeCrest, awayCrest, onBack, finished = false, upc
       </div>
 
       <div className="dk-mh__row">
-        <DkTeam team={home} match={match} size="xxl" />
+        <span className="dk-mh__team">
+          <DkTeam team={home} match={match} size="xxl" />
+          <FormDiamonds form={(odds?.hForm ?? []).slice(-5)} />
+        </span>
         <span className="dk-mh__center">
           {upcoming ? (
             <>
@@ -190,7 +197,10 @@ function Hero({ match, espn, homeCrest, awayCrest, onBack, finished = false, upc
             </span>
           )}
         </span>
-        <DkTeam team={away} match={match} size="xxl" />
+        <span className="dk-mh__team">
+          <DkTeam team={away} match={match} size="xxl" />
+          <FormDiamonds form={(odds?.aForm ?? []).slice(-5)} />
+        </span>
         {!upcoming && (
           <>
             <HeroLines lines={shareLines(scorers, cards, 'home')} />
