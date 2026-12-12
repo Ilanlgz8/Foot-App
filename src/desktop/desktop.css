@@ -326,7 +326,7 @@
   border: 1px solid rgba(255, 255, 255, 0.06);
 }
 .dk-item--tile:hover {
-  background: #252830;
+  background: #15161a;
 }
 .dk-item--live {
   padding-top: 20px;
@@ -364,7 +364,7 @@
   border-radius: 26px;
   background:
     radial-gradient(70% 140px at 50% 0, color-mix(in srgb, var(--acc) 18%, transparent), transparent 100%),
-    linear-gradient(180deg, #1e2028, #16181d);
+    linear-gradient(180deg, #111216, #0b0c0f);
   box-shadow: inset 0 3px 0 var(--acc);
   color: inherit;
   font: inherit;
@@ -1946,8 +1946,8 @@
    « trop gris ») : plus noir que gris, un cran au-dessus du noir d'origine. Fond de page < panneaux < cartes. ── */
 :root {
   --dk-bg: #131418;
-  --dk-panel: #181a20;
-  --dk-card: #1e2027;
+  --dk-panel: #0e0f12;
+  --dk-card: #0a0b0d;
 }
 @media (min-width: 1025px) {
   html:root[data-theme] body,
@@ -1960,6 +1960,13 @@
   }
   html:root[data-theme] #root .sfHeader {
     background: rgba(19, 20, 24, 0.92);
+  }
+  /* Cartes du mobile (Programme, Résultats, Accueil) : noires sur ordinateur (12/12, « trop gris
+     sur les cartes ») — le fond de page, lui, reste #131418. */
+  html:root[data-theme] #root .dk-page .matchs__match,
+  html:root[data-theme] #root .dk-page .resultats__card {
+    background: #0c0d10;
+    border-color: rgba(255, 255, 255, 0.07);
   }
   #root .dk-page .hubCocoon {
     background: linear-gradient(180deg, color-mix(in srgb, var(--acc) 18%, var(--dk-panel)) 0%, var(--dk-panel) 150px);
