@@ -1046,6 +1046,7 @@ export default function MatchPage() {
   const location = useLocation()
 
   const isDesktop = useIsDesktop()
+  const { espnScores: liveScores } = useLiveData()
   const stateMatch = location.state?.match ?? null
   const { data: fetchedMatch, isLoading, isError: matchError } = useMatchData(matchId, stateMatch)
   const rawMatch = stateMatch ?? fetchedMatch
@@ -1259,12 +1260,23 @@ export default function MatchPage() {
   // Ordinateur (12/12, demande utilisateur) : un match TERMINÉ reprend la page du direct
   // (bandeau, déroulement, statistiques, compositions, classement) au lieu des onglets mobiles.
   if (isDesktop && isFinished) {
-    const pen = match.score?.duration === 'PENALTY_SHOOTOUT' ? match.score?.penalties : null
+    // Mêmes sources que le hero mobile (MatchPageHero) : score et tirs au but = football-data.org
+    // + instantané ESPN de fin de match + suivi direct, jamais en baisse (mergeScore).
+    const cached = getEspnData(match.id)
+    const live = liveScores?.[match.id]
     const espn = {
+      home: cached?.home ?? null,
+      away: cached?.away ?? null,
       scorers: composEspnData?.scorers ?? [],
       cards: composEspnData?.cards ?? [],
-      homeShootout: pen?.home ?? null,
-      awayShootout: pen?.away ?? null,
+      homeShootout: mergeScore(
+        mergeScore(match.score?.penalties?.home ?? null, cached?.homeShootout ?? null),
+        live?.homeShootout ?? null,
+      ),
+      awayShootout: mergeScore(
+        mergeScore(match.score?.penalties?.away ?? null, cached?.awayShootout ?? null),
+        live?.awayShootout ?? null,
+      ),
     }
     return (
       <LiveMatchDesktop

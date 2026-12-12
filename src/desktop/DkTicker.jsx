@@ -8,11 +8,18 @@ import { useLiveScoreView } from './useLiveScoreView'
 import { DkTeam, ScoreText } from './DkMatch'
 import { liveLabel } from './dkUtils'
 
-function TickerItem({ match, espn, onClick }) {
+function TickerItem({ match, espn, onClick, hidden }) {
   const view = useLiveScoreView(match, espn)
   const { label, tone } = liveLabel(view)
   return (
-    <button type="button" className="dk-tick__item" onClick={onClick}>
+    // Les copies (répétition pour remplir la piste) sont cachées aux lecteurs d'écran et au clavier.
+    <button
+      type="button"
+      className="dk-tick__item"
+      onClick={onClick}
+      aria-hidden={hidden || undefined}
+      tabIndex={hidden ? -1 : undefined}
+    >
       <DkTeam team={match.homeTeam} match={match} size="s" />
       <span className="dk-tick__center">
         <span className={`dk-tick__min dk-tick__min--${tone}`}>{label}</span>
@@ -41,6 +48,7 @@ export function DkTicker({ currentId }) {
         {items.map((m, i) => (
           <TickerItem
             key={`${m.id}-${i}`}
+            hidden={i >= others.length}
             match={m}
             espn={espnScores?.[m.id]}
             onClick={() => navigate(`/live/${m.id}`)}
