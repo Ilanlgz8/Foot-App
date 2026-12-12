@@ -326,7 +326,7 @@
   border: 1px solid rgba(255, 255, 255, 0.06);
 }
 .dk-item--tile:hover {
-  background: #30343f;
+  background: #252830;
 }
 .dk-item--live {
   padding-top: 20px;
@@ -364,7 +364,7 @@
   border-radius: 26px;
   background:
     radial-gradient(70% 140px at 50% 0, color-mix(in srgb, var(--acc) 18%, transparent), transparent 100%),
-    linear-gradient(180deg, #282b35, #20232b);
+    linear-gradient(180deg, #1e2028, #16181d);
   box-shadow: inset 0 3px 0 var(--acc);
   color: inherit;
   font: inherit;
@@ -1942,12 +1942,12 @@
   justify-self: stretch;
 }
 
-/* ── Teintes ordinateur (12/12, demande utilisateur : « trop noir, un peu mort ») : un gris
-   foncé intermédiaire — ni noir, ni gris clair. Fond de page < panneaux < cartes. ── */
+/* ── Teintes ordinateur (12/12, demande utilisateur : d'abord « trop noir, un peu mort », puis
+   « trop gris ») : plus noir que gris, un cran au-dessus du noir d'origine. Fond de page < panneaux < cartes. ── */
 :root {
-  --dk-bg: #1b1d23;
-  --dk-panel: #23262e;
-  --dk-card: #2b2e38;
+  --dk-bg: #131418;
+  --dk-panel: #181a20;
+  --dk-card: #1e2027;
 }
 @media (min-width: 1025px) {
   html:root[data-theme] body,
@@ -1959,7 +1959,7 @@
     background: var(--dk-bg);
   }
   html:root[data-theme] #root .sfHeader {
-    background: rgba(27, 29, 35, 0.92);
+    background: rgba(19, 20, 24, 0.92);
   }
   #root .dk-page .hubCocoon {
     background: linear-gradient(180deg, color-mix(in srgb, var(--acc) 18%, var(--dk-panel)) 0%, var(--dk-panel) 150px);
