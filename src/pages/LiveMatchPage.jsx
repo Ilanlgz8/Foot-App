@@ -10,7 +10,7 @@ import { useParams, useNavigate } from 'react-router-dom'
 import { formKey } from '../hooks/useTeamForm'
 import { useState, useRef, useEffect, useLayoutEffect, useMemo } from 'react'
 import { useLiveData } from '../context/LiveProvider'
-import { getMatchState, TERMINE_GRACE_MS, trackMatchState } from '../utils/matchStateTracker'
+import { getMatchState, TERMINE_GRACE_MS } from '../utils/matchStateTracker'
 import {
   calcMinute,
   getMatchPeriod,
@@ -19,7 +19,6 @@ import {
   isNationalTeamComp,
   resolveFdTeamId,
   resolveFdCrest,
-  parseEspnClock,
 } from '../utils/matchUtils'
 import { withPageTheme, compForMatch } from '../data/competitions'
 import { translateTeam } from '../data/teamNames'
@@ -48,6 +47,8 @@ import {
   SubsToggle,
   SubIcon,
 } from '../components/MatchModal'
+import { useHalftimeAnchor } from '../hooks/useHalftimeAnchor'
+import { LiveMatchDesktop } from '../desktop/LiveMatchDesktop'
 import './LiveMatchPage.css'
 import { ShareMatchButton } from '../components/MatchActions'
 import './MatchPage.css'
@@ -194,21 +195,8 @@ function MatchHeader({ match, espn, onBack, hForm, aForm, homeCrest, awayCrest }
   // Même estimation qu'ailleurs : ESPN GÈLE son horloge sur la minute réelle
   // atteinte au coup de sifflet — jamais Date.now() (ferait repartir le
   // countdown à 15min au lieu du temps de pause déjà écoulé).
-  useEffect(() => {
-    if (!isHalftime) return
-    const state = getMatchState(match.id)
-    if (state.pausedAt || state.half2Start) return
-    const koReference = state.kickoffAt ?? new Date(match.utcDate).getTime()
-    const realHalfMins = parseEspnClock(state.espnClock)?.base
-    const halfMins = realHalfMins != null && realHalfMins > 0 ? realHalfMins : 47
-    const estimatedPausedAt = Math.min(Date.now(), koReference + halfMins * 60_000)
-    trackMatchState({ ...match, status: 'PAUSED' }, estimatedPausedAt)
-    // match.id sert de proxy stable pour match.utcDate (fixe pour un match
-    // donné) — même pattern que MatchCard.jsx/MatchPoster.jsx, voir leur
-    // commentaire détaillé : dépendre de `match` en entier redéclencherait
-    // cet effet à chaque poll live (nouvel objet à chaque update de score).
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [isHalftime, match.id])
+  // Corps extrait dans useHalftimeAnchor (12/12), partagé avec la version ordinateur.
+  useHalftimeAnchor(match, isHalftime)
 
   const fsLive = finalScore(match.score)
   const hs = mergeScore(espn?.home, fsLive.home ?? match.score?.halfTime?.home)
@@ -820,6 +808,17 @@ export default function LiveMatchPage() {
   // classique (qui a son propre fetch de secours) au lieu de rester bloqué sur
   // le skeleton indéfiniment. Petit délai pour ne pas rediriger sur un flash
   // transitoire au tout premier rendu.
+  // Version ordinateur (≥ 1025 px, maquette validée le 12/12) : mêmes données, autre affichage.
+  const [isDesktop, setIsDesktop] = useState(
+    () => typeof window !== 'undefined' && window.matchMedia('(min-width: 1025px)').matches,
+  )
+  useEffect(() => {
+    const mq = window.matchMedia('(min-width: 1025px)')
+    const onChange = () => setIsDesktop(mq.matches)
+    mq.addEventListener('change', onChange)
+    return () => mq.removeEventListener('change', onChange)
+  }, [])
+
   useEffect(() => {
     if (match) return
     const t = setTimeout(() => {
@@ -861,6 +860,29 @@ export default function LiveMatchPage() {
 
   if (!match) {
     return <LmpPageSkeleton />
+  }
+
+  const goBack = () => {
+    if (window.history.length > 1) navigate(-1)
+    else navigate('/live')
+  }
+
+  if (isDesktop) {
+    return (
+      <LiveMatchDesktop
+        match={match}
+        espn={espn}
+        espnForStats={espnForStats}
+        compId={compId}
+        compMatches={compMatches}
+        homeCrest={homeCrest}
+        awayCrest={awayCrest}
+        h2hRows={h2hRows}
+        h2hLoading={h2hLoading}
+        h2hHomeId={h2hHomeId}
+        onBack={goBack}
+      />
+    )
   }
 
   return (
