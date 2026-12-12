@@ -1588,3 +1588,10 @@
 .dk-compos .lineupGrid {
   zoom: 1.3;
 }
+
+/* Match du jour en direct : minute proportionnelle au score (12/12, demande utilisateur) */
+.dk-mdj .dk-center__top--live,
+.dk-mdj .dk-center__top--ht {
+  font-size: 30px;
+  margin-bottom: 12px;
+}
