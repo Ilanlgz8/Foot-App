@@ -11,7 +11,7 @@ import { shareLines, ShareMatchButton } from '../components/MatchActions'
 import { ComposTab, H2HTabContent, LiveOddsBlock, LiveStatsTab, useLiveSubstitutions } from '../components/MatchModal'
 import { useLiveScoreView } from './useLiveScoreView'
 import { DkTeam, ScoreText } from './DkMatch'
-import { compAccent, compName, liveLabel, teamLabel } from './dkUtils'
+import { compAccent, compEmblem, compName, liveLabel, teamLabel } from './dkUtils'
 import { minuteNumber } from './liveFeed'
 import { buildMatchFlow } from './matchFlow'
 import { DkMatchTable } from './DkMatchTable'
@@ -140,6 +140,7 @@ function Hero({ match, espn, homeCrest, awayCrest, onBack }) {
         <button type="button" className="dk-mh__back" onClick={onBack} aria-label="Retour">
           ‹
         </button>
+        {compEmblem(match) && <img className="dk-mh__logo" src={compEmblem(match)} alt="" />}
         <span className="dk-mh__comp">
           <b>{[compName(match), matchday].filter(Boolean).join(' · ')}</b>
           {tv && <span>{tv}</span>}

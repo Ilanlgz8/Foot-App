@@ -7,7 +7,7 @@ import { shareLines } from '../components/MatchActions'
 import { LiveOddsBlock } from '../components/MatchModal'
 import { useLiveScoreView } from './useLiveScoreView'
 import { DkTeam, DkCenter, ScoreText } from './DkMatch'
-import { compAccent, compName, liveLabel } from './dkUtils'
+import { compAccent, compEmblem, compName, liveLabel } from './dkUtils'
 
 function Lines({ lines }) {
   return (
@@ -49,7 +49,11 @@ export function DkLiveCard({ match, espn, onClick }) {
     >
       <span className="dk-lc__head">
         <span className="dk-lc__comp">
-          <span className="dk-lc__dot" />
+          {compEmblem(match) ? (
+            <img className="dk-lc__logo" src={compEmblem(match)} alt="" />
+          ) : (
+            <span className="dk-lc__dot" />
+          )}
           {compName(match)}
           {match.matchday != null && match.stage === 'REGULAR_SEASON' ? ` · ${match.matchday}e journée` : ''}
         </span>
