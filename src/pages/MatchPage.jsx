@@ -64,6 +64,9 @@ import { ShareMatchButton, CalendarMatchButton } from '../components/MatchAction
 import { getBroadcaster } from '../data/broadcasters'
 import { frNum } from '../utils/frNum'
 import { useLiveData } from '../context/LiveProvider'
+import { useIsDesktop } from '../desktop/useIsDesktop'
+import { LiveMatchDesktop } from '../desktop/LiveMatchDesktop'
+import { LiveStatsTab } from '../components/MatchModal'
 
 // ── Fetch fallback si accès direct par URL ────────────────────────────────────
 // Match introuvable dans les listes déjà chargées → rechercher dans le cache React Query
@@ -1042,6 +1045,8 @@ export default function MatchPage() {
   const navigate = useNavigate()
   const location = useLocation()
 
+  const isDesktop = useIsDesktop()
+  const { espnScores: liveScores } = useLiveData()
   const stateMatch = location.state?.match ?? null
   const { data: fetchedMatch, isLoading, isError: matchError } = useMatchData(matchId, stateMatch)
   const rawMatch = stateMatch ?? fetchedMatch
@@ -1250,6 +1255,51 @@ export default function MatchPage() {
   }
   if (isLoading || !match) {
     return <MpPageSkeleton />
+  }
+
+  // Ordinateur (12/12, demande utilisateur) : un match TERMINÉ reprend la page du direct
+  // (bandeau, déroulement, statistiques, compositions, classement) au lieu des onglets mobiles.
+  if (isDesktop && isFinished) {
+    // Mêmes sources que le hero mobile (MatchPageHero) : score et tirs au but = football-data.org
+    // + instantané ESPN de fin de match + suivi direct, jamais en baisse (mergeScore).
+    const cached = getEspnData(match.id)
+    const live = liveScores?.[match.id]
+    const espn = {
+      home: cached?.home ?? null,
+      away: cached?.away ?? null,
+      scorers: composEspnData?.scorers ?? [],
+      cards: composEspnData?.cards ?? [],
+      homeShootout: mergeScore(
+        mergeScore(match.score?.penalties?.home ?? null, cached?.homeShootout ?? null),
+        live?.homeShootout ?? null,
+      ),
+      awayShootout: mergeScore(
+        mergeScore(match.score?.penalties?.away ?? null, cached?.awayShootout ?? null),
+        live?.awayShootout ?? null,
+      ),
+    }
+    return (
+      <LiveMatchDesktop
+        match={match}
+        dataMatch={dataMatch}
+        espn={espn}
+        compId={compId}
+        compMatches={compMatches}
+        h2hRows={h2hRows}
+        h2hLoading={h2hLoading}
+        h2hHomeId={h2hHomeId}
+        onBack={() => navigate(-1)}
+        finished
+        subs={composEspnData?.subs ?? []}
+        statsNode={
+          composEspnData?.stats ? (
+            <LiveStatsTab match={match} espnScore={{ stats: composEspnData.stats }} hideScorers />
+          ) : (
+            <MpMatchStats match={match} dataMatch={dataMatch} />
+          )
+        }
+      />
+    )
   }
 
   return (

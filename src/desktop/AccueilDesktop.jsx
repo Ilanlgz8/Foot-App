@@ -13,6 +13,7 @@ import { DkMatchItem, DkLiveRow } from './DkMatch'
 import { DkMatchDuJour } from './DkMatchDuJour'
 import { DkMiniTable } from './DkStandings'
 import { Cocoon } from '../hub/Cocoon'
+import { ResultCard } from '../components/ResultCard'
 import './desktop.css'
 
 const plural = (n, w) => `${n} ${w}${n > 1 ? 's' : ''}`
@@ -117,9 +118,12 @@ export function AccueilDesktop({
             </header>
             {resultsLoading && recent.length === 0 && <p className="dk-empty">Chargement…</p>}
             {!resultsLoading && recent.length === 0 && <p className="dk-empty">Aucun résultat récent.</p>}
-            {recent.map(m => (
-              <DkMatchItem key={m.id} match={m} espn={espnScores[m.id]} showComp onClick={onMatch} />
-            ))}
+            {/* 12/12 : mêmes cartes que sur mobile (ResultCard, badge championnat) */}
+            <div className="dk-recent">
+              {recent.map(m => (
+                <ResultCard key={m.id} match={m} showComp />
+              ))}
+            </div>
           </section>
 
           <DkMiniTable

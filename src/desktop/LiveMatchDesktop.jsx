@@ -15,6 +15,7 @@ import { compAccent, compEmblem, compName, liveLabel, teamLabel } from './dkUtil
 import { baseMinute, buildTimeline } from './timeline'
 import { buildMatchFlow } from './matchFlow'
 import { DkMatchTable } from './DkMatchTable'
+import { DkTicker } from './DkTicker'
 import './desktop.css'
 
 const PERIOD = {
@@ -90,8 +91,11 @@ function BigTimeline({ scorers, cards, now, extra }) {
   )
 }
 
-function Hero({ match, espn, homeCrest, awayCrest, onBack }) {
-  const view = useLiveScoreView(match, espn)
+function Hero({ match, espn, homeCrest, awayCrest, onBack, finished = false }) {
+  const liveView = useLiveScoreView(match, espn)
+  // Match terminé ouvert depuis Résultats (12/12) : jamais suivi en direct sur ce téléphone, donc
+  // `finished` force l'état « terminé » (le score, lui, vient toujours de useLiveScoreView).
+  const view = finished ? { ...liveView, isTermine: true, isHalftime: false } : liveView
   useHalftimeAnchor(match, view.isHalftime)
   const { label, tone } = liveLabel(view)
   const minuteText = view.isTermine ? 'Terminé' : label
@@ -189,9 +193,11 @@ function Hero({ match, espn, homeCrest, awayCrest, onBack }) {
   )
 }
 
-function Flow({ match, espn, homeCrest, awayCrest }) {
-  const view = useLiveScoreView(match, espn)
-  const { data: subs } = useLiveSubstitutions(espn, !!espn)
+function Flow({ match, espn, homeCrest, awayCrest, finished = false, subsOverride = null }) {
+  const liveView = useLiveScoreView(match, espn)
+  const view = finished ? { ...liveView, isTermine: true, isHalftime: false } : liveView
+  const { data: liveSubs } = useLiveSubstitutions(espn, !!espn && !subsOverride)
+  const subs = subsOverride ?? liveSubs
   const { label } = liveLabel(view)
   const items = buildMatchFlow({
     scorers: espn?.scorers ?? [],
@@ -215,7 +221,6 @@ function Flow({ match, espn, homeCrest, awayCrest }) {
       </header>
       {items.map(it => (
         <div key={it.key} className={`dk-flow__row dk-flow__row--${it.side ?? 'none'}`}>
-          <span className={`dk-flow__min${it.kind === 'mark' ? ' dk-flow__min--mark' : ''}`}>{it.minute}</span>
           <span className="dk-flow__crest" data-crest={national ? 'country' : 'club'}>
             {it.side && crestOf(it.side) && (
               <img
@@ -261,7 +266,8 @@ function Flow({ match, espn, homeCrest, awayCrest }) {
               </small>
             )}
           </span>
-          {it.score && <span className="dk-flow__score">{it.score}</span>}
+          {/* 12/12 : logo à gauche, minute tout à droite, plus de score (demande utilisateur) */}
+          <span className={`dk-flow__min${it.kind === 'mark' ? ' dk-flow__min--mark' : ''}`}>{it.minute}</span>
         </div>
       ))}
     </section>
@@ -280,16 +286,27 @@ export function LiveMatchDesktop({
   h2hLoading,
   h2hHomeId,
   onBack,
+  finished = false,
+  subs = null,
+  statsNode = null,
+  dataMatch = null,
 }) {
   const national = isNationalTeamComp(match)
   return (
     <div className="dk-page dk-mp">
       <h1 className="dk-sr">
-        {teamLabel(match.homeTeam)} – {teamLabel(match.awayTeam)} en direct
+        {teamLabel(match.homeTeam)} – {teamLabel(match.awayTeam)} {finished ? '· terminé' : 'en direct'}
       </h1>
       <div className="dk-mp__cols">
         <div className="dk-col">
-          <Flow match={match} espn={espn} homeCrest={homeCrest} awayCrest={awayCrest} />
+          <Flow
+            match={match}
+            espn={espn}
+            homeCrest={homeCrest}
+            awayCrest={awayCrest}
+            finished={finished}
+            subsOverride={subs}
+          />
           {(h2hLoading || h2hRows?.length > 0) && (
             <section className="dk-panel">
               <header className="dk-panel__head">
@@ -303,12 +320,20 @@ export function LiveMatchDesktop({
           )}
         </div>
         <div className="dk-col">
-          <Hero match={match} espn={espn} homeCrest={homeCrest} awayCrest={awayCrest} onBack={onBack} />
+          <Hero
+            match={match}
+            espn={espn}
+            homeCrest={homeCrest}
+            awayCrest={awayCrest}
+            onBack={onBack}
+            finished={finished}
+          />
+          <DkTicker currentId={match.id} />
           <section className="dk-panel dk-mstats">
             <header className="dk-panel__head">
               <h2>Statistiques</h2>
             </header>
-            <LiveStatsTab match={match} espnScore={espnForStats} hideScorers />
+            {statsNode ?? <LiveStatsTab match={match} espnScore={espnForStats} hideScorers />}
           </section>
         </div>
         <div className="dk-col">
@@ -316,7 +341,12 @@ export function LiveMatchDesktop({
             <header className="dk-panel__head">
               <h2>Compositions</h2>
             </header>
-            <ComposTab match={match} compMatches={compMatches} scorers={espn?.scorers ?? []} />
+            <ComposTab
+              match={match}
+              dataMatch={dataMatch ?? undefined}
+              compMatches={compMatches}
+              scorers={espn?.scorers ?? []}
+            />
           </section>
         </div>
       </div>
