@@ -686,6 +686,9 @@ function Accueil() {
           onSeeAllMatches={() => navigate('/live', { state: { tab: 'prog', dayOffset } })}
           onSeeAllResults={() => navigate('/tous-les-resultats')}
           onSeeAllLive={() => navigate('/live')}
+          formMapByComp={formMapByComp}
+          matchesByComp={matchesByComp}
+          onOpenStandings={() => navigate('/classement')}
         />
       </section>
     )

@@ -6,6 +6,7 @@ import { useMatchOdds } from '../hooks/useMatchOdds'
 import { getBroadcaster } from '../data/broadcasters'
 import { finalScore } from '../utils/matchUtils'
 import { useLiveScoreView } from './useLiveScoreView'
+import { useMatchStandings, findRow } from './standingsLookup'
 import { DkTeam, DkCenter, ScoreText } from './DkMatch'
 import { compAccent, compName, finishedView, kickoffHour, liveLabel, matchPhase, teamLabel } from './dkUtils'
 
@@ -49,6 +50,11 @@ export function DkMatchDuJour({ match, espn, onClick }) {
   const pct = qualif ? qualif.pct : matchOdds?.displayPct
   const odds = qualif ? { ...matchOdds.odds, ...qualif.odds } : matchOdds?.odds
   const phase = matchPhase(match)
+  const table = useMatchStandings(match)
+  const rankOf = team => {
+    const r = findRow(table, team)
+    return r ? `${r.position}e · ${r.points} pts` : null
+  }
   const tv = getBroadcaster(match)?.name ?? null
   const matchday = match.matchday != null && match.stage === 'REGULAR_SEASON' ? `${match.matchday}e journée` : null
 
@@ -86,11 +92,13 @@ export function DkMatchDuJour({ match, espn, onClick }) {
       <span className="dk-mdj__row">
         <span className="dk-mdj__side">
           <DkTeam team={match.homeTeam} match={match} size="xl" />
+          {rankOf(match.homeTeam) && <span className="dk-mdj__rank">{rankOf(match.homeTeam)}</span>}
           <FormDots form={matchOdds?.hForm} />
         </span>
         {center}
         <span className="dk-mdj__side">
           <DkTeam team={match.awayTeam} match={match} size="xl" />
+          {rankOf(match.awayTeam) && <span className="dk-mdj__rank">{rankOf(match.awayTeam)}</span>}
           <FormDots form={matchOdds?.aForm} />
         </span>
       </span>

@@ -1,8 +1,8 @@
 // Accueil — version ORDINATEUR (≥ 1025 px), maquette « StatFootix 2027 » validée le 12/12.
 // Rendu seulement quand Accueil.jsx est en mode ordinateur : le mobile garde sa page inchangée.
 // Toutes les données (matchs, direct, résultats, actus) viennent d'Accueil.jsx, déjà calculées :
-// cette vue ne fait AUCUNE requête en plus (pas de classement ici — retiré le 23/07, voir
-// Accueil.jsx : appel football-data.org en trop sur ordinateur).
+// cette vue ne fait aucune requête en plus, sauf le classement (DkMiniTable / rang du Match du jour),
+// lu dans le MÊME cache que la page Classement (useStandings) — décision utilisateur 12/12.
 //
 // Disposition : colonne principale (Match du jour, Matchs du jour) + colonne de droite
 // (En direct, Résultats récents), puis Actualités sur toute la largeur.
@@ -11,6 +11,7 @@ import { isCardLive } from '../utils/matchUtils'
 import { NewsCarousel } from '../accueil/NewsCarousel'
 import { DkMatchItem, DkLiveRow } from './DkMatch'
 import { DkMatchDuJour } from './DkMatchDuJour'
+import { DkMiniTable } from './DkStandings'
 import './desktop.css'
 
 const plural = (n, w) => `${n} ${w}${n > 1 ? 's' : ''}`
@@ -62,6 +63,9 @@ export function AccueilDesktop({
   onSeeAllMatches,
   onSeeAllResults,
   onSeeAllLive,
+  formMapByComp,
+  matchesByComp,
+  onOpenStandings,
 }) {
   const groups = groupMatchesByCompetition(dayMatches)
   const liveCount = dayMatches.filter(isCardLive).length
@@ -143,6 +147,14 @@ export function AccueilDesktop({
               <DkMatchItem key={m.id} match={m} espn={espnScores[m.id]} showComp onClick={onMatch} />
             ))}
           </section>
+
+          <DkMiniTable
+            comp="FL1"
+            title="Ligue 1"
+            formMap={formMapByComp?.FL1 ?? null}
+            compMatches={matchesByComp?.FL1 ?? null}
+            onOpen={onOpenStandings}
+          />
         </div>
       </div>
 

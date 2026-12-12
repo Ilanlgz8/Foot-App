@@ -497,3 +497,91 @@
 .dk-news {
   margin-top: 28px;
 }
+
+/* ── Rang sous les équipes du Match du jour ── */
+.dk-mdj__rank {
+  font-size: 12px;
+  color: rgba(255, 255, 255, 0.75);
+}
+
+/* ── Mini-classement (même donnée que la page Classement) ── */
+.dk-table {
+  display: grid;
+  grid-template-columns: 44px minmax(0, 1fr) 34px 118px;
+  column-gap: 8px;
+  align-items: center;
+  padding: 0 6px;
+}
+.dk-table__h {
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: 1.4px;
+  text-transform: uppercase;
+  color: #8b90a3;
+  padding-bottom: 6px;
+}
+.dk-table__r {
+  text-align: right;
+}
+.dk-table__row {
+  display: contents;
+}
+.dk-table__row > span {
+  padding: 7px 0;
+  border-top: 1px solid rgba(255, 255, 255, 0.05);
+}
+.dk-table__pos {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-weight: 900;
+  color: #c4c7d4;
+}
+.dk-table__team {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 13px;
+  font-weight: 700;
+  min-width: 0;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.dk-table__team img {
+  width: 22px;
+  height: 22px;
+  object-fit: contain;
+  flex: 0 0 auto;
+}
+.dk-table__pts {
+  text-align: right;
+  font-family: 'Inter', system-ui, sans-serif;
+  font-weight: 900;
+  font-variant-numeric: tabular-nums;
+}
+.dk-table__form {
+  display: flex;
+  justify-content: flex-end;
+  gap: 3px;
+}
+.dk-badge {
+  width: 19px;
+  height: 19px;
+  border-radius: 5px;
+  font-size: 10px;
+  font-weight: 800;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  background: #1f2937;
+  color: #cbd5e1;
+}
+.dk-badge--w {
+  background: #14532d;
+  color: #86efac;
+}
+.dk-badge--l {
+  background: #7f1d1d;
+  color: #fca5a5;
+}
