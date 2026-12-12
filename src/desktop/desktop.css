@@ -1511,3 +1511,15 @@
 #root .dk-page .oddAnim {
   font-style: normal;
 }
+
+/* Remplacement : entrant en gras + flèche verte, sortant dessous plus petit + flèche rouge */
+.dk-sub__in {
+  font-size: 15px !important;
+  font-weight: 800 !important;
+  color: #fff;
+}
+.dk-sub__out {
+  font-size: 12.5px;
+  font-weight: 400;
+  color: #e4e4e7;
+}
