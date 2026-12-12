@@ -1,4 +1,4 @@
-import { useState, useMemo } from 'react'
+import { useState } from 'react'
 import { oddsLabel } from '../utils/oddsLabel'
 import { formatGroupName } from '../utils/groupName'
 import { fdFetch, fdUrl } from '../utils/fdFetch'
@@ -11,15 +11,11 @@ import {
   useProbableLineups,
   useFdLineups,
 } from '../hooks/useMatchDetail'
-import { useTeamForm } from '../hooks/useTeamForm'
 import { useAflLiveStats, useAflLineups, useAflMatchStats, useAflProbableLineups } from '../hooks/useApiFootball'
 import LineupPitch from './LineupPitch'
 import { StandingsTable } from './StandingsTable'
 import { getStandingsRules } from '../data/standingsRules'
-import { useStandings } from '../hooks/useStandings'
-import { useMatches } from '../hooks/useMatchs'
-import { reconcileStandings, catchUpStandings, withServerResults } from '../utils/standingsLive'
-import { useTodayMatches } from '../hooks/useTodayMatches'
+import { useMatchStandingsData } from '../hooks/useMatchStandingsData'
 import { translateTeam } from '../data/teamNames'
 import { getLiveState, getMatchState } from '../utils/matchStateTracker'
 import { finalScore, outcomeForTeam, isNationalTeamComp, resolveFdMatchId, resolveFdTeamId } from '../utils/matchUtils'
@@ -1643,44 +1639,9 @@ export function ComposTab({ match, dataMatch, compMatches, scorers = [] }) {
 // Autres : affiche le classement complet
 
 export function ClassementTab({ match, compId }) {
-  // ⚠️ delayMs CORRIGÉ (26/07, audit "élimine tous les 429") : 2s < verrou
-  // global 6s (voir commentaire détaillé dans Classement.jsx) — insuffisant,
-  // useTeamForm pouvait encore se faire bloquer par le verrou posé par
-  // useStandings. `6_000` est un PLAFOND passé à waitForFdSpacing() (voir
-  // fdSpacingTracker.js) — attente adaptative (0ms si useStandings n'a rien
-  // tapé de réel), pas un délai fixe à chaque visite.
-  const { standings, groups, loading } = useStandings(compId)
-  const { formMap, compMatches: fdCompMatches } = useTeamForm(compId, 6_000)
-  // 06/12 : mêmes résultats serveur que la page Classement (withServerResults, standingsLive.js).
-  const { matches: serverToday } = useTodayMatches()
-  const formCompMatches = useMemo(
-    () =>
-      withServerResults(fdCompMatches, serverToday, compId, (team, ms) =>
-        resolveFdTeamId(team, ms, { loose: true, strict: true }),
-      ),
-    [fdCompMatches, serverToday, compId],
-  )
-
-  // ⚠️ AJOUT (04/09, demande utilisateur : appliquer ici la même correction que
-  // sur la page Classement). football-data.org intègre le match en cours au
-  // classement mais ne rafraîchit pas les points et les compteurs V/N/D au même
-  // instant : il existe des fenêtres où une victoire en cours est déjà comptée
-  // en points mais encore rangée dans les nuls. reconcileStandings remet les
-  // deux d'accord, uniquement pour les équipes qui jouent et uniquement si la
-  // ligne est réellement incohérente — voir standingsLive.js.
-  //
-  // Source des matchs en cours : useMatches(comp,'SCHEDULED') renvoie tout ce
-  // qui n'est pas terminé, EN COURS compris, avec les identifiants
-  // football-data (ceux du classement) et le score du moment. C'est
-  // indispensable : `match` vient ici d'ESPN sur cette page (id de la forme
-  // `espn-FL1-…`), ses identifiants d'équipe ne correspondent donc PAS à ceux
-  // du classement — s'en servir directement ne rapprocherait aucune ligne.
-  // Coût : cette requête partage sa clé React Query avec Programme et
-  // Résultats (voir useMatchs.js), elle est donc déjà en cache dès qu'une de
-  // ces pages a été visitée ; au pire un seul appel, celui-là même que
-  // Programme aurait fait.
-  const { matches: compSched } = useMatches(compId, 'SCHEDULED')
-  const liveNow = (compSched ?? []).filter(m => m?.status === 'IN_PLAY' || m?.status === 'PAUSED')
+  // Données (classement recalé + forme) : useMatchStandingsData, extrait d'ici le 12/12 et partagé
+  // avec la version ordinateur. Voir ce hook pour l'historique (06/12 withServerResults, etc.).
+  const { standings, rows: reconciledRows, groups, loading, formMap, formCompMatches } = useMatchStandingsData(compId)
 
   if (loading) {
     return (
@@ -1759,12 +1720,7 @@ export function ClassementTab({ match, compId }) {
   return (
     <div style={{ padding: '4px 0' }}>
       <StandingsTable
-        rows={reconcileStandings(
-          catchUpStandings(standings, formCompMatches, (team, ms) =>
-            resolveFdTeamId(team, ms, { loose: true, strict: true }),
-          ),
-          liveNow,
-        )}
+        rows={reconciledRows}
         formMap={formMap}
         compMatches={formCompMatches}
         qualificationRules={getStandingsRules(compId, { teamCount: standings.length })}

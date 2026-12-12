@@ -29,4 +29,8 @@ describe('buildMatchFlow', () => {
     const f = buildMatchFlow({ scorers: [], hs: 0, as_: 0, minute: 'MT', isHalftime: true })
     expect(f.some(x => x.key === 'ht')).toBe(true)
   })
+  it('mi-temps gardée en prolongation / après la fin (libellé sans chiffre)', () => {
+    const f = buildMatchFlow({ scorers: [], hs: 0, as_: 0, minute: 'Prolongation', pastHalf: true })
+    expect(f.some(x => x.key === 'ht')).toBe(true)
+  })
 })

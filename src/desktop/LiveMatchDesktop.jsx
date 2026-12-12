@@ -7,6 +7,7 @@ import { useMatchOdds } from '../hooks/useMatchOdds'
 import { useHalftimeAnchor } from '../hooks/useHalftimeAnchor'
 import { getMatchPeriod, isNationalTeamComp } from '../utils/matchUtils'
 import { getBroadcaster } from '../data/broadcasters'
+import { NO_STANDINGS_COMPS } from '../data/competitions'
 import { shareLines, ShareMatchButton } from '../components/MatchActions'
 import { ComposTab, H2HTabContent, LiveStatsTab, useLiveSubstitutions } from '../components/MatchModal'
 import { useLiveScoreView } from './useLiveScoreView'
@@ -40,8 +41,19 @@ function HeroLines({ lines }) {
 }
 
 // Grande frise avec le nom et la minute de chaque action.
-function BigTimeline({ scorers, cards, minute, ht }) {
-  const now = ht ? 45 : (minuteNumber(minute) ?? 0)
+// Avancée de la frise selon la minute affichée (relecture 12/12 : les libellés sans chiffre
+// — Pause, Prolongation, TAB, Terminé — ne doivent ni vider ni figer la barre).
+function timelineProgress(label, { isTermine, period }) {
+  if (isTermine) return 999
+  if (label === 'MT') return 45
+  const n = minuteNumber(label)
+  if (n != null) return n
+  if (period === 'Prolongations' || period === 'T.A.B.') return 120
+  if (label === 'Pause' || label === 'Prolongation' || label === 'TAB') return 90
+  return 0 // pas encore commencé (« Débute », « Retardé », « – »)
+}
+
+function BigTimeline({ scorers, cards, now, extra }) {
   const marks = [
     ...scorers
       .filter(s => !s.shootout)
@@ -62,7 +74,7 @@ function BigTimeline({ scorers, cards, minute, ht }) {
         minute: c.minute,
       })),
   ].filter(x => x.m != null)
-  const scale = now > 90 || marks.some(x => x.m > 92) ? 122 : 92
+  const scale = extra || now > 90 || marks.some(x => x.m > 92) ? 122 : 92
   const pos = m => `${(Math.min(m, scale) / scale) * 100}%`
   return (
     <div className="dk-btl" aria-label="Déroulement du match">
@@ -108,7 +120,10 @@ function Hero({ match, espn, homeCrest, awayCrest, onBack }) {
   const cards = espn?.cards ?? []
   const tv = getBroadcaster(match)?.name
   const matchday = match.matchday != null && match.stage === 'REGULAR_SEASON' ? `${match.matchday}e journée` : null
-  const pens = (espn?.homeShootout ?? null) != null || (espn?.awayShootout ?? null) != null
+  const hSo = espn?.homeShootout ?? null
+  const aSo = espn?.awayShootout ?? null
+  // Même condition que MatchHeader (showLivePens) : période T.A.B., ou terminé avec des tirs réels.
+  const pens = (period === 'T.A.B.' && (hSo != null || aSo != null)) || (view.isTermine && (hSo ?? 0) + (aSo ?? 0) > 0)
   const home = { ...match.homeTeam, crest: homeCrest ?? match.homeTeam?.crest }
   const away = { ...match.awayTeam, crest: awayCrest ?? match.awayTeam?.crest }
   const cells = [
@@ -179,7 +194,12 @@ function Hero({ match, espn, homeCrest, awayCrest, onBack }) {
           ))}
         </div>
       )}
-      <BigTimeline scorers={scorers} cards={cards} minute={label} ht={tone === 'ht'} />
+      <BigTimeline
+        scorers={scorers}
+        cards={cards}
+        now={timelineProgress(label, { isTermine: view.isTermine, period })}
+        extra={period === 'Prolongations' || period === 'T.A.B.'}
+      />
     </section>
   )
 }
@@ -196,6 +216,8 @@ function Flow({ match, espn }) {
     as_: view.as_,
     minute: label,
     isHalftime: view.isHalftime,
+    pastHalf:
+      view.isTermine || ['2ème MT', 'Prolongations', 'T.A.B.'].includes(getMatchPeriod(match)) || label === 'Pause',
   })
   return (
     <section className="dk-panel dk-flow">
@@ -234,7 +256,7 @@ function Flow({ match, espn }) {
             {it.sub && (
               <small>
                 {it.sub}
-                {it.side ? ` · ${teamLabel(it.side === 'home' ? match.homeTeam : match.awayTeam)}` : ''}
+                {it.side && !it.ownGoal ? ` · ${teamLabel(it.side === 'home' ? match.homeTeam : match.awayTeam)}` : ''}
               </small>
             )}
           </span>
@@ -294,7 +316,9 @@ export function LiveMatchDesktop({
             </header>
             <LiveStatsTab match={match} espnScore={espnForStats} plain />
           </section>
-          {!national && <DkMatchTable match={match} compId={compId} />}
+          {!national && compId && !match.isCup && !NO_STANDINGS_COMPS.has(compId) && (
+            <DkMatchTable match={match} compId={compId} />
+          )}
         </div>
       </div>
     </div>

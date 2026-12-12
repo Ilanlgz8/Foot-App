@@ -9,7 +9,17 @@ const sortKey = label => {
 
 // Score affiché après chaque but : seulement si la liste des buteurs couvre TOUT le score actuel
 // (sinon un but manquant décalerait tout — jamais de score faux).
-export function buildMatchFlow({ scorers = [], cards = [], subs = [], hs, as_, minute, isHalftime, started = true }) {
+export function buildMatchFlow({
+  scorers = [],
+  cards = [],
+  subs = [],
+  hs,
+  as_,
+  minute,
+  isHalftime,
+  pastHalf = false,
+  started = true,
+}) {
   const goals = scorers.filter(s => !s.shootout)
   const nHome = goals.filter(g => g.team === 'home').length
   const nAway = goals.length - nHome
@@ -24,6 +34,7 @@ export function buildMatchFlow({ scorers = [], cards = [], subs = [], hs, as_, m
       minute: g.minute,
       sort: sortKey(g.minute),
       title: g.name,
+      ownGoal: !!g.ownGoal,
       sub: g.ownGoal ? 'But contre son camp' : g.penaltyKick ? 'But sur penalty' : 'But',
     }),
   )
@@ -68,7 +79,7 @@ export function buildMatchFlow({ scorers = [], cards = [], subs = [], hs, as_, m
   if (started) out.push({ key: 'ko', kind: 'mark', minute: "0'", sort: 0, title: "Coup d'envoi" })
   // Mi-temps : quand on est à la pause ou que la 2e période est entamée (minute > 45 hors temps additionnel)
   const base = Number(/(\d+)/.exec(String(minute ?? ''))?.[1])
-  if (isHalftime || base > 45) {
+  if (isHalftime || pastHalf || base > 45 || valid.some(x => x.sort >= 4600)) {
     let h = 0
     let a = 0
     for (const it of valid) if (it.kind === 'goal' && it.sort < 4600) it.side === 'home' ? h++ : a++
