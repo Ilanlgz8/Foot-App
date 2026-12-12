@@ -133,7 +133,7 @@ export function AccueilDesktop({
       </div>
 
       <div className="dk-news">
-        <NewsCarousel news={news} loading={newsLoading} error={newsError} perPage={4} />
+        <NewsCarousel news={news} loading={newsLoading} error={newsError} perPage={3} />
       </div>
     </div>
   )
