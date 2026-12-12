@@ -41,7 +41,31 @@
 import { createTursoKv } from './tursoKv.js'
 import { extractPregameOddsFromComp } from '../../src/utils/espnOdds.js'
 import { TEAM_NAMES_FR } from '../../src/data/teamNames.js'
-import { buildMorningMessage, roundFromCalendar } from '../../src/utils/morningMessage.js'
+import { buildMorningMessage, roundFromCalendar, channelFor } from '../../src/utils/morningMessage.js'
+// 12/12 : textes des notifs du direct, style commentateur choisi avec l'utilisateur (voir notifText.js)
+import {
+  goalNotif,
+  goalCancelledNotif,
+  redCardNotif,
+  kickoffNotif,
+  halftimeNotif,
+  resumeNotif,
+  fulltimeNotif,
+  reconstructedScoreReliable,
+} from '../../src/utils/notifText.js'
+
+// Équipe pour notifText.js : nom affiché (FR) + noms bruts ESPN (articles « le PSG », classicos…).
+const notifTeam = (c, name) => ({
+  name,
+  names: [c?.team?.displayName, c?.team?.shortDisplayName, c?.team?.name].filter(Boolean),
+})
+const shootoutOf = c => {
+  const v = c?.shootoutScore
+  return v == null || v === '' ? null : Number(v)
+}
+// Logo du club (affiché par Android à la place de l'icône StatFootix ; ignoré par iOS).
+const teamLogo = c =>
+  typeof c?.team?.logo === 'string' && c.team.logo.startsWith('https://') ? c.team.logo : undefined
 import {
   ESPN_SLUG_BY_COMP_ID,
   EXTRA_NOTIFY_SLUGS,
@@ -65,7 +89,6 @@ import {
   extractEspnScorers,
   extractEspnCards,
   generateRecap,
-  minuteLabel,
   dateStr,
   parseMin,
   pickScorersForNewGoals,
@@ -429,10 +452,20 @@ async function recheckFinalMatch(
     // RIEN (le match reste tel quel dans cron:liveIds, ajouté par le tick
     // normal qui a détecté ce FT potentiel) — le tick normal suivant (60s)
     // retentera tout seul via son propre bloc isFinalConfirmed.
+    const ftText = fulltimeNotif({
+      slug,
+      home: notifTeam(homeC, homeTeam),
+      away: notifTeam(awayC, awayTeam),
+      homeScore: home,
+      awayScore: away,
+      goals: extractEspnScorers(comp, homeC.team?.id, awayC.team?.id),
+      homeShootout: shootoutOf(homeC),
+      awayShootout: shootoutOf(awayC),
+    })
     const ftSent = await notifyVercel(
       env,
       `push:espn:ft:${eventId}`,
-      { title: '🏁 Fin de match', body: `${homeTeam} ${scoreStr} ${awayTeam}`, url: '/live' },
+      { ...ftText, url: '/live' },
       slug,
       { homeTeam, awayTeam, rawHomeTeam, rawAwayTeam },
       log,
@@ -1801,6 +1834,9 @@ async function runOnePass(env) {
       const rawHomeTeam = homeC.team?.shortDisplayName ?? homeC.team?.displayName ?? ''
       const rawAwayTeam = awayC.team?.shortDisplayName ?? awayC.team?.displayName ?? ''
       const eventId = evt.id
+      const homeT = notifTeam(homeC, homeTeam)
+      const awayT = notifTeam(awayC, awayTeam)
+      const allGoals = () => extractEspnScorers(comp, homeC.team?.id, awayC.team?.id)
 
       // ⚠️ AJOUT (demande utilisateur, 11/09 : "ça sert à rien de recevoir la
       // notif si le match est déjà terminé" — après le fix `FINAL_DONE_TTL`
@@ -2158,9 +2194,15 @@ async function runOnePass(env) {
       // 09/12 : pas de « Coup d'envoi » à la réouverture d'un match repris (vue en plein match, la
       // notif partirait en retard) ; koKey est quand même pris ci-dessus → pas d'envoi plus tard non plus.
       if (isLive && notPostponed && koAcquired && !reopenedClosure) {
+        const koText = kickoffNotif({
+          slug,
+          home: homeT,
+          away: awayT,
+          channel: channelFor(slug, homeC.team?.displayName, awayC.team?.displayName, evt.date),
+        })
         const koSent = await sendToVercel(
           env,
-          { title: "🔴 Coup d'envoi 🔴", body: `${homeTeam} – ${awayTeam}`, url: '/live' },
+          { ...koText, url: '/live' },
           slug,
           { homeTeam, awayTeam, rawHomeTeam, rawAwayTeam },
           log,
@@ -2256,16 +2298,29 @@ async function runOnePass(env) {
         if (away < track.away) cancelledSides.push('away')
 
         for (const side of cancelledSides) {
-          const scoringTeam = side === 'home' ? homeTeam : awayTeam
           const newCount = side === 'home' ? home : away
           const prevCount = track[side]
           log.push(`[espn:${slug}:${eventId}] BUT ANNULÉ ${side} ${prevCount}→${newCount}`)
+          // Buteur du but retiré : signature « nom|minute » déjà notifiée (voir goalSignature), si connue.
+          const cancelledSig = Array.isArray(track[`${side}Sent`]) ? track[`${side}Sent`][newCount] : null
+          const [cancelledName = null, cancelledMinute = null] =
+            typeof cancelledSig === 'string' ? cancelledSig.split('|') : []
+          const cancelText = goalCancelledNotif({
+            slug,
+            home: homeT,
+            away: awayT,
+            side,
+            homeScore: home,
+            awayScore: away,
+            scorerName: cancelledName && cancelledName !== '?' ? cancelledName : null,
+            minute: cancelledMinute,
+          })
           const cancelSent = await notifyVercel(
             env,
             `push:espn:goalcancel:${eventId}:${side}:${newCount}`,
             {
-              title: `❌ But annulé (${scoringTeam})`,
-              body: `${homeTeam} ${scoreStr} ${awayTeam}`,
+              ...cancelText,
+              icon: teamLogo(side === 'home' ? homeC : awayC),
               url: '/live',
               matchId: eventId,
               tag: `goal-cancel-${eventId}-${side}-${newCount}`,
@@ -2307,7 +2362,6 @@ async function runOnePass(env) {
         for (const side of sides) {
           const targetCount = side === 'home' ? home : away
 
-          const scoringTeam = side === 'home' ? homeTeam : awayTeam
           const goalScorers = extractEspnScorers(comp, homeC.team?.id)
             .filter(g => g.team === side)
             .sort((a, b) => parseMin(a.minute) - parseMin(b.minute))
@@ -2326,21 +2380,39 @@ async function runOnePass(env) {
           while (track[side] < targetCount) {
             const goalIndex = track[side]
             const scorer = pendingScorers[pendingIdx] ?? null
-            const scorerSuffix = scorer ? (scorer.ownGoal ? ', csc' : scorer.penaltyKick ? ', pen' : '') : ''
-            const minuteText = scorer ? minuteLabel(scorer.minute) : ''
-            const goalTitle = `⚽ But pour ${scoringTeam} !`
-            const scorerLine = scorer
-              ? `${scorer.name}${scorerSuffix}${minuteText ? ` ${minuteText}` : ''}`
-              : 'But marqué'
-            const goalBody = `${scorerLine}\n${homeTeam} ${scoreStr} ${awayTeam}`
+            // Score juste après CE but (plusieurs buts peuvent arriver dans la même passe).
+            const goalText = goalNotif({
+              slug,
+              home: homeT,
+              away: awayT,
+              side,
+              homeScore: side === 'home' ? goalIndex + 1 : track.home,
+              awayScore: side === 'away' ? goalIndex + 1 : track.away,
+              currentHome: home,
+              currentAway: away,
+              // Reconstitution sûre ? (voir reconstructedScoreReliable ; sinon notifText recompte sur la
+              // liste ESPN, ou n'affiche que la minute et le score actuel).
+              reliable: reconstructedScoreReliable({
+                side,
+                pendingSides: sides.length,
+                goalIndex,
+                targetCount,
+                scorer,
+                goals: allGoals(),
+                home,
+                away,
+              }),
+              scorer,
+              goals: allGoals(),
+            })
 
             log.push(`[espn:${slug}:${eventId}] BUT ${side} ${goalIndex + 1}/${targetCount}`)
             const goalSent = await notifyVercel(
               env,
               `push:espn:goal:${eventId}:${side}:${goalIndex + 1}`,
               {
-                title: goalTitle,
-                body: goalBody,
+                ...goalText,
+                icon: teamLogo(side === 'home' ? homeC : awayC),
                 url: '/live',
                 matchId: eventId,
                 tag: `goal-${eventId}-${side}-${goalIndex + 1}`,
@@ -2432,15 +2504,24 @@ async function runOnePass(env) {
           const list = redsBySide[side]
           while (cardTrack[side] < list.length) {
             const card = list[cardTrack[side]]
-            const teamName = side === 'home' ? homeTeam : awayTeam
-            const minuteText = minuteLabel(card.minute)
             log.push(`[espn:${slug}:${eventId}] carton rouge ${side} ${card.name}`)
+            const redText = redCardNotif({
+              slug,
+              home: homeT,
+              away: awayT,
+              side,
+              homeScore: home,
+              awayScore: away,
+              playerName: card.name,
+              minute: card.minute,
+              redsForSide: cardTrack[side] + 1,
+            })
             const redSent = await notifyVercel(
               env,
               `push:espn:red:${eventId}:${side}:${cardTrack[side] + 1}`,
               {
-                title: '🟥 Carton rouge',
-                body: `${card.name} (${teamName})${minuteText ? ` — ${minuteText}` : ''}`,
+                ...redText,
+                icon: teamLogo(side === 'home' ? homeC : awayC),
                 url: '/live',
               },
               slug,
@@ -2483,7 +2564,10 @@ async function runOnePass(env) {
         await notifyVercel(
           env,
           `push:espn:ht:${eventId}`,
-          { title: '⏳ Mi-temps', body: `${homeTeam} ${scoreStr} ${awayTeam}`, url: '/live' },
+          {
+            ...halftimeNotif({ slug, home: homeT, away: awayT, homeScore: home, awayScore: away, goals: allGoals() }),
+            url: '/live',
+          },
           slug,
           { homeTeam, awayTeam, rawHomeTeam, rawAwayTeam },
           log,
@@ -2496,7 +2580,7 @@ async function runOnePass(env) {
         await notifyVercel(
           env,
           `push:espn:2h:${eventId}`,
-          { title: '⚡ Reprise !', body: `2ème MT · ${homeTeam} ${scoreStr} ${awayTeam}`, url: '/live' },
+          { ...resumeNotif({ home: homeT, away: awayT, homeScore: home, awayScore: away }), url: '/live' },
           slug,
           { homeTeam, awayTeam, rawHomeTeam, rawAwayTeam },
           log,
@@ -2517,10 +2601,20 @@ async function runOnePass(env) {
         // voir `if (alreadyDone) continue` en tête de boucle), la notif "Fin de
         // match" perdue pour toujours. Posé désormais SEULEMENT si l'envoi est
         // confirmé.
+        const ftText = fulltimeNotif({
+          slug,
+          home: homeT,
+          away: awayT,
+          homeScore: home,
+          awayScore: away,
+          goals: allGoals(),
+          homeShootout: shootoutOf(homeC),
+          awayShootout: shootoutOf(awayC),
+        })
         const ftSent = await notifyVercel(
           env,
           `push:espn:ft:${eventId}`,
-          { title: '🏁 Fin de match', body: `${homeTeam} ${scoreStr} ${awayTeam}`, url: '/live' },
+          { ...ftText, url: '/live' },
           slug,
           { homeTeam, awayTeam, rawHomeTeam, rawAwayTeam },
           log,

@@ -55,6 +55,9 @@ self.addEventListener('push', event => {
     // `ts` : horodatage posé côté serveur (api/cron-goals.js, sendPushToMatch)
     // à l'instant réel de l'envoi — voir commentaire ci-dessous.
     ts       = null,
+    // 12/12 : logo du club qui marque / reçoit le carton (envoyé par le Worker). Android l'affiche à
+    // la place de l'icône StatFootix ; iOS l'ignore (il montre toujours l'icône de l'app).
+    icon     = null,
   } = data
 
   // ⚠️ AJOUT (10/09, retour utilisateur : notifs reçues "bien après le match"
@@ -76,7 +79,7 @@ self.addEventListener('push', event => {
   event.waitUntil(Promise.all([
     self.registration.showNotification(title, {
       body,
-      icon:  '/statfootix.png',   // icône app
+      icon:  typeof icon === 'string' && icon.startsWith('https://') ? icon : '/statfootix.png',
       badge: '/statfootix.png',   // badge (barre de notifs Android)
       tag, silent, renotify,
       // Données transmises au click handler
