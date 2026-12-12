@@ -67,6 +67,7 @@ import { useLiveData } from '../context/LiveProvider'
 import { useIsDesktop } from '../desktop/useIsDesktop'
 import { useTodayMatches } from '../hooks/useTodayMatches'
 import { clubNameMatch } from '../utils/espnSummaryParse'
+import { localDayKey } from '../desktop/dayGroups'
 import { LiveMatchDesktop } from '../desktop/LiveMatchDesktop'
 import { LiveStatsTab } from '../components/MatchModal'
 
@@ -1058,7 +1059,15 @@ export default function MatchPage() {
   // Ordinateur (13/12) : football-data.org peut laisser un match terminé en « à venir » des heures
   // après la fin. Si le flux du serveur (ESPN, même données que l'Accueil) le donne terminé, la page
   // ordinateur l'affiche comme tel, avec son score. Mobile inchangé.
-  const { matches: feedToday } = useTodayMatches()
+  // Jour du match (heure locale) seulement quand il est susceptible d'être dans ce cas — sinon le
+  // jour courant, déjà en cache (aucune requête en plus dans le cas normal).
+  const staleCandidate =
+    isDesktop &&
+    !isFinished &&
+    (rawMatch?.status === 'TIMED' || rawMatch?.status === 'SCHEDULED') &&
+    // eslint-disable-next-line react-hooks/purity
+    Date.now() - new Date(rawMatch?.utcDate ?? 0).getTime() > 3 * 60 * 60 * 1000
+  const { matches: feedToday } = useTodayMatches(staleCandidate ? localDayKey(rawMatch.utcDate) : undefined)
   const feedDone = useMemo(() => {
     if (!isDesktop || isFinished || !rawMatch?.utcDate) return null
     if (rawMatch.status !== 'TIMED' && rawMatch.status !== 'SCHEDULED') return null
