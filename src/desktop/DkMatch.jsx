@@ -7,9 +7,9 @@
 // Aucune logique de direct ici : minute et score viennent de useLiveScoreView (la même que les
 // cartes du mobile), les cotes de useMatchOdds.
 import { getBroadcaster } from '../data/broadcasters'
-import { finalScore, isNationalTeamComp, minuteLabelValue } from '../utils/matchUtils'
+import { finalScore, isNationalTeamComp, minuteLabelValue, resolveFdTeamId } from '../utils/matchUtils'
 import { useLiveScoreView } from './useLiveScoreView'
-import { useMatchOdds } from '../hooks/useMatchOdds'
+import { formKey } from '../hooks/useTeamForm'
 import { FormDiamonds } from '../accueil/FormDiamonds'
 import { teamLabel, kickoffHour, compName, liveLabel, matchPhase, finishedView } from './dkUtils'
 
@@ -70,14 +70,23 @@ function LiveCenter({ match, espn }) {
 }
 
 // Carte compacte (Matchs du jour, Résultats récents…). `tile` = fond léger et bordure.
-// Forme récente (5 derniers matchs) sous chaque équipe — mêmes données que les cartes du mobile
-// (useMatchOdds → formMap de useTeamForm, déjà chargé : aucune requête en plus). 12/12.
-// formMap/compMatches : ceux de la page (Accueil, Direct), comme les cartes du mobile — sinon
-// useMatchOdds les charge lui-même.
+// Forme récente (5 derniers matchs) sous chaque équipe — 12/12. Lue DIRECTEMENT dans le formMap
+// de la page (Accueil, Direct : useTeamFormMulti, déjà chargé), avec la même résolution d'ids que
+// useMatchOdds. Surtout PAS useMatchOdds ici : il lance par carte un face-à-face football-data.org
+// et les stats de division inférieure (constat 12/12 : ~20 appels /api/football de plus à chaque
+// ouverture de l'Accueil, la plupart en 429, et autant de commandes Upstash).
+function formPair(match, formMap, compMatches) {
+  if (!formMap || !match) return [[], []]
+  const pool = compMatches ?? []
+  const id = team => resolveFdTeamId(team, pool, { loose: true, strict: true })
+  return [
+    (formMap[formKey(match, id(match.homeTeam))] ?? []).slice(-5),
+    (formMap[formKey(match, id(match.awayTeam))] ?? []).slice(-5),
+  ]
+}
+
 export function DkFormRow({ match, formMap, compMatches, className = 'dk-item__form' }) {
-  const o = useMatchOdds(match, undefined, formMap !== undefined ? { formMap, compMatches } : {})
-  const h = (o?.hForm ?? []).slice(-5)
-  const a = (o?.aForm ?? []).slice(-5)
+  const [h, a] = formPair(match, formMap, compMatches)
   if (h.length === 0 && a.length === 0) return null
   return (
     <span className={className}>
