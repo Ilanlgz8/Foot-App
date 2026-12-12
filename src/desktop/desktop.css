@@ -1290,15 +1290,15 @@
   padding: 0 16px 10px;
 }
 .dk-flow__crest {
-  width: 20px;
-  height: 20px;
+  width: 30px;
+  height: 30px;
   display: flex;
   align-items: center;
   justify-content: center;
 }
 .dk-flow__crest img {
-  width: 20px;
-  height: 20px;
+  width: 30px;
+  height: 30px;
   object-fit: contain;
 }
 .dk-flow__crest[data-crest='country'] img {
@@ -1308,7 +1308,7 @@
 .dk-flow__row {
   position: relative;
   display: grid;
-  grid-template-columns: 22px 22px minmax(0, 1fr) auto;
+  grid-template-columns: 30px 22px minmax(0, 1fr) auto;
   gap: 10px;
   align-items: center;
   padding: 11px 14px 11px 16px;
@@ -1972,4 +1972,17 @@
 }
 .dk-recent > * {
   margin: 0 !important;
+}
+/* 1 ou 2 matchs : fixes et centrés, pas de défilement */
+.dk-tick--static {
+  -webkit-mask-image: none;
+  mask-image: none;
+}
+.dk-tick--static .dk-tick__track {
+  width: 100%;
+  justify-content: center;
+  animation: none;
+}
+.dk-tick--static .dk-tick__item:last-child {
+  border-right: 0;
 }
