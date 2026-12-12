@@ -116,12 +116,14 @@ export function reconstructedScoreReliable({ side, pendingSides, goalIndex, targ
   return otherGoals.every(g => minuteKey(g.minute) < minuteKey(known.minute))
 }
 
-function titleFor(scorer, S, level) {
+// 12/12 (demande utilisateur) : le score est dans le titre — « ⚽ MBAPPÉ !!! PSG 2-1 Real ».
+function titleFor(scorer, S, level, score) {
   const bang = '!'.repeat(level)
-  if (scorer?.ownGoal) return `⚽ CONTRE SON CAMP ${bang}`
-  if (scorer) return `⚽ ${up(surname(scorer.name))} ${bang}`
-  return `⚽ BUT ${up(deName(S))} ${bang}`
+  const cry = scorer?.ownGoal ? 'CONTRE SON CAMP' : scorer ? up(surname(scorer.name)) : `BUT ${up(deName(S))}`
+  return `⚽ ${cry} ${bang} ${score}`
 }
+const scoreOnly = (home, away, h, a) => `${home.name} ${h}-${a} ${away.name}`
+const withComp = (text, slug) => [text, compLabel(slug)].filter(Boolean).join(' · ')
 
 // « de » + nom de joueur, sans article : de Sotoca, d'Ugarte, de Le Normand.
 const dePlayer = n => (/^[aeiouyàâéèêëîïôöûüh]/i.test(n) ? `d'${n}` : `de ${n}`)
@@ -167,7 +169,7 @@ export function goalNotif(p) {
     const first = [scorer?.penaltyKick ? 'Sur penalty' : null, min0 ? `But à la ${min0}` : 'But']
       .filter(Boolean)
       .join(' · ')
-    return { title: titleFor(scorer, S, 1), body: `${first}\n${scoreLine(home, away, curH, curA, slug)}` }
+    return { title: titleFor(scorer, S, 1, scoreOnly(home, away, curH, curA)), body: withComp(first, slug) }
   }
 
   const s = side === 'home' ? h : a
@@ -211,7 +213,7 @@ export function goalNotif(p) {
   if ((late && (takesLead || equalizes)) || remontada || tally >= 3) level = 3
   else if (tally === 2 || early || (isBig(slug, home, away) && (takesLead || equalizes))) level = 2
 
-  return { title: titleFor(scorer, S, level), body: `${line1}\n${scoreLine(home, away, h, a, slug)}` }
+  return { title: titleFor(scorer, S, level, scoreOnly(home, away, h, a)), body: withComp(line1, slug) }
 }
 
 export function goalCancelledNotif({ slug, home, away, side, homeScore, awayScore, scorerName, minute }) {
@@ -256,21 +258,9 @@ export function resumeNotif({ home, away, homeScore, awayScore }) {
   return { title: '⚡ REPRISE', body: `${home.name} ${homeScore}-${awayScore} ${away.name} · 2e période` }
 }
 
-// « Mbappé ×2, Dembélé, Greenwood (csc) » — dans l'ordre du 1er but de chacun.
-function scorersSummary(goals) {
-  const order = []
-  const count = new Map()
-  for (const g of sortGoals(goals)) {
-    const k = `${surname(g.name)}${g.ownGoal ? ' (csc)' : ''}`
-    if (!count.has(k)) order.push(k)
-    count.set(k, (count.get(k) ?? 0) + 1)
-  }
-  return order.map(k => (count.get(k) > 1 ? `${k} ×${count.get(k)}` : k)).join(', ')
-}
-
 export function fulltimeNotif({ slug, home, away, homeScore: h, awayScore: a, goals, homeShootout, awayShootout }) {
   const title = `🏁 ${up(home.name)} ${h}-${a} ${up(away.name)}`
-  const list = sortGoals(goals)
+  const list = dedupeGoals(sortGoals(goals))
   const complete = list.length === h + a
   let story
   const pens = homeShootout != null && awayShootout != null && homeShootout !== awayShootout
@@ -286,11 +276,22 @@ export function fulltimeNotif({ slug, home, away, homeScore: h, awayScore: a, go
     const deficit = complete ? maxDeficitBefore(list, wSide, list.length) : 0
     const last = complete ? list[list.length - 1] : null
     const lastBrokeTie = last && last.team === wSide && Math.abs(h - a) === 1
-    if (Math.abs(h - a) >= 3) story = `Large victoire ${deName(W)}`
-    else if (deficit >= 2) story = `Remontada ! ${cap(wName)} gagne après avoir été mené de ${deficit} buts`
+    // Doublé / triplé d'un joueur du vainqueur (liste complète seulement) : cité à la place de la
+    // phrase simple — le score est déjà dans le titre, pas de liste des buteurs (12/12).
+    let star = null
+    if (complete) {
+      const n = new Map()
+      for (const x of list)
+        if (x.team === wSide && !x.ownGoal && x.name !== '?') n.set(x.name, (n.get(x.name) ?? 0) + 1)
+      const [name, count] = [...n.entries()].sort((x, y) => y[1] - x[1])[0] ?? []
+      if (count >= 2)
+        star = `${count === 2 ? 'Doublé' : count === 3 ? 'Triplé' : 'Quadruplé'} ${dePlayer(surname(name))}`
+    }
+    if (deficit >= 2) story = `Remontada ! ${cap(wName)} gagne après avoir été mené de ${deficit} buts`
     else if (lastBrokeTie && isLateMinute(last.minute)) story = `Victoire arrachée à la ${minuteText(last.minute)} !`
+    else if (star) story = star
+    else if (Math.abs(h - a) >= 3) story = `Large victoire ${deName(W)}`
     else story = `Victoire ${deName(W)}`
   }
-  const line2 = [complete && list.length ? scorersSummary(list) : null, compLabel(slug)].filter(Boolean).join(' · ')
-  return { title, body: line2 ? `${story}\n${line2}` : story }
+  return { title, body: withComp(story, slug) }
 }

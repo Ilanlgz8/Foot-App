@@ -59,8 +59,8 @@ describe('but', () => {
       scorer: g('home', "30'", 'F. Sotoca'),
       goals: [g('home', "30'", 'F. Sotoca')],
     })
-    expect(n.title).toBe('⚽ SOTOCA !')
-    expect(n.body).toBe("Lens ouvre le score · 30'\nLens 1-0 OM · Ligue 1")
+    expect(n.title).toBe('⚽ SOTOCA ! Lens 1-0 OM')
+    expect(n.body).toBe("Lens ouvre le score · 30' · Ligue 1")
   })
   it('victoire arrachée au bout du temps additionnel : 3 « ! », minute dans la phrase', () => {
     const goals = [
@@ -78,8 +78,8 @@ describe('but', () => {
       scorer: goals[2],
       goals,
     })
-    expect(n.title).toBe('⚽ DEMBÉLÉ !!!')
-    expect(n.body).toBe("Le PSG passe devant à la 90+4' !\nPSG 2-1 Real · Ligue des champions")
+    expect(n.title).toBe('⚽ DEMBÉLÉ !!! PSG 2-1 Real')
+    expect(n.body).toBe("Le PSG passe devant à la 90+4' ! · Ligue des champions")
   })
   it('égalisation tardive', () => {
     const goals = [g('home', "20'", 'K. Mbappé'), g('away', "90'+5'", 'Vinicius Júnior')]
@@ -93,8 +93,8 @@ describe('but', () => {
       scorer: goals[1],
       goals,
     })
-    expect(n.title).toBe('⚽ VINICIUS JÚNIOR !!!')
-    expect(n.body.split('\n')[0]).toBe("Le Real égalise à la 90+5' !")
+    expect(n.title).toBe('⚽ VINICIUS JÚNIOR !!! PSG 1-1 Real')
+    expect(n.body).toBe("Le Real égalise à la 90+5' ! · Ligue des champions")
   })
   it('remontada (mené de 2 buts puis devant)', () => {
     const goals = [
@@ -114,8 +114,8 @@ describe('but', () => {
       scorer: goals[4],
       goals,
     })
-    expect(n.title).toBe('⚽ MBAPPÉ !!!')
-    expect(n.body.split('\n')[0]).toBe("Remontada ! Mené de 2 buts, le PSG passe devant · 78'")
+    expect(n.title).toBe('⚽ MBAPPÉ !!! PSG 3-2 Real')
+    expect(n.body).toBe("Remontada ! Mené de 2 buts, le PSG passe devant · 78' · Ligue des champions")
   })
   it('doublé : 2 « ! »', () => {
     const goals = [g('home', "20'", 'K. Mbappé'), g('home', "60'", 'K. Mbappé')]
@@ -129,8 +129,8 @@ describe('but', () => {
       scorer: goals[1],
       goals,
     })
-    expect(n.title).toBe('⚽ MBAPPÉ !!')
-    expect(n.body.split('\n')[0]).toBe("Doublé ! Lens mène 2-0 · 60'")
+    expect(n.title).toBe('⚽ MBAPPÉ !! Lens 2-0 Arsenal')
+    expect(n.body).toBe("Doublé ! Lens mène 2-0 · 60' · Ligue 1")
   })
   it('penalty et contre son camp', () => {
     const pen = goalNotif({
@@ -147,7 +147,7 @@ describe('but', () => {
         g('home', "67'", 'F. Sotoca', { penaltyKick: true }),
       ],
     })
-    expect(pen.body.split('\n')[0]).toBe("Sur penalty · Doublé ! Lens passe devant · 67'")
+    expect(pen.body).toBe("Sur penalty · Doublé ! Lens passe devant · 67' · Ligue 1")
     const csc = goalNotif({
       slug: 'fra.1',
       home: LENS,
@@ -158,8 +158,8 @@ describe('but', () => {
       scorer: g('away', "54'", 'K. Danso', { ownGoal: true }),
       goals: [g('home', "10'", 'F. Sotoca'), g('away', "54'", 'K. Danso', { ownGoal: true })],
     })
-    expect(csc.title).toBe('⚽ CONTRE SON CAMP !')
-    expect(csc.body.split('\n')[0]).toBe("Danso trompe son gardien · L'OM égalise · 54'")
+    expect(csc.title).toBe('⚽ CONTRE SON CAMP ! Lens 1-1 OM')
+    expect(csc.body).toBe("Danso trompe son gardien · L'OM égalise · 54' · Ligue 1")
   })
   it('liste ESPN incomplète → pas de remontada ni de doublé inventés', () => {
     const n = goalNotif({
@@ -172,8 +172,8 @@ describe('but', () => {
       scorer: g('home', "78'", 'F. Sotoca'),
       goals: [g('home', "78'", 'F. Sotoca')],
     })
-    expect(n.title).toBe('⚽ SOTOCA !')
-    expect(n.body.split('\n')[0]).toBe("Lens passe devant · 78'")
+    expect(n.title).toBe('⚽ SOTOCA ! Lens 3-2 OM')
+    expect(n.body).toBe("Lens passe devant · 78' · Ligue 1")
   })
   it('buts marqués après celui-ci dans la même passe : ignorés pour l’analyse', () => {
     const goals = [g('home', "45'+2'", 'K. Mbappé'), g('home', "46'", 'O. Dembélé')]
@@ -187,7 +187,7 @@ describe('but', () => {
       scorer: goals[0],
       goals,
     })
-    expect(n.body.split('\n')[0]).toBe("Lens ouvre le score · 45+2'")
+    expect(n.body).toBe("Lens ouvre le score · 45+2' · Ligue 1")
   })
   it('deux buts dans la même passe (OM 10e puis PSG 12e) : score recompté sur la liste', () => {
     const goals = [g('away', "10'", 'M. Greenwood'), g('home', "12'", 'K. Mbappé')]
@@ -205,7 +205,7 @@ describe('but', () => {
       scorer: goals[1],
       goals,
     })
-    expect(n.body).toBe("Lens égalise · 12'\nLens 1-1 OM · Ligue 1")
+    expect(n).toEqual({ title: '⚽ MBAPPÉ ! Lens 1-1 OM', body: "Lens égalise · 12' · Ligue 1" })
   })
   it('score pas sûr et liste incomplète : aucune phrase inventée', () => {
     const n = goalNotif({
@@ -221,7 +221,7 @@ describe('but', () => {
       scorer: g('home', "12'", 'K. Mbappé'),
       goals: [],
     })
-    expect(n).toEqual({ title: '⚽ MBAPPÉ !', body: "But à la 12'\nLens 1-1 OM · Ligue 1" })
+    expect(n).toEqual({ title: '⚽ MBAPPÉ ! Lens 1-1 OM', body: "But à la 12' · Ligue 1" })
   })
   it('penalty listé deux fois par ESPN : dédoublonné, doublé détecté', () => {
     const pen = g('home', "67'", 'F. Sotoca', { penaltyKick: true })
@@ -238,8 +238,8 @@ describe('but', () => {
       scorer: pen,
       goals,
     })
-    expect(n.title).toBe('⚽ SOTOCA !!')
-    expect(n.body.split('\n')[0]).toBe("Sur penalty · Doublé ! Lens mène 2-0 · 67'")
+    expect(n.title).toBe('⚽ SOTOCA !! Lens 2-0 OM')
+    expect(n.body).toBe("Sur penalty · Doublé ! Lens mène 2-0 · 67' · Ligue 1")
   })
   it('buteur « ? » (ESPN sans joueur) = buteur inconnu', () => {
     const n = goalNotif({
@@ -252,7 +252,7 @@ describe('but', () => {
       scorer: g('home', "30'", '?'),
       goals: [],
     })
-    expect(n.title).toBe('⚽ BUT DE LENS !')
+    expect(n.title).toBe('⚽ BUT DE LENS ! Lens 1-0 OM')
   })
   it('buteur inconnu', () => {
     const n = goalNotif({
@@ -265,8 +265,8 @@ describe('but', () => {
       scorer: null,
       goals: [],
     })
-    expect(n.title).toBe("⚽ BUT DE L'OM !")
-    expect(n.body).toBe("L'OM ouvre le score\nLens 0-1 OM · Ligue 1")
+    expect(n.title).toBe("⚽ BUT DE L'OM ! Lens 0-1 OM")
+    expect(n.body).toBe("L'OM ouvre le score · Ligue 1")
   })
 })
 
@@ -367,23 +367,41 @@ describe('autres notifs', () => {
       body: 'PSG 1-0 OM · 2e période',
     })
   })
-  it('fin de match', () => {
-    const goals = [g('home', "20'", 'K. Mbappé'), g('away', "50'", 'Vinicius Júnior'), g('home', "90'+4'", 'K. Mbappé')]
-    expect(fulltimeNotif({ slug: 'uefa.champions', home: PSG, away: REAL, homeScore: 2, awayScore: 1, goals })).toEqual(
-      {
-        title: '🏁 PSG 2-1 REAL',
-        body: "Victoire arrachée à la 90+4' !\nMbappé ×2, Vinicius Júnior · Ligue des champions",
-      },
+  it('fin de match : une seule ligne, score dans le titre', () => {
+    const late = [g('home', "20'", 'K. Mbappé'), g('away', "50'", 'Vinicius Júnior'), g('home', "90'+4'", 'O. Dembélé')]
+    expect(
+      fulltimeNotif({ slug: 'uefa.champions', home: PSG, away: REAL, homeScore: 2, awayScore: 1, goals: late }),
+    ).toEqual({
+      title: '🏁 PSG 2-1 REAL',
+      body: "Victoire arrachée à la 90+4' ! · Ligue des champions",
+    })
+    const rem = [
+      g('away', "10'", 'A'),
+      g('away', "30'", 'B'),
+      g('home', "55'", 'C'),
+      g('home', "70'", 'D'),
+      g('home', "78'", 'E'),
+    ]
+    expect(
+      fulltimeNotif({ slug: 'uefa.champions', home: PSG, away: REAL, homeScore: 3, awayScore: 2, goals: rem }).body,
+    ).toBe('Remontada ! Le PSG gagne après avoir été mené de 2 buts · Ligue des champions')
+    const hat = [g('home', "10'", 'F. Sotoca'), g('home', "20'", 'F. Sotoca'), g('home', "30'", 'F. Sotoca')]
+    expect(fulltimeNotif({ slug: 'fra.1', home: LENS, away: OM, homeScore: 3, awayScore: 0, goals: hat }).body).toBe(
+      'Triplé de Sotoca · Ligue 1',
+    )
+    const big = [g('home', "10'", 'A'), g('home', "20'", 'B'), g('home', "30'", 'C')]
+    expect(
+      fulltimeNotif({ slug: 'fra.1', home: LENS, away: ARSENAL, homeScore: 3, awayScore: 0, goals: big }).body,
+    ).toBe('Large victoire de Lens · Ligue 1')
+    expect(fulltimeNotif({ slug: 'fra.1', home: LENS, away: OM, homeScore: 2, awayScore: 1, goals: [] }).body).toBe(
+      'Victoire de Lens · Ligue 1',
+    )
+    expect(fulltimeNotif({ slug: 'fra.1', home: PSG, away: OM, homeScore: 1, awayScore: 1, goals: [] }).body).toBe(
+      'Match nul · Ligue 1',
     )
     expect(fulltimeNotif({ slug: 'fra.1', home: PSG, away: OM, homeScore: 0, awayScore: 0, goals: [] }).body).toBe(
-      'Match nul, sans but\nLigue 1',
+      'Match nul, sans but · Ligue 1',
     )
-    const big = [g('home', "10'", 'A'), g('home', "20'", 'B'), g('home', "30'", 'A')]
-    expect(
-      fulltimeNotif({ slug: 'fra.1', home: LENS, away: ARSENAL, homeScore: 3, awayScore: 0, goals: big }).body.split(
-        '\n',
-      )[0],
-    ).toBe('Large victoire de Lens')
     expect(
       fulltimeNotif({
         slug: 'fra.coupe_de_france',
@@ -395,7 +413,7 @@ describe('autres notifs', () => {
         homeShootout: 4,
         awayShootout: 3,
       }).body,
-    ).toBe('Lens se qualifie aux tirs au but (4-3) !\nCoupe de France')
+    ).toBe('Lens se qualifie aux tirs au but (4-3) ! · Coupe de France')
   })
 })
 
