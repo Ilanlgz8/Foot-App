@@ -1043,19 +1043,6 @@
   align-items: center;
   gap: 8px;
 }
-.dk-mh__period {
-  height: 38px;
-  padding: 0 14px;
-  border-radius: 12px;
-  background: rgba(0, 0, 0, 0.25);
-  border: 1px solid rgba(255, 255, 255, 0.2);
-  display: inline-flex;
-  align-items: center;
-  font-size: 12px;
-  font-weight: 800;
-  letter-spacing: 1.4px;
-  text-transform: uppercase;
-}
 .dk-mh__row {
   display: grid;
   grid-template-columns: minmax(0, 1fr) 230px minmax(0, 1fr);
@@ -1118,10 +1105,24 @@
   line-height: 0.86;
   gap: 16px;
 }
-.dk-mh__pens {
+.dk-mh__under {
   position: absolute;
   top: 100%;
-  margin-top: 6px;
+  margin-top: 10px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  white-space: nowrap;
+}
+.dk-mh__status {
+  font-size: 12px;
+  font-weight: 800;
+  letter-spacing: 1.4px;
+  text-transform: uppercase;
+  color: rgba(255, 255, 255, 0.75);
+}
+.dk-mh__pens {
   font-size: 13px;
   font-weight: 800;
   color: rgba(255, 255, 255, 0.85);
@@ -1175,11 +1176,19 @@
   font-variant-numeric: tabular-nums;
 }
 
-/* Grande frise */
+/* Grande frise (12/12) : 0′ et 90′/120′ de part et d'autre de la ligne, « MT » posé sur la
+   ligne ; ⚽ + minute au-dessus (domicile) ou en dessous (extérieur), décalés d'une ligne
+   (--lv) quand deux marques d'un même côté sont trop proches. */
 .dk-btl {
   position: relative;
-  height: 96px;
   margin: 0 8px;
+}
+.dk-btl__in {
+  position: absolute;
+  left: 30px;
+  right: 40px;
+  top: 0;
+  bottom: 0;
 }
 .dk-btl__track,
 .dk-btl__done {
@@ -1200,22 +1209,37 @@
 .dk-btl__ht {
   position: absolute;
   top: 50%;
-  width: 2px;
+  transform: translate(-50%, -50%);
   height: 18px;
-  margin-top: -9px;
-  background: rgba(255, 255, 255, 0.5);
+  padding: 0 6px;
+  border-radius: 9px;
+  background: #1b1d29;
+  border: 1px solid rgba(255, 255, 255, 0.35);
+  display: inline-flex;
+  align-items: center;
+  font-size: 10px;
+  font-weight: 800;
+  letter-spacing: 0.5px;
+  color: rgba(255, 255, 255, 0.8);
+}
+.dk-btl__tick {
+  position: absolute;
+  top: 50%;
+  width: 2px;
+  height: 14px;
+  margin: -7px 0 0 -1px;
+  background: rgba(255, 255, 255, 0.45);
 }
 .dk-btl__lbl {
   position: absolute;
   top: 50%;
-  margin-top: 10px;
-  font-size: 10px;
+  transform: translateY(-50%);
+  font-size: 11px;
   font-weight: 700;
-  color: rgba(255, 255, 255, 0.5);
+  color: rgba(255, 255, 255, 0.55);
 }
-.dk-btl__lbl--c {
-  transform: translateX(-50%);
-  margin-top: 12px;
+.dk-btl__lbl--l {
+  left: 0;
 }
 .dk-btl__lbl--r {
   right: 0;
@@ -1226,31 +1250,26 @@
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 3px;
+  gap: 2px;
 }
 .dk-btl__mark--h {
   bottom: 50%;
-  margin-bottom: 10px;
+  margin-bottom: calc(13px + var(--lv, 0) * 30px);
 }
 .dk-btl__mark--a {
   top: 50%;
-  margin-top: 10px;
+  margin-top: calc(13px + var(--lv, 0) * 30px);
 }
-.dk-btl__name {
+.dk-btl__min {
+  font-family: 'Inter', system-ui, sans-serif;
   font-size: 11px;
-  font-weight: 700;
-  color: rgba(255, 255, 255, 0.9);
+  font-weight: 800;
+  color: #fff;
   white-space: nowrap;
 }
-.dk-btl__dot {
-  width: 10px;
-  height: 10px;
-  border-radius: 50%;
-  background: #fff;
-}
 .dk-btl__red {
-  width: 8px;
-  height: 11px;
+  width: 10px;
+  height: 14px;
   border-radius: 2px;
   background: #ff3b3b;
 }
@@ -1270,49 +1289,30 @@
 .dk-flow .dk-panel__head {
   padding: 0 16px 10px;
 }
-.dk-flow__legend {
-  margin-left: auto;
+.dk-flow__crest {
+  width: 20px;
+  height: 20px;
   display: flex;
   align-items: center;
-  gap: 5px;
-  font-size: 11px;
-  font-weight: 700;
-  color: #c4c7d4;
+  justify-content: center;
 }
-.dk-flow__sq {
-  width: 8px;
-  height: 8px;
-  border-radius: 2px;
-  margin-left: 5px;
+.dk-flow__crest img {
+  width: 20px;
+  height: 20px;
+  object-fit: contain;
 }
-.dk-flow__sq--home,
-.dk-flow__row--home::before {
-  background: #4d94ff;
-}
-.dk-flow__sq--away,
-.dk-flow__row--away::before {
-  background: #b565c4;
+.dk-flow__crest[data-crest='country'] img {
+  object-fit: cover;
+  border-radius: 22%;
 }
 .dk-flow__row {
   position: relative;
   display: grid;
-  grid-template-columns: 44px 22px minmax(0, 1fr) auto;
+  grid-template-columns: 44px 20px 22px minmax(0, 1fr) auto;
   gap: 10px;
   align-items: center;
   padding: 11px 14px 11px 16px;
   border-top: 1px solid rgba(255, 255, 255, 0.05);
-}
-.dk-flow__row::before {
-  content: '';
-  position: absolute;
-  left: 0;
-  top: 10px;
-  bottom: 10px;
-  width: 3px;
-  border-radius: 0 3px 3px 0;
-}
-.dk-flow__row--none::before {
-  background: rgba(255, 255, 255, 0.25);
 }
 .dk-flow__min {
   font-family: 'Inter', system-ui, sans-serif;
