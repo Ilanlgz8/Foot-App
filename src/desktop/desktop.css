@@ -1842,3 +1842,11 @@
   width: calc(50% - 5px);
   justify-self: center;
 }
+
+/* Classement (ordinateur) : le tableau existant dans un panneau */
+.dk-standings {
+  padding: 18px;
+}
+.dk-standings .classement__zoneStrip {
+  margin-top: 0;
+}

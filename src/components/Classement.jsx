@@ -32,6 +32,9 @@ import { StandingsTable } from './StandingsTable'
 import { getStandingsRules, mergeRulesForLegend } from '../data/standingsRules'
 import { computeStandingsMovement, keepMovementUntilNextRound } from '../utils/standingsMovement'
 import { usePersistedState } from '../hooks/usePersistedState'
+import { useIsDesktop } from '../desktop/useIsDesktop'
+import { DkListShell, DkSeg } from '../desktop/DkListShell'
+import '../desktop/desktop.css'
 // Étoile de favori RETIRÉE de cette page (retour utilisateur : pas concluant
 // ici) — ne reste que dans FavoritesPage.jsx (page /favoris, ouverte depuis
 // la cloche). StandingsTable garde le prop favoritable pour cet usage-là.
@@ -88,6 +91,7 @@ function Classement() {
   const [view, setView] = usePersistedState('classement_view', 'classement') // 'classement' | 'buteurs'
   const [search, setSearch] = usePersistedState('classement_search', '')
   const searchNorm = search.trim().toLowerCase()
+  const isDesktop = useIsDesktop()
   const SCORERS_PER_PAGE = 20
   const [scorerPage, setScorerPage] = useState(0)
   const [compOpen, setCompOpen] = useState(false)
@@ -463,6 +467,279 @@ function Classement() {
     )
   }
 
+  const body = (
+    <>
+      {/* Légende zones — masquée si vide (NL/CAN/COPA/UEL/UECL/EC, voir
+            competitionRules plus haut : pas de zone plutôt qu'une zone fausse). */}
+      {view === 'classement' && qualificationRules.length > 0 && (
+        <div className="classement__zoneStrip">
+          {qualificationRules.map(rule => (
+            <div key={rule.label} className={`classement__zoneCard ${rule.cardClassName}`}>
+              <span className={rule.dotClassName} />
+              <strong>{rule.label}</strong>
+            </div>
+          ))}
+        </div>
+      )}
+
+      {/* ── Vue Buteurs ── */}
+      {view === 'buteurs' && (
+        <>
+          {scorersBusy && (
+            <div className="classement__scorersList">
+              {Array.from({ length: 8 }).map((_, i) => (
+                <div key={i} className="classement__scorerRow" style={{ pointerEvents: 'none' }}>
+                  <div className="sk" style={{ width: '1.1rem', height: '1.1rem', margin: '0 auto' }} />
+                  <div style={{ display: 'flex', flexDirection: 'column', gap: '0.3rem', flex: 1 }}>
+                    <div className="sk" style={{ width: `${6 + (i % 3)}rem`, height: '0.85rem' }} />
+                    <div style={{ display: 'flex', alignItems: 'center', gap: '0.3rem' }}>
+                      <div className="sk" style={{ width: '1.1rem', height: '1.1rem', borderRadius: '50%' }} />
+                      <div className="sk" style={{ width: '4rem', height: '0.65rem' }} />
+                    </div>
+                  </div>
+                  <div style={{ display: 'flex', gap: '0.5rem' }}>
+                    <div className="sk" style={{ width: '2.5rem', height: '2.5rem', borderRadius: '0.5rem' }} />
+                    <div className="sk" style={{ width: '2.5rem', height: '2.5rem', borderRadius: '0.5rem' }} />
+                  </div>
+                </div>
+              ))}
+            </div>
+          )}
+          {!scorersBusy && scorersErrorMsg && (
+            <p className="classement__state">
+              {scorersErrorMsg === RATE_LIMITED_MESSAGE ? scorersErrorMsg : 'Données non disponibles.'}
+            </p>
+          )}
+          {!scorersBusy && !scorersErrorMsg && scorerBase.length === 0 && (
+            <p className="classement__state">Aucun buteur disponible.</p>
+          )}
+          {!scorersBusy && !scorersErrorMsg && scorerBase.length > 0 && displayScorers.length === 0 && (
+            <p className="classement__state">Aucun buteur ne correspond à « {search} ».</p>
+          )}
+          {!scorersBusy && displayScorers.length > 0 && (
+            <div className="classement__scorersList">
+              {pagedScorers.map(s => {
+                const i = s._rank
+                const playerName = s.player?.name ?? '?'
+                const initials = playerName
+                  .split(' ')
+                  .map(w => w[0])
+                  .slice(0, 2)
+                  .join('')
+                  .toUpperCase()
+                const hue = (playerName.charCodeAt(0) * 37 + (playerName.charCodeAt(1) || 0) * 13) % 360
+                const isTop3 = i < 3
+
+                return (
+                  <div
+                    key={s.player?.id ?? i}
+                    className={`classement__scorerRow ${isTop3 ? `classement__scorerRow--top${i + 1}` : ''}`}
+                  >
+                    {/* Rang */}
+                    <div className="classement__scorerRankWrap">
+                      <span className="classement__scorerRank">{i + 1}</span>
+                    </div>
+
+                    {/* Avatar initiales */}
+                    <div className="classement__scorerAvatar" style={{ '--av-hue': hue }}>
+                      {initials}
+                    </div>
+
+                    {/* Nom + équipe */}
+                    <div className="classement__scorerInfo">
+                      <span className="classement__scorerName">{playerName}</span>
+                      <div className="classement__scorerTeamRow">
+                        {s.team?.crest && (
+                          <div className="classement__scorerCrestWrap" data-crest={isCountryComp ? 'country' : 'club'}>
+                            <img
+                              src={s.team.crest}
+                              alt=""
+                              className="classement__scorerCrest"
+                              data-team={s.team?.name}
+                              onError={e => (e.currentTarget.style.display = 'none')}
+                            />
+                          </div>
+                        )}
+                        <span className="classement__scorerTeam">
+                          {translateTeam(s.team?.shortName || s.team?.name || '')}
+                        </span>
+                      </div>
+                    </div>
+
+                    {/* Stats */}
+                    <div className="classement__scorerStats">
+                      <div className="classement__scorerStatItem classement__scorerStatItem--goals">
+                        <span className="classement__scorerGoals">{s.goals ?? 0}</span>
+                        <span className="classement__scorerStatLabel">G</span>
+                      </div>
+                      <div className="classement__scorerStatItem classement__scorerStatItem--assists">
+                        <span className="classement__scorerAssists">{s.assists ?? '—'}</span>
+                        <span className="classement__scorerStatLabel">A</span>
+                      </div>
+                    </div>
+                  </div>
+                )
+              })}
+            </div>
+          )}
+          {!scorersBusy && paginationEnabled && displayScorers.length > SCORERS_PER_PAGE && (
+            <div className="classement__scorersPageNav">
+              <button
+                className="classement__scorersPageBtn"
+                onClick={() => setScorerPage(p => Math.max(0, p - 1))}
+                disabled={scorerPage <= 0}
+              >
+                ‹
+              </button>
+              <span className="classement__scorersPageLabel">
+                Page {scorerPage + 1} / {scorerPageCount}
+              </span>
+              <button
+                className="classement__scorersPageBtn"
+                onClick={() => setScorerPage(p => Math.min(scorerPageCount - 1, p + 1))}
+                disabled={scorerPage >= scorerPageCount - 1}
+              >
+                ›
+              </button>
+            </div>
+          )}
+        </>
+      )}
+
+      {/* Skeleton classement */}
+      {view === 'classement' && loading && (
+        <div className="classement__tableWrap">
+          <table className="classement__table">
+            <thead>
+              <tr>
+                <th>Pos</th>
+                <th>Équipe</th>
+                <th>MJ</th>
+                <th>Pts</th>
+                <th>V</th>
+                <th>N</th>
+                <th>D</th>
+                <th>Diff</th>
+                <th>BM</th>
+                <th>Forme</th>
+              </tr>
+            </thead>
+            <tbody>
+              {Array.from({ length: 10 }).map((_, i) => (
+                <tr key={i} className="classement__row">
+                  <td>
+                    <div className="sk" style={{ width: '1.2rem', height: '0.8rem' }} />
+                  </td>
+                  <td>
+                    <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem' }}>
+                      <div
+                        className="sk"
+                        style={{ width: '1.5rem', height: '1.5rem', borderRadius: '50%', flexShrink: 0 }}
+                      />
+                      <div className="sk" style={{ width: `${5 + (i % 3)}rem`, height: '0.8rem' }} />
+                    </div>
+                  </td>
+                  {Array.from({ length: 7 }).map((_, j) => (
+                    <td key={j}>
+                      <div className="sk" style={{ width: '1.5rem', height: '0.8rem', margin: '0 auto' }} />
+                    </td>
+                  ))}
+                  <td>
+                    <div style={{ display: 'flex', gap: '0.2rem' }}>
+                      {Array.from({ length: 5 }).map((_, k) => (
+                        <div
+                          key={k}
+                          className="sk"
+                          style={{ width: '1.35rem', height: '1.35rem', borderRadius: '0.3rem' }}
+                        />
+                      ))}
+                    </div>
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      )}
+      {view === 'classement' && error && (
+        <p className="classement__state">
+          {error === RATE_LIMITED_MESSAGE ? error : 'Classement non disponible pour cette compétition.'}
+        </p>
+      )}
+
+      {/* Tableau(x) */}
+      {view === 'classement' &&
+        !loading &&
+        !error &&
+        standings.length > 0 &&
+        (isMultiGroup ? (
+          // Appelée comme fonction JS normale, pas comme composant JSX (<MultiGroupView />) :
+          // sinon React voit une "nouvelle" identité de composant à chaque render de
+          // Classement (fonction redéclarée à chaque fois) et démonte/remonte tout le
+          // sous-arbre (tableaux de chaque groupe) au lieu de le mettre à jour. En
+          // l'appelant directement, le JSX retourné devient part du render de Classement
+          // lui-même — même sortie visuelle, sans le remount inutile.
+          MultiGroupView()
+        ) : filteredStandings.length > 0 ? (
+          <StandingsTable
+            rows={filteredStandings}
+            formMap={formMap}
+            compMatches={formCompMatches}
+            qualificationRules={qualificationRules}
+            movement={movement}
+            isCountry={isCountryComp}
+          />
+        ) : (
+          <p className="classement__state">Aucune équipe ne correspond à « {search} ».</p>
+        ))}
+
+      {view === 'classement' && !loading && !error && standings.length === 0 && (
+        <p className="classement__state">Aucune donnée disponible.</p>
+      )}
+    </>
+  )
+
+  // Ordinateur (12/12) : même cadre que Résultats et Programme (colonne des championnats,
+  // en-tête titre + Classement / Buteurs + recherche) ; tableau et buteurs inchangés.
+  if (isDesktop) {
+    return (
+      <DkListShell
+        title="Classement"
+        subtitle={famActive?.name ?? selectedCompetition?.name}
+        comps={competitions}
+        pickedComp={pickedComp}
+        onPick={setSelectedComp}
+        search={search}
+        onSearch={setSearch}
+        searchPlaceholder={view === 'buteurs' ? 'Buteur ou équipe…' : 'Rechercher une équipe…'}
+        controls={
+          <>
+            {family.length > 0 && (
+              <CompFamilyMenu
+                family={family}
+                active={famActive}
+                onPick={setSubComp}
+                fallbackName={selectedCompetition?.name}
+                variant="desktop"
+              />
+            )}
+            <DkSeg
+              value={view}
+              options={[
+                { value: 'classement', label: 'Classement' },
+                ...(!NO_SCORERS_COMPS.has(selectedComp) ? [{ value: 'buteurs', label: 'Buteurs' }] : []),
+              ]}
+              onChange={setView}
+              label="Affichage"
+            />
+          </>
+        }
+      >
+        <section className="dk-panel dk-standings">{body}</section>
+      </DkListShell>
+    )
+  }
+
   return (
     <section className="classement">
       <div className="classement__backdrop classement__backdrop--one" />
@@ -642,236 +919,7 @@ function Classement() {
               )}
             </div>
 
-            {/* Légende zones — masquée si vide (NL/CAN/COPA/UEL/UECL/EC, voir
-            competitionRules plus haut : pas de zone plutôt qu'une zone fausse). */}
-            {view === 'classement' && qualificationRules.length > 0 && (
-              <div className="classement__zoneStrip">
-                {qualificationRules.map(rule => (
-                  <div key={rule.label} className={`classement__zoneCard ${rule.cardClassName}`}>
-                    <span className={rule.dotClassName} />
-                    <strong>{rule.label}</strong>
-                  </div>
-                ))}
-              </div>
-            )}
-
-            {/* ── Vue Buteurs ── */}
-            {view === 'buteurs' && (
-              <>
-                {scorersBusy && (
-                  <div className="classement__scorersList">
-                    {Array.from({ length: 8 }).map((_, i) => (
-                      <div key={i} className="classement__scorerRow" style={{ pointerEvents: 'none' }}>
-                        <div className="sk" style={{ width: '1.1rem', height: '1.1rem', margin: '0 auto' }} />
-                        <div style={{ display: 'flex', flexDirection: 'column', gap: '0.3rem', flex: 1 }}>
-                          <div className="sk" style={{ width: `${6 + (i % 3)}rem`, height: '0.85rem' }} />
-                          <div style={{ display: 'flex', alignItems: 'center', gap: '0.3rem' }}>
-                            <div className="sk" style={{ width: '1.1rem', height: '1.1rem', borderRadius: '50%' }} />
-                            <div className="sk" style={{ width: '4rem', height: '0.65rem' }} />
-                          </div>
-                        </div>
-                        <div style={{ display: 'flex', gap: '0.5rem' }}>
-                          <div className="sk" style={{ width: '2.5rem', height: '2.5rem', borderRadius: '0.5rem' }} />
-                          <div className="sk" style={{ width: '2.5rem', height: '2.5rem', borderRadius: '0.5rem' }} />
-                        </div>
-                      </div>
-                    ))}
-                  </div>
-                )}
-                {!scorersBusy && scorersErrorMsg && (
-                  <p className="classement__state">
-                    {scorersErrorMsg === RATE_LIMITED_MESSAGE ? scorersErrorMsg : 'Données non disponibles.'}
-                  </p>
-                )}
-                {!scorersBusy && !scorersErrorMsg && scorerBase.length === 0 && (
-                  <p className="classement__state">Aucun buteur disponible.</p>
-                )}
-                {!scorersBusy && !scorersErrorMsg && scorerBase.length > 0 && displayScorers.length === 0 && (
-                  <p className="classement__state">Aucun buteur ne correspond à « {search} ».</p>
-                )}
-                {!scorersBusy && displayScorers.length > 0 && (
-                  <div className="classement__scorersList">
-                    {pagedScorers.map(s => {
-                      const i = s._rank
-                      const playerName = s.player?.name ?? '?'
-                      const initials = playerName
-                        .split(' ')
-                        .map(w => w[0])
-                        .slice(0, 2)
-                        .join('')
-                        .toUpperCase()
-                      const hue = (playerName.charCodeAt(0) * 37 + (playerName.charCodeAt(1) || 0) * 13) % 360
-                      const isTop3 = i < 3
-
-                      return (
-                        <div
-                          key={s.player?.id ?? i}
-                          className={`classement__scorerRow ${isTop3 ? `classement__scorerRow--top${i + 1}` : ''}`}
-                        >
-                          {/* Rang */}
-                          <div className="classement__scorerRankWrap">
-                            <span className="classement__scorerRank">{i + 1}</span>
-                          </div>
-
-                          {/* Avatar initiales */}
-                          <div className="classement__scorerAvatar" style={{ '--av-hue': hue }}>
-                            {initials}
-                          </div>
-
-                          {/* Nom + équipe */}
-                          <div className="classement__scorerInfo">
-                            <span className="classement__scorerName">{playerName}</span>
-                            <div className="classement__scorerTeamRow">
-                              {s.team?.crest && (
-                                <div
-                                  className="classement__scorerCrestWrap"
-                                  data-crest={isCountryComp ? 'country' : 'club'}
-                                >
-                                  <img
-                                    src={s.team.crest}
-                                    alt=""
-                                    className="classement__scorerCrest"
-                                    data-team={s.team?.name}
-                                    onError={e => (e.currentTarget.style.display = 'none')}
-                                  />
-                                </div>
-                              )}
-                              <span className="classement__scorerTeam">
-                                {translateTeam(s.team?.shortName || s.team?.name || '')}
-                              </span>
-                            </div>
-                          </div>
-
-                          {/* Stats */}
-                          <div className="classement__scorerStats">
-                            <div className="classement__scorerStatItem classement__scorerStatItem--goals">
-                              <span className="classement__scorerGoals">{s.goals ?? 0}</span>
-                              <span className="classement__scorerStatLabel">G</span>
-                            </div>
-                            <div className="classement__scorerStatItem classement__scorerStatItem--assists">
-                              <span className="classement__scorerAssists">{s.assists ?? '—'}</span>
-                              <span className="classement__scorerStatLabel">A</span>
-                            </div>
-                          </div>
-                        </div>
-                      )
-                    })}
-                  </div>
-                )}
-                {!scorersBusy && paginationEnabled && displayScorers.length > SCORERS_PER_PAGE && (
-                  <div className="classement__scorersPageNav">
-                    <button
-                      className="classement__scorersPageBtn"
-                      onClick={() => setScorerPage(p => Math.max(0, p - 1))}
-                      disabled={scorerPage <= 0}
-                    >
-                      ‹
-                    </button>
-                    <span className="classement__scorersPageLabel">
-                      Page {scorerPage + 1} / {scorerPageCount}
-                    </span>
-                    <button
-                      className="classement__scorersPageBtn"
-                      onClick={() => setScorerPage(p => Math.min(scorerPageCount - 1, p + 1))}
-                      disabled={scorerPage >= scorerPageCount - 1}
-                    >
-                      ›
-                    </button>
-                  </div>
-                )}
-              </>
-            )}
-
-            {/* Skeleton classement */}
-            {view === 'classement' && loading && (
-              <div className="classement__tableWrap">
-                <table className="classement__table">
-                  <thead>
-                    <tr>
-                      <th>Pos</th>
-                      <th>Équipe</th>
-                      <th>MJ</th>
-                      <th>Pts</th>
-                      <th>V</th>
-                      <th>N</th>
-                      <th>D</th>
-                      <th>Diff</th>
-                      <th>BM</th>
-                      <th>Forme</th>
-                    </tr>
-                  </thead>
-                  <tbody>
-                    {Array.from({ length: 10 }).map((_, i) => (
-                      <tr key={i} className="classement__row">
-                        <td>
-                          <div className="sk" style={{ width: '1.2rem', height: '0.8rem' }} />
-                        </td>
-                        <td>
-                          <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem' }}>
-                            <div
-                              className="sk"
-                              style={{ width: '1.5rem', height: '1.5rem', borderRadius: '50%', flexShrink: 0 }}
-                            />
-                            <div className="sk" style={{ width: `${5 + (i % 3)}rem`, height: '0.8rem' }} />
-                          </div>
-                        </td>
-                        {Array.from({ length: 7 }).map((_, j) => (
-                          <td key={j}>
-                            <div className="sk" style={{ width: '1.5rem', height: '0.8rem', margin: '0 auto' }} />
-                          </td>
-                        ))}
-                        <td>
-                          <div style={{ display: 'flex', gap: '0.2rem' }}>
-                            {Array.from({ length: 5 }).map((_, k) => (
-                              <div
-                                key={k}
-                                className="sk"
-                                style={{ width: '1.35rem', height: '1.35rem', borderRadius: '0.3rem' }}
-                              />
-                            ))}
-                          </div>
-                        </td>
-                      </tr>
-                    ))}
-                  </tbody>
-                </table>
-              </div>
-            )}
-            {view === 'classement' && error && (
-              <p className="classement__state">
-                {error === RATE_LIMITED_MESSAGE ? error : 'Classement non disponible pour cette compétition.'}
-              </p>
-            )}
-
-            {/* Tableau(x) */}
-            {view === 'classement' &&
-              !loading &&
-              !error &&
-              standings.length > 0 &&
-              (isMultiGroup ? (
-                // Appelée comme fonction JS normale, pas comme composant JSX (<MultiGroupView />) :
-                // sinon React voit une "nouvelle" identité de composant à chaque render de
-                // Classement (fonction redéclarée à chaque fois) et démonte/remonte tout le
-                // sous-arbre (tableaux de chaque groupe) au lieu de le mettre à jour. En
-                // l'appelant directement, le JSX retourné devient part du render de Classement
-                // lui-même — même sortie visuelle, sans le remount inutile.
-                MultiGroupView()
-              ) : filteredStandings.length > 0 ? (
-                <StandingsTable
-                  rows={filteredStandings}
-                  formMap={formMap}
-                  compMatches={formCompMatches}
-                  qualificationRules={qualificationRules}
-                  movement={movement}
-                  isCountry={isCountryComp}
-                />
-              ) : (
-                <p className="classement__state">Aucune équipe ne correspond à « {search} ».</p>
-              ))}
-
-            {view === 'classement' && !loading && !error && standings.length === 0 && (
-              <p className="classement__state">Aucune donnée disponible.</p>
-            )}
+            {body}
 
             {/* Vue Tendances mise de côté — voir TendancesView.jsx (conservé, pas branché) */}
           </div>
