@@ -1156,7 +1156,7 @@
   background: rgba(0, 0, 0, 0.25);
   border: 1px solid rgba(255, 255, 255, 0.12);
 }
-.dk-mh__odd span {
+.dk-mh__odd > span {
   font-size: 11px;
   font-weight: 800;
   letter-spacing: 1px;
@@ -1502,4 +1502,12 @@
 
 .dk-compos {
   padding: 18px 10px 10px;
+}
+
+/* Cotes animées (AnimatedOdd) : chiffre blanc, vert/rouge seulement pendant un changement (comme le mobile) */
+#root .dk-page .oddAnim:not(.oddAnim--up):not(.oddAnim--down) {
+  color: #fff;
+}
+#root .dk-page .oddAnim {
+  font-style: normal;
 }
