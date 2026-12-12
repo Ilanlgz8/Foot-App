@@ -5,9 +5,10 @@ import { useState } from 'react'
 import { Cocoon } from '../hub/Cocoon'
 import { groupMatchesByCompetition } from '../utils/competitionGroups'
 
-const plural = (n, word) => `${n} ${word}${n > 1 ? 's' : ''}`
+// words = [singulier, pluriel], ex. ['match terminé', 'matchs terminés']
+const plural = (n, [one, many]) => `${n} ${n > 1 ? many : one}`
 
-export function DkDayList({ days, byComp = false, renderCard, countWord = 'match', step = 4 }) {
+export function DkDayList({ days, byComp = false, renderCard, countWord = ['match', 'matchs'], step = 4 }) {
   const [shown, setShown] = useState(step)
   // Blocs repliés (clé jour|championnat) — tout est ouvert par défaut.
   const [closed, setClosed] = useState(() => new Set())
@@ -35,7 +36,7 @@ export function DkDayList({ days, byComp = false, renderCard, countWord = 'match
                 <Cocoon
                   key={key}
                   group={g}
-                  count={plural(g.matches.length, 'match')}
+                  count={plural(g.matches.length, ['match', 'matchs'])}
                   open={!closed.has(key)}
                   onToggle={() => toggle(key)}
                 >

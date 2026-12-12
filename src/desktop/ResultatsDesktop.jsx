@@ -26,7 +26,7 @@ function TousDays({ matchesSearch }) {
   )
   if (loading && days.length === 0) return <p className="dk-list__state">Chargement…</p>
   if (days.length === 0) return <p className="dk-list__state">Aucun résultat ces 7 derniers jours.</p>
-  return <DkDayList days={days} byComp renderCard={card} countWord="match terminé" />
+  return <DkDayList days={days} byComp renderCard={card} countWord={['match terminé', 'matchs terminés']} />
 }
 
 export function ResultatsDesktop({
@@ -89,7 +89,7 @@ export function ResultatsDesktop({
         <div className="dk-cards">{round.matches.map(card)}</div>
       </section>
     )
-  else body = <DkDayList days={days} renderCard={card} countWord="match terminé" />
+  else body = <DkDayList days={days} renderCard={card} countWord={['match terminé', 'matchs terminés']} />
 
   return (
     <DkListShell

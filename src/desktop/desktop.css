@@ -1607,7 +1607,7 @@
 .dk-list__side {
   flex: 0 0 230px;
   position: sticky;
-  top: 90px;
+  top: 24px;
   display: flex;
   flex-direction: column;
   gap: 4px;
@@ -1835,4 +1835,10 @@
 }
 .dk-list .hubCocoon + .hubCocoon {
   margin-top: 4px;
+}
+/* Un seul match : centré (comme les tuiles de l'Accueil) */
+.dk-cards > :only-child {
+  grid-column: 1 / -1;
+  width: calc(50% - 5px);
+  justify-self: center;
 }
