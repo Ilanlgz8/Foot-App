@@ -1,4 +1,4 @@
-import { useState, useMemo, useEffect, useRef, useLayoutEffect } from 'react'
+import { useState, useMemo, useEffect, useRef, useLayoutEffect, useCallback } from 'react'
 import MatchsSwitch from './MatchsSwitch'
 import { createPortal } from 'react-dom'
 import { useNavigate } from 'react-router-dom'
@@ -35,6 +35,8 @@ import { isNationalTeamComp } from '../utils/matchUtils'
 import { useTodayMatches } from '../hooks/useTodayMatches'
 import { useLiveData } from '../context/LiveProvider'
 import { fuzzyTeam } from '../utils/espnSummaryParse'
+import { useIsDesktop } from '../desktop/useIsDesktop'
+import { ProgrammeDesktop } from '../desktop/ProgrammeDesktop'
 
 /* ═══════════════════════════════════════════════════════════════
    BRACKET SVG VIEW — layout mathématique pur, zéro DOM query
@@ -953,6 +955,11 @@ function Matchs() {
   // Resultat.jsx, pour la parité avec les 2 autres pages liste de l'app.
   const [search, setSearch] = useState('')
   const searchNorm = search.trim().toLowerCase()
+  // Ordinateur (12/12) : vue liste propre (ProgrammeDesktop) — « Tous » (toutes compétitions)
+  // ou un championnat « Par jour » / « Par journée ». Poules et Tableau gardent la vue existante.
+  const isDesktop = useIsDesktop()
+  const [dkAll, setDkAll] = usePersistedState('matchs_dkAll', false)
+  const [dkMode, setDkMode] = usePersistedState('matchs_dkMode', 'jour')
   // Dropdown "Changer" — voir Classement.jsx pour l'explication (portail
   // dans <body> + position fixed calculée depuis le bouton, comme la cloche).
   const compHeroRef = useRef(null)
@@ -1299,10 +1306,15 @@ function Matchs() {
     // Override AVANT le filtre de recherche : sinon un match dont le vrai
     // qualifié (bracket) correspond à la recherche, mais dont le nom encore
     // caché en cache ("à déterminer") ne correspond pas, serait exclu à tort.
-    return applyKnockoutTeamOverrides(activeMatches, knockoutOverrides)
-      .filter(m => m.status === 'TIMED' || m.status === 'SCHEDULED')
-      .filter(m => matchesTeamSearch(m.homeTeam) || matchesTeamSearch(m.awayTeam))
-  }, [activeMatches, knockoutOverrides, searchNorm])
+    return (
+      applyKnockoutTeamOverrides(activeMatches, knockoutOverrides)
+        .filter(m => m.status === 'TIMED' || m.status === 'SCHEDULED')
+        // 12/12 (relecture) : mêmes règles « à venir » que la vue par journée — sinon un match
+        // commencé il y a 2 h (ou donné commencé par le serveur) réapparaissait en recherche.
+        .filter(m => !kickoffLongPast(m) && !startedOnServer(m, serverStarted))
+        .filter(m => matchesTeamSearch(m.homeTeam) || matchesTeamSearch(m.awayTeam))
+    )
+  }, [activeMatches, knockoutOverrides, searchNorm, serverStarted])
 
   /* ── Helpers ── */
   const handleSelectComp = id => {
@@ -1319,6 +1331,85 @@ function Matchs() {
     setCurrentIndex(0)
     setWcView(targetIsWC ? 'poules' : 'matchs')
     setOpenedGroup(null)
+  }
+
+  /* ── Ordinateur : vue liste ── */
+  const dkListMatches = useMemo(
+    () => (searchNorm ? filteredSearchMatches : filteredGrouped.flatMap(g => g.matches)),
+    [searchNorm, filteredSearchMatches, filteredGrouped],
+  )
+  // « Tous » : mêmes règles « à venir » que la vue par journée (pas commencé, coup d'envoi
+  // prévu il y a moins de 3 h, pas donné commencé par le serveur) + recherche.
+  const keepAll = useCallback(
+    m => {
+      if (!(m.status === 'TIMED' || m.status === 'SCHEDULED') || kickoffLongPast(m)) return false
+      if (startedOnServer(m, serverStarted)) return false
+      if (!searchNorm) return true
+      return [m.homeTeam, m.awayTeam].some(t => {
+        const tr = translateTeam(t?.shortName || t?.name || '').toLowerCase()
+        return tr.includes(searchNorm) || (t?.name ?? '').toLowerCase().includes(searchNorm)
+      })
+    },
+    [serverStarted, searchNorm],
+  )
+
+  if (isDesktop && (dkAll || !hasToggle || inListView)) {
+    const options = [
+      { value: 'jour', label: 'Par jour' },
+      { value: 'journee', label: 'Par journée' },
+      ...(isWC && wcGroups.length > 0 ? [{ value: 'poules', label: 'Poules' }] : []),
+      ...(hasToggle && !cupBracketDisabled ? [{ value: 'bracket', label: 'Tableau' }] : []),
+    ]
+    return (
+      <ProgrammeDesktop
+        comps={SWITCHER_COMPETITIONS}
+        pickedComp={selectedComp}
+        allMode={dkAll}
+        onAll={() => setDkAll(true)}
+        onPick={id => {
+          handleSelectComp(id)
+          setDkAll(false)
+          // CdM/Euro : handleSelectComp ouvre les poules ; sur ordinateur on reste sur la liste.
+          if (id === 'WC' || id === 'EC') setWcView('matchs')
+        }}
+        family={family}
+        famActive={famActive}
+        onPickFamily={k => {
+          setSubComp(k)
+          setCurrentIndex(0)
+        }}
+        compName={showingCupList ? DOMESTIC_CUPS[selectedComp]?.name : (famActive?.name ?? currentComp?.name)}
+        mode={dkMode === 'journee' ? 'journee' : 'jour'}
+        options={options}
+        setMode={v => {
+          if (v === 'poules' || v === 'bracket') pickWcView(v)
+          else setDkMode(v)
+        }}
+        search={search}
+        onSearch={setSearch}
+        keepAll={keepAll}
+        loading={loading}
+        error={error}
+        matches={dkListMatches}
+        round={{
+          label: currentRoundLabel,
+          matches: currentMatches,
+          canPrev: currentIndex > 0,
+          canNext: currentIndex < total - 1,
+          prev: () => setCurrentIndex(i => i - 1),
+          next: () => setCurrentIndex(i => i + 1),
+        }}
+        emptyMessage={
+          showingCupList
+            ? `Aucun match de ${DOMESTIC_CUPS[selectedComp]?.name} à venir pour le moment.`
+            : famActive && famActive.kind === 'comp' && famActive.id !== selectedComp
+              ? `Aucun match de ${famActive.name} à venir pour le moment.`
+              : 'Aucun match à venir pour le moment.'
+        }
+        renderCard={(m, i) => <MatchRow key={m.id} match={m} index={i} />}
+        listKey={`${dataComp}|${wcView}|${dkMode}`}
+      />
+    )
   }
 
   /* ── Rendu ── */
