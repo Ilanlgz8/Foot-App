@@ -2178,3 +2178,15 @@
   align-items: center;
   gap: 2px;
 }
+.dk-mh__linesIn {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 4px;
+  width: max-content;
+  max-width: 100%;
+}
+/* Carton rouge plus étroit que le ballon : centré sur la même largeur pour garder l'alignement */
+.dk-mh__line > .dk-redcard {
+  margin: 0 3px;
+}

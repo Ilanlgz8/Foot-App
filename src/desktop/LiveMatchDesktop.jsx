@@ -32,18 +32,24 @@ const PERIOD = {
 function HeroLines({ lines }) {
   return (
     <span className="dk-mh__lines">
-      {lines.map((l, i) => (
-        <span key={i} className="dk-mh__line">
-          {l.kind === 'red' ? (
-            <span className="dk-redcard" />
-          ) : (
-            <span className="dk-ball" aria-hidden="true">
-              ⚽
+      {/* Bloc centré sous l'équipe, lignes alignées à gauche dedans : les ballons sont l'un
+          sous l'autre (12/12, demande utilisateur). */}
+      {lines.length > 0 && (
+        <span className="dk-mh__linesIn">
+          {lines.map((l, i) => (
+            <span key={i} className="dk-mh__line">
+              {l.kind === 'red' ? (
+                <span className="dk-redcard" />
+              ) : (
+                <span className="dk-ball" aria-hidden="true">
+                  ⚽
+                </span>
+              )}
+              {l.name} {l.minutes}
             </span>
-          )}
-          {l.name} {l.minutes}
+          ))}
         </span>
-      ))}
+      )}
     </span>
   )
 }

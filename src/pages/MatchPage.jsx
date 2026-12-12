@@ -1259,7 +1259,10 @@ export default function MatchPage() {
 
   // Ordinateur (12/12, demande utilisateur) : un match À VENIR reprend aussi la page du direct —
   // heure à la place du score, cotes, face-à-face, classement, stats saison / forme, compos probables.
-  if (isDesktop && !isFinished && (match.status === 'TIMED' || match.status === 'SCHEDULED')) {
+  // Pas pour un match dont le coup d'envoi date de plus de 3 h : football-data.org peut le laisser
+  // « à venir » longtemps après la fin (constat 13/12, Dortmund–Augsbourg ouvert par lien direct).
+  const kickoffLongAgo = Date.now() - new Date(match.utcDate).getTime() > 3 * 60 * 60 * 1000
+  if (isDesktop && !isFinished && !kickoffLongAgo && (match.status === 'TIMED' || match.status === 'SCHEDULED')) {
     return (
       <LiveMatchDesktop
         match={match}
