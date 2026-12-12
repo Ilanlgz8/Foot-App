@@ -1013,7 +1013,8 @@ function PlayerGrid({ starters, subs }) {
     fontFamily: 'var(--sf-font-ui)',
   }
   return (
-    <div style={{ display: 'flex', borderTop: '1px solid rgba(255,255,255,0.06)' }}>
+    // className « lineupGrid » : crochet de style pour la version ordinateur (liste agrandie), sans effet sur mobile
+    <div className="lineupGrid" style={{ display: 'flex', borderTop: '1px solid rgba(255,255,255,0.06)' }}>
       <div style={{ flex: 1, minWidth: 0, borderRight: '1px solid rgba(255,255,255,0.06)' }}>
         <div style={headerStyle}>Titulaires</div>
         {starters.map((p, i) => (

@@ -1569,7 +1569,7 @@
 /* Traits penchés entre les cotes : blanc grisé bien visible sur fond sombre (12/12). !important : la règle
    du thème (theme-sobre.css) a la même force et peut passer après. */
 #root .dk-page .modal__liveProno__pill + .modal__liveProno__pill::before {
-  background: rgba(255, 255, 255, 0.5) !important;
+  background: rgba(255, 255, 255, 0.85) !important;
 }
 /* Un seul match pour un championnat : centré */
 .dk-tiles > :only-child {
@@ -1582,4 +1582,9 @@
   width: 30px;
   height: 30px;
   object-fit: contain;
+}
+
+/* Compos : liste des titulaires / remplaçants agrandie (texte trop petit à l'écran d'ordinateur) */
+.dk-compos .lineupGrid {
+  zoom: 1.3;
 }
