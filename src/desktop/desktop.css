@@ -1253,7 +1253,7 @@
 /* Colonnes */
 .dk-mp__cols {
   display: grid;
-  grid-template-columns: 320px minmax(0, 1fr) 330px;
+  grid-template-columns: 300px minmax(0, 1fr) 410px;
   gap: 20px;
   align-items: start;
 }

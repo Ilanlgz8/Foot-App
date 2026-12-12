@@ -1082,7 +1082,7 @@ function DualPitch({ home, away, isCountry, hColor, aColor, goals }) {
       }}
     >
       <DualHead t={away} c={aColor} isCountry={isCountry} />
-      <Pitch positions={[...ap, ...hp]} teamColor={hColor} goals={goals} aspect="3 / 5.6" />
+      <Pitch positions={[...ap, ...hp]} teamColor={hColor} goals={goals} aspect="3 / 5" />
       <DualHead t={home} c={hColor} isCountry={isCountry} />
     </div>
   )
