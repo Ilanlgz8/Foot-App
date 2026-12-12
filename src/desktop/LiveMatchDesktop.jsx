@@ -265,13 +265,18 @@ function Flow({ match, espn }) {
           </span>
           <span className="dk-flow__txt">
             {it.kind === 'sub' ? (
-              <b>
-                {it.inName} <span className="dk-in">↑</span> {it.outName} <span className="dk-out">↓</span>
-              </b>
+              <>
+                <b className="dk-sub__in">
+                  {it.inName} <span className="dk-in">↑</span>
+                </b>
+                <span className="dk-sub__out">
+                  {it.outName} <span className="dk-out">↓</span>
+                </span>
+              </>
             ) : (
               <b>{it.title}</b>
             )}
-            {it.sub && (
+            {it.sub && it.kind !== 'sub' && (
               <small>
                 {it.sub}
                 {it.side && !it.ownGoal ? ` · ${teamLabel(it.side === 'home' ? match.homeTeam : match.awayTeam)}` : ''}
@@ -333,7 +338,7 @@ export function LiveMatchDesktop({
             <header className="dk-panel__head">
               <h2>Compositions</h2>
             </header>
-            <ComposTab match={match} compMatches={compMatches} scorers={espn?.scorers ?? []} dual />
+            <ComposTab match={match} compMatches={compMatches} scorers={espn?.scorers ?? []} />
           </section>
         </div>
       </div>

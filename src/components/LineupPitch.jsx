@@ -717,7 +717,7 @@ const minuteNum = m => {
   return (parseInt(a, 10) || 0) + (parseInt(b, 10) || 0) / 100
 }
 
-function Pitch({ formation, positions, teamColor, goals, aspect = '3 / 4' }) {
+function Pitch({ formation, positions, teamColor, goals }) {
   const subOrder = [
     ...new Set(
       positions
@@ -731,7 +731,7 @@ function Pitch({ formation, positions, teamColor, goals, aspect = '3 / 4' }) {
       style={{
         position: 'relative',
         width: '100%',
-        aspectRatio: aspect,
+        aspectRatio: '3 / 4',
         background: 'linear-gradient(180deg, #0f2214 0%, #0d1e11 50%, #0b1a0e 100%)',
         overflow: 'hidden',
       }}
@@ -890,14 +890,14 @@ function Pitch({ formation, positions, teamColor, goals, aspect = '3 / 4' }) {
       )}
 
       {/* Joueurs — les remplacés se retournent dans l'ordre des minutes (0,7 s puis +0,65 s par minute de changement) */}
-      {positions.map(({ leftPct, topPct, player, color }, i) =>
+      {positions.map(({ leftPct, topPct, player }, i) =>
         player ? (
           <PlayerDot
             key={i}
             leftPct={leftPct}
             topPct={topPct}
             player={player}
-            teamColor={color ?? teamColor}
+            teamColor={teamColor}
             goalCount={goals?.[normName(player.shortName || player.name)] ?? 0}
             subGoalCount={
               player.replacedBy ? (goals?.[normName(player.replacedBy.shortName || player.replacedBy.name)] ?? 0) : 0
@@ -1041,53 +1041,6 @@ function PlayerGrid({ starters, subs }) {
 // réel associé. `singleTeam=true` masque l'onglet et force `home` comme
 // seule équipe affichée — opt-in, par défaut `false` : les 2 call sites
 // existants (MatchModal.jsx, ComposTab) sont strictement inchangés.
-// ── Les deux équipes sur le même terrain (version ordinateur, maquette 12/12) ───────────────────
-// Mêmes positions que la vue par équipe (getPositions), chaque équipe dans sa moitié : domicile
-// en bas, extérieur en haut (retournée). Mêmes pastilles (PlayerDot : buts, remplacements).
-function DualHead({ t, c, isCountry }) {
-  return (
-    <div style={{ display: 'flex', alignItems: 'center', gap: 8, padding: '8px 12px' }}>
-      {t?.crest && (
-        <div data-crest={isCountry ? 'country' : 'club'} style={{ width: 22, height: 22, flexShrink: 0 }}>
-          <img src={t.crest} alt="" data-team={t?.name} style={{ width: '100%', height: '100%' }} />
-        </div>
-      )}
-      <span style={{ fontSize: 12, fontWeight: 800, color: c, fontFamily: 'var(--sf-font-ui)' }}>{t?.name}</span>
-      {t?.formation && (
-        <span style={{ marginLeft: 'auto', fontSize: 11, color: 'rgba(255,255,255,0.45)' }}>{t.formation}</span>
-      )}
-    </div>
-  )
-}
-
-function DualPitch({ home, away, isCountry, hColor, aColor, goals }) {
-  const hp = getPositions(home?.starters ?? [], home?.formation).map(p => ({
-    ...p,
-    topPct: 50 + p.topPct / 2,
-    color: hColor,
-  }))
-  const ap = getPositions(away?.starters ?? [], away?.formation).map(p => ({
-    ...p,
-    leftPct: 100 - p.leftPct,
-    topPct: 50 - p.topPct / 2,
-    color: aColor,
-  }))
-  return (
-    <div
-      style={{
-        background: '#0a0c14',
-        borderRadius: '1rem',
-        overflow: 'hidden',
-        border: '1px solid rgba(255,255,255,0.07)',
-      }}
-    >
-      <DualHead t={away} c={aColor} isCountry={isCountry} />
-      <Pitch positions={[...ap, ...hp]} teamColor={hColor} goals={goals} aspect="3 / 6.4" />
-      <DualHead t={home} c={hColor} isCountry={isCountry} />
-    </div>
-  )
-}
-
 export default function LineupPitch({
   home,
   away,
@@ -1096,13 +1049,10 @@ export default function LineupPitch({
   aColor = '#eadfdfe4',
   goals = {},
   singleTeam = false,
-  dual = false,
 }) {
   const [activeTeam, setActiveTeam] = useState('home')
 
   if (!home?.starters?.length && !away?.starters?.length) return null
-  if (dual && home?.starters?.length && away?.starters?.length)
-    return <DualPitch home={home} away={away} isCountry={isCountry} hColor={hColor} aColor={aColor} goals={goals} />
 
   const team = singleTeam || activeTeam === 'home' ? home : away
   const teamColor = singleTeam || activeTeam === 'home' ? hColor : aColor
