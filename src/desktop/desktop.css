@@ -2005,3 +2005,14 @@
   color: #fff;
   font-variant-numeric: tabular-nums;
 }
+/* Colonne étroite : un nom trop long finit par « … » au lieu d'être coupé (« cing Santanc ») */
+.dk-recent .resultats__team {
+  min-width: 0;
+}
+.dk-recent .resultats__teamName {
+  display: block;
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
