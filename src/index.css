@@ -770,6 +770,20 @@ img[data-team*='Juventus' i] {
 #root .poster__min-labelCol {
   translate: 0 -5px;
 }
+/* « Débute » trop collé au score (13/12, demande utilisateur) : le libellé remonte un peu et le
+   score descend un peu — seulement dans cet état, les autres minutes ne bougent pas. */
+#root .hubPosters .poster__center > .poster__min-label--debut {
+  margin-bottom: -5px;
+}
+#root .poster__center:has(> .poster__min-label--debut) .poster__score {
+  translate: 0 2px;
+}
+#root .live__minuteWrap--debut {
+  translate: 0 -3px;
+}
+#root .live__minuteWrap--debut ~ .live__pills {
+  translate: 0 2px;
+}
 #root .live__minuteWrap:has(+ .live__reprise),
 #root .live__minuteWrap + .live__reprise {
   translate: 0 -5px;

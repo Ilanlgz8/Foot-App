@@ -35,7 +35,7 @@ function ScoreDisplay({ homeScore, awayScore, minute, isTermine, repriseImminent
   const pillCls = `live__pill${isTermine ? ' live__pill--ft' : ''}`
   return (
     <div className="live__scoreWrap">
-      <div className="live__minuteWrap">
+      <div className={`live__minuteWrap${label === 'Débute' ? ' live__minuteWrap--debut' : ''}`}>
         <span className="live__minute">{label}</span>
       </div>
       {(repriseImminente || repriseDans != null) && (

@@ -523,7 +523,7 @@ function MatchPosterImpl({
                 // texte de la minute tombe pile au-dessus du score. Même
                 // solution que .lmp__heroLiveDot--ghost sur la page du direct,
                 // où le problème s'était déjà posé.
-                <div className="poster__min-label">
+                <div className={`poster__min-label${minute === 'Débute' ? ' poster__min-label--debut' : ''}`}>
                   <span className="poster__live-dot" />
                   {minute}
                   <span className="poster__live-dot poster__live-dot--ghost" aria-hidden="true" />
