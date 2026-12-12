@@ -167,7 +167,7 @@ function StatBar({ homeVal, awayVal, label, noCompare = false, homeColor = null,
   )
 }
 
-function ESPNStats({ stats }) {
+function ESPNStats({ stats, plain = false }) {
   if (!stats) return null
   const { home: h, away: a } = stats
   const rows = [
@@ -238,6 +238,19 @@ function ESPNStats({ stats }) {
 
   if (rows.length === 0) return null
 
+  // plain (version ordinateur, 12/12) : chiffres seuls, sans barres (maquette validée).
+  if (plain)
+    return (
+      <div className="dk-stats">
+        {rows.map(({ label, hv, av }) => (
+          <div key={label} className="dk-stats__row">
+            <span className="dk-stats__v">{hv ?? '–'}</span>
+            <span className="dk-stats__l">{label}</span>
+            <span className="dk-stats__v dk-stats__v--a">{av ?? '–'}</span>
+          </div>
+        ))}
+      </div>
+    )
   return (
     <div className="modal__espnStats">
       {rows.map(({ label, hv, av }) => (
@@ -786,7 +799,7 @@ const STAT_FR = {
 // la cote n'est pas forcément celui AFFICHÉ dans l'onglet Historique.
 // compMatches / hForm / aForm / h2hRows / pronoH2H / lowerDivMatches : encore passés par les pages,
 // plus utilisés ici depuis le 18/11 (cotes = useMatchOdds, qui charge les mêmes données que les cartes).
-export function LiveStatsTab({ match, espnScore }) {
+export function LiveStatsTab({ match, espnScore, plain = false }) {
   // isLive : vrai si FD.org dit IN_PLAY/PAUSED OU si le tracker local sait que c'est live
   // (cas où FD.org est temporairement en retard ou rapporte un statut différent)
   const isLive = match.status === 'IN_PLAY' || match.status === 'PAUSED' || getLiveState(match.id).state === 'live'
@@ -922,8 +935,8 @@ export function LiveStatsTab({ match, espnScore }) {
       if (fifaStats) {
         return (
           <div>
-            <ESPNStats stats={fifaStats} />
-            {espnScore?.scorers?.length > 0 && <ESPNScorers scorers={espnScore.scorers} />}
+            <ESPNStats stats={fifaStats} plain={plain} />
+            {!plain && espnScore?.scorers?.length > 0 && <ESPNScorers scorers={espnScore.scorers} />}
           </div>
         )
       }
@@ -939,15 +952,15 @@ export function LiveStatsTab({ match, espnScore }) {
       if (mergedStats) {
         return (
           <div>
-            <ESPNStats stats={mergedStats} />
-            {espnScore?.scorers?.length > 0 && <ESPNScorers scorers={espnScore.scorers} />}
+            <ESPNStats stats={mergedStats} plain={plain} />
+            {!plain && espnScore?.scorers?.length > 0 && <ESPNScorers scorers={espnScore.scorers} />}
           </div>
         )
       }
       return (
         <div>
           <p className="modal__noEvents">Stats non disponibles</p>
-          {espnScore?.scorers?.length > 0 && <ESPNScorers scorers={espnScore.scorers} />}
+          {!plain && espnScore?.scorers?.length > 0 && <ESPNScorers scorers={espnScore.scorers} />}
         </div>
       )
     }
@@ -955,8 +968,8 @@ export function LiveStatsTab({ match, espnScore }) {
     if (mergedStats) {
       return (
         <div>
-          <ESPNStats stats={mergedStats} />
-          {espnScore?.scorers?.length > 0 && <ESPNScorers scorers={espnScore.scorers} />}
+          <ESPNStats stats={mergedStats} plain={plain} />
+          {!plain && espnScore?.scorers?.length > 0 && <ESPNScorers scorers={espnScore.scorers} />}
         </div>
       )
     }
