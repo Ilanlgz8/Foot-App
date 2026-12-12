@@ -994,8 +994,8 @@
   display: flex;
   flex-direction: column;
   gap: 14px;
-  padding: 20px 32px 18px;
-  border-radius: 30px;
+  padding: 18px 22px 16px;
+  border-radius: 26px;
   border: 1px solid rgba(255, 255, 255, 0.08);
   background:
     radial-gradient(60% 220px at 50% 0, color-mix(in srgb, var(--acc) 30%, transparent), transparent 100%),
@@ -1056,16 +1056,16 @@
 }
 .dk-mh__row {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) 320px minmax(0, 1fr);
+  grid-template-columns: minmax(0, 1fr) 230px minmax(0, 1fr);
   row-gap: 8px;
   align-items: start;
 }
 .dk-team--xxl .dk-team__crest {
-  width: 108px;
-  height: 108px;
+  width: 92px;
+  height: 92px;
 }
 .dk-team--xxl .dk-team__name {
-  font-size: 24px;
+  font-size: 21px;
   font-weight: 800;
   color: #fff;
 }
@@ -1075,7 +1075,7 @@
 /* Score : bas des chiffres juste au-dessus des noms (centre de la hauteur des logos = 108 px) */
 .dk-mh__center {
   position: relative;
-  height: 108px;
+  height: 92px;
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -1112,7 +1112,7 @@
   animation: dkPulse 1.6s infinite;
 }
 .dk-score--xxl {
-  font-size: 86px;
+  font-size: 72px;
   line-height: 0.86;
   gap: 16px;
 }
@@ -1141,8 +1141,8 @@
 .dk-mh__odds {
   display: grid;
   grid-auto-flow: column;
-  grid-auto-columns: 140px;
-  gap: 14px;
+  grid-auto-columns: 128px;
+  gap: 12px;
   justify-content: center;
   margin-top: 6px;
 }
@@ -1253,9 +1253,8 @@
 /* Colonnes */
 .dk-mp__cols {
   display: grid;
-  grid-template-columns: 330px minmax(0, 1fr) 340px;
+  grid-template-columns: 320px minmax(0, 1fr) 330px;
   gap: 20px;
-  margin-top: 20px;
   align-items: start;
 }
 
@@ -1462,4 +1461,24 @@
   text-align: right;
   font-family: 'Inter', system-ui, sans-serif;
   font-weight: 900;
+}
+
+/* Ballons : même emoji que le mobile (12/12, constat : un point plein se lisait mal) */
+.dk-ball {
+  font-size: 11px;
+  line-height: 1;
+  flex: 0 0 auto;
+}
+.dk-ball--l {
+  font-size: 15px;
+}
+/* Statistiques : barres du mobile (StatBar), à l'étroit dans la colonne de droite */
+.dk-mstats {
+  padding: 18px 14px 10px;
+}
+.dk-mstats .modal__espnStats {
+  gap: 2px;
+}
+.dk-compos {
+  min-width: 0;
 }

@@ -32,7 +32,13 @@ function HeroLines({ lines }) {
     <span className="dk-mh__lines">
       {lines.map((l, i) => (
         <span key={i} className="dk-mh__line">
-          {l.kind === 'red' ? <span className="dk-redcard" /> : <span className="dk-goal" />}
+          {l.kind === 'red' ? (
+            <span className="dk-redcard" />
+          ) : (
+            <span className="dk-ball" aria-hidden="true">
+              ⚽
+            </span>
+          )}
           {l.name} {l.minutes}
         </span>
       ))}
@@ -234,7 +240,11 @@ function Flow({ match, espn }) {
         <div key={it.key} className={`dk-flow__row dk-flow__row--${it.side ?? 'none'}`}>
           <span className={`dk-flow__min${it.kind === 'mark' ? ' dk-flow__min--mark' : ''}`}>{it.minute}</span>
           <span className="dk-flow__ic">
-            {it.kind === 'goal' && <span className="dk-goal dk-goal--l" />}
+            {it.kind === 'goal' && (
+              <span className="dk-ball dk-ball--l" aria-hidden="true">
+                ⚽
+              </span>
+            )}
             {it.kind === 'red' && <span className="dk-redcard dk-redcard--l" />}
             {it.kind === 'yellow' && <span className="dk-yellowcard" />}
             {it.kind === 'sub' && (
@@ -286,7 +296,6 @@ export function LiveMatchDesktop({
       <h1 className="dk-sr">
         {teamLabel(match.homeTeam)} – {teamLabel(match.awayTeam)} en direct
       </h1>
-      <Hero match={match} espn={espn} homeCrest={homeCrest} awayCrest={awayCrest} onBack={onBack} />
       <div className="dk-mp__cols">
         <div className="dk-col">
           <Flow match={match} espn={espn} />
@@ -300,6 +309,7 @@ export function LiveMatchDesktop({
           )}
         </div>
         <div className="dk-col">
+          <Hero match={match} espn={espn} homeCrest={homeCrest} awayCrest={awayCrest} onBack={onBack} />
           <section className="dk-panel dk-compos">
             <header className="dk-panel__head">
               <h2>Compositions</h2>
@@ -308,13 +318,11 @@ export function LiveMatchDesktop({
           </section>
         </div>
         <div className="dk-col">
-          <section className="dk-panel">
-            <header className="dk-panel__head dk-stats__head">
-              <span>{teamLabel(match.homeTeam)}</span>
+          <section className="dk-panel dk-mstats">
+            <header className="dk-panel__head">
               <h2>Statistiques</h2>
-              <span>{teamLabel(match.awayTeam)}</span>
             </header>
-            <LiveStatsTab match={match} espnScore={espnForStats} plain />
+            <LiveStatsTab match={match} espnScore={espnForStats} hideScorers />
           </section>
           {!national && compId && !match.isCup && !NO_STANDINGS_COMPS.has(compId) && (
             <DkMatchTable match={match} compId={compId} />
