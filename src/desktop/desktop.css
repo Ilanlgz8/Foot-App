@@ -852,6 +852,7 @@
   display: flex;
   align-items: center;
   gap: 6px;
+  white-space: nowrap;
   font-size: 12px;
   color: rgba(255, 255, 255, 0.88);
 }
@@ -1129,13 +1130,16 @@
   display: flex;
   flex-direction: column;
   align-items: center;
+  min-width: 0;
+  overflow: visible;
   gap: 4px;
 }
 .dk-mh__line {
   display: flex;
   align-items: center;
   gap: 7px;
-  font-size: 14px;
+  white-space: nowrap;
+  font-size: 13.5px;
   font-weight: 600;
   color: rgba(255, 255, 255, 0.92);
 }
@@ -1536,6 +1540,8 @@
 .dk-lc__odds {
   display: block;
   width: 100%;
+  /* Cotes calées en bas de la carte : alignées d'une carte à l'autre sur une même ligne */
+  margin-top: auto;
 }
 /* Matchs du jour : un bloc coloré par championnat (Cocoon du mobile) */
 .dk-panel .hubCocoon {
@@ -1560,8 +1566,10 @@
 #root .dk-page .modal__liveProno__title {
   display: none;
 }
-:root #root .dk-page .modal__liveProno__pill + .modal__liveProno__pill::before {
-  background: rgba(255, 255, 255, 0.45);
+/* Traits penchés entre les cotes : blanc grisé bien visible sur fond sombre (12/12). !important : la règle
+   du thème (theme-sobre.css) a la même force et peut passer après. */
+#root .dk-page .modal__liveProno__pill + .modal__liveProno__pill::before {
+  background: rgba(255, 255, 255, 0.5) !important;
 }
 /* Un seul match pour un championnat : centré */
 .dk-tiles > :only-child {
