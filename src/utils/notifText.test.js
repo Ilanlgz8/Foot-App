@@ -13,6 +13,7 @@ import {
   halftimeNotif,
   resumeNotif,
   fulltimeNotif,
+  reconstructedScoreReliable,
 } from './notifText'
 
 const PSG = { name: 'PSG', names: ['Paris Saint-Germain', 'PSG'] }
@@ -395,5 +396,56 @@ describe('autres notifs', () => {
         awayShootout: 3,
       }).body,
     ).toBe('Lens se qualifie aux tirs au but (4-3) !\nCoupe de France')
+  })
+})
+
+describe('reconstructedScoreReliable — score reconstitué par le Worker', () => {
+  const base = { side: 'away', pendingSides: 1, goalIndex: 0, targetCount: 1 }
+  it('deux équipes avec des buts en attente dans la même passe → pas sûr', () => {
+    expect(
+      reconstructedScoreReliable({
+        ...base,
+        pendingSides: 2,
+        scorer: g('away', "10'", 'X'),
+        goals: [],
+        home: 1,
+        away: 1,
+      }),
+    ).toBe(false)
+  })
+  it('pas le dernier but en attente de ce côté → pas sûr', () => {
+    expect(
+      reconstructedScoreReliable({
+        ...base,
+        targetCount: 2,
+        scorer: g('away', "10'", 'X'),
+        goals: [],
+        home: 0,
+        away: 2,
+      }),
+    ).toBe(false)
+  })
+  it('adversaire sans but → sûr, même buteur inconnu', () => {
+    expect(reconstructedScoreReliable({ ...base, scorer: null, goals: [], home: 0, away: 1 })).toBe(true)
+  })
+  it('rejeu après échec : but adverse plus récent dans la liste → pas sûr', () => {
+    const goals = [g('away', "10'", 'X'), g('home', "12'", 'Y')]
+    expect(reconstructedScoreReliable({ ...base, scorer: goals[0], goals, home: 1, away: 1 })).toBe(false)
+  })
+  it('buts adverses tous antérieurs et liste complète → sûr', () => {
+    const goals = [g('home', "5'", 'Y'), g('away', "10'", 'X')]
+    expect(reconstructedScoreReliable({ ...base, scorer: goals[1], goals, home: 1, away: 1 })).toBe(true)
+  })
+  it('liste incomplète pour l’adversaire ou buteur inconnu → pas sûr', () => {
+    expect(
+      reconstructedScoreReliable({
+        ...base,
+        scorer: g('away', "10'", 'X'),
+        goals: [g('away', "10'", 'X')],
+        home: 1,
+        away: 1,
+      }),
+    ).toBe(false)
+    expect(reconstructedScoreReliable({ ...base, scorer: null, goals: [], home: 1, away: 1 })).toBe(false)
   })
 })

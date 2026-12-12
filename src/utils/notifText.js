@@ -94,6 +94,27 @@ function dedupeGoals(goals) {
   })
 }
 
+/**
+ * Le score « juste après ce but » reconstitué par le Worker (goalIndex+1 pour l'équipe qui marque,
+ * compteur déjà traité pour l'autre) est-il sûr ? Seulement si :
+ *  - c'est le seul côté avec des buts en attente dans la passe, et le dernier de ses buts en attente ;
+ *  - l'autre équipe n'a encore rien marqué (aucun ordre à deviner), OU la liste ESPN couvre tous ses
+ *    buts et aucun n'est postérieur à celui-ci (un envoi précédent en échec peut être rejoué après
+ *    un but adverse plus récent).
+ * Sinon goalNotif recompte sur la liste ESPN, ou n'affiche que la minute et le score actuel.
+ */
+export function reconstructedScoreReliable({ side, pendingSides, goalIndex, targetCount, scorer, goals, home, away }) {
+  if (pendingSides !== 1 || goalIndex + 1 !== targetCount) return false
+  const other = side === 'home' ? 'away' : 'home'
+  const otherCount = other === 'home' ? home : away
+  if (otherCount === 0) return true
+  const known = scorer?.name && scorer.name !== '?' ? scorer : null
+  if (!known) return false
+  const otherGoals = dedupeGoals(sortGoals(goals)).filter(g => g.team === other)
+  if (otherGoals.length !== otherCount) return false
+  return otherGoals.every(g => minuteKey(g.minute) <= minuteKey(known.minute))
+}
+
 function titleFor(scorer, S, level) {
   const bang = '!'.repeat(level)
   if (scorer?.ownGoal) return `⚽ CONTRE SON CAMP ${bang}`

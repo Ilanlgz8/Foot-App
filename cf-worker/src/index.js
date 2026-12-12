@@ -51,6 +51,7 @@ import {
   halftimeNotif,
   resumeNotif,
   fulltimeNotif,
+  reconstructedScoreReliable,
 } from '../../src/utils/notifText.js'
 
 // Équipe pour notifText.js : nom affiché (FR) + noms bruts ESPN (articles « le PSG », classicos…).
@@ -2389,9 +2390,18 @@ async function runOnePass(env) {
               awayScore: side === 'away' ? goalIndex + 1 : track.away,
               currentHome: home,
               currentAway: away,
-              // Reconstitution sûre seulement si l'autre équipe n'a pas de but en attente (sinon
-              // notifText recompte sur la liste ESPN, ou n'affiche que le score actuel).
-              reliable: side === 'home' ? track.away === away : track.home === home,
+              // Reconstitution sûre ? (voir reconstructedScoreReliable ; sinon notifText recompte sur la
+              // liste ESPN, ou n'affiche que la minute et le score actuel).
+              reliable: reconstructedScoreReliable({
+                side,
+                pendingSides: sides.length,
+                goalIndex,
+                targetCount,
+                scorer,
+                goals: allGoals(),
+                home,
+                away,
+              }),
               scorer,
               goals: allGoals(),
             })
