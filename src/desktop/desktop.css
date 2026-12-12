@@ -1576,7 +1576,8 @@
   border-left: 2px solid rgba(255, 255, 255, 0.85);
 }
 /* Un seul match pour un championnat : centré */
-.dk-tiles > :only-child {
+/* Nombre impair : la dernière tuile, seule sur sa ligne, est centrée (12/12) */
+.dk-tiles > :last-child:nth-child(odd) {
   grid-column: 1 / -1;
   width: calc(50% - 4px);
   justify-self: center;
@@ -1636,10 +1637,10 @@
   font-weight: 700;
 }
 .dk-list__all {
-  width: 22px;
-  height: 22px;
-  border-radius: 7px;
-  background: linear-gradient(135deg, #ff3b3b, #8a1d92);
+  color: #c4c7d4;
+}
+.dk-list__item.is-on .dk-list__all {
+  color: #fff;
 }
 .dk-list__logo {
   width: 22px;

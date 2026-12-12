@@ -27,7 +27,7 @@ import { lockBodyScroll } from '../utils/scrollLock'
 const SWITCHER_COMPETITIONS = TOP_COMPETITIONS.filter(c => !SINGLE_MATCH_COMPS.has(c.id))
 import { translateTeam } from '../data/teamNames.js'
 import { useMatches, groupRounds, TTL } from '../hooks/useMatchs'
-import { useRecentDaysMatches } from '../hooks/useTodayMatches'
+import { useRecentDaysMatches, useTodayMatches } from '../hooks/useTodayMatches'
 // ⚠️ MatchCard extrait dans ResultCard.jsx (demande utilisateur : même style
 // de card réutilisé aussi par le panneau Résultats récents de l'Accueil,
 // voir accueil/ResultPanel.jsx) — alias conservé ici pour ne pas renommer
@@ -366,6 +366,11 @@ function Resultats() {
   // match "Terminé" ici immédiatement, et qui garde la page attentive tant
   // qu'un match de cette compétition est en direct (ticker 5s plus bas).
   const { liveMatches, espnScores } = useLiveData()
+  // 12/12 (constat utilisateur : Ligue 1 du soir → 1 seul résultat, alors que « Tous » les avait
+  // tous) : football-data.org passe les matchs en « terminé » avec du retard. Les résultats
+  // terminés du jour/de la veille publiés par le serveur (même flux que Programme et l'Accueil,
+  // aucune requête en plus) complètent la liste en attendant.
+  const { matches: serverToday } = useTodayMatches()
 
   // ⚠️ BUG CORRIGÉ (constat utilisateur : un match apparaît tout de suite
   // dans le panneau résultats de l'Accueil, mais met "longtemps" à apparaître
@@ -513,8 +518,13 @@ function Resultats() {
           status: 'FINISHED',
         }
       })
-    return extra.length > 0 ? [...extra, ...fdMatches] : fdMatches
-  }, [fdMatches, liveMatches, espnScores, selectedComp])
+    const serverDone = (serverToday ?? [])
+      .filter(m => m.competition?.code === selectedComp && m.status === 'FINISHED')
+      .filter(m => !known.has(m.id) && !isSameRealMatch(m, fdMatches) && !isSameRealMatch(m, extra))
+      .map(m => ({ ...m, matchday: inferMatchday(m) }))
+    const all = [...extra, ...serverDone]
+    return all.length > 0 ? [...all, ...fdMatches] : fdMatches
+  }, [fdMatches, liveMatches, espnScores, selectedComp, serverToday])
 
   // ⚠️ AJOUT (même logique que Programme/Match.jsx, demande explicite
   // utilisateur : "fais la même là où il faut" — séparer la coupe nationale
