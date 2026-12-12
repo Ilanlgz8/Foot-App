@@ -7,7 +7,7 @@ import { getBroadcaster } from '../data/broadcasters'
 import { finalScore } from '../utils/matchUtils'
 import { useLiveScoreView } from './useLiveScoreView'
 import { DkTeam, DkCenter, ScoreText } from './DkMatch'
-import { compAccent, compName, kickoffHour, liveLabel, matchPhase, teamLabel } from './dkUtils'
+import { compAccent, compName, finishedView, kickoffHour, liveLabel, matchPhase, teamLabel } from './dkUtils'
 
 const fmtOdd = o => (o == null || !isFinite(o) ? '–' : o.toFixed(2).replace('.', ','))
 
@@ -55,13 +55,14 @@ export function DkMatchDuJour({ match, espn, onClick }) {
   let center
   if (phase === 'live') center = <LiveHeroCenter match={match} espn={espn} />
   else if (phase === 'done') {
-    const fs = finalScore(match.score)
+    const f = finishedView(match, finalScore)
     center = (
       <DkCenter
         top="Terminé"
         topTone="done"
-        main={<ScoreText hs={fs.home} as_={fs.away} winner />}
+        main={<ScoreText hs={f.hs} as_={f.as_} winner winSide={f.winSide} />}
         mainClass="dk-score dk-score--xl"
+        bottom={f.note}
       />
     )
   } else

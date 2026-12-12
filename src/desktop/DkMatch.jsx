@@ -9,7 +9,7 @@
 import { getBroadcaster } from '../data/broadcasters'
 import { finalScore, isNationalTeamComp, minuteLabelValue } from '../utils/matchUtils'
 import { useLiveScoreView } from './useLiveScoreView'
-import { teamLabel, kickoffHour, compName, liveLabel, matchPhase } from './dkUtils'
+import { teamLabel, kickoffHour, compName, liveLabel, matchPhase, finishedView } from './dkUtils'
 
 export function DkTeam({ team, match, size = 'm' }) {
   const name = teamLabel(team)
@@ -42,11 +42,12 @@ export function DkCenter({ top, topTone, main, mainClass, bottom }) {
   )
 }
 
-export function ScoreText({ hs, as_, winner = false }) {
+export function ScoreText({ hs, as_, winner = false, winSide = null }) {
   const h = hs ?? '-'
   const a = as_ ?? '-'
   const cls = side => {
     if (!winner || hs == null || as_ == null) return 'dk-score__n'
+    if (winSide) return `dk-score__n${winSide === side ? ' dk-score__n--win' : ''}`
     if (hs === as_) return 'dk-score__n dk-score__n--draw'
     const won = side === 'h' ? hs > as_ : as_ > hs
     return `dk-score__n${won ? ' dk-score__n--win' : ''}`
@@ -72,8 +73,14 @@ export function DkMatchItem({ match, espn, onClick, tile = false, showComp = fal
   let center
   if (phase === 'live') center = <LiveCenter match={match} espn={espn} />
   else if (phase === 'done') {
-    const fs = finalScore(match.score)
-    center = <DkCenter main={<ScoreText hs={fs.home} as_={fs.away} winner />} mainClass="dk-score" />
+    const f = finishedView(match, finalScore)
+    center = (
+      <DkCenter
+        main={<ScoreText hs={f.hs} as_={f.as_} winner winSide={f.winSide} />}
+        mainClass="dk-score"
+        bottom={f.note}
+      />
+    )
   } else {
     center = (
       <DkCenter main={kickoffHour(match.utcDate)} mainClass="dk-hour" bottom={getBroadcaster(match)?.name ?? null} />

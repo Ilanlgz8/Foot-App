@@ -663,34 +663,14 @@
 }
 
 /* ═══ Version ordinateur — maquette validée le 12/12 ═══
-   Menu centré en pilule (Direct dedans, avec point rouge + nombre de matchs en cours),
-   loupe / cloche / profil à droite. Mobile (< 640 px) : rien ne change. */
-.sfHeader__bell {
-  display: none;
-}
+   Menu centré en pilule (Direct dedans : point rouge + nombre de matchs seulement s'il y a du
+   direct), loupe / cloche / profil ronds à droite. Tablette (640-1024 px) : seuls le point et le
+   compteur du lien Direct s'ajoutent. Mobile (< 640 px) : rien ne change. */
 @media (min-width: 640px) {
-  .sfHeader__bell {
-    display: inline-flex;
-  }
-  .sfHeader__nav {
-    justify-self: center;
-    gap: 2px;
-    padding: 5px;
-    border-radius: 999px;
-    background: rgba(255, 255, 255, 0.04);
-    border: 1px solid rgba(255, 255, 255, 0.08);
-  }
   .sfNavLink {
     display: inline-flex;
     align-items: center;
-    gap: 8px;
-    padding: 9px 18px;
-    font-weight: 700;
-  }
-  .sfNavLink--active {
-    color: #fff;
-    background: rgba(255, 255, 255, 0.1);
-    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.12);
+    gap: 7px;
   }
   .sfNavLink__dot {
     width: 7px;
@@ -724,12 +704,48 @@
       box-shadow: 0 0 0 0 rgba(255, 59, 59, 0);
     }
   }
+  .sfHeader__bell {
+    display: inline-flex;
+  }
 }
 @media (min-width: 1025px) {
   .sfHeader__inner {
     grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
     max-width: 1400px;
     padding: 16px 32px;
+  }
+  .sfHeader__nav {
+    justify-self: center;
+    gap: 2px;
+    padding: 5px;
+    border-radius: 999px;
+    background: rgba(255, 255, 255, 0.04);
+    border: 1px solid rgba(255, 255, 255, 0.08);
+  }
+  .sfNavLink {
+    gap: 8px;
+    padding: 9px 18px;
+    font-weight: 700;
+  }
+  .sfNavLink--active {
+    color: #fff;
+    background: rgba(255, 255, 255, 0.1);
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.12);
+  }
+  /* Boutons ronds à droite (loupe, cloche, profil) */
+  .sfHeader__right .teamSearchBtn,
+  .sfHeader__right .sfProfileBtn--desktop,
+  .sfHeader__bell .notif-bell {
+    width: 42px;
+    height: 42px;
+    border-radius: 50%;
+    border: 1px solid rgba(255, 255, 255, 0.08);
+    background: rgba(255, 255, 255, 0.04);
+    color: #d4d4d8;
+  }
+  .sfHeader__right .teamSearchBtn svg {
+    width: 20px;
+    height: 20px;
   }
 }
 @media (prefers-reduced-motion: reduce) {

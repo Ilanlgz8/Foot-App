@@ -39,6 +39,18 @@ import { usePushNotifications } from '../hooks/usePushNotifications'
 // La cloche (17/11) est passée dans la page Profil. Son hook faisait aussi, à chaque lancement,
 // le re-envoi silencieux de l'abonnement push au serveur (voir usePushNotifications) : on le
 // garde monté ici, sans rien afficher, pour ne pas perdre ce re-envoi.
+function useWide() {
+  const q = '(min-width: 640px)'
+  const [wide, setWide] = useState(() => typeof window !== 'undefined' && window.matchMedia(q).matches)
+  useEffect(() => {
+    const mq = window.matchMedia(q)
+    const on = () => setWide(mq.matches)
+    mq.addEventListener('change', on)
+    return () => mq.removeEventListener('change', on)
+  }, [])
+  return wide
+}
+
 function PushResync() {
   usePushNotifications()
   return null
@@ -323,6 +335,7 @@ function Navbar() {
   // recalcule déjà naturellement au rythme du polling ESPN/FD.org
   // (LiveProvider), exactement comme la card Accueil.
   const liveCount = useLiveCount(liveMatches)
+  const wide = useWide()
 
   return (
     <header className="sfHeader">
@@ -362,7 +375,7 @@ function Navbar() {
               end={item.href === '/'}
               className={({ isActive }) => (isActive ? 'sfNavLink sfNavLink--active' : 'sfNavLink')}
             >
-              {item.href === '/live' && <span className="sfNavLink__dot" aria-hidden="true" />}
+              {item.href === '/live' && liveCount > 0 && <span className="sfNavLink__dot" aria-hidden="true" />}
               {item.name}
               {item.href === '/live' && liveCount > 0 && <span className="sfNavLink__count">{liveCount}</span>}
             </NavLink>
@@ -378,9 +391,6 @@ function Navbar() {
           >
             <TeamSearchIcon />
           </NavLink>
-          <span className="sfHeader__bell">
-            <NotificationBell />
-          </span>
           <NavLink
             to="/profil"
             className={({ isActive }) =>
@@ -393,7 +403,15 @@ function Navbar() {
           >
             <ProfileIcon />
           </NavLink>
-          <PushResync />
+          {/* Une seule instance de usePushNotifications (relecture 12/12) : la cloche sur ordinateur
+              (elle fait aussi la resynchro), sinon PushResync comme avant. */}
+          {wide ? (
+            <span className="sfHeader__bell">
+              <NotificationBell />
+            </span>
+          ) : (
+            <PushResync />
+          )}
         </div>
       </div>
     </header>

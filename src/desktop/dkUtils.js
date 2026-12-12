@@ -21,7 +21,7 @@ export function compName(match) {
 // Minute affichée par une carte : « 71' », « MT »… ; ton jaune à la mi-temps (comme le mobile).
 export function liveLabel(view) {
   const label = view.minute ?? (view.isHalftime ? 'MT' : '–')
-  const tone = label === 'MT' || view.isHalftime ? 'ht' : 'live'
+  const tone = label === 'MT' || label === 'Pause' || view.isHalftime ? 'ht' : 'live'
   return { label, tone }
 }
 
@@ -30,4 +30,25 @@ export function matchPhase(match) {
   if (isCardLive(match)) return 'live'
   if (match.status === 'FINISHED' || getMatchState(match.id).ft === true) return 'done'
   return 'upcoming'
+}
+
+// Match terminé : score 120 min + tirs au but à part (règle CLAUDE.md, jamais mergeScore).
+export function finishedView(match, finalScore) {
+  const fs = finalScore(match.score)
+  const pens = match.score?.duration === 'PENALTY_SHOOTOUT'
+  const hp = match.score?.penalties?.home ?? null
+  const ap = match.score?.penalties?.away ?? null
+  let winSide = null
+  if (pens && hp != null && ap != null) winSide = hp > ap ? 'h' : ap > hp ? 'a' : null
+  return {
+    hs: fs.home,
+    as_: fs.away,
+    winSide,
+    note:
+      pens && hp != null && ap != null
+        ? `T.A.B (${hp}-${ap})`
+        : match.score?.duration === 'EXTRA_TIME'
+          ? 'Après prol.'
+          : null,
+  }
 }

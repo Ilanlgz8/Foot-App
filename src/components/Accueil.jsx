@@ -668,7 +668,7 @@ function Accueil() {
           }
           matchDuJour={matchDuJour && stillVisibleToday(matchDuJour) ? matchDuJour : null}
           espnScores={espnScores}
-          liveMatches={desktopLiveMatches}
+          liveMatches={desktopLiveMatches.filter(m => m.id !== matchDuJour?.id)}
           dayMatches={dayMatches}
           dayLoading={matchesLoading}
           dayTitle={dayOffset === 0 ? 'Matchs du jour' : getDayLabel(dayOffset)}
