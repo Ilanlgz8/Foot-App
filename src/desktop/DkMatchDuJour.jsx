@@ -3,25 +3,14 @@
 // score au centre, forme récente, cotes avec barre de probabilité.
 // Cotes : useMatchOdds, le calcul unique de l'app (même règle de qualification que MatchDuJourCard).
 import { useMatchOdds } from '../hooks/useMatchOdds'
-import { AnimatedOdd } from '../components/AnimatedOdd'
+import { LiveOddsBlock } from '../components/MatchModal'
+import { FormDiamonds } from '../accueil/FormDiamonds'
 import { getBroadcaster } from '../data/broadcasters'
 import { finalScore } from '../utils/matchUtils'
 import { useLiveScoreView } from './useLiveScoreView'
 import { useMatchStandings, findRow } from './standingsLookup'
 import { DkTeam, DkCenter, ScoreText } from './DkMatch'
-import { compAccent, compName, finishedView, kickoffHour, liveLabel, matchPhase, teamLabel } from './dkUtils'
-
-function FormDots({ form }) {
-  const last = (form ?? []).slice(-5)
-  if (!last.length) return null
-  return (
-    <span className="dk-form" aria-label="Forme récente">
-      {last.map((r, i) => (
-        <span key={i} className={`dk-form__d dk-form__d--${String(r).toLowerCase()}`} />
-      ))}
-    </span>
-  )
-}
+import { compAccent, compName, finishedView, kickoffHour, liveLabel, matchPhase } from './dkUtils'
 
 function LiveHeroCenter({ match, espn }) {
   const view = useLiveScoreView(match, espn)
@@ -45,9 +34,6 @@ function dayLabel(utcDate) {
 
 export function DkMatchDuJour({ match, espn, onClick }) {
   const matchOdds = useMatchOdds(match, espn)
-  const qualif = matchOdds?.qualification
-  const pct = qualif ? qualif.pct : matchOdds?.displayPct
-  const odds = qualif ? { ...matchOdds.odds, ...qualif.odds } : matchOdds?.odds
   const phase = matchPhase(match)
   const table = useMatchStandings(match)
   const rankOf = team => {
@@ -75,12 +61,6 @@ export function DkMatchDuJour({ match, espn, onClick }) {
       <DkCenter top={dayLabel(match.utcDate)} topTone="muted" main={kickoffHour(match.utcDate)} mainClass="dk-big" />
     )
 
-  const cells = [
-    { key: 'home', label: teamLabel(match.homeTeam) },
-    ...(qualif ? [] : [{ key: 'draw', label: 'Nul' }]),
-    { key: 'away', label: teamLabel(match.awayTeam) },
-  ]
-
   return (
     <button type="button" className="dk-card dk-mdj" style={{ '--acc': compAccent(match) }} onClick={onClick}>
       <span className="dk-mdj__head">
@@ -92,28 +72,18 @@ export function DkMatchDuJour({ match, espn, onClick }) {
         <span className="dk-mdj__side">
           <DkTeam team={match.homeTeam} match={match} size="xl" />
           {rankOf(match.homeTeam) && <span className="dk-mdj__rank">{rankOf(match.homeTeam)}</span>}
-          <FormDots form={matchOdds?.hForm} />
+          <FormDiamonds form={(matchOdds?.hForm ?? []).slice(-5)} />
         </span>
         {center}
         <span className="dk-mdj__side">
           <DkTeam team={match.awayTeam} match={match} size="xl" />
           {rankOf(match.awayTeam) && <span className="dk-mdj__rank">{rankOf(match.awayTeam)}</span>}
-          <FormDots form={matchOdds?.aForm} />
+          <FormDiamonds form={(matchOdds?.aForm ?? []).slice(-5)} />
         </span>
       </span>
-      {odds && pct && phase !== 'done' && (
-        <span className="dk-odds">
-          {cells.map(c => (
-            <span key={c.key} className="dk-odds__cell">
-              <span className="dk-odds__lbl">{c.label}</span>
-              <span className="dk-odds__val">
-                <AnimatedOdd value={odds[c.key]} />
-              </span>
-              <span className="dk-odds__bar">
-                <span style={{ width: `${Math.round(pct[c.key] ?? 0)}%` }} />
-              </span>
-            </span>
-          ))}
+      {phase !== 'done' && (
+        <span className="dk-mdj__odds">
+          <LiveOddsBlock match={match} />
         </span>
       )}
     </button>

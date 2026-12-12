@@ -1523,3 +1523,23 @@
   font-weight: 400;
   color: #e4e4e7;
 }
+
+/* Cotes : bloc du mobile (LiveOddsBlock) */
+.dk-mh__oddsblk,
+.dk-mdj__odds {
+  display: block;
+  width: 100%;
+  max-width: 520px;
+  margin: 0 auto;
+}
+.dk-lc__odds {
+  display: block;
+  width: 100%;
+}
+/* Matchs du jour : un bloc coloré par championnat (Cocoon du mobile) */
+.dk-panel .hubCocoon {
+  margin-top: 10px;
+}
+.dk-panel .hubCocoon .dk-tiles {
+  padding: 4px 2px 2px;
+}

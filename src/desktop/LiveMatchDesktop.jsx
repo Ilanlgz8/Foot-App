@@ -3,14 +3,12 @@
 // au-dessus des noms ; buteurs ; cotes ; frise. Puis 3 colonnes : déroulement + face-à-face |
 // compositions (le terrain vertical du mobile, ComposTab) | statistiques (chiffres seuls) +
 // classement. Toutes les données viennent de LiveMatchPage.jsx et des hooks partagés.
-import { useMatchOdds } from '../hooks/useMatchOdds'
 import { useHalftimeAnchor } from '../hooks/useHalftimeAnchor'
 import { getMatchPeriod, isNationalTeamComp } from '../utils/matchUtils'
 import { getBroadcaster } from '../data/broadcasters'
-import { AnimatedOdd } from '../components/AnimatedOdd'
 import { NO_STANDINGS_COMPS } from '../data/competitions'
 import { shareLines, ShareMatchButton } from '../components/MatchActions'
-import { ComposTab, H2HTabContent, LiveStatsTab, useLiveSubstitutions } from '../components/MatchModal'
+import { ComposTab, H2HTabContent, LiveOddsBlock, LiveStatsTab, useLiveSubstitutions } from '../components/MatchModal'
 import { useLiveScoreView } from './useLiveScoreView'
 import { DkTeam, ScoreText } from './DkMatch'
 import { compAccent, compName, liveLabel, teamLabel } from './dkUtils'
@@ -125,9 +123,6 @@ function Hero({ match, espn, homeCrest, awayCrest, onBack }) {
   const { label, tone } = liveLabel(view)
   const minuteText = view.isTermine ? 'Terminé' : label
   const period = getMatchPeriod(match)
-  const odds = useMatchOdds(match, espn)
-  const qualif = odds?.qualification
-  const o = qualif ? { ...odds.odds, ...qualif.odds } : odds?.odds
   const scorers = espn?.scorers ?? []
   const cards = espn?.cards ?? []
   const tv = getBroadcaster(match)?.name
@@ -138,11 +133,6 @@ function Hero({ match, espn, homeCrest, awayCrest, onBack }) {
   const pens = (period === 'T.A.B.' && (hSo != null || aSo != null)) || (view.isTermine && (hSo ?? 0) + (aSo ?? 0) > 0)
   const home = { ...match.homeTeam, crest: homeCrest ?? match.homeTeam?.crest }
   const away = { ...match.awayTeam, crest: awayCrest ?? match.awayTeam?.crest }
-  const cells = [
-    { key: 'home', label: teamLabel(match.homeTeam) },
-    ...(qualif ? [] : [{ key: 'draw', label: 'Nul' }]),
-    { key: 'away', label: teamLabel(match.awayTeam) },
-  ]
 
   return (
     <section className="dk-mh" style={{ '--acc': compAccent(match) }}>
@@ -196,16 +186,9 @@ function Hero({ match, espn, homeCrest, awayCrest, onBack }) {
         <HeroLines lines={shareLines(scorers, cards, 'away')} />
       </div>
 
-      {o && !view.isTermine && (
-        <div className="dk-mh__odds">
-          {cells.map(c => (
-            <span key={c.key} className="dk-mh__odd">
-              <span>{c.label}</span>
-              <b>
-                <AnimatedOdd value={o[c.key]} />
-              </b>
-            </span>
-          ))}
+      {!view.isTermine && (
+        <div className="dk-mh__oddsblk">
+          <LiveOddsBlock match={match} />
         </div>
       )}
       <BigTimeline
