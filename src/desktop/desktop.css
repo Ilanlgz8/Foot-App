@@ -2220,3 +2220,20 @@
 .dk-upcoming .formDiamonds {
   margin-top: 2px;
 }
+
+/* Noms longs (13/12, « Bayern Munich » coupé des deux côtés dans les cartes à 2 par ligne de
+   l'Accueil) : colonne de l'heure ajustée à son contenu pour laisser de la place aux noms, et nom
+   borné à sa colonne (points de suspension en dernier recours, jamais rogné des deux côtés). */
+.dk-tiles:not(.dk-tiles--list) .dk-upcoming {
+  grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+  column-gap: 12px;
+  padding-left: 14px;
+  padding-right: 14px;
+}
+.dk-upcoming .matchs__team {
+  min-width: 0;
+}
+.dk-upcoming .matchs__teamName {
+  flex: none;
+  max-width: 100%;
+}
