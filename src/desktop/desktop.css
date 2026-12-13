@@ -2208,8 +2208,6 @@
   white-space: normal;
   text-overflow: clip;
   overflow: hidden;
-  overflow-wrap: break-word;
-  hyphens: auto;
   line-height: 1.15;
 }
 
@@ -2231,6 +2229,40 @@
   }
   .dk-mp__cols > .dk-col:nth-child(3) {
     grid-area: r;
+  }
+}
+@media (max-width: 1279px) {
+  /* Accueil : colonne de droite (direct, résultats récents, classement) passée SOUS les matchs
+     du jour, pleine largeur — à côté, elle était trop étroite (« An-gers », « Racing… »). */
+  .dk-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .dk-recent {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+  }
+  /* Colonnes latérales plus étroites pour laisser la place au contenu */
+  .dk-list {
+    gap: 20px;
+  }
+  .dk-list__side {
+    flex: 0 0 200px;
+  }
+  .dk-live {
+    grid-template-columns: 200px minmax(0, 1fr) 260px;
+    gap: 18px;
+  }
+  .dk-live .dk-upcoming {
+    grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+    column-gap: 12px;
+    padding-left: 14px;
+    padding-right: 14px;
+  }
+  /* Classement : tableau entier sans défilement horizontal (cellules moins espacées) */
+  .dk-page .dk-standings .classement__table th,
+  .dk-page .dk-standings .classement__table td {
+    padding-left: 8px;
+    padding-right: 8px;
   }
 }
 @media (max-width: 1099px) {
@@ -2322,4 +2354,10 @@
   overflow: hidden;
   text-overflow: ellipsis;
   max-width: 100%;
+}
+
+/* Légende des zones du classement : sur plusieurs lignes plutôt que coupée à droite (13/12) */
+.dk-standings .classement__zoneStrip {
+  flex-wrap: wrap;
+  overflow-x: visible;
 }
