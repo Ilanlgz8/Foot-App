@@ -918,3 +918,13 @@ img[data-team*='Juventus' i] {
 
 /* Menu « Ajouter au calendrier » (MatchActions.jsx — pages de match ET bandeau Mon équipe de l'Accueil,
    d'où sa place ici, dans le CSS global). */
+
+/* Ordinateur (13/12, demande utilisateur) : textes dans la MÊME police que sur le téléphone
+   (police système), quel que soit le thème choisi sur cet ordinateur — le thème Néon gardait
+   Chakra Petch sur desktop alors que le mobile est en Sobre. Couleurs du thème inchangées. */
+@media (min-width: 1025px) {
+  :root,
+  :root[data-theme] {
+    --sf-font-ui: system-ui, -apple-system, 'Segoe UI', sans-serif;
+  }
+}
