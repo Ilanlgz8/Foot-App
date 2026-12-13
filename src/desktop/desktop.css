@@ -2212,8 +2212,8 @@
 }
 
 /* ── Petits écrans d'ordinateur (13/12) ── */
-@media (max-width: 1279px) {
-  /* Page d'un match : 2 colonnes (déroulement / face à face à gauche ; score, stats puis
+@media (max-width: 1365px) {
+  /* Page d'un match (≤ 1365 px, portables courants) : 2 colonnes (déroulement / face à face à gauche ; score, stats puis
      compositions à droite) au lieu de 3 trop étroites. */
   .dk-mp__cols {
     grid-template-columns: 280px minmax(0, 1fr);
@@ -2240,6 +2240,11 @@
   .dk-recent {
     display: grid;
     grid-template-columns: repeat(auto-fill, minmax(360px, 1fr));
+  }
+  /* Direct : noms de championnat sur 2 lignes dans la colonne de gauche plutôt que « Ligue 1 McDona… » */
+  .dk-rail__label {
+    white-space: normal;
+    line-height: 1.2;
   }
   /* Colonnes latérales plus étroites pour laisser la place au contenu */
   .dk-list {
