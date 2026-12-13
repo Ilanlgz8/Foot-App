@@ -22,6 +22,7 @@
 // détection de panne ci-dessous — 3 échecs consécutifs RÉELS, inchangée) —
 // un seul point de consommation de ce flag dans toute l'app (useLiveMatches.js),
 // vérifié.
+import { isOfficiallyFinished } from './officialFinished'
 let _espnWorking = true
 export const setEspnWorking = v => {
   _espnWorking = v
@@ -322,6 +323,9 @@ export function shouldShowLiveWidget(match) {
   // jamais consulter le dismiss — recréant exactement le clignotement que ce
   // Set est censé empêcher.
   if (_dismissedFt.has(match.id)) return false
+  // 13/12 : déjà donné terminé par la liste du jour (Résultats récents l'affiche « Terminé ») →
+  // plus dans le direct, sans attendre la confirmation de fin du suivi en direct.
+  if (isOfficiallyFinished(match)) return false
   const state = getMatchState(match.id)
   if (state.ft === true) {
     const recent = isRecentlyFinished(match.id)
