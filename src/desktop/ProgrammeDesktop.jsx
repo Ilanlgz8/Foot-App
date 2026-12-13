@@ -8,6 +8,7 @@ import CompFamilyMenu from '../components/CompFamilyMenu'
 import { COMPETITIONS } from '../data/competitions'
 import { useUpcomingMatchesAllComps } from '../hooks/useMatchs'
 import { DkDayList } from './DkDayList'
+import { DkDayPager } from './DkDayNav'
 import { DkListShell, DkSeg } from './DkListShell'
 import { groupByLocalDay } from './dayGroups'
 import './desktop.css'
@@ -26,7 +27,9 @@ function TousDays({ keep, renderCard, searching }) {
         {searching ? 'Aucun match à venir ne correspond à cette recherche.' : 'Aucun match à venir pour le moment.'}
       </p>
     )
-  return <DkDayList days={days} byComp renderCard={renderCard} countWord={WORDS} />
+  // Recherche : tous les jours qui correspondent ; sinon un jour à la fois (13/12).
+  if (searching) return <DkDayList days={days} byComp renderCard={renderCard} countWord={WORDS} />
+  return <DkDayPager days={days} byComp renderCard={renderCard} countWord={WORDS} />
 }
 
 const roundDate = ms => {
@@ -91,12 +94,11 @@ export function ProgrammeDesktop({
         <div className="dk-cards">{round.matches.map(renderCard)}</div>
       </section>
     )
-  else body = <DkDayList key={listKey} days={days} renderCard={renderCard} countWord={WORDS} />
+  else if (searching) body = <DkDayList key={listKey} days={days} renderCard={renderCard} countWord={WORDS} />
+  else body = <DkDayPager key={listKey} days={days} renderCard={renderCard} countWord={WORDS} />
 
   return (
     <DkListShell
-      title="Programme"
-      subtitle={allMode ? 'Toutes les compétitions · du plus proche au plus lointain' : compName}
       comps={comps}
       pickedComp={pickedComp}
       allActive={allMode}
