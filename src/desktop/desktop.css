@@ -2209,3 +2209,14 @@
   max-width: 680px;
   margin: 0 auto;
 }
+
+/* Cartes « à venir » de Programme réutilisées dans l'Accueil et Direct > Tous les matchs (13/12) :
+   colonnes bornées (pas de débordement dans une tuile de l'Accueil), forme sous le nom. */
+.dk-tiles .dk-upcoming {
+  grid-template-columns: minmax(0, 1fr) 10.5rem minmax(0, 1fr);
+  margin: 0;
+  min-width: 0;
+}
+.dk-upcoming .formDiamonds {
+  margin-top: 2px;
+}

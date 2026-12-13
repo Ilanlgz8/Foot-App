@@ -7,7 +7,7 @@ import { groupMatchesByCompetition } from '../utils/competitionGroups'
 import { isCardLive } from '../utils/matchUtils'
 import { DkMatchItem } from './DkMatch'
 import { DkLiveCard } from './DkLiveCard'
-import { DkCompHead } from './DkCompHead'
+import { Cocoon } from '../hub/Cocoon'
 import { DkCompLogo } from './DkCompLogo'
 import { buildLiveFeed } from './liveFeed'
 import { teamLabel } from './dkUtils'
@@ -214,11 +214,8 @@ export function LiveDesktop({
               </div>
             )}
             {shown.map(g => (
-              <section key={g.key} className="dk-panel dk-group dk-group--panel">
-                <DkCompHead
-                  group={g}
-                  right={<span className="dk-panel__meta dk-ml">{plural(g.matches.length, 'match')}</span>}
-                />
+              // 13/12 : même bloc de championnat que Programme (Cocoon), cartes de Programme dedans.
+              <Cocoon key={g.key} group={g} count={plural(g.matches.length, 'match')}>
                 {/* 13/12 : 1 match par ligne, comme la page Programme */}
                 <div className="dk-tiles dk-tiles--list">
                   {g.matches.map(m => (
@@ -228,13 +225,14 @@ export function LiveDesktop({
                       espn={espnScores[m.id]}
                       tile
                       form
+                      upcomingCard
                       formMap={formMapByComp?.[m.competition?.code] ?? null}
                       compMatches={matchesByComp?.[m.competition?.code] ?? null}
                       onClick={x => (isCardLive(x) ? onLiveClick(x) : onMatchClick(x))}
                     />
                   ))}
                 </div>
-              </section>
+              </Cocoon>
             ))}
           </>
         )}

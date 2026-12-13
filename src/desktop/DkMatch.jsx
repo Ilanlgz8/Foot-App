@@ -11,6 +11,7 @@ import { finalScore, isNationalTeamComp, minuteLabelValue, resolveFdTeamId } fro
 import { useLiveScoreView } from './useLiveScoreView'
 import { formKey } from '../hooks/useTeamForm'
 import { FormDiamonds } from '../accueil/FormDiamonds'
+import { DkUpcomingCard } from './DkUpcomingCard'
 import { teamLabel, kickoffHour, compName, liveLabel, matchPhase, finishedView } from './dkUtils'
 
 export function DkTeam({ team, match, size = 'm', form = null }) {
@@ -96,9 +97,20 @@ export function DkMatchItem({
   form = false,
   formMap,
   compMatches,
+  upcomingCard = false,
 }) {
   const phase = matchPhase(match)
   const [hForm, aForm] = form ? formPair(match, formMap, compMatches) : [null, null]
+  // 13/12 : match à venir = carte de la page Programme (même design partout), forme comprise.
+  if (upcomingCard && phase === 'upcoming')
+    return (
+      <DkUpcomingCard
+        match={match}
+        onClick={onClick}
+        homeForm={hForm?.length ? hForm : null}
+        awayForm={aForm?.length ? aForm : null}
+      />
+    )
   let center
   if (phase === 'live') center = <LiveCenter match={match} espn={espn} />
   else if (phase === 'done') {
