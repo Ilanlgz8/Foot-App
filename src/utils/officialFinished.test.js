@@ -16,6 +16,14 @@ describe('officialFinished', () => {
     expect(isOfficiallyFinished(m(123, 'IN_PLAY'))).toBe(true)
     expect(isOfficiallyFinished(m('espn-SA-401875007', 'IN_PLAY'))).toBe(true)
   })
+  it('noms différents selon la source (SS Lazio / Lazio) : même match', () => {
+    noteDayList([m(123, 'FINISHED', 'SS Lazio', 'AS Roma')])
+    expect(isOfficiallyFinished(m('espn-SA-1', 'IN_PLAY', 'Lazio', 'AS Roma'))).toBe(true)
+  })
+  it('Manchester United terminé ≠ Manchester City en cours', () => {
+    noteDayList([m(1, 'FINISHED', 'Manchester United', 'Arsenal')])
+    expect(isOfficiallyFinished(m(2, 'IN_PLAY', 'Manchester City', 'Arsenal'))).toBe(false)
+  })
   it('un autre match n est pas concerné', () => {
     noteDayList([m(123, 'FINISHED')])
     expect(isOfficiallyFinished(m(456, 'IN_PLAY', 'Atlético', 'Valence'))).toBe(false)
