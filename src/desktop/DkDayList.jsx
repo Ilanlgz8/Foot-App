@@ -26,8 +26,7 @@ export function DkDayList({ days, byComp = false, renderCard, countWord = ['matc
         <section key={day.key} className="dk-day">
           <header className="dk-day__head">
             <h2>{day.text}</h2>
-            {/* « Aujourd'hui » retiré à côté de la date (13/12, demande utilisateur) : déjà sur chaque carte. */}
-            {day.rel && day.rel !== "Aujourd'hui" && <span className="dk-day__rel">{day.rel}</span>}
+            {/* « Aujourd'hui », « Hier », « Demain » retirés à côté de la date (13/12, demande utilisateur). */}
             <span className="dk-day__count">{plural(day.matches.length, countWord)}</span>
           </header>
           {byComp ? (
