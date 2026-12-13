@@ -127,7 +127,8 @@ export function LiveDesktop({
     d.setDate(d.getDate() + (dayOffset ?? 0))
     const { text, rel } = dayLabel(localDayKey(d))
     const title = rel === "Aujourd'hui" || rel === 'Demain' ? rel : text
-    const count = progMatches.length ? plural(progMatches.length, 'match') : null
+    const n = shown.reduce((acc, g) => acc + g.matches.length, 0)
+    const count = n ? plural(n, 'match') : null
     return { title, sub: [title === text ? null : text.toLowerCase(), count].filter(Boolean).join(' · ') }
   })()
   const changeTab = t => {
@@ -182,7 +183,8 @@ export function LiveDesktop({
           </>
         ) : (
           <>
-            {/* 13/12 : plus de titre « Tous les matchs », sélecteur de jour (même que Programme). */}
+            {/* 13/12 : plus de titre visible « Tous les matchs », sélecteur de jour (même que Programme). */}
+            <h1 className="dk-sr">Tous les matchs</h1>
             <DkDayNav
               title={dayNav.title}
               sub={dayNav.sub}

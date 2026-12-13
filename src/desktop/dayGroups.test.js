@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { dayLabel, groupByLocalDay, localDayKey } from './dayGroups'
+import { dayLabel, groupByLocalDay, localDayKey, pickDay } from './dayGroups'
 
 const now = new Date(2026, 11, 12, 20, 0) // samedi 12 décembre 2026, 20 h (heure locale)
 const at = (d, h, min = 0) => new Date(2026, 11, d, h, min).toISOString()
@@ -33,4 +33,13 @@ describe('groupByLocalDay', () => {
     expect(dayLabel('2026-12-10', now).text).toBe('Jeudi 10 décembre')
     expect(dayLabel('2025-05-17', now).text).toMatch(/2025$/)
   })
+})
+
+describe('pickDay', () => {
+  const days = [{ key: '2026-12-13' }, { key: '2027-01-02' }, { key: '2027-01-03' }]
+  it('premier jour sans choix', () => expect(pickDay(days, null)).toBe(0))
+  it('jour retenu trouvé', () => expect(pickDay(days, '2027-01-02')).toBe(1))
+  it('jour retenu disparu → jour suivant le plus proche', () => expect(pickDay(days, '2026-12-20')).toBe(1))
+  it('jour retenu après le dernier → dernier', () => expect(pickDay(days, '2027-02-01')).toBe(2))
+  it('liste vide', () => expect(pickDay([], '2027-01-02')).toBe(-1))
 })

@@ -4,6 +4,7 @@
 // matchs précédent / suivant (jamais un jour vide).
 import { useState } from 'react'
 import { DkDayList } from './DkDayList'
+import { pickDay } from './dayGroups'
 
 const Chevron = ({ dir }) => (
   <svg
@@ -25,7 +26,7 @@ export function DkDayNav({ title, sub, onPrev, onNext, today = false }) {
       <button type="button" className="dk-dnav__btn" aria-label="Jour précédent" disabled={!onPrev} onClick={onPrev}>
         <Chevron dir="left" />
       </button>
-      <div className="dk-dnav__mid">
+      <div className="dk-dnav__mid" aria-live="polite">
         <span className={'dk-dnav__title' + (today ? ' is-today' : '')}>{title}</span>
         {sub && <span className="dk-dnav__sub">{sub}</span>}
       </div>
@@ -38,13 +39,15 @@ export function DkDayNav({ title, sub, onPrev, onNext, today = false }) {
 
 const plural = (n, [one, many]) => `${n} ${n > 1 ? many : one}`
 
-export function DkDayPager({ days, byComp = false, renderCard, countWord }) {
-  const [key, setKey] = useState(null)
+// Jour retenu : `value`/`onChange` si le parent garde le choix (Programme : survit à une recherche),
+// sinon état local. Si le jour retenu n'a plus de match (liste rafraîchie, autre filtre), on prend
+// le jour de matchs suivant le plus proche — jamais un saut silencieux au premier jour (relecture 13/12).
+export function DkDayPager({ days, byComp = false, renderCard, countWord, value, onChange }) {
+  const [localKey, setLocalKey] = useState(null)
+  const key = value !== undefined ? value : localKey
+  const setKey = onChange ?? setLocalKey
   if (!days.length) return null
-  const idx = Math.max(
-    0,
-    days.findIndex(d => d.key === key),
-  )
+  const idx = pickDay(days, key)
   const day = days[idx]
   const title = day.rel === "Aujourd'hui" || day.rel === 'Demain' ? day.rel : day.text
   const sub = [title === day.text ? null : day.text.toLowerCase(), plural(day.matches.length, countWord)]

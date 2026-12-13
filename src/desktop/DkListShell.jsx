@@ -22,6 +22,7 @@ export function DkSeg({ value, options, onChange, label }) {
 
 export function DkListShell({
   title,
+  srTitle,
   subtitle,
   comps,
   pickedComp,
@@ -69,6 +70,7 @@ export function DkListShell({
       </aside>
       <main className="dk-list__main">
         <div className="dk-list__head">
+          {!title && srTitle && <h1 className="dk-sr">{srTitle}</h1>}
           {title && (
             <span className="dk-list__title">
               <h1>{title}</h1>

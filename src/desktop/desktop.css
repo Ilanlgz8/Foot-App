@@ -723,39 +723,6 @@
 }
 
 /* Navigation par jour */
-.dk-daynav {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-}
-.dk-daynav button {
-  width: 36px;
-  height: 36px;
-  border-radius: 50%;
-  border: 1px solid rgba(255, 255, 255, 0.1);
-  background: rgba(255, 255, 255, 0.04);
-  color: #fff;
-  font-size: 20px;
-  cursor: pointer;
-}
-.dk-daynav button:disabled {
-  opacity: 0.3;
-  cursor: default;
-}
-.dk-daynav__label {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  min-width: 130px;
-  font-weight: 800;
-  color: #fff;
-}
-.dk-daynav__label small {
-  font-size: 12px;
-  font-weight: 500;
-  color: #8b90a3;
-}
-
 /* Cartes du direct */
 .dk-lcgrid {
   display: grid;
@@ -1769,13 +1736,6 @@
   font-weight: 900;
   letter-spacing: -0.3px;
 }
-.dk-day__rel {
-  font-size: 12px;
-  font-weight: 800;
-  letter-spacing: 1px;
-  text-transform: uppercase;
-  color: #ff3b3b;
-}
 .dk-day__count {
   margin-left: auto;
   font-size: 13px;
@@ -2070,12 +2030,12 @@
 .dk-recent .resultats__team {
   min-width: 0;
 }
+.dk-recent .resultats__cardBody {
+  grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+  column-gap: 10px;
+}
 .dk-recent .resultats__teamName {
-  display: block;
   max-width: 100%;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
 }
 
 /* Forme récente (12/12) : losanges sous chaque équipe — tuiles et page du match */
@@ -2238,6 +2198,92 @@
   max-width: 100%;
 }
 
+/* Noms longs dans les colonnes étroites (13/12, vérification des tailles d'écran) : sur 2 lignes
+   plutôt que « Racing… » / « B… » (Résultats récents, cartes à venir à 2 par ligne). */
+.dk-recent .resultats__teamName,
+.dk-upcoming .matchs__teamName {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  white-space: normal;
+  text-overflow: clip;
+  overflow: hidden;
+  line-height: 1.15;
+}
+
+/* ── Petits écrans d'ordinateur (13/12) ── */
+@media (max-width: 1365px) {
+  /* Page d'un match (≤ 1365 px, portables courants) : 2 colonnes (déroulement / face à face à gauche ; score, stats puis
+     compositions à droite) au lieu de 3 trop étroites. */
+  .dk-mp__cols {
+    grid-template-columns: 280px minmax(0, 1fr);
+    grid-template-areas:
+      'l c'
+      'l r';
+  }
+  .dk-mp__cols > .dk-col:nth-child(1) {
+    grid-area: l;
+  }
+  .dk-mp__cols > .dk-col:nth-child(2) {
+    grid-area: c;
+  }
+  .dk-mp__cols > .dk-col:nth-child(3) {
+    grid-area: r;
+  }
+}
+@media (max-width: 1279px) {
+  /* Accueil : colonne de droite (direct, résultats récents, classement) passée SOUS les matchs
+     du jour, pleine largeur — à côté, elle était trop étroite (« An-gers », « Racing… »). */
+  .dk-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .dk-recent {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(360px, 1fr));
+  }
+  /* Direct : noms de championnat sur 2 lignes dans la colonne de gauche plutôt que « Ligue 1 McDona… » */
+  .dk-rail__label {
+    white-space: normal;
+    line-height: 1.2;
+  }
+  /* Colonnes latérales plus étroites pour laisser la place au contenu */
+  .dk-list {
+    gap: 20px;
+  }
+  .dk-list__side {
+    flex: 0 0 200px;
+  }
+  .dk-live {
+    grid-template-columns: 200px minmax(0, 1fr) 260px;
+    gap: 18px;
+  }
+  .dk-live .dk-upcoming {
+    grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+    column-gap: 12px;
+    padding-left: 14px;
+    padding-right: 14px;
+  }
+  /* Classement : tableau entier sans défilement horizontal (cellules moins espacées) */
+  .dk-page .dk-standings .classement__table {
+    min-width: 0;
+  }
+  .dk-page .dk-standings .classement__table th,
+  .dk-page .dk-standings .classement__table td {
+    padding-left: 8px;
+    padding-right: 8px;
+  }
+}
+@media (max-width: 1099px) {
+  /* Accueil : 1 match par ligne quand la colonne est trop étroite pour 2. */
+  .dk-tiles {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .dk-tiles > :last-child:nth-child(odd) {
+    width: auto;
+    justify-self: stretch;
+  }
+}
+
 /* Sélecteur de jour (13/12, Programme + Direct > Tous les matchs) — maquette E choisie par
    l'utilisateur : pas de capsule, boutons carrés arrondis à fin contour, filet rouge en dégradé. */
 .dk-dnav {
@@ -2316,4 +2362,10 @@
   overflow: hidden;
   text-overflow: ellipsis;
   max-width: 100%;
+}
+
+/* Légende des zones du classement : sur plusieurs lignes plutôt que coupée à droite (13/12) */
+.dk-standings .classement__zoneStrip {
+  flex-wrap: wrap;
+  overflow-x: visible;
 }

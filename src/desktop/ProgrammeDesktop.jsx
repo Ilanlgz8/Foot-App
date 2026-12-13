@@ -3,7 +3,7 @@
 // haut, un bloc repliable par championnat ; un championnat = « Par jour » ou « Par journée ».
 // Poules (CdM/Euro) et Tableau (phase finale, coupes) gardent la vue existante de Match.jsx.
 // Toute la logique (données, filtres « à venir », journées, recherche) reste dans Match.jsx.
-import { useMemo } from 'react'
+import { useMemo, useState } from 'react'
 import CompFamilyMenu from '../components/CompFamilyMenu'
 import { COMPETITIONS } from '../data/competitions'
 import { useUpcomingMatchesAllComps } from '../hooks/useMatchs'
@@ -17,7 +17,7 @@ import './desktop.css'
 const ALL_COMP_IDS = COMPETITIONS.map(c => c.id)
 const WORDS = ['match à venir', 'matchs à venir']
 
-function TousDays({ keep, renderCard, searching }) {
+function TousDays({ keep, renderCard, searching, dayKey, setDayKey }) {
   const { matches, loading } = useUpcomingMatchesAllComps(ALL_COMP_IDS, 30)
   const days = useMemo(() => groupByLocalDay((matches ?? []).filter(keep), 'asc'), [matches, keep])
   if (loading && days.length === 0) return <p className="dk-list__state">Chargement…</p>
@@ -29,7 +29,7 @@ function TousDays({ keep, renderCard, searching }) {
     )
   // Recherche : tous les jours qui correspondent ; sinon un jour à la fois (13/12).
   if (searching) return <DkDayList days={days} byComp renderCard={renderCard} countWord={WORDS} />
-  return <DkDayPager days={days} byComp renderCard={renderCard} countWord={WORDS} />
+  return <DkDayPager days={days} byComp renderCard={renderCard} countWord={WORDS} value={dayKey} onChange={setDayKey} />
 }
 
 const roundDate = ms => {
@@ -65,9 +65,14 @@ export function ProgrammeDesktop({
 }) {
   const days = useMemo(() => groupByLocalDay(matches, 'asc'), [matches])
   const searching = !!search.trim()
+  // Jour choisi, gardé ici pour survivre à une recherche (relecture 13/12).
+  const [dayKey, setDayKey] = useState(null)
 
   let body
-  if (allMode) body = <TousDays keep={keepAll} renderCard={renderCard} searching={searching} />
+  if (allMode)
+    body = (
+      <TousDays keep={keepAll} renderCard={renderCard} searching={searching} dayKey={dayKey} setDayKey={setDayKey} />
+    )
   else if (loading && matches.length === 0) body = <p className="dk-list__state">Chargement…</p>
   else if (error && matches.length === 0) body = <p className="dk-list__state dk-list__state--err">{error}</p>
   else if (matches.length === 0)
@@ -95,10 +100,21 @@ export function ProgrammeDesktop({
       </section>
     )
   else if (searching) body = <DkDayList key={listKey} days={days} renderCard={renderCard} countWord={WORDS} />
-  else body = <DkDayPager key={listKey} days={days} renderCard={renderCard} countWord={WORDS} />
+  else
+    body = (
+      <DkDayPager
+        key={listKey}
+        days={days}
+        renderCard={renderCard}
+        countWord={WORDS}
+        value={dayKey}
+        onChange={setDayKey}
+      />
+    )
 
   return (
     <DkListShell
+      srTitle="Programme"
       comps={comps}
       pickedComp={pickedComp}
       allActive={allMode}
