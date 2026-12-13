@@ -1406,6 +1406,9 @@ function normName(n) {
 function buildGoalCounts(scorers = []) {
   const counts = {}
   for (const s of scorers) {
+    // 13/12 (demande utilisateur) : un but contre son camp ne donne pas de ballon au joueur qui
+    // l'a marqué, et un tir au but réussi n'est pas un but du match.
+    if (s?.ownGoal || s?.shootout) continue
     const key = normName(s?.name)
     if (!key) continue
     counts[key] = (counts[key] ?? 0) + 1
