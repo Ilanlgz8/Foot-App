@@ -322,3 +322,18 @@
     border-right-color: var(--border);
   }
 }
+
+/* Ordinateur (13/12) : pied de page toujours en bas de l'écran, même sur une page courte
+   (Pronos, Profil, Fiche équipe : il flottait au milieu). */
+@media (min-width: 1025px) {
+  .appScroll {
+    display: flex;
+    flex-direction: column;
+  }
+  .appScroll > .page-transition {
+    flex: 1 0 auto;
+  }
+  .appScroll > :not(.page-transition) {
+    flex-shrink: 0;
+  }
+}

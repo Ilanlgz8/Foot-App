@@ -2,7 +2,9 @@
 // l'Accueil et Direct > Tous les matchs (13/12, demande utilisateur : « partout pareil »). Mêmes
 // classes que Programme (match.css) → même rendu dans chaque thème ; en plus, la forme récente
 // sous le nom de chaque équipe, là où elle était déjà sur ces pages.
+import { useQueryClient } from '@tanstack/react-query'
 import { translateTeam } from '../data/teamNames'
+import { prefetchTeamForm } from '../hooks/useTeamForm'
 import { isNationalTeamComp } from '../utils/matchUtils'
 import { FormDiamonds } from '../accueil/FormDiamonds'
 import '../match.css'
@@ -43,17 +45,26 @@ function Team({ team, side, national, form }) {
 }
 
 export function DkUpcomingCard({ match, onClick, homeForm, awayForm }) {
+  const queryClient = useQueryClient()
   const national = isNationalTeamComp(match)
+  // Comme MatchRow (Programme) : pas de page détail pour la Ligue 3, forme préchargée au clic.
+  const open = () => {
+    if (match._noDetail) return
+    prefetchTeamForm(queryClient, match.competition?.code)
+    onClick?.(match)
+  }
+  const label = `${teamName(match.homeTeam)} – ${teamName(match.awayTeam)}, ${dayLabel(match.utcDate)} à ${hour(match.utcDate)}`
   return (
     <div
       className="matchs__match matchs__match--upcoming dk-upcoming"
       role="button"
       tabIndex={0}
-      onClick={() => onClick?.(match)}
+      aria-label={label}
+      onClick={open}
       onKeyDown={e => {
         if (e.key === 'Enter' || e.key === ' ') {
           e.preventDefault()
-          onClick?.(match)
+          open()
         }
       }}
     >

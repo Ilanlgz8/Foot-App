@@ -41,3 +41,14 @@ export function groupByLocalDay(matches, order = 'desc', now = new Date()) {
   days.sort((a, b) => (order === 'desc' ? b.key.localeCompare(a.key) : a.key.localeCompare(b.key)))
   return days
 }
+
+// Sélecteur de jour (DkDayPager) : index du jour à afficher. Jour retenu absent (liste rafraîchie,
+// autre filtre) → jour de matchs suivant le plus proche, sinon le dernier ; aucun choix → le premier.
+export function pickDay(days, key) {
+  if (!days.length) return -1
+  if (!key) return 0
+  const exact = days.findIndex(d => d.key === key)
+  if (exact >= 0) return exact
+  const next = days.findIndex(d => d.key > key)
+  return next >= 0 ? next : days.length - 1
+}
