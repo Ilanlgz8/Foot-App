@@ -25,7 +25,7 @@ let scoreFaceOk = false
 const SCORE_FONT = px =>
   scoreFaceOk
     ? `400 ${px}px SFShareScore, "Archivo Black", Archivo, sans-serif`
-    : `900 ${px}px "Archivo Black", Archivo, Inter, system-ui, sans-serif`
+    : `900 ${px}px "Archivo Black", Archivo, system-ui, sans-serif`
 const SCORE_PX = 270
 
 function crestSrc(url) {
@@ -179,14 +179,7 @@ function drawCrest(ctx, img, cx, cy, size, fallbackText, flagSrc = null) {
     ctx.arc(cx, cy, size / 2.2, 0, Math.PI * 2)
     ctx.fill()
     ctx.fillStyle = '#fff'
-    fitText(
-      ctx,
-      fallbackText,
-      size * 0.62,
-      px => `900 ${px}px Inter, system-ui, sans-serif`,
-      Math.round(size / 3.2),
-      24,
-    )
+    fitText(ctx, fallbackText, size * 0.62, px => `900 ${px}px system-ui, sans-serif`, Math.round(size / 3.2), 24)
     ctx.textAlign = 'center'
     ctx.textBaseline = 'middle'
     ctx.fillText(fallbackText, cx, cy + 2)
@@ -349,7 +342,7 @@ export async function renderShareCard(d) {
   } catch {
     /* défaut */
   }
-  ctx.font = 'italic 900 58px Inter, system-ui, sans-serif'
+  ctx.font = 'italic 900 58px system-ui, sans-serif'
   ctx.textAlign = 'left'
   const sW = ctx.measureText('Stat').width,
     fW = ctx.measureText('Footix').width
@@ -360,11 +353,11 @@ export async function renderShareCard(d) {
   ctx.fillStyle = RED
   ctx.fillRect(W - 92, 88, 6, 62)
   ctx.fillStyle = '#fff'
-  ctx.font = '700 24px Inter, system-ui, sans-serif'
+  ctx.font = '700 24px system-ui, sans-serif'
   const l1 = String(d.compLabel ?? '').toUpperCase(),
     l2 = d.matchday ? `JOURNÉE ${d.matchday}` : ''
   const w1 = spaced(ctx, l1, W - 116, l2 ? 113 : 127, 7, 'right')
-  ctx.font = '600 20px Inter, system-ui, sans-serif'
+  ctx.font = '600 20px system-ui, sans-serif'
   const w2 = l2 ? spaced(ctx, l2, W - 116, 145, 6, 'right') : 0
   {
     const x0 = 86 + sW + fW + 36,
@@ -380,7 +373,7 @@ export async function renderShareCard(d) {
 
   // ── Date du match, en haut au centre ──
   if (d.dateLabel) {
-    ctx.font = '600 26px Inter, system-ui, sans-serif'
+    ctx.font = '600 26px system-ui, sans-serif'
     ctx.fillStyle = '#fff'
     spaced(ctx, String(d.dateLabel).toUpperCase(), W / 2, 262, 9, 'center')
   }
@@ -399,7 +392,7 @@ export async function renderShareCard(d) {
   {
     const live = String(d.status ?? '').toUpperCase()
     const st = d.isFinished ? 'FIN DU MATCH' : live ? `EN DIRECT · ${live}` : 'EN DIRECT'
-    ctx.font = '700 30px Inter, system-ui, sans-serif'
+    ctx.font = '700 30px system-ui, sans-serif'
     ctx.fillStyle = '#fff'
     const tw = spaced(ctx, st, W / 2, 580, 13, 'center')
     sideLine(ctx, W / 2 - tw / 2 - 190, W / 2 - tw / 2 - 30, 570, 0.5)
@@ -413,7 +406,7 @@ export async function renderShareCard(d) {
 
   // ── Noms ──
   // 23/11 : police de l'app (comme partout ailleurs dans StatFootix), en gras, légèrement espacée
-  const nameFont = px => `800 ${px}px Inter, -apple-system, system-ui, sans-serif`
+  const nameFont = px => `800 ${px}px -apple-system, system-ui, sans-serif`
   for (const [cx, name] of [
     [L, d.home.name],
     [R, d.away.name],
@@ -451,7 +444,7 @@ export async function renderShareCard(d) {
     [R, d.awayLines ?? []],
   ].forEach(([cx, all]) => {
     const rows = all.slice(0, 5).map(l => {
-      ctx.font = '400 34px Inter, system-ui, sans-serif'
+      ctx.font = '400 34px system-ui, sans-serif'
       let name = l.name
       while (ctx.measureText(name).width > 220 && name.length > 3) name = name.slice(0, -2) + '.'
       const nw = ctx.measureText(name).width
@@ -470,7 +463,7 @@ export async function renderShareCard(d) {
       } // même ballon que dans l'app (emoji ⚽)
       ctx.fillStyle = '#fff'
       ctx.textAlign = 'left'
-      ctx.font = '400 34px Inter, system-ui, sans-serif'
+      ctx.font = '400 34px system-ui, sans-serif'
       ctx.fillText(l.name, x0 + 56, y)
       ctx.fillText(l.minutes, x0 + 56 + l.nw + 22, y)
     })
@@ -478,7 +471,7 @@ export async function renderShareCard(d) {
 
   // ── Pied : adresse de l'app, entre deux traits ──
   {
-    ctx.font = '600 28px Inter, system-ui, sans-serif'
+    ctx.font = '600 28px system-ui, sans-serif'
     ctx.fillStyle = '#fff'
     const tw = spaced(ctx, 'statfootix.vercel.app', W / 2, 1822, 3, 'center')
     sideLine(ctx, 86, W / 2 - tw / 2 - 34, 1812, 0.45)

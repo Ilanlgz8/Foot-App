@@ -11,7 +11,7 @@
   margin: 0 auto;
   padding: 24px 32px 48px;
   color: #f4f4f5;
-  font-family: var(--sf-font-ui, 'Inter', system-ui, sans-serif);
+  font-family: var(--sf-font-ui, system-ui, sans-serif);
 }
 
 .dk-grid {
@@ -208,7 +208,7 @@
   transform: translateX(-50%);
   margin-bottom: 7px;
   white-space: nowrap;
-  font-family: 'Inter', system-ui, sans-serif;
+  font-family: system-ui, sans-serif;
   font-size: 13px;
   font-weight: 900;
   letter-spacing: 0.06em;
@@ -251,7 +251,6 @@
   align-items: center;
   gap: 6px;
   font-family:
-    'Inter',
     system-ui,
     -apple-system,
     'Segoe UI',
@@ -476,7 +475,7 @@
   color: rgba(255, 255, 255, 0.7);
 }
 .dk-odds__val {
-  font-family: 'Inter', system-ui, sans-serif;
+  font-family: system-ui, sans-serif;
   font-weight: 900;
   font-variant-numeric: tabular-nums;
   font-size: 17px;
@@ -557,7 +556,7 @@
 }
 .dk-table__pts {
   text-align: right;
-  font-family: 'Inter', system-ui, sans-serif;
+  font-family: system-ui, sans-serif;
   font-weight: 900;
   font-variant-numeric: tabular-nums;
 }
@@ -952,7 +951,7 @@
   background: rgba(255, 255, 255, 0.04);
 }
 .dk-feed__min {
-  font-family: 'Inter', system-ui, sans-serif;
+  font-family: system-ui, sans-serif;
   font-weight: 900;
   font-size: 13px;
   color: #c4c7d4;
@@ -1073,7 +1072,7 @@
 }
 .dk-mh__minute {
   position: relative;
-  font-family: 'Inter', system-ui, sans-serif;
+  font-family: system-ui, sans-serif;
   font-weight: 900;
   letter-spacing: 0.06em;
   font-size: 22px;
@@ -1170,7 +1169,7 @@
   color: rgba(255, 255, 255, 0.8);
 }
 .dk-mh__odd b {
-  font-family: 'Inter', system-ui, sans-serif;
+  font-family: system-ui, sans-serif;
   font-weight: 900;
   font-size: 22px;
   font-variant-numeric: tabular-nums;
@@ -1261,7 +1260,7 @@
   margin-top: calc(13px + var(--lv, 0) * 30px);
 }
 .dk-btl__min {
-  font-family: 'Inter', system-ui, sans-serif;
+  font-family: system-ui, sans-serif;
   font-size: 11px;
   font-weight: 800;
   color: #fff;
@@ -1315,7 +1314,7 @@
   border-top: 1px solid rgba(255, 255, 255, 0.05);
 }
 .dk-flow__min {
-  font-family: 'Inter', system-ui, sans-serif;
+  font-family: system-ui, sans-serif;
   font-weight: 900;
   font-size: 15px;
   color: #fff;
@@ -1372,7 +1371,7 @@
   font-weight: 900;
 }
 .dk-flow__score {
-  font-family: 'Inter', system-ui, sans-serif;
+  font-family: system-ui, sans-serif;
   font-weight: 900;
   font-size: 14px;
   padding: 3px 8px;
@@ -1406,7 +1405,7 @@
   border-top: 1px solid rgba(255, 255, 255, 0.05);
 }
 .dk-stats__v {
-  font-family: 'Inter', system-ui, sans-serif;
+  font-family: system-ui, sans-serif;
   font-weight: 900;
   font-size: 16px;
   color: #fff;
@@ -1468,7 +1467,7 @@
 }
 .dk-mt__pts {
   text-align: right;
-  font-family: 'Inter', system-ui, sans-serif;
+  font-family: system-ui, sans-serif;
   font-weight: 900;
 }
 
@@ -1624,7 +1623,7 @@
   border-radius: 12px;
   background: transparent;
   color: #c4c7d4;
-  font: 600 14px var(--sf-font-ui, 'Inter', system-ui, sans-serif);
+  font: 600 14px var(--sf-font-ui, system-ui, sans-serif);
   text-align: left;
   cursor: pointer;
 }
@@ -1708,7 +1707,7 @@
   border-radius: 999px;
   background: transparent;
   color: #c4c7d4;
-  font: 700 13px var(--sf-font-ui, 'Inter', system-ui, sans-serif);
+  font: 700 13px var(--sf-font-ui, system-ui, sans-serif);
   cursor: pointer;
 }
 .dk-seg__btn.is-on {
@@ -1732,7 +1731,7 @@
   border: 0;
   outline: 0;
   color: #fff;
-  font: 500 14px var(--sf-font-ui, 'Inter', system-ui, sans-serif);
+  font: 500 14px var(--sf-font-ui, system-ui, sans-serif);
 }
 .dk-list__search button {
   border: 0;
@@ -1798,7 +1797,7 @@
   border: 1px solid rgba(255, 255, 255, 0.12);
   background: rgba(255, 255, 255, 0.04);
   color: #fff;
-  font: 700 13px var(--sf-font-ui, 'Inter', system-ui, sans-serif);
+  font: 700 13px var(--sf-font-ui, system-ui, sans-serif);
   cursor: pointer;
 }
 .dk-round {
@@ -1894,7 +1893,7 @@
   border-right: 1px solid rgba(255, 255, 255, 0.06);
   background: transparent;
   color: #fff;
-  font-family: var(--sf-font-ui, 'Inter', system-ui, sans-serif);
+  font-family: var(--sf-font-ui, system-ui, sans-serif);
   cursor: pointer;
 }
 .dk-tick__item .dk-team__crest {
@@ -2051,7 +2050,7 @@
 
 /* Match à venir (12/12) : date au-dessus, heure du coup d'envoi (police des heures du mobile) */
 .dk-mh__minute--date {
-  font-family: var(--sf-font-ui, 'Inter', system-ui, sans-serif);
+  font-family: var(--sf-font-ui, system-ui, sans-serif);
   font-size: 13px;
   font-weight: 800;
   letter-spacing: 1.2px;

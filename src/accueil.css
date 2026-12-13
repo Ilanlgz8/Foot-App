@@ -3904,7 +3904,7 @@
 }
 #root .poster__prono-pillLabel[data-long]::after {
   content: attr(data-long);
-  font-family: 'Inter', system-ui, sans-serif;
+  font-family: system-ui, sans-serif;
   font-size: 10px;
   font-weight: 500;
   text-transform: none;
@@ -3916,7 +3916,7 @@
 }
 #root .poster__prono-pillVal[data-comma]::after {
   content: attr(data-comma);
-  font-family: 'Inter', system-ui, sans-serif;
+  font-family: system-ui, sans-serif;
   font-size: 18px;
   font-weight: 900;
   font-style: italic;
