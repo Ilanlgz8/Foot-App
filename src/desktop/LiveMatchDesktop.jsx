@@ -426,6 +426,7 @@ export function LiveMatchDesktop({
               dataMatch={dataMatch ?? undefined}
               compMatches={compMatches}
               scorers={espn?.scorers ?? []}
+              autoSwitchMs={10_000}
             />
           </section>
         </div>

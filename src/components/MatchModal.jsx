@@ -1413,7 +1413,7 @@ function buildGoalCounts(scorers = []) {
   return counts
 }
 
-export function ComposTab({ match, dataMatch, compMatches, scorers = [] }) {
+export function ComposTab({ match, dataMatch, compMatches, scorers = [], autoSwitchMs = 0 }) {
   const isFinished = match?.status === 'FINISHED'
   const isUpcoming = !isFinished
 
@@ -1567,6 +1567,7 @@ export function ComposTab({ match, dataMatch, compMatches, scorers = [] }) {
           hColor={pitchHome.main}
           aColor={pitchAway.main}
           goals={goalCounts}
+          autoSwitchMs={autoSwitchMs}
         />
       </div>
     )
@@ -1605,6 +1606,7 @@ export function ComposTab({ match, dataMatch, compMatches, scorers = [] }) {
             isCountry={isWC}
             hColor={pitchHome.main}
             aColor={pitchAway.main}
+            autoSwitchMs={autoSwitchMs}
           />
         </div>
       </div>

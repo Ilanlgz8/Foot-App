@@ -1066,8 +1066,24 @@ export default function LineupPitch({
   aColor = '#eadfdfe4',
   goals = {},
   singleTeam = false,
+  autoSwitchMs = 0,
 }) {
   const [activeTeam, setActiveTeam] = useState('home')
+  // Bascule automatique domicile ↔ extérieur (13/12, page d'un match sur ordinateur) : pour voir
+  // les 2 compos sans cliquer. En pause tant que la souris est sur la compo ; un clic sur un
+  // onglet relance un cycle complet sur l'équipe choisie.
+  const [hover, setHover] = useState(false)
+  const [cycle, setCycle] = useState(0)
+  const canAuto = autoSwitchMs > 0 && !singleTeam && !!home?.starters?.length && !!away?.starters?.length
+  useEffect(() => {
+    if (!canAuto || hover) return
+    const id = setInterval(() => setActiveTeam(t => (t === 'home' ? 'away' : 'home')), autoSwitchMs)
+    return () => clearInterval(id)
+  }, [canAuto, hover, autoSwitchMs, cycle])
+  const pickTeam = key => {
+    setActiveTeam(key)
+    setCycle(c => c + 1)
+  }
 
   if (!home?.starters?.length && !away?.starters?.length) return null
 
@@ -1077,6 +1093,8 @@ export default function LineupPitch({
 
   return (
     <div
+      onMouseEnter={canAuto ? () => setHover(true) : undefined}
+      onMouseLeave={canAuto ? () => setHover(false) : undefined}
       style={{
         background: '#0a0c14',
         borderRadius: '1rem',
@@ -1097,7 +1115,7 @@ export default function LineupPitch({
             return (
               <button
                 key={key}
-                onClick={() => setActiveTeam(key)}
+                onClick={() => pickTeam(key)}
                 style={{
                   flex: 1,
                   padding: '10px 8px',
