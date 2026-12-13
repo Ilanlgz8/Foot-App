@@ -12,7 +12,7 @@ import { useNavigate } from 'react-router-dom'
 import { useState, useEffect } from 'react'
 import { useLiveData } from '../context/LiveProvider'
 import { getMatchState, isRecentlyFinished, shouldShowLiveWidget } from '../utils/matchStateTracker'
-import { calcMinute, getMatchPeriod, mergeScore, finalScore, isNationalTeamComp } from '../utils/matchUtils'
+import { calcMinute, getMatchPeriod, mergeLive, finalScore, isNationalTeamComp } from '../utils/matchUtils'
 import { translateTeam } from '../data/teamNames'
 import { TEAM_SHORT } from '../data/teamShortNames'
 
@@ -43,8 +43,8 @@ function SidebarRow({ match, isActive, onClick }) {
   const label = isTermine ? 'Terminé' : (period ?? minute ?? 'À suivre')
 
   const fs = finalScore(match.score)
-  const hs = mergeScore(match._espn?.home, fs.home ?? match.score?.halfTime?.home)
-  const as_ = mergeScore(match._espn?.away, fs.away ?? match.score?.halfTime?.away)
+  const hs = mergeLive(match._espn, 'home', fs.home ?? match.score?.halfTime?.home)
+  const as_ = mergeLive(match._espn, 'away', fs.away ?? match.score?.halfTime?.away)
 
   const homeName = shortenName(translateTeam(match.homeTeam?.shortName || match.homeTeam?.name || '?'))
   const awayName = shortenName(translateTeam(match.awayTeam?.shortName || match.awayTeam?.name || '?'))

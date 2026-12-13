@@ -5,7 +5,7 @@ import { translateTeam } from '../data/teamNames'
 import {
   calcMinute,
   getMatchPeriod,
-  mergeScore,
+  mergeLive,
   finalScore,
   isNationalTeamComp,
   resolveFdTeamId,
@@ -151,8 +151,8 @@ function MatchPosterImpl({
   const isUpcoming = !isFinished && !isLive
 
   const fsPoster = finalScore(match.score)
-  const homeScore = mergeScore(espnScore?.home, fsPoster.home)
-  const awayScore = mergeScore(espnScore?.away, fsPoster.away)
+  const homeScore = mergeLive(espnScore, 'home', fsPoster.home)
+  const awayScore = mergeLive(espnScore, 'away', fsPoster.away)
   const minute = isLive ? liveMinute : null
 
   const homeName = match.homeTeam?.name ?? ''

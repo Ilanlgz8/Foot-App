@@ -47,7 +47,13 @@ import {
   purgeStaleTracker,
 } from './liveTracker'
 import { ESPN_SLUG_BY_COMP_ID, espnNativeSlug } from '../data/espnSlugs.js'
-import { isNationalTeamComp, isRealFdMatchId, canAnchorHalf2, PENDING_KICKOFF_WINDOW_MS } from '../utils/matchUtils'
+import {
+  isNationalTeamComp,
+  isRealFdMatchId,
+  canAnchorHalf2,
+  PENDING_KICKOFF_WINDOW_MS,
+  nextScoreCap,
+} from '../utils/matchUtils'
 import { normalize, fuzzyTeam } from '../utils/espnSummaryParse'
 import { readCacheStale, removeCache } from './localCache'
 import { serverStateVerdict } from '../utils/serverLiveState'
@@ -1001,8 +1007,8 @@ async function _doPollESPN(matches, queryClient, forceFresh = false) {
         const prev = espnScoresCache[mid] ?? {}
         espnScoresCache[mid] = {
           ...prev,
-          ...(home != null ? { home } : {}),
-          ...(away != null ? { away } : {}),
+          ...(home != null ? { home, homeCap: nextScoreCap(prev.homeCap, prev.home, home, now) } : {}),
+          ...(away != null ? { away, awayCap: nextScoreCap(prev.awayCap, prev.away, away, now) } : {}),
           ...(scorers ? { scorers } : {}),
           ...(cards ? { cards } : {}),
           ...(stats ? { stats } : {}),
@@ -1041,6 +1047,9 @@ async function _doPollESPN(matches, queryClient, forceFresh = false) {
         espnScoresCache[mid] = {
           home: home,
           away: away,
+          // But annulé (VAR, 13/12) : voir nextScoreCap / mergeLive (matchUtils.js).
+          homeCap: nextScoreCap(prevCache?.homeCap, prevCache?.home, home, now),
+          awayCap: nextScoreCap(prevCache?.awayCap, prevCache?.away, away, now),
           scorers: scorers,
           cards: cards,
           stats: stats ?? prevCache?.stats ?? null,
@@ -1232,6 +1241,9 @@ async function _doPollESPN(matches, queryClient, forceFresh = false) {
           ...(prevCache ?? {}),
           home: home,
           away: away,
+          // But annulé juste avant le coup de sifflet final (relecture 13/12) : même plafond qu'en direct.
+          homeCap: nextScoreCap(prevCache?.homeCap, prevCache?.home, home, now),
+          awayCap: nextScoreCap(prevCache?.awayCap, prevCache?.away, away, now),
           scorers: scorers,
           cards: cards,
           stats: stats ?? prevStats,

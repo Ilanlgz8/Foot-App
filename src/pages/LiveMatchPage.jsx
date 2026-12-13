@@ -14,7 +14,7 @@ import { getMatchState, TERMINE_GRACE_MS } from '../utils/matchStateTracker'
 import {
   calcMinute,
   getMatchPeriod,
-  mergeScore,
+  mergeLive,
   finalScore,
   isNationalTeamComp,
   resolveFdTeamId,
@@ -199,8 +199,8 @@ function MatchHeader({ match, espn, onBack, hForm, aForm, homeCrest, awayCrest }
   useHalftimeAnchor(match, isHalftime)
 
   const fsLive = finalScore(match.score)
-  const hs = mergeScore(espn?.home, fsLive.home ?? match.score?.halfTime?.home)
-  const as_ = mergeScore(espn?.away, fsLive.away ?? match.score?.halfTime?.away)
+  const hs = mergeLive(espn, 'home', fsLive.home ?? match.score?.halfTime?.home)
+  const as_ = mergeLive(espn, 'away', fsLive.away ?? match.score?.halfTime?.away)
 
   const homeName = shortenName(translateTeam(match.homeTeam?.shortName || match.homeTeam?.name || '?'))
   const awayName = shortenName(translateTeam(match.awayTeam?.shortName || match.awayTeam?.name || '?'))

@@ -3,7 +3,9 @@
 // au-dessus des noms ; buteurs ; cotes ; frise. Puis 3 colonnes : déroulement + face-à-face |
 // compositions (le terrain vertical du mobile, ComposTab) | statistiques (chiffres seuls) +
 // classement. Toutes les données viennent de LiveMatchPage.jsx et des hooks partagés.
+import { useEffect, useRef, useState } from 'react'
 import { useHalftimeAnchor } from '../hooks/useHalftimeAnchor'
+import { halftimeLabel } from '../utils/halftimeCountdown'
 import { useMatchOdds } from '../hooks/useMatchOdds'
 import { getMatchPeriod, isNationalTeamComp } from '../utils/matchUtils'
 import { getBroadcaster } from '../data/broadcasters'
@@ -133,9 +135,30 @@ function Hero({ match, espn, homeCrest, awayCrest, onBack, finished = false, upc
   const pens = (period === 'T.A.B.' && (hSo != null || aSo != null)) || (view.isTermine && (hSo ?? 0) + (aSo ?? 0) > 0)
   const home = { ...match.homeTeam, crest: homeCrest ?? match.homeTeam?.crest }
   const away = { ...match.awayTeam, crest: awayCrest ?? match.awayTeam?.crest }
-  // Statut sous le score (12/12) — pas à la mi-temps : « MT » est déjà affiché en rouge au-dessus.
-  const status =
-    !view.isTermine && !pens && !view.isHalftime && label !== 'MT' && PERIOD[period] !== 'Mi-temps'
+  // Mi-temps (13/12, demande utilisateur) : « Reprise dans X min » sous le score, même compte à
+  // rebours que les cartes (halftimeLabel), recalculé toutes les 15 s.
+  // Seulement quand la minute affichée vaut « MT » (règle de halftimeLabel) : view.isHalftime suit
+  // aussi le statut football-data.org, encore « PAUSED » 1-2 min après la reprise (relecture 13/12).
+  const atHalftime = !view.isTermine && !upcoming && label === 'MT'
+  const [htLabel, setHtLabel] = useState(null)
+  const matchRef = useRef(match)
+  useEffect(() => {
+    matchRef.current = match
+  })
+  useEffect(() => {
+    if (!atHalftime) return
+    const compute = () => setHtLabel(halftimeLabel(matchRef.current))
+    const first = setTimeout(compute, 0)
+    const id = setInterval(compute, 15_000)
+    return () => {
+      clearTimeout(first)
+      clearInterval(id)
+    }
+  }, [atHalftime, match.id])
+  // Statut sous le score (12/12) — à la mi-temps, le compte à rebours de la reprise.
+  const status = atHalftime
+    ? htLabel
+    : !view.isTermine && !pens && label !== 'MT' && PERIOD[period] !== 'Mi-temps'
       ? PERIOD[period]
       : null
 

@@ -19,7 +19,7 @@ import { TEAM_SHORT } from '../data/teamShortNames'
 import {
   calcMinute,
   getMatchPeriod,
-  mergeScore,
+  mergeLive,
   finalScore,
   isNationalTeamComp,
   resolveFdTeamId,
@@ -154,10 +154,10 @@ export function MatchDuJourCard({ match, espnScore = null, onClick }) {
   const fsCard = finalScore(match.score)
   const hs = isFinished
     ? (fsCard.home ?? match.score?.halfTime?.home ?? 0)
-    : mergeScore(espnScore?.home, fsCard.home ?? match.score?.halfTime?.home)
+    : mergeLive(espnScore, 'home', fsCard.home ?? match.score?.halfTime?.home)
   const as_ = isFinished
     ? (fsCard.away ?? match.score?.halfTime?.away ?? 0)
-    : mergeScore(espnScore?.away, fsCard.away ?? match.score?.halfTime?.away)
+    : mergeLive(espnScore, 'away', fsCard.away ?? match.score?.halfTime?.away)
 
   const rawPeriod = getMatchPeriod(match)
   const livePeriodLabel =
