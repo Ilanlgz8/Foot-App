@@ -111,6 +111,7 @@ export function AccueilDesktop({
                         espn={espnScores[m.id]}
                         tile
                         form
+                        upcomingCard
                         formMap={formMapByComp?.[m.competition?.code] ?? null}
                         compMatches={matchesByComp?.[m.competition?.code] ?? null}
                         onClick={x => (isCardLive(x) ? onLive(x) : onMatch(x))}
