@@ -731,13 +731,35 @@ function PlayerDot({ leftPct, topPct, player, kit = 'home', goalCount = 0, subGo
         <span
           style={{
             ...nameStyle,
-            color: isGK ? alpha('#f59e0b', 0.65) : 'rgba(255,255,255,0.52)',
+            // 13/12 (demande utilisateur) : noms en blanc, gardien compris.
+            color: '#fff',
             opacity: showSub ? 0 : 1,
           }}
         >
           {label}
         </span>
-        {sub && <span style={{ ...nameStyle, color: '#fff', opacity: showSub ? 1 : 0 }}>{subLabel}</span>}
+        {/* Remplaçant entré : nom dans un rectangle vert (13/12, demande utilisateur) pour le
+            distinguer du titulaire au premier coup d'œil. */}
+        {sub && (
+          <span style={{ ...nameStyle, overflow: 'visible', opacity: showSub ? 1 : 0 }}>
+            <span
+              style={{
+                display: 'inline-block',
+                maxWidth: '100%',
+                padding: '0 5px',
+                borderRadius: '4px',
+                background: '#16a34a',
+                color: '#fff',
+                textShadow: 'none',
+                overflow: 'hidden',
+                textOverflow: 'ellipsis',
+                verticalAlign: 'top',
+              }}
+            >
+              {subLabel}
+            </span>
+          </span>
+        )}
       </div>
     </div>
   )
