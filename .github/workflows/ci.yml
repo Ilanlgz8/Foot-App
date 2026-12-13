@@ -64,7 +64,7 @@ jobs:
     needs: [front, worker]
     # Jamais sur une PR : uniquement après un merge sur main, et seulement une fois la variable
     # ENABLE_WORKER_DEPLOY=true créée (Settings → Secrets and variables → Actions → Variables).
-    if: github.event_name == 'push' && github.ref == 'refs/heads/main' && vars.ENABLE_WORKER_DEPLOY == 'true'
+    if: (github.event_name == 'push' || github.event_name == 'workflow_dispatch') && github.ref == 'refs/heads/main' && vars.ENABLE_WORKER_DEPLOY == 'true'
     runs-on: ubuntu-latest
     timeout-minutes: 10
     concurrency:
@@ -73,6 +73,8 @@ jobs:
     environment: production
     steps:
       - uses: actions/checkout@v5
+        with:
+          fetch-depth: 0
       - uses: actions/setup-node@v5
         with:
           node-version: 22
@@ -81,7 +83,39 @@ jobs:
       - name: Installer les dépendances
         working-directory: cf-worker
         run: npm ci
+      # 13/12 (notifs du PSG et du Barça manquées le 12/12) : le Worker était redéployé à CHAQUE merge
+      # sur main (33 fois l'après-midi du 12/12, en plein match), même quand son code n'avait pas
+      # bougé. On compare maintenant le Worker construit (bundle wrangler, qui inclut les fichiers
+      # partagés de src/) avec celui du commit précédent : déploiement seulement s'il a changé, si
+      # le précédent est introuvable, ou sur lancement manuel (workflow_dispatch : toujours déployé).
+      - name: Le Worker a-t-il changé ?
+        id: changed
+        env:
+          BEFORE: ${{ github.event.before }}
+        run: |
+          set -e
+          if [ -z "$BEFORE" ] || [ "$BEFORE" = "0000000000000000000000000000000000000000" ] || ! git cat-file -e "$BEFORE^{commit}" 2>/dev/null; then
+            echo "Commit précédent introuvable : déploiement."
+            echo "deploy=true" >> "$GITHUB_OUTPUT"; exit 0
+          fi
+          if ! git diff --quiet "$BEFORE" HEAD -- cf-worker/package.json cf-worker/package-lock.json cf-worker/wrangler.toml; then
+            echo "Dépendances ou configuration du Worker modifiées : déploiement."
+            echo "deploy=true" >> "$GITHUB_OUTPUT"; exit 0
+          fi
+          (cd cf-worker && npx wrangler deploy --dry-run --outdir "$RUNNER_TEMP/now" > /dev/null)
+          git checkout -q "$BEFORE" -- .
+          (cd cf-worker && npx wrangler deploy --dry-run --outdir "$RUNNER_TEMP/prev" > /dev/null)
+          git checkout -q HEAD -- .
+          # Code seulement : les .map et le README générés changent à chaque build.
+          if diff -rq -x "*.map" -x "README.md" "$RUNNER_TEMP/now" "$RUNNER_TEMP/prev"; then
+            echo "Worker identique au commit précédent : pas de redéploiement."
+            echo "deploy=false" >> "$GITHUB_OUTPUT"
+          else
+            echo "Worker modifié : déploiement."
+            echo "deploy=true" >> "$GITHUB_OUTPUT"
+          fi
       - name: Déployer sur Cloudflare
+        if: steps.changed.outputs.deploy == 'true'
         uses: cloudflare/wrangler-action@v3
         with:
           apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
