@@ -223,16 +223,6 @@ function Hero({ match, espn, homeCrest, awayCrest, onBack, finished = false, upc
               </span>
             </>
           )}
-          {!upcoming && (status || pens) && (
-            <span className="dk-mh__under">
-              {status && <span className="dk-mh__status">{status}</span>}
-              {pens && (
-                <span className="dk-mh__pens">
-                  T.A.B {espn?.homeShootout ?? 0}-{espn?.awayShootout ?? 0}
-                </span>
-              )}
-            </span>
-          )}
         </span>
         <span className="dk-mh__team">
           <DkTeam team={away} match={match} size="xxl" form={(odds?.aForm ?? []).slice(-5)} />
@@ -240,7 +230,20 @@ function Hero({ match, espn, homeCrest, awayCrest, onBack, finished = false, upc
         {!upcoming && (
           <>
             <HeroLines lines={shareLines(scorers, cards, 'home')} />
-            <span />
+            {/* Statut (mi-temps, reprise, T.A.B.) dans la 2e rangée, au niveau du trait qui sépare
+                la forme récente des buteurs (13/12, demande utilisateur). */}
+            <span className="dk-mh__mid2">
+              {(status || pens) && (
+                <span className="dk-mh__under">
+                  {status && <span className="dk-mh__status">{status}</span>}
+                  {pens && (
+                    <span className="dk-mh__pens">
+                      T.A.B {espn?.homeShootout ?? 0}-{espn?.awayShootout ?? 0}
+                    </span>
+                  )}
+                </span>
+              )}
+            </span>
             <HeroLines lines={shareLines(scorers, cards, 'away')} />
           </>
         )}
@@ -426,7 +429,7 @@ export function LiveMatchDesktop({
               dataMatch={dataMatch ?? undefined}
               compMatches={compMatches}
               scorers={espn?.scorers ?? []}
-              autoSwitchMs={10_000}
+              autoSwitchMs={15_000}
             />
           </section>
         </div>
