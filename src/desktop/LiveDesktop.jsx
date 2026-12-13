@@ -99,8 +99,6 @@ function Feed({ items, onLive }) {
 }
 
 export function LiveDesktop({
-  formMapByComp,
-  matchesByComp,
   activeTab,
   setTab,
   live,
@@ -224,10 +222,7 @@ export function LiveDesktop({
                       match={m}
                       espn={espnScores[m.id]}
                       tile
-                      form
                       upcomingCard
-                      formMap={formMapByComp?.[m.competition?.code] ?? null}
-                      compMatches={matchesByComp?.[m.competition?.code] ?? null}
                       onClick={x => (isCardLive(x) ? onLiveClick(x) : onMatchClick(x))}
                     />
                   ))}
