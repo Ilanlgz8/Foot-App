@@ -139,6 +139,32 @@ export function mergeScore(a, b) {
   return Math.max(a, b)
 }
 
+// ── But annulé (VAR) — 13/12, constat utilisateur sur Lazio–Roma ─────────────────────────────
+// Le serveur (ESPN) retire le but en quelques secondes, mais football-data.org garde l'ancien
+// score 1 à 2 min : avec mergeScore (le plus grand des deux), l'app affichait 2-1 alors que le
+// buteur avait déjà disparu du déroulement. Quand ESPN BAISSE un score qu'il affichait lui-même
+// juste avant, on retient un « plafond » (`homeCap`/`awayCap` dans l'objet ESPN) : tant qu'il
+// tient, la valeur ESPN fait foi même si l'autre source est plus haute. Le plafond saute dès
+// qu'ESPN remonte au-dessus (nouveau but) ou après 10 min (l'autre source s'est recalée).
+const CAP_TTL_MS = 10 * 60_000
+
+export function nextScoreCap(prevCap, prevVal, val, now = Date.now()) {
+  if (val == null) return prevCap ?? null
+  if (prevVal != null && val < prevVal) return { value: val, at: now }
+  if (!prevCap) return null
+  if (val > prevCap.value || now - prevCap.at > CAP_TTL_MS) return null
+  return prevCap
+}
+
+// mergeScore pour un objet ESPN (espn.home / espn.away) + l'autre source : tient compte du
+// plafond posé par nextScoreCap (but annulé). Sans plafond : identique à mergeScore.
+export function mergeLive(espn, side, other, now = Date.now()) {
+  const e = espn?.[side] ?? null
+  const cap = espn?.[side + 'Cap']
+  if (e != null && other != null && other > e && cap && e <= cap.value && now - cap.at <= CAP_TTL_MS) return e
+  return mergeScore(e, other)
+}
+
 /**
  * Score "vrai" du match (120 minutes, tirs au but EXCLUS) — à utiliser à la
  * place de match.score.fullTime dès qu'on affiche/agrège le score final d'un

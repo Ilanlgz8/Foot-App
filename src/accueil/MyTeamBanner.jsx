@@ -2,7 +2,7 @@
 // équipe favorite (useFavoriteClubs) a un match live ou à venir parmi les
 // données déjà chargées par la page (voir le calcul dans Accueil.jsx).
 import { translateTeam } from '../data/teamNames'
-import { calcMinute, mergeScore, finalScore, isNationalTeamComp } from '../utils/matchUtils'
+import { calcMinute, mergeLive, finalScore, isNationalTeamComp } from '../utils/matchUtils'
 import { useFavoriteClubs } from '../hooks/useFavoriteClubs'
 import { getTeamColor, hexToRgbTriplet } from '../data/teamPhotos'
 import { useState } from 'react'
@@ -35,8 +35,8 @@ export function MyTeamBanner({ match, isLive, espnScore, onClick }) {
   const awayName = translateTeam(match.awayTeam?.shortName || match.awayTeam?.name || '?')
 
   const fs = finalScore(match.score)
-  const hs = mergeScore(espnScore?.home, fs.home)
-  const as_ = mergeScore(espnScore?.away, fs.away)
+  const hs = mergeLive(espnScore, 'home', fs.home)
+  const as_ = mergeLive(espnScore, 'away', fs.away)
   const minute = isLive ? calcMinute(match) : null
 
   // Couleur réelle de l'équipe favorite concernée (home ou away) — le bandeau

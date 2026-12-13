@@ -24,7 +24,7 @@ import { useEspnPregameOdds } from './useMatchDetail'
 import { useH2HRows } from '../components/MatchModal'
 import { useLiveData } from '../context/LiveProvider'
 import { getMatchState } from '../utils/matchStateTracker'
-import { calcMinute, mergeScore, finalScore, isNeutralVenueComp, resolveFdTeamId } from '../utils/matchUtils'
+import { calcMinute, mergeLive, finalScore, isNeutralVenueComp, resolveFdTeamId } from '../utils/matchUtils'
 import { calcPronoAdvanced, calcLiveProno, pronoToOdds, pronoFavoriteKey, qualificationOdds } from '../utils/calcProno'
 
 import { rememberPregameOdds, recallPregamePct, recallPregame } from '../utils/pregameOdds'
@@ -69,8 +69,8 @@ export function useMatchOdds(match, espnScoreArg, opts = {}) {
   if (!match) return null
 
   const fs = finalScore(match.score)
-  const homeScore = mergeScore(espnScore?.home, fs.home)
-  const awayScore = mergeScore(espnScore?.away, fs.away)
+  const homeScore = mergeLive(espnScore, 'home', fs.home)
+  const awayScore = mergeLive(espnScore, 'away', fs.away)
 
   const teamIdPool = dedicatedH2H.length > 0 ? [...h2hPool, ...dedicatedH2H] : h2hPool
   const resolvedHomeId = resolveFdTeamId(match.homeTeam, teamIdPool, { loose: true, strict: true })

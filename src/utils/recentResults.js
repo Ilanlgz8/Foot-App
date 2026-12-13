@@ -5,7 +5,7 @@
 //   filteredResults      : ceux de ces matchs au statut FINISHED
 //   espnScores / liveMatches : useLiveData()
 import { getMatchState } from './matchStateTracker'
-import { mergeScore } from './matchUtils'
+import { mergeLive } from './matchUtils'
 
 export function buildRecentResults({ resultsSourceMatches, filteredResults, espnScores, liveMatches }) {
   // IIFE appelée directement dans le corps du render (pas mémoïsée) : cette
@@ -84,8 +84,8 @@ export function buildRecentResults({ resultsSourceMatches, filteredResults, espn
         fullTime: listFinal
           ? m.score.fullTime
           : {
-              home: mergeScore(es?.home, lsHome ?? m.score?.fullTime?.home),
-              away: mergeScore(es?.away, lsAway ?? m.score?.fullTime?.away),
+              home: mergeLive(es, 'home', lsHome ?? m.score?.fullTime?.home),
+              away: mergeLive(es, 'away', lsAway ?? m.score?.fullTime?.away),
             },
         ...(wentToPens && !listPens
           ? {

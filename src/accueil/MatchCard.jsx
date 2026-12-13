@@ -4,7 +4,7 @@ import { translateTeam } from '../data/teamNames'
 import {
   calcMinute,
   getMatchPeriod,
-  mergeScore,
+  mergeLive,
   finalScore,
   isNationalTeamComp,
   isCardLive,
@@ -214,10 +214,10 @@ function MatchCardImpl({
   const fsCard = finalScore(match.score)
   const hs = isFinished
     ? (fsCard.home ?? match.score?.halfTime?.home ?? 0)
-    : mergeScore(espnScore?.home, fsCard.home ?? match.score?.halfTime?.home)
+    : mergeLive(espnScore, 'home', fsCard.home ?? match.score?.halfTime?.home)
   const as_ = isFinished
     ? (fsCard.away ?? match.score?.halfTime?.away ?? 0)
-    : mergeScore(espnScore?.away, fsCard.away ?? match.score?.halfTime?.away)
+    : mergeLive(espnScore, 'away', fsCard.away ?? match.score?.halfTime?.away)
 
   // Tirs au but : le score 120min (finalScore) est TOUJOURS à égalité dans ce
   // cas — le vrai vainqueur et le score des tab viennent de score.penalties.

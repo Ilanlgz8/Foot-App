@@ -5,7 +5,7 @@
 // du mobile — une seule logique, jamais recopiée (même règle que useMatchOdds).
 import { useEffect, useState } from 'react'
 import { getMatchState } from '../utils/matchStateTracker'
-import { calcMinute, mergeScore, finalScore } from '../utils/matchUtils'
+import { calcMinute, mergeLive, finalScore } from '../utils/matchUtils'
 
 export function useLiveScoreView(match, espn) {
   const matchSt = getMatchState(match.id)
@@ -36,8 +36,8 @@ export function useLiveScoreView(match, espn) {
       ? Math.max(1, Math.ceil((15 * 60_000 - pauseElapsed) / 60_000))
       : null
   const fs = finalScore(match.score)
-  const hs = mergeScore(espn?.home, fs.home ?? match.score?.halfTime?.home)
-  const as_ = mergeScore(espn?.away, fs.away ?? match.score?.halfTime?.away)
+  const hs = mergeLive(espn, 'home', fs.home ?? match.score?.halfTime?.home)
+  const as_ = mergeLive(espn, 'away', fs.away ?? match.score?.halfTime?.away)
   const isLive = !isTermine && (match.status === 'IN_PLAY' || match.status === 'PAUSED' || minute !== null)
 
   return { isTermine, minute, isHalftime, repriseImminente, repriseDans, hs, as_, isLive }

@@ -32,7 +32,7 @@ import { getMatchState } from '../utils/matchStateTracker'
 import {
   calcMinute,
   getMatchPeriod,
-  mergeScore,
+  mergeLive,
   finalScore,
   isNationalTeamComp,
   isNeutralVenueComp,
@@ -680,8 +680,8 @@ function LiveResultRow({ match, espn, players, predictions, deviceId, formMapByC
   const ht = minute === 'MT' ? halftimeLabel(match) : null
   const liveLabel = minute === 'MT' ? `MT · ${ht ?? 'Mi-temps'}` : (minute ?? period ?? 'En direct')
   const fs = finalScore(match.score)
-  const hs = mergeScore(espn?.home, fs.home ?? match.score?.halfTime?.home)
-  const as_ = mergeScore(espn?.away, fs.away ?? match.score?.halfTime?.away)
+  const hs = mergeLive(espn, 'home', fs.home ?? match.score?.halfTime?.home)
+  const as_ = mergeLive(espn, 'away', fs.away ?? match.score?.halfTime?.away)
   const predCount = Object.keys(predictions[String(match.id)] ?? {}).length
 
   return (
@@ -915,8 +915,8 @@ function Pronos() {
           score: {
             ...m.score,
             fullTime: {
-              home: mergeScore(es?.home, lsHome ?? m.score?.fullTime?.home),
-              away: mergeScore(es?.away, lsAway ?? m.score?.fullTime?.away),
+              home: mergeLive(es, 'home', lsHome ?? m.score?.fullTime?.home),
+              away: mergeLive(es, 'away', lsAway ?? m.score?.fullTime?.away),
             },
             ...(wentToPens
               ? {

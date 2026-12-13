@@ -36,7 +36,7 @@ import { ResultCard as MatchCard } from './ResultCard'
 import { GroupModal } from './GroupModal'
 import { useLiveData } from '../context/LiveProvider'
 import { getMatchState, getRecentlyFinishedMatches, clearRecentlyFinished } from '../utils/matchStateTracker'
-import { mergeScore } from '../utils/matchUtils'
+import { mergeLive } from '../utils/matchUtils'
 import { usePersistedState, NAV_POSITION_TTL } from '../hooks/usePersistedState'
 import { fuzzyTeam } from '../utils/espnSummaryParse'
 import { useIsDesktop } from '../desktop/useIsDesktop'
@@ -505,8 +505,8 @@ function Resultats() {
             fullTime: listFinal
               ? m.score.fullTime
               : {
-                  home: mergeScore(es?.home, lsHome ?? m.score?.fullTime?.home),
-                  away: mergeScore(es?.away, lsAway ?? m.score?.fullTime?.away),
+                  home: mergeLive(es, 'home', lsHome ?? m.score?.fullTime?.home),
+                  away: mergeLive(es, 'away', lsAway ?? m.score?.fullTime?.away),
                 },
             ...(wentToPens && !listPens
               ? {

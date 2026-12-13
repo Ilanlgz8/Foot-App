@@ -17,6 +17,7 @@ import { getMatchThemeVars } from '../data/teamPhotos'
 import {
   finalScore,
   mergeScore,
+  mergeLive,
   isNationalTeamComp,
   resolveFdTeamId,
   resolveFdMatchId,
@@ -159,8 +160,8 @@ function MatchPageHero({ match, navigate, hForm, aForm, rawHomeId }) {
   // le score ESPN persisté par confirmFt() (cachedEspn.home/away, déjà le bon
   // score final) pour ne jamais afficher un score obsolète ici.
   const fs = finalScore(match.score)
-  const hs = mergeScore(cachedEspn?.home, fs.home ?? match.score?.halfTime?.home)
-  const as_ = mergeScore(cachedEspn?.away, fs.away ?? match.score?.halfTime?.away)
+  const hs = mergeLive(cachedEspn, 'home', fs.home ?? match.score?.halfTime?.home)
+  const as_ = mergeLive(cachedEspn, 'away', fs.away ?? match.score?.halfTime?.away)
   // Tirs au but / prolongation — même logique que Resultat.jsx et
   // accueil/MatchCard.jsx (mutuellement exclusifs : un match aux tab a
   // duration='PENALTY_SHOOTOUT', pas 'EXTRA_TIME'). Manquait ici : cette page
