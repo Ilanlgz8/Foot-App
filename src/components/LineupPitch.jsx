@@ -1070,19 +1070,32 @@ export default function LineupPitch({
 }) {
   const [activeTeam, setActiveTeam] = useState('home')
   // Bascule automatique domicile ↔ extérieur (13/12, page d'un match sur ordinateur) : pour voir
-  // les 2 compos sans cliquer. En pause tant que la souris est sur la compo ; un clic sur un
+  // les 2 compos sans cliquer. En pause tant que la souris BOUGE sur la compo (lecture) ; une
+  // souris restée immobile autant de temps que l'intervalle ne bloque plus rien (choix
+  // utilisateur : une souris oubliée dessus ne doit pas arrêter le défilement). Un clic sur un
   // onglet relance un cycle complet sur l'équipe choisie.
-  const [hover, setHover] = useState(false)
-  const [cycle, setCycle] = useState(0)
+  const lastMoveRef = useRef(-Infinity)
+  const lastSwitchRef = useRef(0)
   const canAuto = autoSwitchMs > 0 && !singleTeam && !!home?.starters?.length && !!away?.starters?.length
   useEffect(() => {
-    if (!canAuto || hover) return
-    const id = setInterval(() => setActiveTeam(t => (t === 'home' ? 'away' : 'home')), autoSwitchMs)
+    if (!canAuto) return
+    // Horloge des événements (performance.now / event.timeStamp), la même partout ici.
+    lastSwitchRef.current = performance.now()
+    const id = setInterval(() => {
+      const now = performance.now()
+      if (now - lastMoveRef.current < autoSwitchMs) return
+      if (now - lastSwitchRef.current < autoSwitchMs) return
+      lastSwitchRef.current = now
+      setActiveTeam(t => (t === 'home' ? 'away' : 'home'))
+    }, 1000)
     return () => clearInterval(id)
-  }, [canAuto, hover, autoSwitchMs, cycle])
-  const pickTeam = key => {
+  }, [canAuto, autoSwitchMs])
+  const noteMove = e => {
+    lastMoveRef.current = e.timeStamp
+  }
+  const pickTeam = (key, e) => {
     setActiveTeam(key)
-    setCycle(c => c + 1)
+    lastSwitchRef.current = e.timeStamp
   }
 
   if (!home?.starters?.length && !away?.starters?.length) return null
@@ -1093,8 +1106,8 @@ export default function LineupPitch({
 
   return (
     <div
-      onMouseEnter={canAuto ? () => setHover(true) : undefined}
-      onMouseLeave={canAuto ? () => setHover(false) : undefined}
+      onMouseMove={canAuto ? noteMove : undefined}
+      onWheel={canAuto ? noteMove : undefined}
       style={{
         background: '#0a0c14',
         borderRadius: '1rem',
@@ -1115,7 +1128,7 @@ export default function LineupPitch({
             return (
               <button
                 key={key}
-                onClick={() => pickTeam(key)}
+                onClick={e => pickTeam(key, e)}
                 style={{
                   flex: 1,
                   padding: '10px 8px',
