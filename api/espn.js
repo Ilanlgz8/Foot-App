@@ -641,12 +641,26 @@ async function handler(req, res) {
         }
       }
       const raw = JSON.stringify(j)
+      const hits = []
+      const walk = (o, path) => {
+        if (hits.length >= 15 || o == null) return
+        if (typeof o === 'object') {
+          for (const [k, v] of Object.entries(o)) {
+            if (/rating/i.test(k)) hits.push({ path: path + '.' + k, value: JSON.stringify(v).slice(0, 200) })
+            else if (typeof v === 'string' && /rating/i.test(v))
+              hits.push({ path: path + '.' + k, value: v.slice(0, 160) })
+            walk(v, path + '.' + k)
+          }
+        }
+      }
+      walk(j, '')
       return res.status(200).json({
         topKeys: Object.keys(j),
         rosterKeys: [...rosterKeys],
         playerStatNames: [...names],
         samples,
         mentionsRating: /rating/i.test(raw),
+        ratingHits: hits,
         boxscorePlayers: Array.isArray(j.boxscore?.players) ? j.boxscore.players.length : null,
       })
     } catch (e) {
