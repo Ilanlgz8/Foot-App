@@ -12,7 +12,7 @@
    ════════════════════════════════════════════════════════════════════════════ */
 
 :root[data-theme='sobre'] {
-  --sf-font-ui: 'Inter', system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --sf-font-ui: system-ui, -apple-system, 'Segoe UI', sans-serif;
 
   --bg-deep: #0f1115;
   --bg-dark: #101216;
@@ -395,7 +395,7 @@
 :root[data-odds='jaune'] #root .poster__prono-pillVal[data-comma]::after,
 :root[data-odds='jaune'] #root .modal__liveProno__pillVal[data-comma]::after {
   content: attr(data-comma);
-  font-family: 'Inter', system-ui, sans-serif;
+  font-family: system-ui, sans-serif;
   font-size: 18px; /* même taille que les autres thèmes (forme « Penché », 18/11) */
   font-weight: 900;
   font-style: italic;
