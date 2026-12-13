@@ -1,4 +1,5 @@
 import { useQuery, useQueries } from '@tanstack/react-query'
+import { noteDayList } from '../utils/officialFinished'
 import { readCacheStale, getCacheSavedAt, writeCache, readCache } from './localCache'
 import { fdFetch, fdUrl } from '../utils/fdFetch'
 import {
@@ -388,6 +389,8 @@ export function useTodayMatches(targetDate) {
       } catch {
         result = []
       }
+      // Matchs terminés de la liste du jour → retirés aussitôt des listes du direct (13/12).
+      if (isToday) noteDayList(result)
       if (result.length > 0) {
         const hasLive = result.some(m => m.status === 'IN_PLAY' || m.status === 'PAUSED')
 
@@ -563,6 +566,8 @@ export function useRecentDaysMatches(numDays) {
       } catch {
         result = []
       }
+      // Matchs terminés de la liste du jour → retirés aussitôt des listes du direct (13/12).
+      noteDayList(result)
       if (result.length > 0) {
         const hasLive = result.some(m => m.status === 'IN_PLAY' || m.status === 'PAUSED')
         writeCache(todayCacheKey, result, hasLive ? 2 * 60 * 1000 : 60 * 60 * 1000)
