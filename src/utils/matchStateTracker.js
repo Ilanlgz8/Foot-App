@@ -323,10 +323,11 @@ export function shouldShowLiveWidget(match) {
   // jamais consulter le dismiss — recréant exactement le clignotement que ce
   // Set est censé empêcher.
   if (_dismissedFt.has(match.id)) return false
-  // 13/12 : déjà donné terminé par la liste du jour (Résultats récents l'affiche « Terminé ») →
-  // plus dans le direct, sans attendre la confirmation de fin du suivi en direct.
-  if (isOfficiallyFinished(match)) return false
   const state = getMatchState(match.id)
+  // 13/12 : déjà donné terminé par la liste du jour (Résultats récents l'affiche « Terminé ») →
+  // plus dans le direct, sans attendre la confirmation de fin du suivi en direct. Seulement si ce
+  // suivi n'a pas encore conclu : sinon la courte fenêtre « Terminé » ci-dessous garde la main.
+  if (state.ft !== true && isOfficiallyFinished(match)) return false
   if (state.ft === true) {
     const recent = isRecentlyFinished(match.id)
     if (!recent) _dismissedFt.add(match.id)
