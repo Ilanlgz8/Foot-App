@@ -3,6 +3,7 @@
  * Terrain en div CSS propre, joueurs en divs absolus avec glow dynamique.
  * Couleur d'équipe tirée du champ `color` de l'API.
  */
+import { borrowForwardsForMidLines } from '../utils/lineupLines'
 import { useState, useEffect, useRef } from 'react'
 
 // ── Dimensions logiques pour calcul des positions ─────────────────────────────
@@ -345,7 +346,22 @@ function groupByRealLine(starters, lines) {
     // ordre (la 1ère ligne du milieu, la plus proche de la défense, reçoit les
     // profondeurs les plus reculées), et ENFIN trier chaque ligne résultante
     // par couloir gauche→droite pour l'ordre à l'intérieur de CETTE ligne.
-    const midSorted = [...byCat[2]].sort((a, b) => depthWeight(a.position) - depthWeight(b.position))
+    // 13/12 : attaquants latéralisés (CF-L/CF-R) descendus dans le « 2 » d'un 3-4-2-1 quand
+    // il manque des milieux — voir utils/lineupLines.js.
+    const midSlots = lines.slice(2, -1).reduce((a, b) => a + b, 0)
+    const fwdSlots = lines[lines.length - 1]
+    const borrowed = borrowForwardsForMidLines(
+      byCat[2],
+      byCat[3],
+      midSlots,
+      fwdSlots,
+      x => laneWeight(x.position) !== 2,
+    )
+    byCat[3] = borrowed.fwds
+    const midSorted = [
+      ...[...byCat[2]].sort((a, b) => depthWeight(a.position) - depthWeight(b.position)),
+      ...borrowed.mids.slice(byCat[2].length),
+    ]
     let midIdx = 0
     for (let li = 0; li < lines.length; li++) {
       if (li === 0) {
