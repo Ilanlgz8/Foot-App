@@ -8,7 +8,14 @@ import { groupMatchesByCompetition } from '../utils/competitionGroups'
 // words = [singulier, pluriel], ex. ['match terminé', 'matchs terminés']
 const plural = (n, [one, many]) => `${n} ${n > 1 ? many : one}`
 
-export function DkDayList({ days, byComp = false, renderCard, countWord = ['match', 'matchs'], step = 4 }) {
+export function DkDayList({
+  days,
+  byComp = false,
+  renderCard,
+  countWord = ['match', 'matchs'],
+  step = 4,
+  hideHead = false,
+}) {
   const [shown, setShown] = useState(step)
   // Blocs repliés (clé jour|championnat) — tout est ouvert par défaut.
   const [closed, setClosed] = useState(() => new Set())
@@ -24,11 +31,13 @@ export function DkDayList({ days, byComp = false, renderCard, countWord = ['matc
     <div className="dk-days">
       {days.slice(0, shown).map(day => (
         <section key={day.key} className="dk-day">
-          <header className="dk-day__head">
-            <h2>{day.text}</h2>
-            {/* « Aujourd'hui », « Hier », « Demain » retirés à côté de la date (13/12, demande utilisateur). */}
-            <span className="dk-day__count">{plural(day.matches.length, countWord)}</span>
-          </header>
+          {!hideHead && (
+            <header className="dk-day__head">
+              <h2>{day.text}</h2>
+              {/* « Aujourd'hui », « Hier », « Demain » retirés à côté de la date (13/12, demande utilisateur). */}
+              <span className="dk-day__count">{plural(day.matches.length, countWord)}</span>
+            </header>
+          )}
           {byComp ? (
             groupMatchesByCompetition(day.matches).map(g => {
               const key = `${day.key}|${g.key}`

@@ -69,10 +69,12 @@ export function DkListShell({
       </aside>
       <main className="dk-list__main">
         <div className="dk-list__head">
-          <span className="dk-list__title">
-            <h1>{title}</h1>
-            {subtitle && <span>{subtitle}</span>}
-          </span>
+          {title && (
+            <span className="dk-list__title">
+              <h1>{title}</h1>
+              {subtitle && <span>{subtitle}</span>}
+            </span>
+          )}
           <span className="dk-list__ctrls">{controls}</span>
           <label className="dk-list__search">
             <svg

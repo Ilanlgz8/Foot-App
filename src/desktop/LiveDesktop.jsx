@@ -8,6 +8,8 @@ import { isCardLive } from '../utils/matchUtils'
 import { DkMatchItem } from './DkMatch'
 import { DkLiveCard } from './DkLiveCard'
 import { Cocoon } from '../hub/Cocoon'
+import { DkDayNav } from './DkDayNav'
+import { dayLabel, localDayKey } from './dayGroups'
 import { DkCompLogo } from './DkCompLogo'
 import { buildLiveFeed } from './liveFeed'
 import { teamLabel } from './dkUtils'
@@ -105,8 +107,6 @@ export function LiveDesktop({
   progMatches,
   loading,
   espnScores,
-  dayTitle,
-  dayDate,
   dayOffset,
   prevDay,
   nextDay,
@@ -122,6 +122,14 @@ export function LiveDesktop({
   const activeFilter = groups.some(g => g.key === compFilter) ? compFilter : null
   const shown = activeFilter ? groups.filter(g => g.key === activeFilter) : groups
   const feed = buildLiveFeed(live, espnScores)
+  const dayNav = (() => {
+    const d = new Date()
+    d.setDate(d.getDate() + (dayOffset ?? 0))
+    const { text, rel } = dayLabel(localDayKey(d))
+    const title = rel === "Aujourd'hui" || rel === 'Demain' ? rel : text
+    const count = progMatches.length ? plural(progMatches.length, 'match') : null
+    return { title, sub: [title === text ? null : text.toLowerCase(), count].filter(Boolean).join(' · ') }
+  })()
   const changeTab = t => {
     setCompFilter(null)
     setTab(t)
@@ -174,31 +182,14 @@ export function LiveDesktop({
           </>
         ) : (
           <>
-            <div className="dk-title">
-              <h1>Tous les matchs</h1>
-              <span className="dk-daynav">
-                <button
-                  type="button"
-                  aria-label="Jour précédent"
-                  disabled={prevDay == null}
-                  onClick={() => changeDay(prevDay)}
-                >
-                  ‹
-                </button>
-                <span className="dk-daynav__label">
-                  {dayTitle}
-                  <small>{dayDate}</small>
-                </span>
-                <button
-                  type="button"
-                  aria-label="Jour suivant"
-                  disabled={nextDay == null}
-                  onClick={() => changeDay(nextDay)}
-                >
-                  ›
-                </button>
-              </span>
-            </div>
+            {/* 13/12 : plus de titre « Tous les matchs », sélecteur de jour (même que Programme). */}
+            <DkDayNav
+              title={dayNav.title}
+              sub={dayNav.sub}
+              today={dayOffset === 0}
+              onPrev={prevDay == null ? undefined : () => changeDay(prevDay)}
+              onNext={nextDay == null ? undefined : () => changeDay(nextDay)}
+            />
             {loading && progMatches.length === 0 && <div className="dk-panel dk-emptybox">Chargement des matchs…</div>}
             {!loading && progMatches.length === 0 && (
               <div className="dk-panel dk-emptybox">

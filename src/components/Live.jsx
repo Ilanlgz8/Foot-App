@@ -289,8 +289,6 @@ export default function Live() {
           progMatches={progMatches}
           loading={loading}
           espnScores={espnScores}
-          dayTitle={getDayLabel(dayOffset)}
-          dayDate={dayDateLabel(dayOffset)}
           dayOffset={dayOffset}
           prevDay={prevMatchDayOffset}
           nextDay={nextMatchDayOffset}
