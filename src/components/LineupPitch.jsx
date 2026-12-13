@@ -504,30 +504,6 @@ const minuteLabel = m => {
 }
 
 // Pastille ronde du joueur.
-function DotFace({ color, num }) {
-  return (
-    <div
-      style={{
-        position: 'absolute',
-        inset: 0,
-        borderRadius: '50%',
-        display: 'flex',
-        alignItems: 'center',
-        justifyContent: 'center',
-        fontSize: 'clamp(12px, 3.4vw, 16px)',
-        fontWeight: 800,
-        fontFamily: 'var(--sf-font-ui)',
-        color,
-        background: alpha(color, 0.13),
-        border: `1.5px solid ${color}`,
-        boxShadow: `0 0 12px ${alpha(color, 0.4)}, inset 0 0 6px ${alpha(color, 0.1)}`,
-        lineHeight: 1,
-      }}
-    >
-      {num}
-    </div>
-  )
-}
 
 function GoalBadge({ count }) {
   if (!(count > 0)) return null
@@ -574,7 +550,50 @@ function GoalBadge({ count }) {
 // remplacé). Retournement en 2D (aplatissement horizontal, échange du contenu au milieu) et plus en
 // 3D : sur iPhone, la 3D faisait disparaître les ballons des buteurs derrière la pastille.
 const FLIP_MS = 600
-function PlayerDot({ leftPct, topPct, player, teamColor, goalCount = 0, subGoalCount = 0, flipDelay = 0 }) {
+// Maillots (13/12, demande utilisateur) : à la place des ronds, une silhouette de maillot. Couleurs
+// FIXES et non celles du club — ESPN ne dit pas quel maillot l'équipe porte ce jour-là : rouge pour
+// l'équipe à domicile, noir pour l'équipe à l'extérieur, orange pour les gardiens. Dessin générique
+// (pas de bande ni de rayures : on ne reproduit pas les vrais maillots des clubs).
+const KITS = {
+  home: { body: '#dc2626', trim: '#ffffff', num: '#ffffff', edge: 'rgba(0,0,0,0.45)' },
+  away: { body: '#111318', trim: '#e5e7eb', num: '#ffffff', edge: 'rgba(255,255,255,0.55)' },
+  gk: { body: '#f59e0b', trim: '#1a1a1a', num: '#1a1a1a', edge: 'rgba(0,0,0,0.45)' },
+}
+function JerseyFace({ kit, num }) {
+  const k = KITS[kit] ?? KITS.home
+  return (
+    <div style={{ position: 'absolute', inset: 0, filter: 'drop-shadow(0 2px 4px rgba(0,0,0,0.55))' }}>
+      <svg viewBox="-30 -2 60 50" width="100%" height="100%" aria-hidden="true">
+        <path
+          d="M-9 0 L-23 7 L-29 21 L-19 26 L-15 19 L-15 46 L15 46 L15 19 L19 26 L29 21 L23 7 L9 0 Q0 8 -9 0 Z"
+          fill={k.body}
+          stroke={k.edge}
+          strokeWidth="1.2"
+          strokeLinejoin="round"
+        />
+        <path d="M-29 21 L-19 26 L-18 23.8 L-27.9 18.8 Z M29 21 L19 26 L18 23.8 L27.9 18.8 Z" fill={k.trim} />
+        <path d="M-9 0 Q0 8 9 0 L6.5 0 Q0 4.5 -6.5 0 Z" fill={k.trim} />
+      </svg>
+      <span
+        style={{
+          position: 'absolute',
+          left: 0,
+          right: 0,
+          top: '34%',
+          textAlign: 'center',
+          fontSize: 'clamp(11px, 3.1vw, 14px)',
+          fontWeight: 800,
+          fontFamily: 'var(--sf-font-ui)',
+          color: k.num,
+          lineHeight: 1,
+        }}
+      >
+        {num}
+      </span>
+    </div>
+  )
+}
+function PlayerDot({ leftPct, topPct, player, kit = 'home', goalCount = 0, subGoalCount = 0, flipDelay = 0 }) {
   const sub = player?.replacedBy ?? null
   const [shown, setShown] = useState(false) // true = remplaçant affiché
   const [spin, setSpin] = useState(0) // relance l'animation à chaque retournement
@@ -613,7 +632,6 @@ function PlayerDot({ leftPct, topPct, player, teamColor, goalCount = 0, subGoalC
 
   if (!player) return null
   const isGK = ['GK', 'G', 'GB'].includes(stripSide(player.position))
-  const color = isGK ? '#f59e0b' : teamColor
   const short = (n, sn) => {
     const nm = formatName(n, sn)
     return nm.length > 11 ? nm.slice(0, 10).trimEnd() + '.' : nm
@@ -671,7 +689,7 @@ function PlayerDot({ leftPct, topPct, player, teamColor, goalCount = 0, subGoalC
             animation: spin > 0 && !anim ? `sfDotFlip ${FLIP_MS}ms ease-in-out` : 'none',
           }}
         >
-          <DotFace color={color} num={showSub ? (sub.number ?? '') : (player.number ?? '')} />
+          <JerseyFace kit={isGK ? 'gk' : kit} num={showSub ? (sub.number ?? '') : (player.number ?? '')} />
         </div>
         <GoalBadge count={showSub ? subGoalCount : goalCount} />
         {sub && (
@@ -733,7 +751,7 @@ const minuteNum = m => {
   return (parseInt(a, 10) || 0) + (parseInt(b, 10) || 0) / 100
 }
 
-function Pitch({ formation, positions, teamColor, goals }) {
+function Pitch({ formation, positions, goals, kit = 'home' }) {
   const subOrder = [
     ...new Set(
       positions
@@ -913,7 +931,7 @@ function Pitch({ formation, positions, teamColor, goals }) {
             leftPct={leftPct}
             topPct={topPct}
             player={player}
-            teamColor={teamColor}
+            kit={kit}
             goalCount={goals?.[normName(player.shortName || player.name)] ?? 0}
             subGoalCount={
               player.replacedBy ? (goals?.[normName(player.replacedBy.shortName || player.replacedBy.name)] ?? 0) : 0
@@ -1101,7 +1119,6 @@ export default function LineupPitch({
   if (!home?.starters?.length && !away?.starters?.length) return null
 
   const team = singleTeam || activeTeam === 'home' ? home : away
-  const teamColor = singleTeam || activeTeam === 'home' ? hColor : aColor
   const positions = getPositions(team.starters ?? [], team.formation)
 
   return (
@@ -1189,8 +1206,8 @@ export default function LineupPitch({
         key={singleTeam ? 'home' : activeTeam}
         formation={team.formation}
         positions={positions}
-        teamColor={teamColor}
         goals={goals}
+        kit={singleTeam || activeTeam === 'home' ? 'home' : 'away'}
       />
 
       {/* Liste joueurs */}
