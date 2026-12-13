@@ -2239,7 +2239,7 @@
   }
   .dk-recent {
     display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+    grid-template-columns: repeat(auto-fill, minmax(360px, 1fr));
   }
   /* Colonnes latérales plus étroites pour laisser la place au contenu */
   .dk-list {
@@ -2259,6 +2259,9 @@
     padding-right: 14px;
   }
   /* Classement : tableau entier sans défilement horizontal (cellules moins espacées) */
+  .dk-page .dk-standings .classement__table {
+    min-width: 0;
+  }
   .dk-page .dk-standings .classement__table th,
   .dk-page .dk-standings .classement__table td {
     padding-left: 8px;
