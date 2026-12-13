@@ -1027,10 +1027,11 @@
 .dk-team--xxl {
   gap: 10px;
 }
-/* Score : bas des chiffres juste au-dessus des noms (centre de la hauteur des logos = 108 px) */
+/* Score : bas des chiffres au niveau des noms d'équipe, un peu au-dessus (13/12, demande
+   utilisateur : « trop haut, plus centré sur la carte ») — avant, aligné sur le bas des logos. */
 .dk-mh__center {
   position: relative;
-  height: 72px;
+  height: 98px;
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -1047,7 +1048,8 @@
   color: #fff;
 }
 .dk-mh__minute--ht {
-  color: #ff3b3b;
+  /* Mi-temps en blanc argenté (13/12, demande utilisateur) */
+  color: #dfe3ea;
 }
 .dk-mh__minute--done {
   font-size: 14px;
