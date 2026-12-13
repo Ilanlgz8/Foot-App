@@ -2194,3 +2194,18 @@
 .dk-team .formDiamonds {
   margin-top: 2px;
 }
+
+/* Listes verticales (13/12, demande utilisateur) : 1 match par ligne comme la page Programme —
+   Direct > Tous les matchs, et un championnat déplié de l'Accueil (replié : 2 côte à côte). */
+.dk-tiles--list {
+  grid-template-columns: minmax(0, 1fr);
+}
+.dk-tiles--list > :last-child:nth-child(odd) {
+  width: auto;
+  justify-self: stretch;
+}
+.dk-live .dk-tiles--list {
+  width: 100%;
+  max-width: 680px;
+  margin: 0 auto;
+}

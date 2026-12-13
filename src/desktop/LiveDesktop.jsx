@@ -219,7 +219,8 @@ export function LiveDesktop({
                   group={g}
                   right={<span className="dk-panel__meta dk-ml">{plural(g.matches.length, 'match')}</span>}
                 />
-                <div className="dk-tiles">
+                {/* 13/12 : 1 match par ligne, comme la page Programme */}
+                <div className="dk-tiles dk-tiles--list">
                   {g.matches.map(m => (
                     <DkMatchItem
                       key={m.id}
