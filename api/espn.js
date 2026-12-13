@@ -619,6 +619,41 @@ async function handler(req, res) {
 
   const { slug, slugs, dates, eventId, recap, forceFresh, fdMatchId, lookupMap, standings } = req.query
 
+  // DIAGNOSTIC TEMPORAIRE (13/12, jamais en production : VERCEL_ENV === 'preview' exigé) — liste les
+  // stats PAR JOUEUR qu'ESPN fournit vraiment dans /summary, pour décider d'une « note » de joueur.
+  if (req.query.diagPlayers === '1' && process.env.VERCEL_ENV === 'preview' && slug && eventId) {
+    try {
+      const r = await fetch(`https://site.api.espn.com/apis/site/v2/sports/soccer/${slug}/summary?event=${eventId}`)
+      const j = await r.json()
+      const names = new Set()
+      const rosterKeys = new Set()
+      const samples = []
+      for (const team of j.rosters ?? []) {
+        for (const p of team.roster ?? []) {
+          Object.keys(p).forEach(k => rosterKeys.add(k))
+          for (const st of p.stats ?? []) names.add(st.name)
+          if (samples.length < 6 && p.starter)
+            samples.push({
+              name: p.athlete?.displayName,
+              pos: p.position?.abbreviation,
+              stats: Object.fromEntries((p.stats ?? []).map(st => [st.name, st.displayValue ?? st.value])),
+            })
+        }
+      }
+      const raw = JSON.stringify(j)
+      return res.status(200).json({
+        topKeys: Object.keys(j),
+        rosterKeys: [...rosterKeys],
+        playerStatNames: [...names],
+        samples,
+        mentionsRating: /rating/i.test(raw),
+        boxscorePlayers: Array.isArray(j.boxscore?.players) ? j.boxscore.players.length : null,
+      })
+    } catch (e) {
+      return res.status(500).json({ error: String(e) })
+    }
+  }
+
   // ── Mode « l3logo » (12/11) : logo d'un club de Ligue 3 détouré (fond blanc retiré), voir
   // src/utils/logoNoBg.js. Calculé une fois par logo puis servi par le cache CDN pendant 1 an.
   // ── Mode « crest » (22/11) : blason recopié depuis notre domaine pour l'image à partager
