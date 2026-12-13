@@ -1076,7 +1076,9 @@
 .dk-mh__under {
   position: absolute;
   top: 100%;
-  margin-top: 10px;
+  /* 13/12 (demande utilisateur) : au niveau du petit trait qui sépare la forme récente des
+     buteurs (≈ 45 px sous le score, mesuré) plutôt que collé au score. */
+  margin-top: 38px;
   display: flex;
   flex-direction: column;
   align-items: center;
