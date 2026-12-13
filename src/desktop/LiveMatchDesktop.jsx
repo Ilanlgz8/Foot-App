@@ -137,7 +137,9 @@ function Hero({ match, espn, homeCrest, awayCrest, onBack, finished = false, upc
   const away = { ...match.awayTeam, crest: awayCrest ?? match.awayTeam?.crest }
   // Mi-temps (13/12, demande utilisateur) : « Reprise dans X min » sous le score, même compte à
   // rebours que les cartes (halftimeLabel), recalculé toutes les 15 s.
-  const atHalftime = !view.isTermine && !upcoming && (view.isHalftime || label === 'MT')
+  // Seulement quand la minute affichée vaut « MT » (règle de halftimeLabel) : view.isHalftime suit
+  // aussi le statut football-data.org, encore « PAUSED » 1-2 min après la reprise (relecture 13/12).
+  const atHalftime = !view.isTermine && !upcoming && label === 'MT'
   const [htLabel, setHtLabel] = useState(null)
   const matchRef = useRef(match)
   useEffect(() => {

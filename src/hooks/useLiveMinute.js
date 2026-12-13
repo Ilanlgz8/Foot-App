@@ -1007,8 +1007,8 @@ async function _doPollESPN(matches, queryClient, forceFresh = false) {
         const prev = espnScoresCache[mid] ?? {}
         espnScoresCache[mid] = {
           ...prev,
-          ...(home != null ? { home } : {}),
-          ...(away != null ? { away } : {}),
+          ...(home != null ? { home, homeCap: nextScoreCap(prev.homeCap, prev.home, home, now) } : {}),
+          ...(away != null ? { away, awayCap: nextScoreCap(prev.awayCap, prev.away, away, now) } : {}),
           ...(scorers ? { scorers } : {}),
           ...(cards ? { cards } : {}),
           ...(stats ? { stats } : {}),
@@ -1241,6 +1241,9 @@ async function _doPollESPN(matches, queryClient, forceFresh = false) {
           ...(prevCache ?? {}),
           home: home,
           away: away,
+          // But annulé juste avant le coup de sifflet final (relecture 13/12) : même plafond qu'en direct.
+          homeCap: nextScoreCap(prevCache?.homeCap, prevCache?.home, home, now),
+          awayCap: nextScoreCap(prevCache?.awayCap, prevCache?.away, away, now),
           scorers: scorers,
           cards: cards,
           stats: stats ?? prevStats,
