@@ -101,7 +101,9 @@ export function AccueilDesktop({
                   alwaysBody
                   onToggle={more > 0 ? () => toggle(g.key) : undefined}
                 >
-                  <div className="dk-tiles">
+                  {/* 13/12 : replié = 2 matchs côte à côte ; déplié (plus de 2 matchs) = 1 match par ligne,
+                      comme la page Programme. */}
+                  <div className={isOpen && more > 0 ? 'dk-tiles dk-tiles--list' : 'dk-tiles'}>
                     {shown.map(m => (
                       <DkMatchItem
                         key={m.id}
