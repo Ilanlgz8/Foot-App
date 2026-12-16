@@ -399,23 +399,32 @@ async function fetchEspnPregameOddsResult(slug, match, fdHome, fdAway) {
 // (eventId + summary trouvés) — sinon 30s, pour qu'un résultat vide ait une
 // vraie chance d'être re-tenté, exactement le même principe déjà appliqué à
 // isEspnDetailEmpty()/staleTime dynamique dans useEspnMatchDetail.js.
+// ⚠️ BUG CORRIGÉ (16/12, constat utilisateur : Zaragoza-Barça « 8 passes / 0 tir » et Zamora-Betis
+// sans les remplacements sur la compo, alors que le serveur avait tout) : un résumé chargé PENDANT le
+// direct restait en cache (persisté), puis passait « frais pour toujours » dès le match terminé —
+// copie de la 5e minute figée à vie, et recopiée sur disque pour 90 jours par useLineups/
+// useEspnMatchStats. Désormais « définitif » seulement si chargé match terminé (`final`) ET après la
+// fin plausible (isStaleEarlySnapshot). Les anciens résumés (sans `final`) sont redemandés une fois.
+export function isFinalSummary(match, query) {
+  const d = query.state.data
+  return !!d?.eventId && !!d?.summary && d.final === true && !isStaleEarlySnapshot(match, query)
+}
+
 async function fetchSharedEspnSummary(queryClient, match, slug, fdHome, fdAway, isFinished) {
-  return queryClient.fetchQuery({
+  const data = await queryClient.fetchQuery({
     queryKey: ['espnSummaryShared2', match?.id, slug], // 2 (20/11) : anciens résumés persistés sans remplacements
-    staleTime: query => {
-      const d = query.state.data
-      const empty = !d?.eventId || !d?.summary
-      return isFinished && !empty ? Infinity : 30_000
-    },
+    staleTime: query => (isFinished && isFinalSummary(match, query) ? Infinity : 30_000),
     gcTime: 1000 * 60 * 60 * 24,
     queryFn: async () => {
       const { eventId, boardComp } = await findEspnEventId(slug, match, fdHome, fdAway)
       if (!eventId) return { eventId: null, boardComp: null, summary: null }
       const sumRes = await fetch(`/espn?slug=${slug}&eventId=${eventId}&fdMatchId=${match.id}`)
       const summary = sumRes.ok ? await sumRes.json() : null
-      return { eventId, boardComp, summary }
+      return { eventId, boardComp, summary, final: !!isFinished }
     },
   })
+  const q = queryClient.getQueryCache().find({ queryKey: ['espnSummaryShared2', match?.id, slug] })
+  return { ...data, final: !!q && isFinalSummary(match, q) }
 }
 
 // ⚠️ BUG CORRIGÉ (constat utilisateur, très précis : "le déroulement et les
@@ -464,7 +473,7 @@ export function useLineups(match, isFinished = false) {
   // ignorer TOUTES les anciennes entrées d'un coup (readCache renvoie
   // `undefined`), quel que soit le championnat concerné — un seul vrai fetch
   // de plus, avec la bonne logique cette fois, pour chaque match déjà vu.
-  const diskCacheKey = `lineups_${match?.id}_v3`
+  const diskCacheKey = `lineups_${match?.id}_v4` // v4 (16/12) : purge des compos figées en début de match
 
   return useQuery({
     queryKey: ['lineups2', match?.id, slug, date],
@@ -508,7 +517,10 @@ export function useLineups(match, isFinished = false) {
     // quelque chose, sinon staleTime court — un résultat vide a une vraie
     // chance d'être retenté à la prochaine visite de la page, pas seulement
     // pendant que le composant reste monté en continu.
-    staleTime: query => (isFinished && query.state.data != null ? Infinity : 2 * 60_000),
+    // 16/12 : définitive seulement si tirée d'un résumé définitif (`_final`, voir isFinalSummary) — une
+    // compo chargée pendant le direct (prolongations, retard du coup d'envoi…) est redemandée.
+    staleTime: query =>
+      isFinished && query.state.data?._final === true && !isStaleEarlySnapshot(match, query) ? Infinity : 2 * 60_000,
     // Plafonné (voir retryWhileEmpty) — avant, ce refetchInterval tournait
     // à 90s SANS AUCUNE limite : un match qui n'a jamais eu de compo publiée
     // (compétition mal couverte, ou match FIFA jamais résolu) le retentait
@@ -528,7 +540,7 @@ export function useLineups(match, isFinished = false) {
           if (res.ok) {
             const data = await res.json()
             if (data?.home?.starters?.length) {
-              const result = { home: data.home, away: data.away }
+              const result = { home: data.home, away: data.away, _final: !!isFinished }
               writeCache(diskCacheKey, result, isFinished ? LINEUPS_DISK_TTL_FINISHED : LINEUPS_DISK_TTL_LIVE)
               return result
             }
@@ -541,12 +553,20 @@ export function useLineups(match, isFinished = false) {
       // Résolution eventId + fetch summary PARTAGÉS avec useEspnMatchStats
       // (voir fetchSharedEspnSummary ci-dessus) — une seule requête réseau
       // réelle même si les 2 hooks sont montés en même temps pour ce match.
-      const { eventId, summary } = await fetchSharedEspnSummary(queryClient, match, slug, fdHome, fdAway, isFinished)
+      const { eventId, summary, final } = await fetchSharedEspnSummary(
+        queryClient,
+        match,
+        slug,
+        fdHome,
+        fdAway,
+        isFinished,
+      )
       if (!eventId || !summary) return null
 
       if (!summary?.lineups?.home?.starters?.length) return null
-      writeCache(diskCacheKey, summary.lineups, isFinished ? LINEUPS_DISK_TTL_FINISHED : LINEUPS_DISK_TTL_LIVE)
-      return summary.lineups
+      const lineups = { ...summary.lineups, _final: final }
+      writeCache(diskCacheKey, lineups, final ? LINEUPS_DISK_TTL_FINISHED : LINEUPS_DISK_TTL_LIVE)
+      return lineups
     },
   })
 }
@@ -571,7 +591,7 @@ export function useEspnMatchStats(match, isFinished = false) {
   // disque déjà écrite (potentiellement partielle) avant le correctif
   // staleTime, pour TOUS les matchs déjà consultés, tous championnats
   // confondus (ex. Lens-PSG, TDC).
-  const diskCacheKey = `stats_${match?.id}_v3`
+  const diskCacheKey = `stats_${match?.id}_v4` // v4 (16/12) : purge des stats figées en début de match
 
   return useQuery({
     queryKey: ['espnMatchStats2', match?.id],
@@ -587,7 +607,7 @@ export function useEspnMatchStats(match, isFinished = false) {
     // échec ponctuel juste après le passage à "terminé" reste figé pour
     // toujours dès que l'utilisateur quitte puis revient sur la page.
     staleTime: query =>
-      isFinished && query.state.data != null && !isStaleEarlySnapshot(match, query) ? Infinity : 30 * 60_000,
+      isFinished && query.state.data?.final === true && !isStaleEarlySnapshot(match, query) ? Infinity : 30 * 60_000,
     // Retente tant que vide (ex: ESPN pas encore fini de publier son résumé
     // juste après le coup de sifflet) — voir retryWhileEmpty plus haut.
     refetchInterval: q => retryWhileEmpty(q, d => d == null),
@@ -599,7 +619,7 @@ export function useEspnMatchStats(match, isFinished = false) {
       // boardComp (stats scoreboard, filet de sécurité "3." plus bas) n'est
       // renseigné que si le repli complet (scoreboard+fuzzy) a été utilisé
       // — sans conséquence, voir commentaire sur findEspnEventId.
-      const { eventId, boardComp, summary } = await fetchSharedEspnSummary(
+      const { eventId, boardComp, summary, final } = await fetchSharedEspnSummary(
         queryClient,
         match,
         slug,
@@ -662,7 +682,7 @@ export function useEspnMatchStats(match, isFinished = false) {
       // ESPN n'en a pas publié pour ce match.
       const lineups = summary.lineups ?? null
 
-      const result = { stats, lineups }
+      const result = { stats, lineups, final }
       // Voir le commentaire sur LINEUPS_PENDING_TTL dans api/espn.js : même
       // prudence côté disque ici — un TTL long (90j) ne doit s'appliquer que
       // si la compo est VRAIMENT là. Sinon on garde un TTL court même pour un
@@ -670,7 +690,7 @@ export function useEspnMatchStats(match, isFinished = false) {
       // chance de retomber sur une compo entre-temps publiée par ESPN, au
       // lieu de rester bloqué sur ce `lineups: null` pour 90 jours.
       const hasLineups = !!lineups?.home?.starters?.length
-      writeCache(diskCacheKey, result, isFinished && hasLineups ? LINEUPS_DISK_TTL_FINISHED : LINEUPS_DISK_TTL_LIVE)
+      writeCache(diskCacheKey, result, final && hasLineups ? LINEUPS_DISK_TTL_FINISHED : LINEUPS_DISK_TTL_LIVE)
       return result
     },
   })
