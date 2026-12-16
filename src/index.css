@@ -902,6 +902,18 @@ img[data-team*='Juventus' i] {
   font-size: 19px;
 }
 
+/* Compos (16/12) : nom trop long pour sa place → défilement doux aller-retour (MarqueeText, LineupPitch.jsx) */
+@keyframes sfMarquee {
+  0%,
+  18% {
+    transform: translateX(0);
+  }
+  82%,
+  100% {
+    transform: translateX(var(--sf-mq));
+  }
+}
+
 /* Compos (20/11) : retournement des pastilles des joueurs remplacés (LineupPitch.jsx) — en 2D, le
    contenu change au milieu (pastille aplatie). Pas de 3D : sur iPhone elle cachait les ballons. */
 @keyframes sfDotFlip {
