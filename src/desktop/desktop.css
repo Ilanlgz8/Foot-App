@@ -2500,15 +2500,15 @@
   gap: 10px;
   min-width: 0;
 }
-.dk-team--xxl {
+.dk-mdj2 .dk-team--xxl {
   gap: 14px;
 }
-.dk-team--xxl .dk-team__crest {
+.dk-mdj2 .dk-team--xxl .dk-team__crest {
   width: 116px;
   height: 116px;
   filter: drop-shadow(0 18px 30px rgba(0, 0, 0, 0.55));
 }
-.dk-team--xxl .dk-team__name {
+.dk-mdj2 .dk-team--xxl .dk-team__name {
   font-size: 28px;
   font-weight: 900;
   letter-spacing: -0.02em;

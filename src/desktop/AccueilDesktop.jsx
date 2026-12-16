@@ -113,6 +113,7 @@ export function AccueilDesktop({
         <div className="dk-col">
           {matchDuJour && (
             <DkMatchDuJour
+              key={matchDuJour.id}
               match={matchDuJour}
               espn={espnScores[matchDuJour.id]}
               onClick={() => onOpenMatch(matchDuJour)}
