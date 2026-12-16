@@ -4,7 +4,7 @@
  * Couleur d'équipe tirée du champ `color` de l'API.
  */
 import { borrowForwardsForMidLines } from '../utils/lineupLines'
-import { useState, useEffect, useRef } from 'react'
+import { useState, useEffect, useLayoutEffect, useRef } from 'react'
 
 // ── Dimensions logiques pour calcul des positions ─────────────────────────────
 const PW = 300,
@@ -593,6 +593,63 @@ function JerseyFace({ kit, num }) {
     </div>
   )
 }
+// Nom complet (16/12, demande utilisateur : « des noms coupés avec un point, mieux d'avoir le nom
+// complet, et s'il est vraiment trop long le faire défiler pas trop vite ») : le texte entier est
+// affiché ; s'il dépasse la place, il défile doucement (~14 px/s, pause à chaque bout) puis revient.
+// Mouvement réduit demandé par le système : pas de défilement, points de suspension comme avant.
+function MarqueeText({ children, align = 'center' }) {
+  const boxRef = useRef(null)
+  const txtRef = useRef(null)
+  const [dist, setDist] = useState(0)
+  useLayoutEffect(() => {
+    const box = boxRef.current
+    const txt = txtRef.current
+    if (!box || !txt) return
+    let raf = 0
+    const measure = () => {
+      cancelAnimationFrame(raf)
+      raf = requestAnimationFrame(() => {
+        const d = Math.ceil(txt.scrollWidth - box.clientWidth)
+        setDist(d > 2 ? d : 0)
+      })
+    }
+    measure()
+    const ro = typeof ResizeObserver !== 'undefined' ? new ResizeObserver(measure) : null
+    ro?.observe(box)
+    document.fonts?.ready?.then(measure).catch(() => {})
+    return () => {
+      cancelAnimationFrame(raf)
+      ro?.disconnect()
+    }
+  }, [children])
+  const moving = dist > 0 && !reduceMotion()
+  const dur = Math.max(5, dist / 14 + 3)
+  return (
+    <span
+      ref={boxRef}
+      style={{
+        display: 'block',
+        overflow: 'hidden',
+        whiteSpace: 'nowrap',
+        textOverflow: moving ? 'clip' : 'ellipsis',
+        textAlign: moving ? 'left' : align,
+      }}
+    >
+      <span
+        ref={txtRef}
+        style={{
+          display: 'inline-block',
+          ...(moving
+            ? { '--sf-mq': `-${dist}px`, animation: `sfMarquee ${dur}s ease-in-out infinite alternate` }
+            : null),
+        }}
+      >
+        {children}
+      </span>
+    </span>
+  )
+}
+
 function PlayerDot({ leftPct, topPct, player, kit = 'home', goalCount = 0, subGoalCount = 0, flipDelay = 0 }) {
   const sub = player?.replacedBy ?? null
   const [shown, setShown] = useState(false) // true = remplaçant affiché
@@ -632,12 +689,8 @@ function PlayerDot({ leftPct, topPct, player, kit = 'home', goalCount = 0, subGo
 
   if (!player) return null
   const isGK = ['GK', 'G', 'GB'].includes(stripSide(player.position))
-  const short = (n, sn) => {
-    const nm = formatName(n, sn)
-    return nm.length > 11 ? nm.slice(0, 10).trimEnd() + '.' : nm
-  }
-  const label = short(player.name, player.shortName)
-  const subLabel = sub ? short(sub.name, sub.shortName) : ''
+  const label = formatName(player.name, player.shortName)
+  const subLabel = sub ? formatName(sub.name, sub.shortName) : ''
   const showSub = !!sub && shown
   const anim = reduceMotion() ? 'none' : undefined
   const nameStyle = {
@@ -725,7 +778,7 @@ function PlayerDot({ leftPct, topPct, player, kit = 'home', goalCount = 0, subGo
         style={{
           position: 'relative',
           height: 'calc(clamp(8.5px, 2.6vw, 11px) * 1.35)',
-          width: 'clamp(52px, 17vw, 70px)',
+          width: 'clamp(54px, 17.5vw, 76px)',
         }}
       >
         <span
@@ -736,7 +789,7 @@ function PlayerDot({ leftPct, topPct, player, kit = 'home', goalCount = 0, subGo
             opacity: showSub ? 0 : 1,
           }}
         >
-          {label}
+          <MarqueeText>{label}</MarqueeText>
         </span>
         {/* Remplaçant entré : nom dans un rectangle vert (13/12, demande utilisateur) pour le
             distinguer du titulaire au premier coup d'œil. */}
@@ -752,11 +805,10 @@ function PlayerDot({ leftPct, topPct, player, kit = 'home', goalCount = 0, subGo
                 color: '#fff',
                 textShadow: 'none',
                 overflow: 'hidden',
-                textOverflow: 'ellipsis',
                 verticalAlign: 'top',
               }}
             >
-              {subLabel}
+              <MarqueeText>{subLabel}</MarqueeText>
             </span>
           </span>
         )}
@@ -1020,13 +1072,10 @@ function PlayerCell({ player, isSub }) {
             : player.subOff != null
               ? 'rgba(255,255,255,0.5)'
               : 'rgba(255,255,255,0.85)',
-          whiteSpace: 'nowrap',
-          overflow: 'hidden',
-          textOverflow: 'ellipsis',
           minWidth: 0,
         }}
       >
-        {nm}
+        <MarqueeText align="left">{nm}</MarqueeText>
       </span>
       {/* Remplacements (20/11) : ↓ minute en rouge sur le titulaire sorti, ↑ minute en vert sur l'entrant */}
       {(isSub ? player.subOn : player.subOff) != null && (
