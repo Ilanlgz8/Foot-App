@@ -1,3 +1,5 @@
+import { compForMatch } from '../data/competitions'
+
 // Fond « couleur du championnat » des cartes de match (posters du mobile), partagé avec les cartes du
 // direct sur ordinateur (16/12, demande utilisateur : « chaque couleur pour chaque championnat comme sur
 // mobile, c'est l'identité de StatFootix »). Une seule recette : les calques `.poster__bg--*` et
@@ -31,3 +33,6 @@ export function posterTint(comp, { live = false, finished = false } = {}) {
     : undefined
   return { cls, style, tint }
 }
+
+// Raccourci à partir d'un match.
+export const matchTint = (match, opts = { live: true }) => posterTint(compForMatch(match), opts)

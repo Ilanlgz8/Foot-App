@@ -217,9 +217,9 @@
 .dk-center__top--live {
   color: #fff;
 }
-/* Mi-temps (« MT ») en rouge (12/12, demande utilisateur) */
+/* Mi-temps (« MT ») en blanc (16/12, demande utilisateur ; rouge depuis le 12/12) */
 .dk-center__top--ht {
-  color: #ff3b3b;
+  color: #fff;
 }
 .dk-center__top--done {
   color: #fff;
@@ -1887,7 +1887,7 @@
   color: #fff;
 }
 .dk-tick__min--ht {
-  color: #ff3b3b;
+  color: #fff;
 }
 .dk-tick__score {
   font-size: 22px;
@@ -2427,14 +2427,6 @@
   outline: 2px solid #ef4444;
   outline-offset: -3px;
 }
-.dk-mdj2__line {
-  position: absolute;
-  left: 22%;
-  right: 22%;
-  top: 0;
-  height: 2px;
-  background: linear-gradient(90deg, transparent, #ef4444, transparent);
-}
 .dk-mdj2__head,
 .dk-mdj2__row {
   position: relative;
@@ -2754,11 +2746,18 @@
   position: relative;
   z-index: 1;
 }
-.dk-lc__bg.poster {
+.dk-tintBg.poster {
   position: absolute;
   inset: 0;
   z-index: 0;
   min-height: 0;
   border-radius: inherit;
   pointer-events: none;
+}
+
+/* Match du jour : même fond couleur du championnat (16/12) ; plus de halos ni de trait rouges. */
+.dk-mdj2 {
+  isolation: isolate;
+  background: #181b21;
+  border: 1px solid color-mix(in srgb, var(--poster-comp, #2a2e36) 45%, rgba(255, 255, 255, 0.08));
 }

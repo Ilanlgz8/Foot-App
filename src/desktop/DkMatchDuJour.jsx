@@ -17,6 +17,8 @@ import { useLiveScoreView } from './useLiveScoreView'
 import { useMatchStandings, findRow } from './standingsLookup'
 import { DkTeam, DkCenter, ScoreText, MinuteText } from './DkMatch'
 import { DkCompLogo } from './DkCompLogo'
+import { DkTintBg } from './DkTintBg'
+import { matchTint } from '../utils/posterTint'
 import { compEmblem, compName, finishedView, kickoffHour, liveLabel, matchPhase, teamLabel } from './dkUtils'
 
 function LiveHeroCenter({ match, espn }) {
@@ -120,11 +122,14 @@ export function DkMatchDuJour({ match, espn, onClick }) {
       />
     )
 
+  // Fond aux couleurs du championnat, comme les cartes du mobile (16/12).
+  const tint = matchTint(match, { live: phase === 'live', finished: phase === 'done' })
+
   return (
-    <div className="dk-mdj2">
+    <div className="dk-mdj2" style={tint.style}>
+      <DkTintBg tint={tint} className="dk-mdj2__bg" />
       {/* Toute la carte ouvre le match ; le bouton calendrier passe par-dessus. */}
       <button type="button" className="dk-mdj2__hit" onClick={onClick} aria-label={`Ouvrir ${home} – ${away}`} />
-      <span className="dk-mdj2__line" aria-hidden="true" />
       <div className="dk-mdj2__head">
         {compEmblem(match) && <DkCompLogo match={match} size={22} />}
         <span className="dk-mdj2__comp">{[comp, matchday].filter(Boolean).join(' · ')}</span>
