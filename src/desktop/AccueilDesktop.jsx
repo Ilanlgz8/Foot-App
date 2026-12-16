@@ -141,32 +141,33 @@ export function AccueilDesktop({
             </section>
           )}
 
-          <section className="dk-hsec">
-            <SectionHead title={upTitle} meta={upMeta} linkLabel="Tout le programme" onLink={onSeeAllMatches} />
-            {dayLoading && dayMatches.length === 0 && <p className="dk-empty">Chargement des matchs…</p>}
-            {!dayLoading && upcoming.length === 0 && (
-              <p className="dk-empty">{live.length > 0 ? "Plus d'autre match à venir aujourd'hui." : emptyText}</p>
-            )}
-            {upGroups.map(g => (
-              <CompBlock key={g.key} group={g} count={plural(g.matches.length, 'match')} onOpen={onSeeAllMatches}>
-                <div className="dk-tiles">
-                  {g.shown.map(m => (
-                    <DkMatchItem
-                      key={m.id}
-                      match={m}
-                      espn={espnScores[m.id]}
-                      tile
-                      form
-                      upcomingCard
-                      formMap={formMapByComp?.[m.competition?.code] ?? null}
-                      compMatches={matchesByComp?.[m.competition?.code] ?? null}
-                      onClick={x => (isCardLive(x) ? onLive(x) : onMatch(x))}
-                    />
-                  ))}
-                </div>
-              </CompBlock>
-            ))}
-          </section>
+          {/* Plus rien à venir mais du direct : la section disparaît (un bloc vide faisait triste). */}
+          {(upcoming.length > 0 || live.length === 0) && (
+            <section className="dk-hsec">
+              <SectionHead title={upTitle} meta={upMeta} linkLabel="Tout le programme" onLink={onSeeAllMatches} />
+              {dayLoading && dayMatches.length === 0 && <p className="dk-empty">Chargement des matchs…</p>}
+              {!dayLoading && upcoming.length === 0 && <p className="dk-empty">{emptyText}</p>}
+              {upGroups.map(g => (
+                <CompBlock key={g.key} group={g} count={plural(g.matches.length, 'match')} onOpen={onSeeAllMatches}>
+                  <div className="dk-tiles">
+                    {g.shown.map(m => (
+                      <DkMatchItem
+                        key={m.id}
+                        match={m}
+                        espn={espnScores[m.id]}
+                        tile
+                        form
+                        upcomingCard
+                        formMap={formMapByComp?.[m.competition?.code] ?? null}
+                        compMatches={matchesByComp?.[m.competition?.code] ?? null}
+                        onClick={x => (isCardLive(x) ? onLive(x) : onMatch(x))}
+                      />
+                    ))}
+                  </div>
+                </CompBlock>
+              ))}
+            </section>
+          )}
         </div>
 
         <div className="dk-col dk-home__side">
