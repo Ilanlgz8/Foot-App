@@ -44,7 +44,9 @@ export function useMatchDetail(matchId) {
       if (res.status === 429 || res.status === 403) throw new Error(String(res.status))
       if (!res.ok) throw new Error(`${res.status}`)
       const json = await res.json()
-      writeCache(key, json, 24 * 60 * 60 * 1000)
+      const ko = Date.parse(json?.utcDate ?? '')
+      const final = json?.status === 'FINISHED' && Number.isFinite(ko) && Date.now() > ko + 130 * 60_000
+      writeCache(key, json, final ? FD_DETAIL_TTL_FINISHED : 24 * 60 * 60 * 1000)
       return json
     },
     enabled: !!matchId,
@@ -52,7 +54,7 @@ export function useMatchDetail(matchId) {
     // Un match fetché en live avec goals:[] ne doit pas bloquer le re-fetch.
     initialData: readCache(key) ?? undefined,
     initialDataUpdatedAt: getCacheSavedAt(key),
-    staleTime: 2 * 60 * 60 * 1000, // 2h (pas 24h)
+    staleTime: q => (isFinishedFdSnapshot(q) ? Infinity : 2 * 60 * 60 * 1000), // 2h tant que pas fini
     retry: 1,
     retryDelay: 2_000,
   })
@@ -113,13 +115,22 @@ function retryWhileEmpty(query, isEmpty) {
 // Marge large (130min, prolongations + tirs au but compris) : un simple
 // garde-fou temporel, pas une certitude absolue, mais élimine le cas réel
 // rencontré ici sans risquer de rejeter une donnée réellement finale.
-function isStaleEarlySnapshot(match, query) {
+export function isStaleEarlySnapshot(match, query) {
   const kickoff = match?.utcDate ? new Date(match.utcDate).getTime() : null
   if (kickoff == null) return false
   const plausibleEnd = kickoff + 130 * 60_000
   const fetchedAt = query.state.dataUpdatedAt ?? 0
   return fetchedAt < plausibleEnd
 }
+
+// Match terminé = données figées (16/12, demande utilisateur : « dès que le match est fini, un appel
+// puis on garde la copie »). Vrai seulement si football-data.org dit FINISHED dans la donnée elle-même
+// ET qu'elle a été chargée après la fin plausible (jamais une copie prise pendant le direct).
+export function isFinishedFdSnapshot(query) {
+  const d = query.state.data
+  return d?.status === 'FINISHED' && !isStaleEarlySnapshot(d, query)
+}
+const FD_DETAIL_TTL_FINISHED = 30 * 24 * 3600 * 1000
 
 // ── useLineups ─────────────────────────────────────────────────────────────────
 // Source : ESPN summary pour les ligues club.
@@ -1065,12 +1076,16 @@ export function useH2H(match, delayMs = 0, fdMatchIdOverride = null) {
   // en continu, juste UNE tentative de plus que l'ancien comportement, par
   // consultation, tant que ce n'est pas résolu.
   const isFinished = match?.status === 'FINISHED' || getMatchState(match?.id)?.ft === true
-  const includesThisMatch = data => Array.isArray(data) && data.some(m => String(m?.id) === String(fdMatchId))
+  // Figé seulement si l'historique contient CE match déjà terminé (jamais un score partiel du direct).
+  const includesThisMatchFinished = data =>
+    Array.isArray(data) && data.some(m => String(m?.id) === String(fdMatchId) && m?.status === 'FINISHED')
 
   return useQuery({
     queryKey: ['h2h-fd', fdMatchId],
     enabled: !!fdMatchId && isRealFdMatchId(fdMatchId),
-    staleTime: query => (isFinished && !includesThisMatch(query.state.data) ? 2 * 60_000 : 60 * 60_000),
+    // 16/12 : match fini ET déjà présent dans l'historique → figé (plus de rappel toutes les heures).
+    staleTime: query =>
+      isFinished ? (includesThisMatchFinished(query.state.data) ? Infinity : 2 * 60_000) : 60 * 60_000,
     retry: 1,
     initialData: cachedData ?? undefined,
     initialDataUpdatedAt: cachedAt,

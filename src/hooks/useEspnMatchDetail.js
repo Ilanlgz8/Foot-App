@@ -29,6 +29,7 @@ import { extractMatchDetails, substitutionsFromLineups } from '../utils/espnSumm
 // appliqué dans useMatchDetail.js (odds/compos/stats live, voir son
 // commentaire) — hook différent, manqué lors de ce 1er passage.
 import { espnNativeSlug } from '../data/espnSlugs.js'
+import { isStaleEarlySnapshot } from './useMatchDetail'
 
 // Résultat vide/inexploitable : soit l'event n'a pas été trouvé (`null`),
 // soit trouvé mais ESPN n'a encore rien publié comme plays/details/stats.
@@ -131,6 +132,13 @@ function findEspnEvent(json, match) {
     }
   }
   return null
+}
+
+// ESPN publie parfois buts puis cartons en deux temps après le coup de sifflet : 20 min de marge en plus
+// (150 min après le coup d'envoi) avant de figer le déroulement (16/12, relecture).
+function loadedLongAfterKickoff(match, query) {
+  const ko = Date.parse(match?.utcDate ?? '')
+  return Number.isFinite(ko) && (query.state.dataUpdatedAt ?? 0) > ko + 150 * 60_000
 }
 
 export function useEspnMatchDetail(match, compId, enabled = true) {
@@ -236,7 +244,13 @@ export function useEspnMatchDetail(match, compId, enabled = true) {
     // null` comme "falsy" → retombait sur la branche 1h par erreur au lieu de
     // 2 min. `d == null` (avec ==, pas ===) couvre explicitement null ET
     // undefined comme "pas de résultat exploitable, retry vite".
-    staleTime: query => (isEspnDetailEmpty(query.state.data) ? 2 * 60_000 : 60 * 60_000),
+    // 16/12 : match terminé et chargé après sa fin plausible → figé pour de bon (plus de rappel horaire).
+    staleTime: query =>
+      isEspnDetailEmpty(query.state.data)
+        ? 2 * 60_000
+        : match?.status === 'FINISHED' && !isStaleEarlySnapshot(match, query) && loadedLongAfterKickoff(match, query)
+          ? Infinity
+          : 60 * 60_000,
     refetchInterval: query => {
       if (!isEspnDetailEmpty(query.state.data)) return false
       return query.state.dataUpdateCount >= MAX_EMPTY_RETRIES ? false : EMPTY_RETRY_INTERVAL_MS
