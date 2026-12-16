@@ -9,8 +9,8 @@ import { useLiveScoreView } from './useLiveScoreView'
 import { DkTeam, DkCenter, ScoreText, MinuteText } from './DkMatch'
 import { compAccent, compEmblem, compName, liveLabel } from './dkUtils'
 import { DkCompLogo } from './DkCompLogo'
-import { compForMatch } from '../data/competitions'
-import { posterTint } from '../utils/posterTint'
+import { DkTintBg } from './DkTintBg'
+import { matchTint } from '../utils/posterTint'
 
 function Lines({ lines }) {
   return (
@@ -46,7 +46,7 @@ export function DkLiveCard({ match, espn, onClick, hideComp = false }) {
       : null
 
   // Fond aux couleurs du championnat, même recette que les cartes du mobile (posterTint).
-  const tint = posterTint(compForMatch(match), { live: true })
+  const tint = matchTint(match)
 
   return (
     <button
@@ -55,12 +55,7 @@ export function DkLiveCard({ match, espn, onClick, hideComp = false }) {
       style={{ '--acc': compAccent(match), ...tint.style }}
       onClick={() => onClick?.(match)}
     >
-      <span className={'dk-lc__bg ' + tint.cls} aria-hidden="true">
-        <span className="poster__bg poster__bg--gradient" />
-        <span className="poster__bg poster__bg--gradientAlt" />
-        <span className="poster__bg poster__bg--gradientTri" />
-        <span className="poster__overlay" />
-      </span>
+      <DkTintBg tint={tint} className="dk-lc__bg" />
       <span className="dk-lc__head">
         {hideComp ? (
           <span className="dk-lc__comp" />
