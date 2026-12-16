@@ -20,6 +20,8 @@ import { buildMatchFlow } from './matchFlow'
 import { DkMatchTable } from './DkMatchTable'
 import { DkTicker } from './DkTicker'
 import { DkCompLogo } from './DkCompLogo'
+import { DkTintBg } from './DkTintBg'
+import { matchTint } from '../utils/posterTint'
 import './desktop.css'
 
 const PERIOD = {
@@ -162,8 +164,12 @@ function Hero({ match, espn, homeCrest, awayCrest, onBack, finished = false, upc
       ? PERIOD[period]
       : null
 
+  // Fond aux couleurs du championnat, comme les cartes du mobile et l'accueil (DkTintBg).
+  const tint = matchTint(match, { live: !view.isTermine, finished: view.isTermine })
+
   return (
-    <section className="dk-mh" style={{ '--acc': compAccent(match) }}>
+    <section className="dk-mh" style={{ '--acc': compAccent(match), ...tint.style }}>
+      <DkTintBg tint={tint} />
       <div className="dk-mh__top">
         <button type="button" className="dk-mh__back" onClick={onBack} aria-label="Retour">
           ‹
