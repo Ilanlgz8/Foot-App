@@ -2541,6 +2541,15 @@
   font-size: 30px;
   margin-bottom: 12px;
 }
+/* Chiffres de la minute centrés sur le tiret : l'apostrophe sort du flux, l'espacement final est annulé */
+.dk-mdj2__minDigits {
+  margin-right: -0.06em;
+}
+.dk-mdj2__prime {
+  position: absolute;
+  left: 100%;
+  top: 0;
+}
 .dk-mdj2__odds {
   display: block;
   width: 100%;
