@@ -430,6 +430,7 @@ export function LiveMatchDesktop({
               compMatches={compMatches}
               scorers={espn?.scorers ?? []}
               autoSwitchMs={15_000}
+              liveEspn={!upcoming && !subs ? espn : null}
             />
           </section>
         </div>

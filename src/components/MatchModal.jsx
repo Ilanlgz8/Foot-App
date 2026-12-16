@@ -686,6 +686,15 @@ export function useLiveSubstitutions(espnScore, enabled = true) {
   return useEspnSummaryStats(espnScore?.espnEventId, espnScore?.espnSlug, ok, selectSubs)
 }
 
+// Compo du direct (16/12) : MÊME requête que useLiveSubstitutions (même clé, rafraîchie chaque
+// minute) — aucune requête en plus. Sans ça, la compo (useLineups) ne se rechargeait que tant
+// qu'elle était vide : un remplacement n'apparaissait sur le terrain qu'en revenant sur la page.
+const selectLineups = d => (d?.lineups?.home?.starters?.length ? d.lineups : null)
+export function useLiveLineups(espnScore, enabled = true) {
+  const ok = enabled && espnScore?.espnSlug !== 'fifa'
+  return useEspnSummaryStats(espnScore?.espnEventId, espnScore?.espnSlug, ok, selectLineups)
+}
+
 export function MatchTimeline({ espnScorers, espnCards, fdGoals, fdBookings, fdSubs, espnSubs, homeId }) {
   const { home, away } = buildMatchEvents({ espnScorers, espnCards, fdGoals, fdBookings, fdSubs, espnSubs, homeId })
   if (home.length === 0 && away.length === 0) return null
@@ -1416,8 +1425,12 @@ function buildGoalCounts(scorers = []) {
   return counts
 }
 
-export function ComposTab({ match, dataMatch, compMatches, scorers = [], autoSwitchMs = 0 }) {
+// liveEspn (16/12) : score ESPN du direct (pages de match en direct) → compo rafraîchie chaque minute
+// (remplacements), voir useLiveLineups. À passer seulement là où le déroulement charge déjà ce résumé.
+export function ComposTab({ match, dataMatch, compMatches, scorers = [], autoSwitchMs = 0, liveEspn = null }) {
   const isFinished = match?.status === 'FINISHED'
+  const { data: liveLineups } = useLiveLineups(liveEspn, !!liveEspn)
+  const liveHas = !!liveLineups?.home?.starters?.length && !!liveLineups?.away?.starters?.length
   const isUpcoming = !isFinished
 
   // dataMatch (optionnel, voir son calcul détaillé dans MatchPage.jsx) : même
@@ -1500,12 +1513,13 @@ export function ComposTab({ match, dataMatch, compMatches, scorers = [], autoSwi
   )
 
   const isLoading =
-    espnLoading ||
-    espnMatchLoading ||
-    (!espnHasData && fdLoading) ||
-    (!espnHasData && !fdLineups?.home?.starters?.length && aflLoading) ||
-    probableLoading ||
-    (!probableData && aflProbableLoading)
+    !liveHas &&
+    (espnLoading ||
+      espnMatchLoading ||
+      (!espnHasData && fdLoading) ||
+      (!espnHasData && !fdLineups?.home?.starters?.length && aflLoading) ||
+      probableLoading ||
+      (!probableData && aflProbableLoading))
 
   // api-football fournit un `grid` ("ligne:colonne") par titulaire — une
   // coordonnée exacte propre à CE match (jamais périmée), contrairement au
@@ -1522,15 +1536,17 @@ export function ComposTab({ match, dataMatch, compMatches, scorers = [], autoSwi
 
   const lineups = aflGridOk
     ? aflLineups
-    : espnLineups?.home?.starters?.length
-      ? espnLineups
-      : espnMatchData?.lineups?.home?.starters?.length
-        ? espnMatchData.lineups
-        : fdLineups?.home?.starters?.length
-          ? fdLineups
-          : aflLineups?.home?.starters?.length
-            ? aflLineups
-            : null
+    : liveHas
+      ? liveLineups
+      : espnLineups?.home?.starters?.length
+        ? espnLineups
+        : espnMatchData?.lineups?.home?.starters?.length
+          ? espnMatchData.lineups
+          : fdLineups?.home?.starters?.length
+            ? fdLineups
+            : aflLineups?.home?.starters?.length
+              ? aflLineups
+              : null
 
   const probSource = probableData ?? aflProbableData ?? null
   // Il faut que LES DEUX équipes aient un XI probable résolu — sinon (ex: le
