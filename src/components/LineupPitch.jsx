@@ -425,7 +425,7 @@ function getPositionsFromGrid(starters) {
     const n = arr.length
     arr.forEach((entry, j) => {
       const x = L + ((j + 0.5) * IW) / n
-      out.push({ leftPct: (x / PW) * 100, topPct: (y / PH) * 100, player: entry.p })
+      out.push({ leftPct: (x / PW) * 100, topPct: (y / PH) * 100, slotPct: (IW / PW / n) * 100, player: entry.p })
     })
   })
   return out
@@ -453,6 +453,7 @@ function getPositions(starters, formation) {
       out.push({
         leftPct: (x / PW) * 100,
         topPct: (y / PH) * 100,
+        slotPct: (IW / PW / n) * 100,
         player: ordered[idx] ?? null,
       })
       idx++
@@ -650,7 +651,16 @@ function MarqueeText({ children, align = 'center' }) {
   )
 }
 
-function PlayerDot({ leftPct, topPct, player, kit = 'home', goalCount = 0, subGoalCount = 0, flipDelay = 0 }) {
+function PlayerDot({
+  leftPct,
+  topPct,
+  player,
+  kit = 'home',
+  goalCount = 0,
+  subGoalCount = 0,
+  flipDelay = 0,
+  nameWidth = null,
+}) {
   const sub = player?.replacedBy ?? null
   const [shown, setShown] = useState(false) // true = remplaçant affiché
   const [spin, setSpin] = useState(0) // relance l'animation à chaque retournement
@@ -778,7 +788,9 @@ function PlayerDot({ leftPct, topPct, player, kit = 'home', goalCount = 0, subGo
         style={{
           position: 'relative',
           height: 'calc(clamp(8.5px, 2.6vw, 11px) * 1.35)',
-          width: 'clamp(54px, 17.5vw, 76px)',
+          // Largeur = place réelle du joueur sur sa ligne, moins un espace (16/12) : avant, 76 px fixes
+          // sur ordinateur, les noms d'une ligne à 5 se touchaient. Plus long → défilement (MarqueeText).
+          width: nameWidth != null ? `${nameWidth}px` : 'clamp(54px, 17.5vw, 76px)',
         }}
       >
         <span
@@ -834,8 +846,24 @@ function Pitch({ formation, positions, goals, kit = 'home' }) {
         .map(r => minuteNum(r.minute)),
     ),
   ].sort((a, b) => a - b)
+  // Largeur réelle du terrain, pour donner à chaque nom la place de son joueur sur la ligne.
+  const pitchRef = useRef(null)
+  const [pitchW, setPitchW] = useState(0)
+  useLayoutEffect(() => {
+    const el = pitchRef.current
+    if (!el) return
+    const measure = () => setPitchW(el.clientWidth)
+    measure()
+    if (typeof ResizeObserver === 'undefined') return
+    const ro = new ResizeObserver(measure)
+    ro.observe(el)
+    return () => ro.disconnect()
+  }, [])
+  const nameWidthFor = slotPct =>
+    pitchW > 0 && slotPct ? Math.max(40, Math.min(76, Math.floor((pitchW * slotPct) / 100) - 8)) : null
   return (
     <div
+      ref={pitchRef}
       style={{
         position: 'relative',
         width: '100%',
@@ -998,7 +1026,7 @@ function Pitch({ formation, positions, goals, kit = 'home' }) {
       )}
 
       {/* Joueurs — les remplacés se retournent dans l'ordre des minutes (0,7 s puis +0,65 s par minute de changement) */}
-      {positions.map(({ leftPct, topPct, player }, i) =>
+      {positions.map(({ leftPct, topPct, slotPct, player }, i) =>
         player ? (
           <PlayerDot
             key={i}
@@ -1006,6 +1034,7 @@ function Pitch({ formation, positions, goals, kit = 'home' }) {
             topPct={topPct}
             player={player}
             kit={kit}
+            nameWidth={nameWidthFor(slotPct)}
             goalCount={goals?.[normName(player.shortName || player.name)] ?? 0}
             subGoalCount={
               player.replacedBy ? (goals?.[normName(player.replacedBy.shortName || player.replacedBy.name)] ?? 0) : 0
