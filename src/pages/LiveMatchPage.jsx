@@ -979,7 +979,7 @@ export default function LiveMatchPage() {
                 </>
               )}
               {activeTab === 'compos' && (
-                <ComposTab match={match} compMatches={compMatches} scorers={espn?.scorers ?? []} />
+                <ComposTab match={match} compMatches={compMatches} scorers={espn?.scorers ?? []} liveEspn={espn} />
               )}
               {activeTab === 'classement' && <ClassementTab match={match} compId={compId} />}
             </div>
