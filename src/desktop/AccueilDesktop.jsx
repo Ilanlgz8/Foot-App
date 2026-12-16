@@ -7,7 +7,7 @@
 // Disposition :
 //   - colonne principale : Match du jour, puis « En direct » (cartes de la page Direct, rangées par
 //     compétition), puis les matchs à venir du jour (cartes de la page Programme, rangées par
-//     compétition) — 6 cartes au plus par section, le reste via « Tout le direct / programme » ;
+//     compétition) — 4 cartes en direct et 6 à venir au plus, le reste via « Tout le direct / programme » ;
 //   - colonne de droite : « Mon équipe » (petite carte) et « Résultats récents » (inchangés) ;
 //   - Actualités en bas, sur toute la largeur (comme avant).
 import { groupMatchesByCompetition } from '../utils/competitionGroups'
@@ -22,7 +22,8 @@ import { DkMyTeam } from './DkMyTeam'
 import './desktop.css'
 
 const plural = (n, w) => `${n} ${w}${n > 1 ? 's' : ''}`
-const MAX_CARDS = 6
+const MAX_LIVE = 4 // 2 lignes de 2 cartes
+const MAX_UPCOMING = 6
 
 // Garde l'ordre des compétitions et coupe à `max` cartes au total (16/12 : les jours chargés, la
 // page ne doit pas devenir un mur de cartes avant « Ce soir »).
@@ -93,8 +94,8 @@ export function AccueilDesktop({
   const live = isToday ? liveMatches : []
   const liveIds = new Set(live.map(m => m.id))
   const upcoming = dayMatches.filter(m => !isCardLive(m) && !liveIds.has(m.id))
-  const liveGroups = capGroups(groupMatchesByCompetition(live), MAX_CARDS)
-  const upGroups = capGroups(groupMatchesByCompetition(upcoming), MAX_CARDS)
+  const liveGroups = capGroups(groupMatchesByCompetition(live), MAX_LIVE)
+  const upGroups = capGroups(groupMatchesByCompetition(upcoming), MAX_UPCOMING)
   const recent = [...results].sort((a, b) => new Date(b.utcDate) - new Date(a.utcDate)).slice(0, 6)
 
   // « Ce soir » si tout ce qui reste aujourd'hui commence à 18 h ou plus tard, sinon « Aujourd'hui ».

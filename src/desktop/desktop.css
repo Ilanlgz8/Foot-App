@@ -2384,7 +2384,7 @@
    ═══════════════════════════════════════════════════════════════ */
 .dk-home__grid {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) 400px;
+  grid-template-columns: minmax(0, 1fr) 440px;
   gap: 24px;
   align-items: start;
 }
@@ -2613,14 +2613,12 @@
 }
 .dk-home__lcgrid {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+  /* 2 par ligne comme la page Direct : à 3, les vrais noms étaient coupés (« Mirand… », « R. Majad… ») */
+  grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 12px;
 }
 /* Cartes du direct (celles de la page Direct) : colonne du score un peu plus étroite, noms longs sur
    2 lignes au lieu d'être coupés (« R. Sociedad ») */
-.dk-home .dk-lc__row {
-  grid-template-columns: minmax(0, 1fr) 112px minmax(0, 1fr);
-}
 .dk-home .dk-lc .dk-team__name {
   white-space: normal;
   display: -webkit-box;
