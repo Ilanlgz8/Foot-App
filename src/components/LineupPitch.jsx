@@ -51,6 +51,15 @@ function formatName(name, sname) {
   return parts[0][0].toUpperCase() + '. ' + parts.slice(1).join(' ')
 }
 
+// Ligne à 5 joueurs ou plus (16/12, demande utilisateur : « serré, on n'arrive pas à faire la
+// distinction ») : nom de famille seul sur le terrain, sans l'initiale ; le nom complet reste dans la
+// liste sous le terrain.
+function pitchName(name, sname, compact) {
+  if (!compact) return formatName(name, sname)
+  const parts = (name || sname || '?').trim().split(/\s+/)
+  return parts.length === 1 ? parts[0] : parts.slice(1).join(' ')
+}
+
 // Certaines sources renvoient des codes suffixés par le couloir plutôt qu'un
 // code simple — ex: "CD-L" / "CD-R" (défenseur central gauche/droit, observé
 // en pratique). On isole le suffixe -L/-R/-C AVANT toute recherche : sans ça,
@@ -660,6 +669,7 @@ function PlayerDot({
   subGoalCount = 0,
   flipDelay = 0,
   nameWidth = null,
+  compact = false,
 }) {
   const sub = player?.replacedBy ?? null
   const [shown, setShown] = useState(false) // true = remplaçant affiché
@@ -699,8 +709,8 @@ function PlayerDot({
 
   if (!player) return null
   const isGK = ['GK', 'G', 'GB'].includes(stripSide(player.position))
-  const label = formatName(player.name, player.shortName)
-  const subLabel = sub ? formatName(sub.name, sub.shortName) : ''
+  const label = pitchName(player.name, player.shortName, compact)
+  const subLabel = sub ? pitchName(sub.name, sub.shortName, compact) : ''
   const showSub = !!sub && shown
   const anim = reduceMotion() ? 'none' : undefined
   const nameStyle = {
@@ -798,10 +808,25 @@ function PlayerDot({
             ...nameStyle,
             // 13/12 (demande utilisateur) : noms en blanc, gardien compris.
             color: '#fff',
+            overflow: 'visible',
             opacity: showSub ? 0 : 1,
           }}
         >
-          <MarqueeText>{label}</MarqueeText>
+          {/* Petite étiquette sombre derrière chaque nom (16/12) : on voit où un nom s'arrête et où
+              le suivant commence, même sur une ligne à 5. */}
+          <span
+            style={{
+              display: 'inline-block',
+              maxWidth: '100%',
+              padding: '0 4px',
+              borderRadius: '4px',
+              background: 'rgba(6, 9, 12, 0.6)',
+              overflow: 'hidden',
+              verticalAlign: 'top',
+            }}
+          >
+            <MarqueeText>{label}</MarqueeText>
+          </span>
         </span>
         {/* Remplaçant entré : nom dans un rectangle vert (13/12, demande utilisateur) pour le
             distinguer du titulaire au premier coup d'œil. */}
@@ -860,7 +885,7 @@ function Pitch({ formation, positions, goals, kit = 'home' }) {
     return () => ro.disconnect()
   }, [])
   const nameWidthFor = slotPct =>
-    pitchW > 0 && slotPct ? Math.max(40, Math.min(76, Math.floor((pitchW * slotPct) / 100) - 8)) : null
+    pitchW > 0 && slotPct ? Math.max(40, Math.min(76, Math.floor((pitchW * slotPct) / 100) - 10)) : null
   return (
     <div
       ref={pitchRef}
@@ -1035,6 +1060,7 @@ function Pitch({ formation, positions, goals, kit = 'home' }) {
             player={player}
             kit={kit}
             nameWidth={nameWidthFor(slotPct)}
+            compact={slotPct != null && slotPct < 20}
             goalCount={goals?.[normName(player.shortName || player.name)] ?? 0}
             subGoalCount={
               player.replacedBy ? (goals?.[normName(player.replacedBy.shortName || player.replacedBy.name)] ?? 0) : 0
