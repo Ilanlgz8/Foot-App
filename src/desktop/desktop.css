@@ -2732,36 +2732,6 @@
   top: 0;
 }
 
-/* Cartes du direct (accueil + page Direct), 16/12, demande utilisateur : « chaque couleur pour chaque
-   championnat comme sur mobile, c'est l'identité de StatFootix ». Fond = calques des cartes du mobile
-   (classes poster…, posterTint) posés derrière le contenu ; plus de liseré ni de halo rouge en haut. */
-.dk-card.dk-lc {
-  overflow: hidden;
-  isolation: isolate;
-  background: #181b21;
-  border: 1px solid color-mix(in srgb, var(--poster-comp, #2a2e36) 45%, rgba(255, 255, 255, 0.08));
-  box-shadow: none;
-}
-.dk-lc > :not(.dk-lc__bg) {
-  position: relative;
-  z-index: 1;
-}
-.dk-tintBg.poster {
-  position: absolute;
-  inset: 0;
-  z-index: 0;
-  min-height: 0;
-  border-radius: inherit;
-  pointer-events: none;
-}
-
-/* Match du jour : même fond couleur du championnat (16/12) ; plus de halos ni de trait rouges. */
-.dk-mdj2 {
-  isolation: isolate;
-  background: #181b21;
-  border: 1px solid color-mix(in srgb, var(--poster-comp, #2a2e36) 45%, rgba(255, 255, 255, 0.08));
-}
-
 /* Effet vitré (16/12, demande utilisateur : « un peu plus vitré, transparent, comme sur mobile, pour
    atténuer les couleurs ») sur les cartes colorées de l'ordinateur : cartes du direct, match du jour,
    haut des pages de match. Voile sombre léger qui adoucit la couleur du championnat + reflet clair en
@@ -2782,9 +2752,15 @@
     inset 0 1px 0 rgba(255, 255, 255, 0.16),
     inset 0 0 0 1px rgba(255, 255, 255, 0.05);
 }
-/* Haut des pages de match : couleur adoucie, voile derrière le contenu */
-.dk-mh {
+/* Couleurs du championnat (16/12, demande utilisateur : « la même dans l'accueil que dans la page du
+   match ») : cartes du direct, match du jour et haut des pages de match partagent exactement le même
+   fond (--acc = couleur du championnat, compAccent) et le même voile vitré, derrière le contenu. */
+.dk-mh,
+.dk-card.dk-lc,
+.dk-mdj2 {
   isolation: isolate;
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  box-shadow: none;
   background:
     radial-gradient(60% 220px at 50% 0, color-mix(in srgb, var(--acc) 20%, transparent), transparent 100%),
     linear-gradient(
@@ -2794,6 +2770,8 @@
       color-mix(in srgb, var(--acc) 50%, #0e1016) 130%
     );
 }
-.dk-mh::after {
+.dk-mh::after,
+.dk-card.dk-lc::after,
+.dk-mdj2::after {
   z-index: -1;
 }
