@@ -1631,11 +1631,38 @@ export function useLiveMinute(matches) {
   // l'app reste en arrière-plan ; le retour au premier plan rattrape
   // immédiatement (forceFresh, déjà en place).
   useEffect(() => {
+    // Longues sessions à l'écran (16/12, constat : Fluid Active CPU ×3 le week-end du 12-13/12, app
+    // suivie des heures sur ordinateur — une page d'ordinateur reste « visible » tant que l'onglet est
+    // ouvert, contrairement à un téléphone qui se met en veille) :
+    // - jamais deux appels à moins de 12 s (le tick de base à 45 s doublonnait le rythme direct à 15 s) ;
+    // - personne ne touche l'app depuis 10 min, ou la fenêtre n'a pas le focus (autre logiciel devant,
+    //   second écran) → un appel toutes les 30 s au lieu de 15 s. Le moindre mouvement de souris, appui
+    //   de touche ou retour sur la fenêtre relance aussitôt un appel et le rythme normal. Les notifs reçues
+    //   et les réveils Ably (pollESPN direct, plus bas) ne passent pas par ici : toujours immédiats.
+    const IDLE_MS = 10 * 60_000
+    let lastInteractAt = Date.now()
+    const isIdle = () =>
+      Date.now() - lastInteractAt > IDLE_MS || (typeof document.hasFocus === 'function' && !document.hasFocus())
     const tick = () => {
       if (document.visibilityState === 'hidden') return
+      // _pollStartedAt : début du dernier appel, quelle que soit son origine (Ably, notif, retour…).
+      if (Date.now() - _pollStartedAt < (isIdle() ? 25_000 : 12_000)) return
       pollESPN(matchesRef.current, queryClient)
     }
     tick()
+
+    const onInteract = () => {
+      const wasIdle = Date.now() - lastInteractAt > IDLE_MS
+      lastInteractAt = Date.now()
+      if (wasIdle) tick()
+    }
+    // Retour sur la fenêtre : onVisible (plus bas) relance déjà l'appel — ici on note juste l'activité.
+    const onFocus = () => {
+      lastInteractAt = Date.now()
+    }
+    const INTERACT_EVENTS = ['pointerdown', 'pointermove', 'keydown', 'wheel', 'touchstart']
+    INTERACT_EVENTS.forEach(ev => window.addEventListener(ev, onInteract, { passive: true }))
+    window.addEventListener('focus', onFocus)
 
     let worker = null
     let fallbackId = null
@@ -1677,6 +1704,8 @@ export function useLiveMinute(matches) {
       if (fallbackId) clearInterval(fallbackId)
       clearInterval(watchdogId)
       clearInterval(liveTickId)
+      INTERACT_EVENTS.forEach(ev => window.removeEventListener(ev, onInteract))
+      window.removeEventListener('focus', onFocus)
     }
   }, [queryClient])
 
