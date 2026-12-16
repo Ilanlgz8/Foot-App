@@ -29,7 +29,9 @@ function Lines({ lines }) {
   )
 }
 
-export function DkLiveCard({ match, espn, onClick }) {
+// `hideComp` (16/12, nouvel accueil ordinateur) : les cartes y sont rangées dans un bloc par
+// compétition, dont l'en-tête porte déjà le nom → seule la période (« 1re MT ») reste en haut.
+export function DkLiveCard({ match, espn, onClick, hideComp = false }) {
   const view = useLiveScoreView(match, espn)
   const { label, tone } = liveLabel(view)
   const period = getMatchPeriod(match)
@@ -49,11 +51,15 @@ export function DkLiveCard({ match, espn, onClick }) {
       onClick={() => onClick?.(match)}
     >
       <span className="dk-lc__head">
-        <span className="dk-lc__comp">
-          {compEmblem(match) ? <DkCompLogo match={match} size={18} /> : <span className="dk-lc__dot" />}
-          {compName(match)}
-          {match.matchday != null && match.stage === 'REGULAR_SEASON' ? ` · ${match.matchday}e journée` : ''}
-        </span>
+        {hideComp ? (
+          <span className="dk-lc__comp" />
+        ) : (
+          <span className="dk-lc__comp">
+            {compEmblem(match) ? <DkCompLogo match={match} size={18} /> : <span className="dk-lc__dot" />}
+            {compName(match)}
+            {match.matchday != null && match.stage === 'REGULAR_SEASON' ? ` · ${match.matchday}e journée` : ''}
+          </span>
+        )}
         {period && <span className="dk-lc__period">{period}</span>}
       </span>
       {note && <span className="dk-lc__note">{note}</span>}

@@ -650,21 +650,12 @@ function Accueil() {
     return (
       <section className="accueil accueil--dk">
         <AccueilDesktop
-          banner={
-            favMatch && (
-              <div className="dk-banner">
-                <MyTeamBanner
-                  match={favMatch.match}
-                  isLive={favMatch.isLive}
-                  espnScore={espnScores[favMatch.match.id]}
-                  onClick={() =>
-                    favMatch.isLive
-                      ? navigate(`/live/${favMatch.match.id}`)
-                      : navigate(`/match/${favMatch.match.id}`, { state: { match: favMatch.match } })
-                  }
-                />
-              </div>
-            )
+          favMatch={favMatch}
+          onOpenFav={() =>
+            favMatch &&
+            (favMatch.isLive
+              ? navigate(`/live/${favMatch.match.id}`)
+              : navigate(`/match/${favMatch.match.id}`, { state: { match: favMatch.match } }))
           }
           matchDuJour={matchDuJour && stillVisibleToday(matchDuJour) ? matchDuJour : null}
           espnScores={espnScores}
@@ -672,6 +663,7 @@ function Accueil() {
           dayMatches={dayMatches}
           dayLoading={matchesLoading}
           dayTitle={dayOffset === 0 ? 'Matchs du jour' : getDayLabel(dayOffset)}
+          isToday={dayOffset === 0}
           emptyText={dayOffset === 0 ? "Plus de match à suivre aujourd'hui." : 'Aucun match ce jour-là.'}
           results={resultPanel}
           resultsLoading={resultsLoading}
@@ -688,7 +680,6 @@ function Accueil() {
           onSeeAllLive={() => navigate('/live')}
           formMapByComp={formMapByComp}
           matchesByComp={matchesByComp}
-          onOpenStandings={() => navigate('/classement')}
         />
       </section>
     )

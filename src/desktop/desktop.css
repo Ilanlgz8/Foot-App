@@ -2376,3 +2376,356 @@
   flex-wrap: wrap;
   overflow-x: visible;
 }
+
+/* ═══════════════════════════════════════════════════════════════
+   ACCUEIL ORDINATEUR v2 (16/12) — maquette « 1 ter » validée par l'utilisateur (canvas Claude).
+   Colonne principale : Match du jour, En direct, À venir (blocs par compétition) ; à droite :
+   Mon équipe + Résultats récents (inchangés) ; actus en bas.
+   ═══════════════════════════════════════════════════════════════ */
+.dk-home__grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 400px;
+  gap: 24px;
+  align-items: start;
+}
+.dk-home__grid > .dk-col:first-child {
+  gap: 30px;
+}
+.dk-home__side {
+  gap: 18px;
+}
+
+/* Match du jour : fond noir à lueurs rouges, trait rouge en haut (plus de couleur de championnat) */
+.dk-mdj2 {
+  position: relative;
+  overflow: hidden;
+  border-radius: 26px;
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  background:
+    radial-gradient(55% 170px at 50% 0, rgba(239, 68, 68, 0.2), transparent 100%),
+    radial-gradient(38% 260px at 0 100%, rgba(239, 68, 68, 0.1), transparent 100%),
+    radial-gradient(38% 260px at 100% 100%, rgba(239, 68, 68, 0.1), transparent 100%),
+    linear-gradient(180deg, #121318, #0b0c0f);
+  padding: 22px 28px 28px;
+  transition: transform 0.15s ease;
+}
+.dk-mdj2:hover {
+  transform: translateY(-2px);
+}
+/* Toute la carte est cliquable ; le reste passe au-dessus sans capter le clic, sauf le calendrier */
+.dk-mdj2__hit {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  padding: 0;
+  border: 0;
+  border-radius: inherit;
+  background: transparent;
+  cursor: pointer;
+}
+.dk-mdj2__hit:focus-visible {
+  outline: 2px solid #ef4444;
+  outline-offset: -3px;
+}
+.dk-mdj2__line {
+  position: absolute;
+  left: 22%;
+  right: 22%;
+  top: 0;
+  height: 2px;
+  background: linear-gradient(90deg, transparent, #ef4444, transparent);
+}
+.dk-mdj2__head,
+.dk-mdj2__row {
+  position: relative;
+  z-index: 2;
+  pointer-events: none;
+}
+.dk-mdj2__head {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 36px;
+}
+.dk-mdj2__comp {
+  font-size: 13px;
+  font-weight: 700;
+  color: #c9cdd8;
+}
+.dk-mdj2__tv {
+  margin-left: auto;
+  padding: 6px 10px;
+  border-radius: 9px;
+  background: rgba(255, 255, 255, 0.06);
+  font-size: 12px;
+  font-weight: 800;
+  color: #f4f4f5;
+}
+.dk-mdj2__cal {
+  pointer-events: auto;
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  background: rgba(255, 255, 255, 0.03);
+  color: #e4e4e7;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+}
+.dk-mdj2__comp + .dk-mdj2__cal {
+  margin-left: auto;
+}
+.dk-mdj2__cal:hover {
+  color: #fff;
+  border-color: rgba(255, 255, 255, 0.3);
+}
+.dk-mdj2__cal.is-done {
+  color: #22c55e;
+  border-color: rgba(34, 197, 94, 0.45);
+  background: rgba(34, 197, 94, 0.1);
+  cursor: default;
+}
+.dk-mdj2__row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+  align-items: start;
+  margin-top: 12px;
+}
+.dk-mdj2__side {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+}
+.dk-team--xxl {
+  gap: 14px;
+}
+.dk-team--xxl .dk-team__crest {
+  width: 116px;
+  height: 116px;
+  filter: drop-shadow(0 18px 30px rgba(0, 0, 0, 0.55));
+}
+.dk-team--xxl .dk-team__name {
+  font-size: 28px;
+  font-weight: 900;
+  letter-spacing: -0.02em;
+}
+.dk-mdj2__mid {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  min-width: 320px;
+  padding-top: 24px;
+}
+.dk-mdj2 .dk-center {
+  height: 92px;
+  align-items: center;
+}
+.dk-mdj__time {
+  font-family: 'Lexend', system-ui, sans-serif;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  font-size: 80px;
+  line-height: 1;
+  letter-spacing: -0.02em;
+  color: #fff;
+}
+.dk-mdj2 .dk-center__top--muted {
+  margin-bottom: 8px;
+}
+.dk-mdj2 .dk-center__top--live,
+.dk-mdj2 .dk-center__top--ht {
+  font-size: 30px;
+  margin-bottom: 12px;
+}
+.dk-mdj2__odds {
+  display: block;
+  width: 100%;
+  min-width: 320px;
+  max-width: 420px;
+  margin-top: 16px;
+}
+
+/* Sections (En direct, À venir) et blocs par compétition */
+.dk-hsec {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+.dk-hsec__head {
+  display: flex;
+  align-items: baseline;
+  gap: 10px;
+}
+.dk-hsec__head h2 {
+  margin: 0;
+  font-size: 20px;
+  font-weight: 800;
+}
+.dk-hsec__head .dk-livedot {
+  align-self: center;
+}
+.dk-hsec__meta {
+  font-size: 13px;
+  color: #7b8092;
+}
+.dk-hgroup {
+  padding: 14px;
+  border-radius: 22px;
+  background: #0e0f13;
+  border: 1px solid rgba(255, 255, 255, 0.05);
+}
+.dk-hgroup__head {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  padding: 2px 4px 12px;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+.dk-hgroup__head .hubCocoon__name {
+  flex: 0 1 auto;
+  font-size: 14px;
+  font-weight: 800;
+  letter-spacing: 0;
+}
+.dk-hgroup__head .hubCocoon__count {
+  margin-left: auto;
+  font-size: 12px;
+  font-weight: 700;
+  color: #7b8092;
+}
+.dk-hgroup__chev {
+  font-size: 15px;
+  color: #7b8092;
+}
+.dk-hgroup__head:hover .hubCocoon__count,
+.dk-hgroup__head:hover .dk-hgroup__chev {
+  color: #e4e4e7;
+}
+.dk-home__lcgrid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+  gap: 12px;
+}
+/* Cartes du direct (celles de la page Direct) : colonne du score un peu plus étroite, noms longs sur
+   2 lignes au lieu d'être coupés (« R. Sociedad ») */
+.dk-home .dk-lc__row {
+  grid-template-columns: minmax(0, 1fr) 112px minmax(0, 1fr);
+}
+.dk-home .dk-lc .dk-team__name {
+  white-space: normal;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  text-align: center;
+  line-height: 1.2;
+}
+/* Cartes « à venir » (page Programme) : le jour est déjà dans le titre de la section */
+.dk-home .dk-tiles .matchs__scoreDate {
+  display: none;
+}
+
+/* Mon équipe */
+.dk-myteam {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  width: 100%;
+  padding: 16px 18px;
+  border-radius: 18px;
+  background: var(--dk-panel);
+  border: 1px solid rgba(255, 255, 255, 0.07);
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+  transition: border-color 0.15s ease;
+}
+.dk-myteam:hover {
+  border-color: rgba(255, 255, 255, 0.16);
+}
+.dk-myteam__crest {
+  width: 44px;
+  height: 44px;
+  flex: 0 0 auto;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.dk-myteam__crest img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+.dk-myteam__crest[data-crest='country'] img {
+  border-radius: 22%;
+  object-fit: cover;
+}
+.dk-myteam__txt {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  min-width: 0;
+}
+.dk-myteam__kicker {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 10.5px;
+  font-weight: 800;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: #7b8092;
+}
+.dk-myteam__kicker .dk-livedot {
+  width: 7px;
+  height: 7px;
+}
+.dk-myteam__match {
+  font-size: 14px;
+  font-weight: 800;
+  color: #f4f4f5;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.dk-myteam__score {
+  font-weight: 900;
+  margin: 0 2px;
+}
+.dk-myteam__sub {
+  font-size: 12px;
+  color: #9aa0b2;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.dk-myteam__hour {
+  font-family: 'Lexend', system-ui, sans-serif;
+  font-weight: 700;
+}
+.dk-myteam__min {
+  color: #fff;
+  font-weight: 800;
+}
+.dk-myteam__min--ht {
+  color: #ff3b3b;
+}
+
+@media (max-width: 1279px) {
+  .dk-home__grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .dk-mdj2__mid {
+    min-width: 280px;
+  }
+}

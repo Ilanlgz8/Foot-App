@@ -1,33 +1,80 @@
-// Accueil — version ORDINATEUR (≥ 1025 px), maquette « StatFootix 2027 » validée le 12/12.
+// Accueil — version ORDINATEUR (≥ 1025 px). Refait le 16/12 d'après la maquette validée par
+// l'utilisateur (« 1 ter », canvas Claude) : « qu'on voie tout sans tout voir ».
 // Rendu seulement quand Accueil.jsx est en mode ordinateur : le mobile garde sa page inchangée.
 // Toutes les données (matchs, direct, résultats, actus) viennent d'Accueil.jsx, déjà calculées :
-// cette vue ne fait aucune requête en plus, sauf le classement (DkMiniTable / rang du Match du jour),
-// lu dans le MÊME cache que la page Classement (useStandings) — décision utilisateur 12/12.
+// cette vue ne fait aucune requête en plus.
 //
-// Disposition : colonne principale (Match du jour, Matchs du jour) + colonne de droite
-// (En direct, Résultats récents), puis Actualités sur toute la largeur.
-import { useState } from 'react'
+// Disposition :
+//   - colonne principale : Match du jour, puis « En direct » (cartes de la page Direct, rangées par
+//     compétition), puis les matchs à venir du jour (cartes de la page Programme, rangées par
+//     compétition) — 6 cartes au plus par section, le reste via « Tout le direct / programme » ;
+//   - colonne de droite : « Mon équipe » (petite carte) et « Résultats récents » (inchangés) ;
+//   - Actualités en bas, sur toute la largeur (comme avant).
 import { groupMatchesByCompetition } from '../utils/competitionGroups'
 import { isCardLive } from '../utils/matchUtils'
 import { NewsCarousel } from '../accueil/NewsCarousel'
-import { DkMatchItem, DkLiveRow } from './DkMatch'
-import { DkMatchDuJour } from './DkMatchDuJour'
-import { DkMiniTable } from './DkStandings'
-import { Cocoon } from '../hub/Cocoon'
+import { CompetitionHead } from '../hub/Cocoon'
 import { ResultCard } from '../components/ResultCard'
+import { DkMatchItem } from './DkMatch'
+import { DkLiveCard } from './DkLiveCard'
+import { DkMatchDuJour } from './DkMatchDuJour'
+import { DkMyTeam } from './DkMyTeam'
 import './desktop.css'
 
 const plural = (n, w) => `${n} ${w}${n > 1 ? 's' : ''}`
-const SHOWN = 2
+const MAX_CARDS = 6
+
+// Garde l'ordre des compétitions et coupe à `max` cartes au total (16/12 : les jours chargés, la
+// page ne doit pas devenir un mur de cartes avant « Ce soir »).
+function capGroups(groups, max) {
+  let left = max
+  return groups
+    .map(g => {
+      const shown = g.matches.slice(0, Math.max(0, left))
+      left -= shown.length
+      return { ...g, shown }
+    })
+    .filter(g => g.shown.length > 0)
+}
+
+// Un bloc par compétition : en-tête (logo, nom, nombre) cliquable vers la page complète.
+function CompBlock({ group, count, onOpen, children }) {
+  return (
+    <section className="dk-hgroup" style={{ '--acc': group.accent }}>
+      <button type="button" className="dk-hgroup__head" onClick={onOpen}>
+        <CompetitionHead group={group} count={count} />
+        <span className="dk-hgroup__chev" aria-hidden="true">
+          ›
+        </span>
+      </button>
+      {children}
+    </section>
+  )
+}
+
+function SectionHead({ title, meta, live = false, linkLabel, onLink }) {
+  return (
+    <header className="dk-hsec__head">
+      {live && <span className="dk-livedot" aria-hidden="true" />}
+      <h2>{title}</h2>
+      {meta && <span className="dk-hsec__meta">{meta}</span>}
+      <button type="button" className="dk-link" onClick={onLink}>
+        {linkLabel}
+      </button>
+    </header>
+  )
+}
 
 export function AccueilDesktop({
-  banner,
+  favMatch,
+  onOpenFav,
   matchDuJour,
   espnScores,
   liveMatches,
   dayMatches,
   dayLoading,
   dayTitle,
+  isToday = true,
   emptyText,
   results,
   resultsLoading,
@@ -42,24 +89,27 @@ export function AccueilDesktop({
   onSeeAllLive,
   formMapByComp,
   matchesByComp,
-  onOpenStandings,
 }) {
-  const [openKeys, setOpenKeys] = useState(() => new Set())
-  const toggle = key =>
-    setOpenKeys(prev => {
-      const next = new Set(prev)
-      if (next.has(key)) next.delete(key)
-      else next.add(key)
-      return next
-    })
-  const groups = groupMatchesByCompetition(dayMatches)
-  const liveCount = dayMatches.filter(isCardLive).length
+  const live = isToday ? liveMatches : []
+  const liveIds = new Set(live.map(m => m.id))
+  const upcoming = dayMatches.filter(m => !isCardLive(m) && !liveIds.has(m.id))
+  const liveGroups = capGroups(groupMatchesByCompetition(live), MAX_CARDS)
+  const upGroups = capGroups(groupMatchesByCompetition(upcoming), MAX_CARDS)
   const recent = [...results].sort((a, b) => new Date(b.utcDate) - new Date(a.utcDate)).slice(0, 6)
 
+  // « Ce soir » si tout ce qui reste aujourd'hui commence à 18 h ou plus tard, sinon « Aujourd'hui ».
+  const evening = upcoming.length > 0 && upcoming.every(m => new Date(m.utcDate).getHours() >= 18)
+  const upTitle = isToday ? (evening ? 'Ce soir' : "Aujourd'hui") : dayTitle
+  const upMeta =
+    upcoming.length === 0
+      ? null
+      : isToday && matchDuJour
+        ? `${upcoming.length} ${upcoming.length > 1 ? 'autres matchs' : 'autre match'}`
+        : plural(upcoming.length, 'match')
+
   return (
-    <div className="dk-page">
-      {banner}
-      <div className="dk-grid">
+    <div className="dk-page dk-home">
+      <div className="dk-home__grid">
         <div className="dk-col">
           {matchDuJour && (
             <DkMatchDuJour
@@ -69,80 +119,62 @@ export function AccueilDesktop({
             />
           )}
 
-          <section className="dk-panel">
-            <header className="dk-panel__head">
-              <h2>{dayTitle}</h2>
-              {dayMatches.length > 0 && (
-                <span className="dk-panel__meta">
-                  {plural(dayMatches.length, 'match')}
-                  {liveCount > 0 ? ` · ${liveCount} en direct` : ''}
-                </span>
-              )}
-              <button type="button" className="dk-link" onClick={onSeeAllMatches}>
-                Tout le programme
-              </button>
-            </header>
-            {dayLoading && dayMatches.length === 0 && <p className="dk-empty">Chargement des matchs…</p>}
-            {!dayLoading && dayMatches.length === 0 && <p className="dk-empty">{emptyText}</p>}
-            {/* Un bloc coloré par championnat, comme sur mobile (Cocoon) — 12/12 */}
-            {groups.map(g => {
-              // 12/12 : 2 matchs par championnat (ceux en direct d'abord), le reste via « Voir les N
-              // matchs » ou la flèche de l'en-tête — comme le cocon repliable du mobile.
-              const isOpen = openKeys.has(g.key)
-              const sorted = [...g.matches.filter(m => isCardLive(m)), ...g.matches.filter(m => !isCardLive(m))]
-              const shown = isOpen ? sorted : sorted.slice(0, SHOWN)
-              const more = g.matches.length - SHOWN
-              return (
-                <Cocoon
-                  key={g.key}
-                  group={g}
-                  count={plural(g.matches.length, 'match')}
-                  open={isOpen}
-                  alwaysBody
-                  onToggle={more > 0 ? () => toggle(g.key) : undefined}
-                >
-                  {/* 13/12 : replié = 2 matchs côte à côte ; déplié (plus de 2 matchs) = 1 match par ligne,
-                      comme la page Programme. */}
-                  <div className={isOpen && more > 0 ? 'dk-tiles dk-tiles--list' : 'dk-tiles'}>
-                    {shown.map(m => (
-                      <DkMatchItem
-                        key={m.id}
-                        match={m}
-                        espn={espnScores[m.id]}
-                        tile
-                        form
-                        upcomingCard
-                        formMap={formMapByComp?.[m.competition?.code] ?? null}
-                        compMatches={matchesByComp?.[m.competition?.code] ?? null}
-                        onClick={x => (isCardLive(x) ? onLive(x) : onMatch(x))}
-                      />
+          {live.length > 0 && (
+            <section className="dk-hsec">
+              <SectionHead
+                title="En direct"
+                meta={plural(live.length, 'match')}
+                linkLabel="Tout le direct"
+                onLink={onSeeAllLive}
+              />
+              {liveGroups.map(g => (
+                <CompBlock key={g.key} group={g} count={`${g.matches.length} en direct`} onOpen={onSeeAllLive}>
+                  <div className="dk-home__lcgrid">
+                    {g.shown.map(m => (
+                      <DkLiveCard key={m.id} match={m} espn={espnScores[m.id]} onClick={onLive} hideComp />
                     ))}
                   </div>
-                  {more > 0 && (
-                    <button type="button" className="dk-more dk-more--cocoon" onClick={() => toggle(g.key)}>
-                      {isOpen ? 'Réduire' : `Voir les ${g.matches.length} matchs`}
-                    </button>
-                  )}
-                </Cocoon>
-              )
-            })}
+                </CompBlock>
+              ))}
+            </section>
+          )}
+
+          <section className="dk-hsec">
+            <SectionHead title={upTitle} meta={upMeta} linkLabel="Tout le programme" onLink={onSeeAllMatches} />
+            {dayLoading && dayMatches.length === 0 && <p className="dk-empty">Chargement des matchs…</p>}
+            {!dayLoading && upcoming.length === 0 && (
+              <p className="dk-empty">{live.length > 0 ? "Plus d'autre match à venir aujourd'hui." : emptyText}</p>
+            )}
+            {upGroups.map(g => (
+              <CompBlock key={g.key} group={g} count={plural(g.matches.length, 'match')} onOpen={onSeeAllMatches}>
+                <div className="dk-tiles">
+                  {g.shown.map(m => (
+                    <DkMatchItem
+                      key={m.id}
+                      match={m}
+                      espn={espnScores[m.id]}
+                      tile
+                      form
+                      upcomingCard
+                      formMap={formMapByComp?.[m.competition?.code] ?? null}
+                      compMatches={matchesByComp?.[m.competition?.code] ?? null}
+                      onClick={x => (isCardLive(x) ? onLive(x) : onMatch(x))}
+                    />
+                  ))}
+                </div>
+              </CompBlock>
+            ))}
           </section>
         </div>
 
-        <div className="dk-col dk-col--side">
-          {liveMatches.length > 0 && (
-            <section className="dk-panel">
-              <header className="dk-panel__head">
-                <span className="dk-livedot" aria-hidden="true" />
-                <h2>En direct</h2>
-                <button type="button" className="dk-link" onClick={onSeeAllLive}>
-                  Tout voir
-                </button>
-              </header>
-              {liveMatches.map(m => (
-                <DkLiveRow key={m.id} match={m} espn={espnScores[m.id]} onClick={onLive} />
-              ))}
-            </section>
+        <div className="dk-col dk-home__side">
+          {favMatch && (
+            <DkMyTeam
+              match={favMatch.match}
+              isLive={favMatch.isLive}
+              espn={espnScores[favMatch.match.id]}
+              onClick={onOpenFav}
+            />
           )}
 
           <section className="dk-panel">
@@ -154,21 +186,13 @@ export function AccueilDesktop({
             </header>
             {resultsLoading && recent.length === 0 && <p className="dk-empty">Chargement…</p>}
             {!resultsLoading && recent.length === 0 && <p className="dk-empty">Aucun résultat récent.</p>}
-            {/* 12/12 : mêmes cartes que sur mobile (ResultCard, badge championnat) */}
+            {/* 12/12 : mêmes cartes que sur mobile (ResultCard, badge championnat) — inchangé le 16/12 */}
             <div className="dk-recent">
               {recent.map(m => (
                 <ResultCard key={m.id} match={m} showComp />
               ))}
             </div>
           </section>
-
-          <DkMiniTable
-            comp="FL1"
-            title="Ligue 1"
-            formMap={formMapByComp?.FL1 ?? null}
-            compMatches={matchesByComp?.FL1 ?? null}
-            onOpen={onOpenStandings}
-          />
         </div>
       </div>
 
