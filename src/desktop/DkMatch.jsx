@@ -35,6 +35,19 @@ export function DkTeam({ team, match, size = 'm', form = null }) {
 
 // Bloc central : `main` est centré sur la carte ; `top` et `bottom` sont posés au-dessus /
 // en dessous en position absolue, donc ils ne déplacent jamais le score.
+// Minute pile au-dessus du tiret du score (16/12, demande utilisateur) : l'apostrophe finale (« 25' »)
+// est posée hors du calcul de largeur, sinon les chiffres paraissaient décalés vers la gauche.
+export function MinuteText({ label }) {
+  const m = /^(.*\d)'$/.exec(String(label ?? ''))
+  if (!m) return label
+  return (
+    <>
+      <span className="dk-minDigits">{m[1]}</span>
+      <span className="dk-prime">'</span>
+    </>
+  )
+}
+
 export function DkCenter({ top, topTone, main, mainClass, bottom }) {
   return (
     <span className="dk-center">
@@ -69,7 +82,14 @@ export function ScoreText({ hs, as_, winner = false, winSide = null }) {
 function LiveCenter({ match, espn }) {
   const view = useLiveScoreView(match, espn)
   const { label, tone } = liveLabel(view)
-  return <DkCenter top={label} topTone={tone} main={<ScoreText hs={view.hs} as_={view.as_} />} mainClass="dk-score" />
+  return (
+    <DkCenter
+      top={<MinuteText label={label} />}
+      topTone={tone}
+      main={<ScoreText hs={view.hs} as_={view.as_} />}
+      mainClass="dk-score"
+    />
+  )
 }
 
 // Carte compacte (Matchs du jour, Résultats récents…). `tile` = fond léger et bordure.
