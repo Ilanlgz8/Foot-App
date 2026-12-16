@@ -15,29 +15,16 @@ import { finalScore } from '../utils/matchUtils'
 import { matchEventInfo, isAdded, markAdded, addToCalendar } from '../utils/calendarEvent'
 import { useLiveScoreView } from './useLiveScoreView'
 import { useMatchStandings, findRow } from './standingsLookup'
-import { DkTeam, DkCenter, ScoreText } from './DkMatch'
+import { DkTeam, DkCenter, ScoreText, MinuteText } from './DkMatch'
 import { DkCompLogo } from './DkCompLogo'
 import { compEmblem, compName, finishedView, kickoffHour, liveLabel, matchPhase, teamLabel } from './dkUtils'
-
-// Minute pile au-dessus du tiret du score (16/12, demande utilisateur) : l'apostrophe finale (« 25' »)
-// est posée hors du calcul de largeur, sinon les chiffres paraissaient décalés vers la gauche.
-function centeredMinute(label) {
-  const m = /^(.*\d)'$/.exec(String(label ?? ''))
-  if (!m) return label
-  return (
-    <>
-      <span className="dk-mdj2__minDigits">{m[1]}</span>
-      <span className="dk-mdj2__prime">'</span>
-    </>
-  )
-}
 
 function LiveHeroCenter({ match, espn }) {
   const view = useLiveScoreView(match, espn)
   const { label, tone } = liveLabel(view)
   return (
     <DkCenter
-      top={centeredMinute(label)}
+      top={<MinuteText label={label} />}
       topTone={tone}
       main={<ScoreText hs={view.hs} as_={view.as_} />}
       mainClass="dk-score dk-score--xl"

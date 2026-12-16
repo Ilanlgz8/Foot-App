@@ -6,7 +6,7 @@ import { getMatchPeriod } from '../utils/matchUtils'
 import { shareLines } from '../components/MatchActions'
 import { LiveOddsBlock } from '../components/MatchModal'
 import { useLiveScoreView } from './useLiveScoreView'
-import { DkTeam, DkCenter, ScoreText } from './DkMatch'
+import { DkTeam, DkCenter, ScoreText, MinuteText } from './DkMatch'
 import { compAccent, compEmblem, compName, liveLabel } from './dkUtils'
 import { DkCompLogo } from './DkCompLogo'
 
@@ -66,7 +66,7 @@ export function DkLiveCard({ match, espn, onClick, hideComp = false }) {
       <span className="dk-lc__row">
         <DkTeam team={match.homeTeam} match={match} size="l" />
         <DkCenter
-          top={label}
+          top={<MinuteText label={label} />}
           topTone={tone}
           main={<ScoreText hs={view.hs} as_={view.as_} />}
           mainClass="dk-score dk-score--l"

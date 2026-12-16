@@ -2541,15 +2541,7 @@
   font-size: 30px;
   margin-bottom: 12px;
 }
-/* Chiffres de la minute centrés sur le tiret : l'apostrophe sort du flux, l'espacement final est annulé */
-.dk-mdj2__minDigits {
-  margin-right: -0.06em;
-}
-.dk-mdj2__prime {
-  position: absolute;
-  left: 100%;
-  top: 0;
-}
+
 .dk-mdj2__odds {
   display: block;
   width: 100%;
@@ -2735,4 +2727,15 @@
   .dk-mdj2__mid {
     min-width: 280px;
   }
+}
+
+/* Minute des cartes centrée sur le tiret du score (16/12) : l'apostrophe sort du flux (MinuteText,
+   DkMatch.jsx), l'espacement final des chiffres est annulé. */
+.dk-minDigits {
+  margin-right: -0.06em;
+}
+.dk-prime {
+  position: absolute;
+  left: 100%;
+  top: 0;
 }
