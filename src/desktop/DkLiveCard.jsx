@@ -9,6 +9,8 @@ import { useLiveScoreView } from './useLiveScoreView'
 import { DkTeam, DkCenter, ScoreText, MinuteText } from './DkMatch'
 import { compAccent, compEmblem, compName, liveLabel } from './dkUtils'
 import { DkCompLogo } from './DkCompLogo'
+import { DkTintBg } from './DkTintBg'
+import { matchTint } from '../utils/posterTint'
 
 function Lines({ lines }) {
   return (
@@ -43,13 +45,17 @@ export function DkLiveCard({ match, espn, onClick, hideComp = false }) {
       ? `Reprise dans ${view.repriseDans} min`
       : null
 
+  // Fond aux couleurs du championnat, comme les cartes du mobile (DkTintBg).
+  const tint = matchTint(match)
+
   return (
     <button
       type="button"
       className="dk-card dk-lc"
-      style={{ '--acc': compAccent(match) }}
+      style={{ '--acc': compAccent(match), ...tint.style }}
       onClick={() => onClick?.(match)}
     >
+      <DkTintBg tint={tint} />
       <span className="dk-lc__head">
         {hideComp ? (
           <span className="dk-lc__comp" />

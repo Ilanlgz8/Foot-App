@@ -1,3 +1,5 @@
+import { compForMatch } from '../data/competitions'
+
 // Fond « couleur du championnat » des cartes de match du mobile (posters, MatchPoster.jsx). Une seule recette : les calques `.poster__bg--*` et
 // `.poster__overlay` d'accueil.css, pilotés par ces classes et variables CSS.
 export function posterTint(comp, { live = false, finished = false } = {}) {
@@ -29,3 +31,6 @@ export function posterTint(comp, { live = false, finished = false } = {}) {
     : undefined
   return { cls, style, tint }
 }
+
+// Raccourci à partir d'un match (cartes ordinateur, DkTintBg).
+export const matchTint = (match, opts = { live: true }) => posterTint(compForMatch(match), opts)
