@@ -21,6 +21,7 @@ import { useMatchOdds } from '../hooks/useMatchOdds'
 import { useH2HRows } from '../components/MatchModal'
 import { FormDiamonds } from './FormDiamonds'
 import { compForMatch } from '../data/competitions'
+import { posterTint } from '../utils/posterTint'
 import { frOdd } from '../utils/frNum'
 import { AnimatedOdd } from '../components/AnimatedOdd'
 
@@ -262,23 +263,8 @@ function MatchPosterImpl({
   // plus bas dans ce fichier — remonté ici pour être réutilisé aux deux
   // endroits sans dupliquer la recherche dans COMPETITIONS.
   const posterComp = compForMatch(match)
-  const compTint = posterComp?.tint ?? null
-  // ⚠️ AJOUTÉ (05/09, même jour, demande explicite : "un mélange de blanc et
-  // rouge... des taches blanche" + reflet façon verre/eau, PAS un fondu de
-  // couleur plate — voir le commentaire détaillé dans accueil.css) — voir
-  // LiveMatchPage.jsx pour le même mécanisme (`--lmp-comp2`). Ici alimente
-  // `--poster-comp2`, lu par .poster__bg--gradientAlt/--gradientTri
-  // (accueil.css).
-  const compTint2 = posterComp?.tint2 ?? null
-  // `tintSoft` : voir competitions.js (LaLiga) et LiveMatchPage.css — coupe
-  // la fusion `overlay` et adoucit les taches, nécessaire sur une base quasi
-  // noire où `overlay` écraserait la couleur au lieu de la révéler.
-  const compTintSoft = posterComp?.tintSoft === true
-  // `tint3` (optionnel) : couleur du 2e calque de taches quand elle diffère
-  // de tint2 — voir LiveMatchPage.jsx.
-  const compTint3 = posterComp?.tint3 ?? null
-  // `tintStops` : part occupée par chaque couleur — voir LiveMatchPage.jsx.
-  const compStops = posterComp?.tintStops ?? null
+  // tint / tint2 / tint3 / tintSoft / tintStops / tintPearl : classes et variables CSS posées par
+  // posterTint (utils/posterTint.js), partagé avec les cartes du direct sur ordinateur.
 
   const homeShort = translateTeam(match.homeTeam?.shortName || homeName)
   const awayShort = translateTeam(match.awayTeam?.shortName || awayName)
@@ -297,19 +283,8 @@ function MatchPosterImpl({
   const homeCode = (homeShort || match.homeTeam?.tla || '').slice(0, 3).toUpperCase()
   const awayCode = (awayShort || match.awayTeam?.tla || '').slice(0, 3).toUpperCase()
 
-  const cls =
-    'poster' +
-    (isLive ? ' poster--live' : isFinished ? ' poster--ft' : '') +
-    (compTint ? ' poster--tinted' : '') +
-    (compTintSoft ? ' poster--softTint' : '') +
-    // `tintLight` : fond clair/saturé (Ligue 1, Premier League, Serie A) par
-    // opposition aux fonds quasi noirs (LaLiga, Bundesliga). Sert ici à
-    // réserver le voile nacré appuyé aux premiers — sur un fond noir il le
-    // délaverait entièrement (vérifié en rendu réel). Voir accueil.css.
-    (posterComp?.tintLight ? ' poster--lightTint' : '') +
-    // `tintTheme` : habillage entièrement dédié à une compétition (Ligue des
-    // Champions), qui ne suit pas la recette commune — voir competitions.js.
-    (posterComp?.tintTheme ? ` poster--theme-${posterComp.tintTheme}` : '')
+  const posterLook = posterTint(posterComp, { live: isLive, finished: isFinished })
+  const cls = posterLook.cls
 
   // ── Bandeau compétition (gauche, logo + nom FR) + statut période (droite) ──
   // Même contenu/logique que le hero de LiveMatchPage et que la version
@@ -318,7 +293,7 @@ function MatchPosterImpl({
   // déjà traduit en français) est prioritaire sur match.competition?.name
   // (football-data.org, toujours en anglais) — voir le fix équivalent dans
   // MatchCard.jsx/LiveMatchPage.jsx/MatchPage.jsx.
-  // (posterComp lui-même est calculé plus haut, voir compTint.)
+  // (posterComp lui-même est calculé plus haut, voir posterLook.)
   const posterCompEmblem = posterComp?.emblem ?? match.competition?.emblem
   // ⚠️ AJOUT `match.isCup` (26/09, constat utilisateur : un match de Copa del
   // Rey — tour préliminaire, clubs amateurs — affichait le badge "LaLiga EA
@@ -391,27 +366,7 @@ function MatchPosterImpl({
   // rendu d'un descendant, donc ne peut pas reproduire ce symptôme précis.
 
   return (
-    <div
-      className="poster__frame"
-      style={
-        compTint
-          ? {
-              '--poster-comp': compTint,
-              ...(compTint2 ? { '--poster-comp2': compTint2 } : {}),
-              ...(compTint3 ? { '--poster-comp3': compTint3 } : {}),
-              ...(compStops
-                ? {
-                    '--poster-stop-base': compStops.base,
-                    '--poster-stop-c2': compStops.c2,
-                    '--poster-stop-c3': compStops.c3,
-                  }
-                : {}),
-              // `tintPearl` (optionnel) : dose du voile nacré, 1 par défaut.
-              ...(posterComp?.tintPearl != null ? { '--poster-pearl': posterComp.tintPearl } : {}),
-            }
-          : undefined
-      }
-    >
+    <div className="poster__frame" style={posterLook.style}>
       <div className={cls} onClick={handleClick} style={{ cursor: handleClick ? 'pointer' : 'default' }}>
         {/* ── Fond : teinte du championnat, calques ANIMÉS ──
           Même recette que le fond de LiveMatchPage/MatchPage/Résultat
