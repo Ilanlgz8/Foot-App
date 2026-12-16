@@ -2739,3 +2739,16 @@
   left: 100%;
   top: 0;
 }
+
+/* Cartes du direct (accueil + page Direct), 16/12, demande utilisateur : plus de liseré ni de halo
+   rouge en haut (« trop IA »), plus de noir sur noir. Graphite neutre un cran plus clair que la page
+   (#131418), reflet satiné en haut : va avec tous les matchs et reste dans le noir/blanc/rouge de l'app.
+   Cotes inchangées. */
+.dk-card.dk-lc {
+  background: linear-gradient(180deg, #24262e 0%, #1c1d23 100%);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.08);
+}
+.dk-card.dk-lc:hover {
+  border-color: rgba(255, 255, 255, 0.16);
+}
