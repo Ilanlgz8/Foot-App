@@ -2752,3 +2752,9 @@
   border-radius: inherit;
   pointer-events: none;
 }
+
+/* Thème Néon sur ordinateur (16/12, demande utilisateur) : couleurs ~15-20 % moins fortes que sur
+   mobile — cartes plus grandes et côte à côte sur grand écran. Sobre inchangé. */
+:root[data-theme='neon'] .dk-tintBg {
+  filter: saturate(0.82) brightness(0.88);
+}
