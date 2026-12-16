@@ -17,9 +17,16 @@ import { useLiveScoreView } from './useLiveScoreView'
 import { useMatchStandings, findRow } from './standingsLookup'
 import { DkTeam, DkCenter, ScoreText, MinuteText } from './DkMatch'
 import { DkCompLogo } from './DkCompLogo'
-import { DkTintBg } from './DkTintBg'
-import { matchTint } from '../utils/posterTint'
-import { compEmblem, compName, finishedView, kickoffHour, liveLabel, matchPhase, teamLabel } from './dkUtils'
+import {
+  compAccent,
+  compEmblem,
+  compName,
+  finishedView,
+  kickoffHour,
+  liveLabel,
+  matchPhase,
+  teamLabel,
+} from './dkUtils'
 
 function LiveHeroCenter({ match, espn }) {
   const view = useLiveScoreView(match, espn)
@@ -122,12 +129,8 @@ export function DkMatchDuJour({ match, espn, onClick }) {
       />
     )
 
-  // Fond aux couleurs du championnat, comme les cartes du mobile (16/12).
-  const tint = matchTint(match, { live: phase === 'live', finished: phase === 'done' })
-
   return (
-    <div className="dk-mdj2" style={tint.style}>
-      <DkTintBg tint={tint} className="dk-mdj2__bg" />
+    <div className="dk-mdj2" style={{ '--acc': compAccent(match) }}>
       {/* Toute la carte ouvre le match ; le bouton calendrier passe par-dessus. */}
       <button type="button" className="dk-mdj2__hit" onClick={onClick} aria-label={`Ouvrir ${home} – ${away}`} />
       <div className="dk-mdj2__head">
