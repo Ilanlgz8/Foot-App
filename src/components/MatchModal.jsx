@@ -10,6 +10,7 @@ import {
   useEspnMatchStats,
   useProbableLineups,
   useFdLineups,
+  isFinishedFdSnapshot,
 } from '../hooks/useMatchDetail'
 import { useAflLiveStats, useAflLineups, useAflMatchStats, useAflProbableLineups } from '../hooks/useApiFootball'
 import LineupPitch from './LineupPitch'
@@ -2646,7 +2647,7 @@ export function MatchStatsSection({ match }) {
       return res.json()
     },
     enabled: needGoalsFetch,
-    staleTime: 60 * 60_000, // 1h — goals ne changent pas
+    staleTime: q => (isFinishedFdSnapshot(q) ? Infinity : 60 * 60_000), // 16/12 : match fini → figé
   })
   const goals = match?.goals?.length ? match.goals : (fullMatch?.goals ?? [])
 
