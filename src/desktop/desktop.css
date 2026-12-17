@@ -3186,26 +3186,32 @@ html:root[data-theme='sobre'] #root .dk-page :is(.hubCocoon, .dk-hgroup, .accuei
   border-color: rgba(255, 255, 255, 0.06);
 }
 html:root[data-theme='sobre'] #root .dk-page :is(.resultats__card, .matchs__match:not(.dk-upcoming--tinted)) {
-  border: 1px solid transparent;
-  background:
-    radial-gradient(85% 70% at 6% -25%, rgba(255, 255, 255, 0.14) 0%, transparent 55%) padding-box,
-    linear-gradient(180deg, rgba(255, 255, 255, 0.04) 0%, transparent 30%) padding-box,
-    radial-gradient(120% 90% at 100% 100%, rgba(239, 68, 68, 0.05), transparent 60%) padding-box,
-    linear-gradient(
-        155deg,
-        rgba(255, 255, 255, 0.07) 0%,
-        rgba(255, 255, 255, 0.012) 50%,
-        rgba(255, 255, 255, 0.035) 100%
-      )
-      padding-box,
-    linear-gradient(
-        135deg,
-        rgba(255, 255, 255, 0.6) 0%,
-        rgba(255, 255, 255, 0.1) 26%,
-        rgba(255, 255, 255, 0.02) 60%,
-        rgba(248, 113, 113, 0.35) 100%
-      )
-      border-box;
+  position: relative;
+  border-color: transparent;
+}
+/* Même reflet et même arête de verre que le match du jour (DkTintBg::after / ::before), en ::after
+   masqué (le dégradé ne touche que le bord, la carte reste transparente). */
+html:root[data-theme='sobre'] #root .dk-page :is(.resultats__card, .matchs__match:not(.dk-upcoming--tinted))::after {
+  content: '';
+  position: absolute;
+  inset: -1px;
+  border-radius: inherit;
+  pointer-events: none;
+  padding: 1px;
+  background: linear-gradient(
+    135deg,
+    rgba(255, 255, 255, 0.6) 0%,
+    rgba(255, 255, 255, 0.1) 26%,
+    rgba(255, 255, 255, 0.02) 60%,
+    rgba(248, 113, 113, 0.35) 100%
+  );
+  -webkit-mask:
+    linear-gradient(#000 0 0) content-box,
+    linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor;
+  mask-composite: exclude;
+}
+html:root[data-theme='sobre'] #root .dk-page :is(.resultats__card, .matchs__match:not(.dk-upcoming--tinted)) {
   box-shadow:
     0 24px 48px -28px rgba(0, 0, 0, 0.7),
     inset 0 1px 0 rgba(255, 255, 255, 0.32);
