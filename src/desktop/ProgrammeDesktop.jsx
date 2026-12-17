@@ -6,7 +6,7 @@
 import { useMemo, useState } from 'react'
 import CompFamilyMenu from '../components/CompFamilyMenu'
 import { COMPETITIONS } from '../data/competitions'
-import { useUpcomingMatchesAllComps } from '../hooks/useMatchs'
+import { useUpcomingMatchesAllComps, useUpcomingCupMatches } from '../hooks/useMatchs'
 import { DkDayList } from './DkDayList'
 import { DkDayPager } from './DkDayNav'
 import { DkListShell, DkSeg } from './DkListShell'
@@ -19,7 +19,13 @@ const WORDS = ['match à venir', 'matchs à venir']
 
 function TousDays({ keep, renderCard, searching, dayKey, setDayKey }) {
   const { matches, loading } = useUpcomingMatchesAllComps(ALL_COMP_IDS, 30)
-  const days = useMemo(() => groupByLocalDay((matches ?? []).filter(keep), 'asc'), [matches, keep])
+  // + coupes nationales (Copa del Rey…), absentes des championnats (17/12).
+  const { matches: cups } = useUpcomingCupMatches()
+  const days = useMemo(() => {
+    const seen = new Set()
+    const all = [...(matches ?? []), ...cups].filter(m => (seen.has(m.id) ? false : seen.add(m.id)))
+    return groupByLocalDay(all.filter(keep), 'asc')
+  }, [matches, cups, keep])
   if (loading && days.length === 0) return <p className="dk-list__state">Chargement…</p>
   if (days.length === 0)
     return (
