@@ -3264,3 +3264,38 @@ html:root[data-theme='sobre'] #root .dk-page .accueil__dashPanelTitle {
   font-size: 1.15rem;
   color: #fff;
 }
+
+/* ══ Verre coloré (17/12, essai) — thème Sobre, ordinateur ══
+   Demande : verre transparent + couleurs du championnat, plus lumineux, plus premium, plus StatFootix.
+   Chaque carte = verre teinté de la couleur de son championnat (--poster-comp de la carte, sinon --acc
+   hérité du bloc de championnat), lumière en haut à gauche, arête claire. Fond graphite + lueurs rouges. */
+html:root[data-theme='sobre']
+  #root
+  .dk-page
+  :is(.dk-mdj2, .dk-mh, .dk-card.dk-lc, .dk-upcoming, .matchs__match, .resultats__card) {
+  --c: var(--poster-comp, var(--acc, #8a8f9c));
+  background:
+    radial-gradient(130% 120% at 0% 0%, color-mix(in srgb, var(--c) 42%, transparent) 0%, transparent 62%),
+    radial-gradient(120% 120% at 100% 100%, color-mix(in srgb, var(--c) 22%, transparent) 0%, transparent 60%),
+    linear-gradient(155deg, rgba(255, 255, 255, 0.11) 0%, rgba(255, 255, 255, 0.04) 50%, rgba(255, 255, 255, 0.07) 100%);
+  border: 1px solid color-mix(in srgb, var(--c) 45%, rgba(255, 255, 255, 0.18));
+  box-shadow:
+    0 22px 46px -26px rgba(0, 0, 0, 0.75),
+    inset 0 1px 0 rgba(255, 255, 255, 0.3),
+    0 0 34px -18px color-mix(in srgb, var(--c) 80%, transparent);
+}
+html:root[data-theme='sobre']
+  #root
+  .dk-page
+  :is(.dk-mdj2, .dk-mh, .dk-card.dk-lc, .dk-upcoming, .matchs__match, .resultats__card).is-lit {
+  background:
+    radial-gradient(320px circle at var(--mx) var(--my), rgba(255, 255, 255, 0.16), transparent 65%),
+    radial-gradient(130% 120% at 0% 0%, color-mix(in srgb, var(--c) 42%, transparent) 0%, transparent 62%),
+    radial-gradient(120% 120% at 100% 100%, color-mix(in srgb, var(--c) 22%, transparent) 0%, transparent 60%),
+    linear-gradient(155deg, rgba(255, 255, 255, 0.11) 0%, rgba(255, 255, 255, 0.04) 50%, rgba(255, 255, 255, 0.07) 100%);
+}
+/* Le calque DkTintBg ne porte plus de lueur (la couleur est sur la carte). */
+html:root[data-theme='sobre'] #root .dk-page .dk-tintBg.poster,
+html:root[data-theme='sobre'] #root .dk-page .dk-mdj2 .dk-tintBg.poster {
+  background: transparent;
+}
