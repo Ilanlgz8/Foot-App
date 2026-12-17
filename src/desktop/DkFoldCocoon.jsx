@@ -9,9 +9,11 @@ export function DkFoldCocoon({ group, count, render }) {
   const [open, setOpen] = useState(false)
   const ordered = featuredFirst(group.matches)
   const rest = ordered.length - 1
+  // Déplié (17/12, demande utilisateur) : tous les matchs dans l'ordre du coup d'envoi.
+  const byKickoff = [...group.matches].sort((a, b) => new Date(a.utcDate) - new Date(b.utcDate))
   return (
     <Cocoon group={group} count={count} open={open} onToggle={() => setOpen(o => !o)} alwaysBody>
-      {render(open ? ordered : ordered.slice(0, 1))}
+      {render(open ? byKickoff : ordered.slice(0, 1))}
       {rest > 0 && (
         <button type="button" className="dk-fold" onClick={() => setOpen(o => !o)} aria-expanded={open}>
           {open ? 'Réduire' : `Voir les ${rest} autre${rest > 1 ? 's' : ''} match${rest > 1 ? 's' : ''}`}
