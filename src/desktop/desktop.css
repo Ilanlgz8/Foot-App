@@ -3009,3 +3009,39 @@ html:root[data-theme='sobre'] #root .dk-tintBg::before,
 html:root[data-theme='sobre'] #root .dk-tintBg::after {
   display: none;
 }
+
+/* Accueil ordinateur (17/12) : sélecteur de jour dans la section des matchs à venir + bouton
+   « Voir tout » (remplace le lien « Tout le programme »). */
+.dk-home .dk-hsec .dk-dnav {
+  margin-bottom: 4px;
+}
+.dk-seeAll {
+  align-self: center;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  margin-top: 2px;
+  padding: 10px 20px 10px 24px;
+  border: 1px solid rgba(239, 68, 68, 0.45);
+  border-radius: 999px;
+  background: linear-gradient(180deg, rgba(239, 68, 68, 0.18), rgba(239, 68, 68, 0.06));
+  color: #fff;
+  font: inherit;
+  font-size: 14px;
+  font-weight: 800;
+  letter-spacing: 0.2px;
+  cursor: pointer;
+  transition:
+    background 0.15s,
+    border-color 0.15s;
+}
+.dk-seeAll svg {
+  transition: transform 0.15s;
+}
+.dk-seeAll:hover {
+  border-color: #ef4444;
+  background: rgba(239, 68, 68, 0.26);
+}
+.dk-seeAll:hover svg {
+  transform: translateX(3px);
+}
