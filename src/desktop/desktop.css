@@ -2940,6 +2940,7 @@ html:root[data-theme='sobre'] #root .dk-page .dk-mdj2,
 html:root[data-theme='sobre'] #root .dk-page .dk-mh,
 html:root[data-theme='sobre'] #root .dk-page .dk-card.dk-lc,
 html:root[data-theme='sobre'] #root .dk-page .dk-upcoming,
+html:root[data-theme='sobre'] #root .dk-page .matchs__match,
 html:root[data-theme='sobre'] #root .dk-page .resultats__card {
   /* 17/12 : un cran plus clair (« tout noir, ça rend pas bien ») + pointe rouge à petite dose. */
   background:
@@ -2994,7 +2995,7 @@ html:root[data-theme='sobre'] #root .dk-page .accueil__dashPanel {
 /* ══ VIE DE L'INTERFACE (17/12, essai « donner de la vie », 2e passe plus marquée) — ordinateur ══ */
 
 /* 1. Reflet qui suit la souris + inclinaison 3D + carte qui se soulève (glassFx.js : --mx/--my/--rx/--ry, .is-lit). */
-#root .dk-page :is(.dk-mdj2, .dk-mh, .dk-card.dk-lc, .dk-upcoming, .resultats__card) {
+#root .dk-page :is(.dk-mdj2, .dk-mh, .dk-card.dk-lc, .dk-upcoming, .matchs__match, .resultats__card) {
   --mx: 50%;
   --my: 0px;
   --rx: 0deg;
@@ -3004,13 +3005,13 @@ html:root[data-theme='sobre'] #root .dk-page .accueil__dashPanel {
     border-color 0.25s,
     box-shadow 0.25s;
 }
-#root .dk-page :is(.dk-mdj2, .dk-card.dk-lc, .dk-upcoming, .resultats__card).is-lit {
+#root .dk-page :is(.dk-mdj2, .dk-card.dk-lc, .dk-upcoming, .matchs__match, .resultats__card).is-lit {
   transform: perspective(900px) rotateX(var(--rx)) rotateY(var(--ry)) translateY(-4px);
 }
 html:root[data-theme='sobre']
   #root
   .dk-page
-  :is(.dk-mdj2, .dk-mh, .dk-card.dk-lc, .dk-upcoming, .resultats__card).is-lit {
+  :is(.dk-mdj2, .dk-mh, .dk-card.dk-lc, .dk-upcoming, .matchs__match, .resultats__card).is-lit {
   background-image:
     radial-gradient(
       340px circle at var(--mx) var(--my),
@@ -3161,7 +3162,7 @@ html:root[data-theme='sobre'] #root .dk-page :is(.dk-mdj2, .dk-card.dk-lc, .dk-u
   #root .dk-page::before {
     animation: none !important;
   }
-  #root .dk-page :is(.dk-mdj2, .dk-card.dk-lc, .dk-upcoming, .resultats__card).is-lit {
+  #root .dk-page :is(.dk-mdj2, .dk-card.dk-lc, .dk-upcoming, .matchs__match, .resultats__card).is-lit {
     transform: none;
   }
 }
