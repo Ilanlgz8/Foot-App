@@ -10,11 +10,13 @@
 //     compétition) — 4 cartes en direct et 6 à venir au plus, le reste via « Tout le direct / programme » ;
 //   - colonne de droite : « Mon équipe » (petite carte) et « Résultats récents » (inchangés) ;
 //   - Actualités en bas, sur toute la largeur (comme avant).
+import { useState } from 'react'
 import { groupMatchesByCompetition } from '../utils/competitionGroups'
 import { isCardLive } from '../utils/matchUtils'
 import { NewsCarousel } from '../accueil/NewsCarousel'
 import { CompetitionHead } from '../hub/Cocoon'
-import { ResultCard } from '../components/ResultCard'
+import { ResultPanel } from '../accueil/ResultPanel'
+import '../accueil.css'
 import { DkMatchItem } from './DkMatch'
 import { DkLiveCard } from './DkLiveCard'
 import { DkMatchDuJour } from './DkMatchDuJour'
@@ -96,7 +98,7 @@ export function AccueilDesktop({
   const upcoming = dayMatches.filter(m => !isCardLive(m) && !liveIds.has(m.id))
   const liveGroups = capGroups(groupMatchesByCompetition(live), MAX_LIVE)
   const upGroups = capGroups(groupMatchesByCompetition(upcoming), MAX_UPCOMING)
-  const recent = [...results].sort((a, b) => new Date(b.utcDate) - new Date(a.utcDate)).slice(0, 6)
+  const [resultView, setResultView] = useState('chrono')
 
   // « Ce soir » si tout ce qui reste aujourd'hui commence à 18 h ou plus tard, sinon « Aujourd'hui ».
   const evening = upcoming.length > 0 && upcoming.every(m => new Date(m.utcDate).getHours() >= 18)
@@ -158,6 +160,7 @@ export function AccueilDesktop({
                         tile
                         form
                         upcomingCard
+                        tinted
                         formMap={formMapByComp?.[m.competition?.code] ?? null}
                         compMatches={matchesByComp?.[m.competition?.code] ?? null}
                         onClick={x => (isCardLive(x) ? onLive(x) : onMatch(x))}
@@ -180,22 +183,39 @@ export function AccueilDesktop({
             />
           )}
 
-          <section className="dk-panel">
-            <header className="dk-panel__head">
-              <h2>Résultats récents</h2>
-              <button type="button" className="dk-link" onClick={onSeeAllResults}>
-                Tous
-              </button>
-            </header>
-            {resultsLoading && recent.length === 0 && <p className="dk-empty">Chargement…</p>}
-            {!resultsLoading && recent.length === 0 && <p className="dk-empty">Aucun résultat récent.</p>}
-            {/* 12/12 : mêmes cartes que sur mobile (ResultCard, badge championnat) — inchangé le 16/12 */}
-            <div className="dk-recent">
-              {recent.map(m => (
-                <ResultCard key={m.id} match={m} showComp />
-              ))}
+          {/* 17/12 (demande utilisateur) : exactement le panneau du mobile (Tous / Par compétition,
+              jour par jour, mêmes cartes, « Voir tous les résultats »). */}
+          <div className="accueil__dashPanel accueil__dashPanel--result dk-resultPanel">
+            <div className="accueil__dashPanelHeader accueil__dashPanelHeader--withFilter">
+              <h2 className="accueil__dashPanelTitle">Résultats récents</h2>
+              <div className="accueil__resultHeaderRight">
+                <div className="accueil__resultTabs accueil__resultTabs--header">
+                  <button
+                    type="button"
+                    className={'accueil__resultTab' + (resultView === 'chrono' ? ' accueil__resultTab--active' : '')}
+                    onClick={() => setResultView('chrono')}
+                  >
+                    Tous
+                  </button>
+                  <button
+                    type="button"
+                    className={'accueil__resultTab' + (resultView === 'comp' ? ' accueil__resultTab--active' : '')}
+                    onClick={() => setResultView('comp')}
+                  >
+                    Par compétition
+                  </button>
+                </div>
+              </div>
             </div>
-          </section>
+            <div className="accueil__dashPanelDivider" />
+            <ResultPanel
+              results={results}
+              loading={resultsLoading}
+              view={resultView}
+              limit={5}
+              onSeeAll={onSeeAllResults}
+            />
+          </div>
         </div>
       </div>
 

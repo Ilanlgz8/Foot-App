@@ -7,6 +7,8 @@ import { translateTeam } from '../data/teamNames'
 import { prefetchTeamForm } from '../hooks/useTeamForm'
 import { isNationalTeamComp } from '../utils/matchUtils'
 import { FormDiamonds } from '../accueil/FormDiamonds'
+import { matchTint } from '../utils/posterTint'
+import { DkTintBg } from './DkTintBg'
 import '../match.css'
 
 const hour = d => new Date(d).toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit' })
@@ -44,7 +46,7 @@ function Team({ team, side, national, form }) {
   )
 }
 
-export function DkUpcomingCard({ match, onClick, homeForm, awayForm }) {
+export function DkUpcomingCard({ match, onClick, homeForm, awayForm, tinted = false }) {
   const queryClient = useQueryClient()
   const national = isNationalTeamComp(match)
   // Comme MatchRow (Programme) : pas de page détail pour la Ligue 3, forme préchargée au clic.
@@ -53,10 +55,13 @@ export function DkUpcomingCard({ match, onClick, homeForm, awayForm }) {
     prefetchTeamForm(queryClient, match.competition?.code)
     onClick?.(match)
   }
+  // Accueil (17/12, demande utilisateur) : couleur du championnat, comme les cartes du mobile.
+  const tint = tinted ? matchTint(match, { live: false }) : null
   const label = `${teamName(match.homeTeam)} – ${teamName(match.awayTeam)}, ${dayLabel(match.utcDate)} à ${hour(match.utcDate)}`
   return (
     <div
-      className="matchs__match matchs__match--upcoming dk-upcoming"
+      className={'matchs__match matchs__match--upcoming dk-upcoming' + (tinted ? ' dk-upcoming--tinted' : '')}
+      style={tint?.style}
       role="button"
       tabIndex={0}
       aria-label={label}
@@ -68,6 +73,7 @@ export function DkUpcomingCard({ match, onClick, homeForm, awayForm }) {
         }
       }}
     >
+      {tint && <DkTintBg tint={tint} />}
       <span className="matchs__scoreDate">{dayLabel(match.utcDate)}</span>
       <Team team={match.homeTeam} side="home" national={national} form={homeForm} />
       <div className="matchs__score">
