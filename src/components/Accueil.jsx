@@ -2,7 +2,7 @@ import { useState, useEffect, useMemo, useRef, useCallback } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { useNews } from '../hooks/useNews'
 import { useTodayMatches, useRecentDaysMatches } from '../hooks/useTodayMatches'
-import { useUpcomingMatchesAllComps } from '../hooks/useMatchs'
+import { useUpcomingMatchesAllComps, useUpcomingCupMatches } from '../hooks/useMatchs'
 import { useWcKnockout, getKnockoutTeamOverrides, applyKnockoutTeamOverrides } from '../hooks/useWcKnockout'
 import { useTeamFormMulti } from '../hooks/useTeamForm'
 import { useLiveData } from '../context/LiveProvider'
@@ -39,6 +39,15 @@ import { AccueilDesktop } from '../desktop/AccueilDesktop'
 
 const ACCUEIL_COMP_IDS = COMPETITIONS.map(c => c.id)
 
+// Titre du jour sur ordinateur : « Demain », sinon « Samedi 20 décembre » (comme Programme).
+function longDayLabel(offset) {
+  if (offset === 1) return 'Demain'
+  const d = new Date()
+  d.setDate(d.getDate() + offset)
+  const s = d.toLocaleDateString('fr-FR', { weekday: 'long', day: 'numeric', month: 'long' })
+  return s.charAt(0).toUpperCase() + s.slice(1)
+}
+
 // Persisté au niveau module pour survivre aux navigations (remounts)
 // On sauvegarde aussi la date du jour pour détecter le passage de minuit
 let _savedDayOffset = 0
@@ -65,6 +74,9 @@ function Accueil() {
     return _savedDayOffset
   })
   const targetDate = getTargetDate(dayOffset)
+  // 17/12 : jour choisi à la main avec les flèches (ordinateur) → plus aucun saut automatique
+  // jusqu'à minuit (sinon revenir sur « aujourd'hui » renverrait aussitôt au jour suivant).
+  const manualDay = useRef(false)
 
   // ── Filtres compétition ──
   const [compFilterMatch, setCompFilterMatch] = useState(null)
@@ -122,6 +134,7 @@ function Accueil() {
         lastDate = newDate
         _savedDayOffset = 0
         _savedDate = newDate
+        manualDay.current = false
         setDayOffset(0)
       }
     }
@@ -171,6 +184,10 @@ function Accueil() {
   // Remonté plus haut dans le fichier (était plus bas) pour être disponible
   // au moment de calculer `matches`.
   const { matches: upcomingAllComps } = useUpcomingMatchesAllComps(ACCUEIL_COMP_IDS, 30)
+  // Coupes nationales (Coupe du Roi, Coupe de France…) : absentes de la liste ci-dessus, elles
+  // comptent pour les flèches de jour de l'ordinateur (17/12). Même requête que Programme
+  // (cache partagé, 30 min) ; rien sur mobile.
+  const { matches: upcomingCups } = useUpcomingCupMatches(isDesktop)
 
   // Correctif fraîcheur "à déterminer" (même logique que Match.jsx — voir
   // commentaire détaillé dans useWcKnockout.js) : le tableau à élimination
@@ -396,7 +413,7 @@ function Accueil() {
   const endedVersion = useMatchEndedRefresh()
 
   useEffect(() => {
-    if (matchesLoading) return
+    if (matchesLoading || manualDay.current) return
     // ⚠️ BUG CORRIGÉ (17/09, constat utilisateur : "des fois j'ai l'impression
     // que ça le fait qu'à partir de minuit" — le saut auto ci-dessous semblait
     // ne JAMAIS se déclencher certains jours, seul le reset de minuit
@@ -469,8 +486,31 @@ function Accueil() {
     return () => clearTimeout(id)
   }, [upcomingAllComps, matchesLoading, dayOffset, todayDateStr])
 
-  // (04/11) Plus de flèches de jour sur l'Accueil : la navigation par jour est dans
-  // la page Match (/live). Seul le saut AUTOMATIQUE ci-dessus subsiste.
+  // (04/11) Plus de flèches de jour sur l'Accueil MOBILE : la navigation par jour est dans la page
+  // Match (/live). 17/12 (demande utilisateur) : flèches de retour sur l'Accueil ORDINATEUR, comme
+  // Programme et Direct — seulement vers des jours qui ont des matchs à venir (jamais un jour vide).
+  const matchDayOffsets = useMemo(() => {
+    if (!isDesktop) return []
+    const today0 = new Date(`${todayDateStr}T00:00:00`)
+    const offsets = new Set([dayOffset])
+    if (liveMatches.length > 0) offsets.add(0)
+    for (const m of [...upcomingAllComps, ...upcomingCups]) {
+      if (!m.utcDate || m.status === 'FINISHED' || MDJ_STATUSES.DEAD_STATUSES.has(m.status)) continue
+      const d = new Date(m.utcDate)
+      d.setHours(0, 0, 0, 0)
+      const off = Math.round((d - today0) / 86_400_000)
+      if (off >= 0 && off <= 30) offsets.add(off)
+    }
+    return [...offsets].sort((a, b) => a - b)
+  }, [isDesktop, todayDateStr, dayOffset, liveMatches.length, upcomingAllComps, upcomingCups])
+  const goToDay = off => {
+    manualDay.current = true
+    wasAutoJumped.current = false
+    setDayOffset(off)
+  }
+  const dayIdx = matchDayOffsets.indexOf(dayOffset)
+  const prevDay = dayIdx > 0 ? matchDayOffsets[dayIdx - 1] : null
+  const nextDay = dayIdx >= 0 && dayIdx < matchDayOffsets.length - 1 ? matchDayOffsets[dayIdx + 1] : null
 
   // ── Ticker 10s pour faire avancer calcMinute() et détecter pending kickoffs ──
   const [tick, setTick] = useState(0)
@@ -662,8 +702,10 @@ function Accueil() {
           liveMatches={desktopLiveMatches.filter(m => m.id !== matchDuJour?.id)}
           dayMatches={dayMatches}
           dayLoading={matchesLoading}
-          dayTitle={dayOffset === 0 ? 'Matchs du jour' : getDayLabel(dayOffset)}
+          dayTitle={dayOffset === 0 ? 'Matchs du jour' : longDayLabel(dayOffset)}
           isToday={dayOffset === 0}
+          onPrevDay={prevDay != null ? () => goToDay(prevDay) : undefined}
+          onNextDay={nextDay != null ? () => goToDay(nextDay) : undefined}
           emptyText={dayOffset === 0 ? "Plus de match à suivre aujourd'hui." : 'Aucun match ce jour-là.'}
           results={resultPanel}
           resultsLoading={resultsLoading}

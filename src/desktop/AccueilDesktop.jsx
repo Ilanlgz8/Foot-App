@@ -7,7 +7,7 @@
 // Disposition :
 //   - colonne principale : Match du jour, puis « En direct » (cartes de la page Direct, rangées par
 //     compétition), puis les matchs à venir du jour (cartes de la page Programme, rangées par
-//     compétition) — 4 cartes en direct et 6 à venir au plus, le reste via « Tout le direct / programme » ;
+//     compétition) — 4 cartes en direct et 6 à venir au plus, le reste via « Tout le direct » / « Voir tout » ; flèches de jour (17/12) ;
 //   - colonne de droite : « Mon équipe » (petite carte) et « Résultats récents » (inchangés) ;
 //   - Actualités en bas, sur toute la largeur (comme avant).
 import { useState } from 'react'
@@ -21,6 +21,7 @@ import { DkMatchItem } from './DkMatch'
 import { DkLiveCard } from './DkLiveCard'
 import { DkMatchDuJour } from './DkMatchDuJour'
 import { DkMyTeam } from './DkMyTeam'
+import { DkDayNav } from './DkDayNav'
 import './glassFx'
 import './desktop.css'
 
@@ -90,6 +91,8 @@ export function AccueilDesktop({
   dayLoading,
   dayTitle,
   isToday = true,
+  onPrevDay,
+  onNextDay,
   emptyText,
   results,
   resultsLoading,
@@ -155,10 +158,12 @@ export function AccueilDesktop({
             </section>
           )}
 
-          {/* Plus rien à venir mais du direct : la section disparaît (un bloc vide faisait triste). */}
-          {(upcoming.length > 0 || live.length === 0) && (
+          {/* Plus rien à venir mais du direct : la section disparaît (un bloc vide faisait triste),
+              sauf s'il y a un jour suivant où aller avec la flèche. */}
+          {(upcoming.length > 0 || live.length === 0 || onNextDay) && (
             <section className="dk-hsec">
-              <SectionHead title={upTitle} meta={upMeta} linkLabel="Tout le programme" onLink={onSeeAllMatches} />
+              {/* 17/12 (demande utilisateur) : flèches de jour comme Programme et Direct. */}
+              <DkDayNav title={upTitle} sub={upMeta} today={isToday} onPrev={onPrevDay} onNext={onNextDay} />
               {dayLoading && dayMatches.length === 0 && <p className="dk-empty">Chargement des matchs…</p>}
               {!dayLoading && upcoming.length === 0 && <p className="dk-empty">{emptyText}</p>}
               {upGroups.map(g => (
@@ -181,6 +186,22 @@ export function AccueilDesktop({
                   </div>
                 </CompBlock>
               ))}
+              {upcoming.length > 0 && (
+                <button type="button" className="dk-seeAll" onClick={onSeeAllMatches}>
+                  Voir tout
+                  <svg
+                    width="16"
+                    height="16"
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="currentColor"
+                    strokeWidth="2.6"
+                    aria-hidden="true"
+                  >
+                    <path d="M9 5l7 7-7 7" strokeLinecap="round" strokeLinejoin="round" />
+                  </svg>
+                </button>
+              )}
             </section>
           )}
         </div>
