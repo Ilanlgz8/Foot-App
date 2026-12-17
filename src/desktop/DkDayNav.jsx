@@ -42,7 +42,7 @@ const plural = (n, [one, many]) => `${n} ${n > 1 ? many : one}`
 // Jour retenu : `value`/`onChange` si le parent garde le choix (Programme : survit à une recherche),
 // sinon état local. Si le jour retenu n'a plus de match (liste rafraîchie, autre filtre), on prend
 // le jour de matchs suivant le plus proche — jamais un saut silencieux au premier jour (relecture 13/12).
-export function DkDayPager({ days, byComp = false, renderCard, countWord, value, onChange }) {
+export function DkDayPager({ days, byComp = false, fold = false, renderCard, countWord, value, onChange }) {
   const [localKey, setLocalKey] = useState(null)
   const key = value !== undefined ? value : localKey
   const setKey = onChange ?? setLocalKey
@@ -62,7 +62,15 @@ export function DkDayPager({ days, byComp = false, renderCard, countWord, value,
         onPrev={idx > 0 ? () => setKey(days[idx - 1].key) : undefined}
         onNext={idx < days.length - 1 ? () => setKey(days[idx + 1].key) : undefined}
       />
-      <DkDayList key={day.key} days={[day]} byComp={byComp} renderCard={renderCard} countWord={countWord} hideHead />
+      <DkDayList
+        key={day.key}
+        days={[day]}
+        byComp={byComp}
+        fold={fold}
+        renderCard={renderCard}
+        countWord={countWord}
+        hideHead
+      />
     </>
   )
 }

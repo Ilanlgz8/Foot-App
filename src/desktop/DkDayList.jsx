@@ -3,6 +3,7 @@
 // (Cocoon, comme sur mobile et sur l'Accueil). Les cartes sont celles du mobile (renderCard).
 import { useState } from 'react'
 import { Cocoon } from '../hub/Cocoon'
+import { DkFoldCocoon } from './DkFoldCocoon'
 import { groupMatchesByCompetition } from '../utils/competitionGroups'
 
 // words = [singulier, pluriel], ex. ['match terminé', 'matchs terminés']
@@ -15,6 +16,7 @@ export function DkDayList({
   countWord = ['match', 'matchs'],
   step = 4,
   hideHead = false,
+  fold = false,
 }) {
   const [shown, setShown] = useState(step)
   // Blocs repliés (clé jour|championnat) — tout est ouvert par défaut.
@@ -41,6 +43,16 @@ export function DkDayList({
           {byComp ? (
             groupMatchesByCompetition(day.matches).map(g => {
               const key = `${day.key}|${g.key}`
+              // Programme (17/12) : blocs repliés par défaut, affiche en premier.
+              if (fold)
+                return (
+                  <DkFoldCocoon
+                    key={key}
+                    group={g}
+                    count={plural(g.matches.length, ['match', 'matchs'])}
+                    render={list => <div className="dk-cards">{list.map(renderCard)}</div>}
+                  />
+                )
               return (
                 <Cocoon
                   key={key}
