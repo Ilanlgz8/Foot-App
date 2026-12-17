@@ -18,6 +18,7 @@ if (typeof window !== 'undefined' && !window.__sfGlassFx) {
       lit?.classList.add('is-lit')
     }
     if (!lit) return
+    lit.classList.add('is-lit') // React peut réécrire className (ex. éclair au but) : on la remet.
     const r = lit.getBoundingClientRect()
     lit.style.setProperty('--mx', `${Math.round(e.clientX - r.left)}px`)
     lit.style.setProperty('--my', `${Math.round(e.clientY - r.top)}px`)
@@ -36,7 +37,7 @@ if (typeof window !== 'undefined' && !window.__sfGlassFx) {
     },
     { passive: true },
   )
-  document.addEventListener('pointerleave', () => {
+  document.documentElement.addEventListener('mouseleave', () => {
     lit?.classList.remove('is-lit')
     lit = null
   })

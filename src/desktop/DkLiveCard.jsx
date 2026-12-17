@@ -49,18 +49,20 @@ export function DkLiveCard({ match, espn, onClick, hideComp = false }) {
   // Fond aux couleurs du championnat, comme les cartes du mobile (DkTintBg).
   const tint = matchTint(match)
   // Éclair au but (17/12) : le total de buts augmente → balayage de lumière + « pop » du score, 1,4 s.
+  // Seulement si le score était déjà connu au rendu précédent (pas au chargement du score ESPN).
   const goals = (Number(view.hs) || 0) + (Number(view.as_) || 0)
-  const prevGoals = useRef(goals)
+  const known = espn != null
+  const prev = useRef({ goals, known })
   const [flash, setFlash] = useState(false)
   useEffect(() => {
-    if (goals > prevGoals.current) {
-      setFlash(true)
-      const t = setTimeout(() => setFlash(false), 1400)
-      prevGoals.current = goals
-      return () => clearTimeout(t)
-    }
-    prevGoals.current = goals
-  }, [goals])
+    if (prev.current.known && known && goals > prev.current.goals) setFlash(true)
+    prev.current = { goals, known }
+  }, [goals, known])
+  useEffect(() => {
+    if (!flash) return
+    const t = setTimeout(() => setFlash(false), 1400)
+    return () => clearTimeout(t)
+  }, [flash])
 
   return (
     <button
