@@ -1,4 +1,4 @@
-// Thème de l'app (17/11) : 'sobre' (par défaut), 'neon' (style d'origine) ou 'jaune'
+// Thème de l'app (17/11) : 'neon' (style d'origine, par défaut depuis le 17/12), 'sobre' ou 'jaune'
 // (= Sobre + cotes jaunes façon site de paris : nom en entier, chiffres italiques, virgule).
 // Posé sur <html> dès le démarrage par le script inline d'index.html :
 //   data-theme = 'neon' | 'sobre'   (le thème Jaune EST le thème Sobre…)
@@ -11,14 +11,14 @@ const THEMES = ['sobre', 'neon']
 export function getTheme() {
   try {
     const v = localStorage.getItem(KEY)
-    return THEMES.includes(v) ? v : 'sobre'
+    return THEMES.includes(v) ? v : 'neon'
   } catch {
-    return 'sobre'
+    return 'neon'
   }
 }
 
 export function setTheme(t) {
-  const v = THEMES.includes(t) ? t : 'sobre'
+  const v = THEMES.includes(t) ? t : 'neon'
   try {
     localStorage.setItem(KEY, v)
   } catch {

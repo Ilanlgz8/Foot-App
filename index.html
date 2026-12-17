@@ -55,12 +55,12 @@
          sessionStorage anti-boucle si le vrai problème est ailleurs, ex.
          panne réseau totale — voir main.jsx qui efface ce garde-fou dès que
          l'app démarre vraiment). -->
-    <!-- Thème (17/11) : posé avant le premier affichage pour éviter tout flash. « sobre » par défaut,
+    <!-- Thème (17/11) : posé avant le premier affichage pour éviter tout flash. « neon » par défaut depuis le 17/12,
          « neon » = style d'origine (choix dans Profil > Thème, gardé dans localStorage `sf_theme`). -->
     <script>
       (function () {
-        var t = 'sobre'
-        try { t = localStorage.getItem('sf_theme') || 'sobre' } catch (e) {}
+        var t = 'neon'
+        try { t = localStorage.getItem('sf_theme') || 'neon' } catch (e) {}
         document.documentElement.setAttribute('data-theme', t === 'neon' ? 'neon' : 'sobre')
         if (t === 'jaune') document.documentElement.setAttribute('data-odds', 'jaune')
       })()

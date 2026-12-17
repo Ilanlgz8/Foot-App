@@ -193,14 +193,14 @@ export default function ProfilPage() {
             active={theme === 'sobre'}
             onPick={pickTheme}
             title="Sobre"
-            sub="Clair et lisible · par défaut"
+            sub="Clair et lisible"
           />
           <ThemeCard
             id="neon"
             active={theme === 'neon'}
             onPick={pickTheme}
             title="Néon"
-            sub="Le style d'origine de StatFootix"
+            sub="Le style d'origine de StatFootix · par défaut"
           />
         </div>
         <p className="profil__note">Ton choix est gardé sur ce téléphone.</p>
