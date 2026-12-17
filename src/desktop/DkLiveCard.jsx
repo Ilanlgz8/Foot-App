@@ -2,6 +2,7 @@
 // championnat, minute pile au-dessus du tiret, score à hauteur des logos, buteurs de chaque côté,
 // cotes du direct. (Frise retirée le 12/12 à la demande de l'utilisateur : illisible sur fond sombre.) Minute/score : useLiveScoreView ; cotes : useMatchOdds ; lignes
 // buteurs/rouges : shareLines (MatchActions.jsx) — rien de recalculé ici.
+import { useEffect, useRef, useState } from 'react'
 import { getMatchPeriod } from '../utils/matchUtils'
 import { shareLines } from '../components/MatchActions'
 import { LiveOddsBlock } from '../components/MatchModal'
@@ -47,15 +48,31 @@ export function DkLiveCard({ match, espn, onClick, hideComp = false }) {
 
   // Fond aux couleurs du championnat, comme les cartes du mobile (DkTintBg).
   const tint = matchTint(match)
+  // Éclair au but (17/12) : le total de buts augmente → balayage de lumière + « pop » du score, 1,4 s.
+  // Seulement si le score était déjà connu au rendu précédent (pas au chargement du score ESPN).
+  const goals = (Number(view.hs) || 0) + (Number(view.as_) || 0)
+  const known = espn != null
+  const prev = useRef({ goals, known })
+  const [flash, setFlash] = useState(false)
+  useEffect(() => {
+    if (prev.current.known && known && goals > prev.current.goals) setFlash(true)
+    prev.current = { goals, known }
+  }, [goals, known])
+  useEffect(() => {
+    if (!flash) return
+    const t = setTimeout(() => setFlash(false), 1400)
+    return () => clearTimeout(t)
+  }, [flash])
 
   return (
     <button
       type="button"
-      className="dk-card dk-lc"
+      className={'dk-card dk-lc' + (flash ? ' is-goal' : '')}
       style={{ '--acc': compAccent(match), ...tint.style }}
       onClick={() => onClick?.(match)}
     >
       <DkTintBg tint={tint} />
+      {flash && <span className="dk-goalSweep" aria-hidden="true" />}
       <span className="dk-lc__head">
         {hideComp ? (
           <span className="dk-lc__comp" />

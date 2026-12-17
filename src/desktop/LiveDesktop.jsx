@@ -13,6 +13,7 @@ import { dayLabel, localDayKey } from './dayGroups'
 import { DkCompLogo } from './DkCompLogo'
 import { buildLiveFeed } from './liveFeed'
 import { teamLabel } from './dkUtils'
+import './glassFx'
 import './desktop.css'
 
 const plural = (n, w) => `${n} ${w}${n > 1 ? 's' : ''}`
