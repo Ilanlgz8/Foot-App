@@ -2886,3 +2886,109 @@
 .dk-fold__arrow.is-open {
   transform: rotate(-90deg);
 }
+
+/* ══ Ordinateur : interface « verre futuriste » (17/12, demande utilisateur : sans couleur, transparent,
+   futuriste, « que ce soit parfait »). Thème Sobre seulement (choix utilisateur) : le thème Néon garde les
+   couleurs par championnat. Le mobile garde ses couleurs dans les deux thèmes.
+   Principe : un fond de page discret (lueurs froides + trame fine) sur lequel les cartes sont des plaques
+   de verre fumé (flou de ce qui est derrière, reflet en haut, arête lumineuse). Le championnat se
+   repère à son logo dans l'en-tête des blocs. ══ */
+
+/* Fond : lueurs froides fixes + trame très fine qui s'efface vers le bas — c'est ce qui rend le verre visible. */
+html[data-theme='sobre'] #root .dk-page {
+  position: relative;
+  isolation: isolate;
+}
+html[data-theme='sobre'] #root .dk-page::before {
+  content: '';
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  background:
+    radial-gradient(42% 38% at 14% 8%, rgba(99, 102, 241, 0.22), transparent 70%),
+    radial-gradient(34% 32% at 88% 22%, rgba(34, 211, 238, 0.11), transparent 70%),
+    radial-gradient(40% 36% at 55% 92%, rgba(168, 85, 247, 0.08), transparent 72%),
+    radial-gradient(30% 24% at 50% 0%, rgba(239, 68, 68, 0.06), transparent 70%);
+}
+html[data-theme='sobre'] #root .dk-page::after {
+  content: '';
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  background-image:
+    linear-gradient(rgba(255, 255, 255, 0.028) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(255, 255, 255, 0.028) 1px, transparent 1px);
+  background-size: 56px 56px;
+  -webkit-mask-image: radial-gradient(70% 60% at 50% 0%, #000 0%, transparent 100%);
+  mask-image: radial-gradient(70% 60% at 50% 0%, #000 0%, transparent 100%);
+}
+
+/* Plus aucune couleur de championnat sur les cartes : le calque DkTintBg ne garde que le verre. */
+html[data-theme='sobre'] #root .dk-page .dk-tintBg .poster__bg,
+html[data-theme='sobre'] #root .dk-page .dk-tintBg .poster__overlay {
+  display: none;
+}
+html[data-theme='sobre'] #root .dk-page .dk-tintBg.poster {
+  background: transparent;
+  filter: none;
+}
+
+/* Plaques de verre : cartes de match, match du jour, haut des pages de match. */
+html[data-theme='sobre'] #root .dk-page .dk-mdj2,
+html[data-theme='sobre'] #root .dk-page .dk-mh,
+html[data-theme='sobre'] #root .dk-page .dk-card.dk-lc,
+html[data-theme='sobre'] #root .dk-page .dk-upcoming,
+html[data-theme='sobre'] #root .dk-page .resultats__card {
+  background: linear-gradient(
+    155deg,
+    rgba(255, 255, 255, 0.085) 0%,
+    rgba(255, 255, 255, 0.025) 48%,
+    rgba(255, 255, 255, 0.05) 100%
+  );
+  -webkit-backdrop-filter: blur(24px) saturate(150%);
+  backdrop-filter: blur(24px) saturate(150%);
+  border: 1px solid rgba(255, 255, 255, 0.09);
+  box-shadow:
+    0 24px 48px -28px rgba(0, 0, 0, 0.85),
+    inset 0 1px 0 rgba(255, 255, 255, 0.14);
+}
+html[data-theme='sobre'] #root .dk-page .dk-upcoming:hover,
+html[data-theme='sobre'] #root .dk-page .dk-card.dk-lc:hover {
+  border-color: rgba(255, 255, 255, 0.18);
+}
+/* Arête de verre : plus brillante en haut à gauche, reflet froid en bas à droite. */
+html[data-theme='sobre'] #root .dk-page .dk-tintBg::before {
+  background: linear-gradient(
+    135deg,
+    rgba(200, 215, 255, 0.7) 0%,
+    rgba(255, 255, 255, 0.1) 26%,
+    rgba(255, 255, 255, 0.02) 60%,
+    rgba(125, 211, 252, 0.4) 100%
+  );
+}
+html[data-theme='sobre'] #root .dk-page .dk-tintBg::after {
+  background:
+    radial-gradient(85% 70% at 6% -25%, rgba(255, 255, 255, 0.14) 0%, transparent 55%),
+    linear-gradient(180deg, rgba(255, 255, 255, 0.04) 0%, transparent 30%);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.32);
+}
+/* Cartes à venir sans calque (Programme) : même arête, plus simple. */
+html[data-theme='sobre'] #root .dk-page .dk-upcoming:not(.dk-upcoming--tinted)::before {
+  display: none;
+}
+
+/* Blocs de championnat et panneaux : verre plus léger, sans lueur colorée. */
+html[data-theme='sobre'] #root .dk-page .hubCocoon,
+html[data-theme='sobre'] #root .dk-page .dk-hgroup,
+html[data-theme='sobre'] #root .dk-page .dk-panel,
+html[data-theme='sobre'] #root .dk-page .accueil__dashPanel {
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.045) 0%, rgba(255, 255, 255, 0.015) 100%);
+  -webkit-backdrop-filter: blur(18px);
+  backdrop-filter: blur(18px);
+  border: 1px solid rgba(255, 255, 255, 0.07);
+  box-shadow:
+    0 20px 44px -30px rgba(0, 0, 0, 0.9),
+    inset 0 1px 0 rgba(255, 255, 255, 0.08);
+}
