@@ -28,8 +28,10 @@ function TousDays({ keep, renderCard, searching, dayKey, setDayKey }) {
       </p>
     )
   // Recherche : tous les jours qui correspondent ; sinon un jour à la fois (13/12).
-  if (searching) return <DkDayList days={days} byComp renderCard={renderCard} countWord={WORDS} />
-  return <DkDayPager days={days} byComp renderCard={renderCard} countWord={WORDS} value={dayKey} onChange={setDayKey} />
+  if (searching) return <DkDayList days={days} byComp fold renderCard={renderCard} countWord={WORDS} />
+  return (
+    <DkDayPager days={days} byComp fold renderCard={renderCard} countWord={WORDS} value={dayKey} onChange={setDayKey} />
+  )
 }
 
 const roundDate = ms => {
