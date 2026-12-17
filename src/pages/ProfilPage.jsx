@@ -188,13 +188,7 @@ export default function ProfilPage() {
 
         <h2 className="profil__section">Thème</h2>
         <div className="profil__themes">
-          <ThemeCard
-            id="sobre"
-            active={theme === 'sobre'}
-            onPick={pickTheme}
-            title="Sobre"
-            sub="Clair et lisible"
-          />
+          <ThemeCard id="sobre" active={theme === 'sobre'} onPick={pickTheme} title="Sobre" sub="Clair et lisible" />
           <ThemeCard
             id="neon"
             active={theme === 'neon'}
