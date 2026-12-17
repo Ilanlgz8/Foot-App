@@ -216,6 +216,7 @@ export function LiveDesktop({
                       espn={espnScores[m.id]}
                       tile
                       upcomingCard
+                      tinted
                       onClick={x => (isCardLive(x) ? onLiveClick(x) : onMatchClick(x))}
                     />
                   ))}
