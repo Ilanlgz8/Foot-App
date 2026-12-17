@@ -2911,19 +2911,7 @@ html:root[data-theme='sobre'] #root .dk-page::before {
     radial-gradient(40% 34% at 50% 96%, rgba(185, 28, 28, 0.08), transparent 72%),
     radial-gradient(30% 24% at 50% 0%, rgba(239, 68, 68, 0.06), transparent 70%);
 }
-html:root[data-theme='sobre'] #root .dk-page::after {
-  content: '';
-  position: fixed;
-  inset: 0;
-  z-index: -1;
-  pointer-events: none;
-  background-image:
-    linear-gradient(rgba(255, 255, 255, 0.028) 1px, transparent 1px),
-    linear-gradient(90deg, rgba(255, 255, 255, 0.028) 1px, transparent 1px);
-  background-size: 56px 56px;
-  -webkit-mask-image: radial-gradient(70% 60% at 50% 0%, #000 0%, transparent 100%);
-  mask-image: radial-gradient(70% 60% at 50% 0%, #000 0%, transparent 100%);
-}
+/* Trame (quadrillage) retirée le 17/12 (demande utilisateur). */
 
 /* Plus aucune couleur de championnat sur les cartes : le calque DkTintBg ne garde que le verre. */
 html:root[data-theme='sobre'] #root .dk-page .dk-tintBg .poster__bg,
