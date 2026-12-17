@@ -159,8 +159,8 @@ export function AccueilDesktop({
           )}
 
           {/* Plus rien à venir mais du direct : la section disparaît (un bloc vide faisait triste),
-              sauf s'il y a un jour suivant où aller avec la flèche. */}
-          {(upcoming.length > 0 || live.length === 0 || onNextDay) && (
+              sauf s'il y a un autre jour où aller avec les flèches. */}
+          {(upcoming.length > 0 || live.length === 0 || onNextDay || onPrevDay) && (
             <section className="dk-hsec">
               {/* 17/12 (demande utilisateur) : flèches de jour comme Programme et Direct. */}
               <DkDayNav title={upTitle} sub={upMeta} today={isToday} onPrev={onPrevDay} onNext={onNextDay} />
