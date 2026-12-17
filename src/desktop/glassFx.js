@@ -21,6 +21,11 @@ if (typeof window !== 'undefined' && !window.__sfGlassFx) {
     const r = lit.getBoundingClientRect()
     lit.style.setProperty('--mx', `${Math.round(e.clientX - r.left)}px`)
     lit.style.setProperty('--my', `${Math.round(e.clientY - r.top)}px`)
+    // Légère inclinaison 3D vers le curseur (± 4°).
+    const px = (e.clientX - r.left) / r.width - 0.5
+    const py = (e.clientY - r.top) / r.height - 0.5
+    lit.style.setProperty('--ry', `${(px * 8).toFixed(2)}deg`)
+    lit.style.setProperty('--rx', `${(-py * 8).toFixed(2)}deg`)
   }
   window.addEventListener(
     'pointermove',
