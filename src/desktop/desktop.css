@@ -3012,7 +3012,7 @@ html:root[data-theme='sobre'] #root .dk-page .accueil__dashPanel {
     box-shadow 0.25s;
 }
 #root .dk-page :is(.dk-mdj2, .dk-card.dk-lc, .dk-upcoming, .matchs__match, .resultats__card).is-lit {
-  transform: perspective(900px) rotateX(var(--rx)) rotateY(var(--ry)) translateY(-4px);
+  transform: perspective(900px) rotateX(var(--rx)) rotateY(var(--ry));
 }
 html:root[data-theme='sobre']
   #root
@@ -3098,7 +3098,7 @@ html:root[data-theme='sobre'] #root .dk-page::before {
   }
 }
 #root .dk-page :is(.dk-tiles, .dk-home__lcgrid, .accueil__matchCards, .dk-cards) > * {
-  animation: dkRise 0.6s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+  animation: dkRise 0.6s cubic-bezier(0.2, 0.8, 0.2, 1) backwards;
 }
 #root .dk-page :is(.dk-tiles, .dk-home__lcgrid, .accueil__matchCards, .dk-cards) > :nth-child(2) {
   animation-delay: 0.08s;
@@ -3113,11 +3113,11 @@ html:root[data-theme='sobre'] #root .dk-page::before {
   animation-delay: 0.32s;
 }
 #root .dk-page .dk-mdj2 {
-  animation: dkRise 0.6s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+  animation: dkRise 0.6s cubic-bezier(0.2, 0.8, 0.2, 1) backwards;
 }
 #root .dk-page .dk-home__lcgrid > .dk-card.dk-lc {
   animation:
-    dkRise 0.6s cubic-bezier(0.2, 0.8, 0.2, 1) both,
+    dkRise 0.6s cubic-bezier(0.2, 0.8, 0.2, 1) backwards,
     dkLiveBreath 2.8s ease-in-out 0.6s infinite;
 }
 
@@ -3162,10 +3162,14 @@ html:root[data-theme='sobre'] #root .dk-page :is(.dk-mdj2, .dk-card.dk-lc, .dk-u
     0 0 40px -6px color-mix(in srgb, var(--poster-comp, var(--acc, #ffffff)) 70%, transparent);
 }
 
-/* Système « réduire les animations » : aucune animation ni inclinaison. */
+/* Système « réduire les animations » : coupe uniquement les animations ajoutées ici (pas les chargements). */
 @media (prefers-reduced-motion: reduce) {
-  #root .dk-page *,
-  #root .dk-page::before {
+  #root .dk-page::before,
+  #root
+    .dk-page
+    :is(.dk-mdj2, .dk-card.dk-lc, .dk-tiles > *, .dk-home__lcgrid > *, .accueil__matchCards > *, .dk-cards > *),
+  .dk-goalSweep,
+  .dk-card.dk-lc.is-goal .dk-score {
     animation: none !important;
   }
   #root .dk-page :is(.dk-mdj2, .dk-card.dk-lc, .dk-upcoming, .matchs__match, .resultats__card).is-lit {
