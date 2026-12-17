@@ -21,6 +21,7 @@ import { DkMatchItem } from './DkMatch'
 import { DkLiveCard } from './DkLiveCard'
 import { DkMatchDuJour } from './DkMatchDuJour'
 import { DkMyTeam } from './DkMyTeam'
+import './glassFx'
 import './desktop.css'
 
 const plural = (n, w) => `${n} ${w}${n > 1 ? 's' : ''}`

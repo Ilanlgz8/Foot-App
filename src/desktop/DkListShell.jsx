@@ -1,6 +1,7 @@
 // Cadre des pages Résultats et Programme sur ordinateur (maquette validée le 12/12) :
 // colonne de gauche « Tous » + championnats, en-tête (titre, affichage, recherche), contenu.
 import { DkCompLogo } from './DkCompLogo'
+import './glassFx'
 
 export function DkSeg({ value, options, onChange, label }) {
   return (
