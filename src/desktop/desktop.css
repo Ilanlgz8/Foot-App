@@ -2758,3 +2758,60 @@
 :root[data-theme='neon'] .dk-tintBg {
   filter: saturate(0.82) brightness(0.88);
 }
+
+/* Accueil, matchs à venir (17/12) : couleur du championnat (DkTintBg), comme les cartes du mobile. */
+.dk-upcoming--tinted {
+  position: relative;
+  isolation: isolate;
+  background: transparent;
+  border: 1px solid color-mix(in srgb, var(--poster-comp, #2a2e36) 45%, rgba(255, 255, 255, 0.08));
+  box-shadow: none;
+}
+
+/* Résultats récents (17/12) : le panneau du mobile tel quel, dans la colonne de droite. */
+.dk-resultPanel {
+  margin: 0;
+  width: 100%;
+}
+
+/* Boutons calendrier / partage des cartes ordinateur (17/12, demande utilisateur : « enlève le cercle
+   transparent autour, ça fait trop IA ») : l'icône seule. Ajouté = icône verte. */
+.dk-mdj2__cal,
+.dk-mh .lmp__heroAction {
+  border: none;
+  background: none;
+  box-shadow: none;
+}
+.dk-mdj2__cal.is-done,
+.dk-mh .lmp__heroAction--done {
+  border: none;
+  background: none;
+}
+
+/* Couleurs des cartes ordinateur, thème Sobre (17/12, demande utilisateur : « belles, ni sombres et
+   mortes, ni flashy, avec un effet vitré ») : couleur du championnat plus présente que sur mobile
+   (0,62 au lieu de 0,42) + reflet clair en haut et liseré intérieur, comme du verre. Aucun voile sombre. */
+:root[data-theme='sobre'] #root .dk-tintBg .poster__bg--gradient,
+:root[data-theme='sobre'] #root .dk-tintBg .poster__bg--gradientAlt,
+:root[data-theme='sobre'] #root .dk-tintBg .poster__bg--gradientTri {
+  opacity: 0.62;
+}
+:root[data-theme='sobre'] #root .dk-tintBg .poster__overlay {
+  opacity: 0.35;
+}
+.dk-tintBg::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  pointer-events: none;
+  background: linear-gradient(
+    180deg,
+    rgba(255, 255, 255, 0.1) 0%,
+    rgba(255, 255, 255, 0.03) 32%,
+    rgba(255, 255, 255, 0) 55%
+  );
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.18),
+    inset 0 0 0 1px rgba(255, 255, 255, 0.05);
+}

@@ -118,6 +118,7 @@ export function DkMatchItem({
   formMap,
   compMatches,
   upcomingCard = false,
+  tinted = false,
 }) {
   const phase = matchPhase(match)
   const [hForm, aForm] = form ? formPair(match, formMap, compMatches) : [null, null]
@@ -129,6 +130,7 @@ export function DkMatchItem({
         onClick={onClick}
         homeForm={hForm?.length ? hForm : null}
         awayForm={aForm?.length ? aForm : null}
+        tinted={tinted}
       />
     )
   let center
