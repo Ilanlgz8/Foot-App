@@ -3208,3 +3208,59 @@ html:root[data-theme='sobre'] #root .dk-page :is(.resultats__card, .matchs__matc
     0 24px 48px -28px rgba(0, 0, 0, 0.7),
     inset 0 1px 0 rgba(255, 255, 255, 0.32);
 }
+
+/* ══ Accueil plus lumineux (17/12, essai) — thème Sobre, ordinateur ══ */
+
+/* 3. Fond de page : graphite foncé au lieu du quasi-noir, lueurs rouges un peu plus présentes. */
+html:root[data-theme='sobre'] #root .dk-page::before {
+  background:
+    radial-gradient(42% 36% at 12% 6%, rgba(239, 68, 68, 0.2), transparent 70%),
+    radial-gradient(34% 30% at 90% 26%, rgba(220, 38, 38, 0.11), transparent 70%),
+    radial-gradient(40% 34% at 50% 96%, rgba(185, 28, 28, 0.1), transparent 72%),
+    linear-gradient(180deg, #1c1d23 0%, #17181d 60%, #141519 100%);
+}
+
+/* 1-2. Lueur de la couleur du championnat derrière chaque carte, adoucie par le verre. Le calque
+   DkTintBg (premier enfant, derrière le contenu) porte la lueur ; --poster-comp / --acc = couleur. */
+html:root[data-theme='sobre'] #root .dk-page .dk-tintBg.poster {
+  background: radial-gradient(
+    110% 130% at 50% 115%,
+    color-mix(in srgb, var(--poster-comp, var(--acc, #ef4444)) 30%, transparent) 0%,
+    transparent 70%
+  );
+}
+/* Match du jour : grande lueur, c'est le point de lumière de la page. */
+html:root[data-theme='sobre'] #root .dk-page .dk-mdj2 .dk-tintBg.poster {
+  background:
+    radial-gradient(
+      70% 110% at 50% 120%,
+      color-mix(in srgb, var(--poster-comp, var(--acc, #ef4444)) 42%, transparent) 0%,
+      transparent 72%
+    ),
+    radial-gradient(
+      45% 80% at 0% 0%,
+      color-mix(in srgb, var(--poster-comp, var(--acc, #ef4444)) 18%, transparent) 0%,
+      transparent 70%
+    );
+}
+/* Blocs de championnat : légère teinte de leur couleur au lieu du noir. */
+html:root[data-theme='sobre'] #root .dk-page :is(.hubCocoon, .dk-hgroup) {
+  background: radial-gradient(
+    90% 60% at 0% 0%,
+    color-mix(in srgb, var(--acc, #ef4444) 12%, transparent),
+    transparent 70%
+  );
+}
+
+/* 4. Titres de section plus lisibles. */
+html:root[data-theme='sobre'] #root .dk-page .dk-hsec__head h2 {
+  font-size: 22px;
+  color: #fff;
+}
+html:root[data-theme='sobre'] #root .dk-page .dk-hsec__meta {
+  color: #a1a6b4;
+}
+html:root[data-theme='sobre'] #root .dk-page .accueil__dashPanelTitle {
+  font-size: 1.15rem;
+  color: #fff;
+}
