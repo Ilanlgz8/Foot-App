@@ -1,7 +1,7 @@
 // Reflet qui suit la souris sur les cartes en verre (17/12, essai « donner de la vie ») : un seul écouteur
 // pour toute l'app (ordinateur), qui pose --mx/--my (position du curseur dans la carte) et la classe
 // `is-lit` sur la carte survolée. Le rendu est en CSS (desktop.css, bloc « VIE DE L'INTERFACE »).
-const SEL = '.dk-mdj2, .dk-mh, .dk-card.dk-lc, .dk-upcoming, .resultats__card'
+const SEL = '.dk-mdj2, .dk-mh, .dk-card.dk-lc, .dk-upcoming, .matchs__match, .resultats__card'
 
 if (typeof window !== 'undefined' && !window.__sfGlassFx) {
   window.__sfGlassFx = true
