@@ -2941,12 +2941,10 @@ html[data-theme='sobre'] #root .dk-page .dk-mh,
 html[data-theme='sobre'] #root .dk-page .dk-card.dk-lc,
 html[data-theme='sobre'] #root .dk-page .dk-upcoming,
 html[data-theme='sobre'] #root .dk-page .resultats__card {
-  background: linear-gradient(
-    155deg,
-    rgba(255, 255, 255, 0.085) 0%,
-    rgba(255, 255, 255, 0.025) 48%,
-    rgba(255, 255, 255, 0.05) 100%
-  );
+  /* 17/12 : un cran plus clair (« tout noir, ça rend pas bien ») + pointe rouge à petite dose. */
+  background:
+    radial-gradient(120% 90% at 100% 100%, rgba(239, 68, 68, 0.07), transparent 60%),
+    linear-gradient(155deg, rgba(255, 255, 255, 0.14) 0%, rgba(255, 255, 255, 0.06) 50%, rgba(255, 255, 255, 0.09) 100%);
   -webkit-backdrop-filter: blur(24px) saturate(150%);
   backdrop-filter: blur(24px) saturate(150%);
   border: 1px solid rgba(255, 255, 255, 0.09);
@@ -2984,7 +2982,7 @@ html[data-theme='sobre'] #root .dk-page .hubCocoon,
 html[data-theme='sobre'] #root .dk-page .dk-hgroup,
 html[data-theme='sobre'] #root .dk-page .dk-panel,
 html[data-theme='sobre'] #root .dk-page .accueil__dashPanel {
-  background: linear-gradient(180deg, rgba(255, 255, 255, 0.045) 0%, rgba(255, 255, 255, 0.015) 100%);
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.065) 0%, rgba(255, 255, 255, 0.025) 100%);
   -webkit-backdrop-filter: blur(18px);
   backdrop-filter: blur(18px);
   border: 1px solid rgba(255, 255, 255, 0.07);
