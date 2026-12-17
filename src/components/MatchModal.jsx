@@ -1594,6 +1594,24 @@ export function ComposTab({ match, dataMatch, compMatches, scorers = [], autoSwi
   }
 
   if (probable) {
+    // Compo probable = le XI de DÉPART du dernier match (17/12, demande utilisateur) : aucune trace des
+    // remplacements de ce match-là (pastille qui se retourne, flèches, minutes d'entrée/sortie).
+    const noSubInfo = p => {
+      const c = { ...p }
+      delete c.replacedBy
+      delete c.subOn
+      delete c.subOff
+      return c
+    }
+    const startersOnly = team =>
+      team
+        ? {
+            ...team,
+            changes: [],
+            starters: (team.starters ?? []).map(noSubInfo),
+            subs: (team.subs ?? []).map(noSubInfo),
+          }
+        : team
     const fmtDate = d => (d ? new Date(d).toLocaleDateString('fr-FR', { day: '2-digit', month: 'short' }) : '')
     const homeFrom = probable.home?.fromMatch
     return (
@@ -1621,8 +1639,8 @@ export function ComposTab({ match, dataMatch, compMatches, scorers = [], autoSwi
         </div>
         <div style={{ padding: '8px 0 0' }}>
           <LineupPitch
-            home={withCrest(probable.home, homeCrest)}
-            away={withCrest(probable.away, awayCrest)}
+            home={withCrest(startersOnly(probable.home), homeCrest)}
+            away={withCrest(startersOnly(probable.away), awayCrest)}
             isCountry={isWC}
             hColor={pitchHome.main}
             aColor={pitchAway.main}
