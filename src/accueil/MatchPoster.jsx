@@ -384,8 +384,6 @@ function MatchPosterImpl({
         <div className="poster__bg poster__bg--gradientAlt" />
         <div className="poster__bg poster__bg--gradientTri" />
         <div className="poster__overlay" />
-        {/* Effet « liquid glass » (17/12), le même que les cartes de l'ordinateur. */}
-        <div className="poster__glass" />
 
         {/* ── Badge compét (gauche, logo + nom FR) + statut période en live (droite) ── */}
         <div className="poster__topbar">

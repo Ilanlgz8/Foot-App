@@ -2756,7 +2756,7 @@
 /* Thème Néon sur ordinateur (16/12, demande utilisateur) : couleurs ~15-20 % moins fortes que sur
    mobile — cartes plus grandes et côte à côte sur grand écran. Sobre inchangé. */
 :root[data-theme='neon'] .dk-tintBg {
-  filter: saturate(0.88) brightness(1.02);
+  filter: saturate(1.02) brightness(1.05) contrast(1.05);
 }
 
 /* Accueil, matchs à venir (17/12) : couleur du championnat (DkTintBg), comme les cartes du mobile. */
@@ -2792,6 +2792,14 @@
    brillantes, vitrées, ni mortes ni flashy). Couleur du championnat bien présente, puis une plaque de
    verre par-dessus : reflet de lumière en haut à gauche, arête claire en haut, contour en verre plus
    lumineux sur les angles, léger creux sombre en bas pour le volume. Aucun voile gris. */
+:root[data-theme='sobre'] #root .dk-tintBg .poster__bg--gradient,
+:root[data-theme='sobre'] #root .dk-tintBg .poster__bg--gradientAlt,
+:root[data-theme='sobre'] #root .dk-tintBg .poster__bg--gradientTri {
+  opacity: 0.78;
+}
+:root[data-theme='sobre'] #root .dk-tintBg .poster__overlay {
+  opacity: 0.3;
+}
 .dk-tintBg::after {
   content: '';
   position: absolute;
@@ -2825,4 +2833,23 @@
     linear-gradient(#000 0 0);
   -webkit-mask-composite: xor;
   mask-composite: exclude;
+}
+
+/* Couleurs plus brillantes et plus nettes (17/12, demande utilisateur), effet vitré gardé : moins de
+   voile noir sur la couleur, couleur pleine en Sobre, léger contraste. Ordinateur uniquement. */
+:root #root .dk-tintBg .poster__overlay {
+  opacity: 0.18;
+}
+:root[data-theme='sobre'] #root .dk-tintBg .poster__bg--gradient,
+:root[data-theme='sobre'] #root .dk-tintBg .poster__bg--gradientAlt,
+:root[data-theme='sobre'] #root .dk-tintBg .poster__bg--gradientTri {
+  opacity: 0.92;
+}
+:root[data-theme='sobre'] .dk-tintBg {
+  filter: saturate(1.08) contrast(1.05);
+}
+
+/* Cartes des matchs à venir (Direct, ordinateur) : « AUJOURD'HUI » en blanc (17/12). */
+.dk-upcoming .matchs__scoreDate {
+  color: #fff;
 }

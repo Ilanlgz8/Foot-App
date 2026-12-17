@@ -129,12 +129,10 @@
 :root[data-theme='sobre'] #root .poster__bg--gradient,
 :root[data-theme='sobre'] #root .poster__bg--gradientAlt,
 :root[data-theme='sobre'] #root .poster__bg--gradientTri {
-  /* 17/12 (demande utilisateur : couleurs brillantes, effet vitré) : 0,78 au lieu de 0,42, mobile et
-     ordinateur pareils. */
-  opacity: 0.78;
+  opacity: 0.42;
 }
 :root[data-theme='sobre'] #root .poster__overlay {
-  opacity: 0.3;
+  opacity: 0.45;
 }
 
 /* ═══ 17/11, 2e passe (retour « t'as rien changé ») : les blocs les plus visibles n'étaient pas couverts ═══ */
