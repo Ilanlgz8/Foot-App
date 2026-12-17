@@ -499,6 +499,9 @@ function Accueil() {
       const d = new Date(m.utcDate)
       d.setHours(0, 0, 0, 0)
       const off = Math.round((d - today0) / 86_400_000)
+      // Aujourd'hui : un match commencé il y a plus de 3 h ne compte plus (statut FD en retard),
+      // sinon « jour précédent » mènerait à un « Aujourd'hui » vide (relecture 17/12).
+      if (off === 0 && new Date(m.utcDate).getTime() < Date.now() - 3 * 3_600_000) continue
       if (off >= 0 && off <= 30) offsets.add(off)
     }
     return [...offsets].sort((a, b) => a - b)

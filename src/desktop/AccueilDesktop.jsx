@@ -7,12 +7,13 @@
 // Disposition :
 //   - colonne principale : Match du jour, puis « En direct » (cartes de la page Direct, rangées par
 //     compétition), puis les matchs à venir du jour (cartes de la page Programme, rangées par
-//     compétition) — 4 cartes en direct et 6 à venir au plus, le reste via « Tout le direct » / « Voir tout » ; flèches de jour (17/12) ;
+//     compétition) — 2 cartes par championnat (17/12), le reste via « Tout le direct » / « Voir tout » ; flèches de jour (17/12) ;
 //   - colonne de droite : « Mon équipe » (petite carte) et « Résultats récents » (inchangés) ;
 //   - Actualités en bas, sur toute la largeur (comme avant).
 import { useState } from 'react'
 import { groupMatchesByCompetition } from '../utils/competitionGroups'
 import { isCardLive } from '../utils/matchUtils'
+import { featuredFirst } from '../utils/featuredMatch'
 import { NewsCarousel } from '../accueil/NewsCarousel'
 import { CompetitionHead } from '../hub/Cocoon'
 import { ResultPanel } from '../accueil/ResultPanel'
@@ -26,31 +27,19 @@ import './glassFx'
 import './desktop.css'
 
 const plural = (n, w) => `${n} ${w}${n > 1 ? 's' : ''}`
-const MAX_LIVE = 4 // 2 lignes de 2 cartes
-const MAX_UPCOMING = 6
-
-// Garde l'ordre des compétitions et coupe à `max` cartes au total (16/12 : les jours chargés, la
-// page ne doit pas devenir un mur de cartes avant « Ce soir »).
-// Répartit `max` cartes entre les compétitions, 2 par 2 (une ligne) et à tour de rôle, pour que
-// CHAQUE compétition du jour apparaisse (17/12 : 6 cartes de Conférence et aucune de Coupe du Roi).
-// Au moins une ligne par compétition, même si ça dépasse `max`.
-function capGroups(groups, max) {
-  const budget = Math.max(max, groups.length * 2)
-  const counts = groups.map(() => 0)
-  let used = 0
-  let moved = true
-  while (used < budget && moved) {
-    moved = false
-    groups.forEach((g, i) => {
-      const add = Math.min(2, g.matches.length - counts[i], budget - used)
-      if (add > 0) {
-        counts[i] += add
-        used += add
-        moved = true
-      }
-    })
-  }
-  return groups.map((g, i) => ({ ...g, shown: g.matches.slice(0, counts[i]) })).filter(g => g.shown.length > 0)
+// 17/12 (demande utilisateur) : 2 matchs par championnat, toujours — les plus attractifs
+// (featuredFirst, gros clubs d'abord), remis dans l'ordre du coup d'envoi. Le reste via le bloc
+// ou « Voir tout ».
+const PER_COMP = 2
+function capGroups(groups) {
+  return groups
+    .map(g => ({
+      ...g,
+      shown: featuredFirst(g.matches)
+        .slice(0, PER_COMP)
+        .sort((a, b) => new Date(a.utcDate) - new Date(b.utcDate)),
+    }))
+    .filter(g => g.shown.length > 0)
 }
 
 // Un bloc par compétition : en-tête (logo, nom, nombre) cliquable vers la page complète.
@@ -111,8 +100,8 @@ export function AccueilDesktop({
   const live = isToday ? liveMatches : []
   const liveIds = new Set(live.map(m => m.id))
   const upcoming = dayMatches.filter(m => !isCardLive(m) && !liveIds.has(m.id))
-  const liveGroups = capGroups(groupMatchesByCompetition(live), MAX_LIVE)
-  const upGroups = capGroups(groupMatchesByCompetition(upcoming), MAX_UPCOMING)
+  const liveGroups = capGroups(groupMatchesByCompetition(live))
+  const upGroups = capGroups(groupMatchesByCompetition(upcoming))
   const [resultView, setResultView] = useState('chrono')
 
   // « Ce soir » si tout ce qui reste aujourd'hui commence à 18 h ou plus tard, sinon « Aujourd'hui ».
@@ -159,8 +148,8 @@ export function AccueilDesktop({
           )}
 
           {/* Plus rien à venir mais du direct : la section disparaît (un bloc vide faisait triste),
-              sauf s'il y a un jour suivant où aller avec la flèche. */}
-          {(upcoming.length > 0 || live.length === 0 || onNextDay) && (
+              sauf s'il y a un autre jour où aller avec les flèches. */}
+          {(upcoming.length > 0 || live.length === 0 || onNextDay || onPrevDay) && (
             <section className="dk-hsec">
               {/* 17/12 (demande utilisateur) : flèches de jour comme Programme et Direct. */}
               <DkDayNav title={upTitle} sub={upMeta} today={isToday} onPrev={onPrevDay} onNext={onNextDay} />
