@@ -5,9 +5,9 @@
 import { useState } from 'react'
 import { groupMatchesByCompetition } from '../utils/competitionGroups'
 import { isCardLive } from '../utils/matchUtils'
+import { DkFoldCocoon } from './DkFoldCocoon'
 import { DkMatchItem } from './DkMatch'
 import { DkLiveCard } from './DkLiveCard'
-import { Cocoon } from '../hub/Cocoon'
 import { DkDayNav } from './DkDayNav'
 import { dayLabel, localDayKey } from './dayGroups'
 import { DkCompLogo } from './DkCompLogo'
@@ -206,22 +206,27 @@ export function LiveDesktop({
             )}
             {shown.map(g => (
               // 13/12 : même bloc de championnat que Programme (Cocoon), cartes de Programme dedans.
-              <Cocoon key={g.key} group={g} count={plural(g.matches.length, 'match')}>
-                {/* 13/12 : 1 match par ligne, comme la page Programme */}
-                <div className="dk-tiles dk-tiles--list">
-                  {g.matches.map(m => (
-                    <DkMatchItem
-                      key={m.id}
-                      match={m}
-                      espn={espnScores[m.id]}
-                      tile
-                      upcomingCard
-                      tinted
-                      onClick={x => (isCardLive(x) ? onLiveClick(x) : onMatchClick(x))}
-                    />
-                  ))}
-                </div>
-              </Cocoon>
+              // 17/12 : bloc replié par défaut, l'affiche en premier (DkFoldCocoon).
+              <DkFoldCocoon
+                key={g.key}
+                group={g}
+                count={plural(g.matches.length, 'match')}
+                render={list => (
+                  <div className="dk-tiles dk-tiles--list">
+                    {list.map(m => (
+                      <DkMatchItem
+                        key={m.id}
+                        match={m}
+                        espn={espnScores[m.id]}
+                        tile
+                        upcomingCard
+                        tinted
+                        onClick={x => (isCardLive(x) ? onLiveClick(x) : onMatchClick(x))}
+                      />
+                    ))}
+                  </div>
+                )}
+              />
             ))}
           </>
         )}
