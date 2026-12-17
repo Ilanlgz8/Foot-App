@@ -3241,3 +3241,41 @@ html:root[data-theme='sobre'] #root .dk-page .dk-tintBg::before,
 html:root[data-theme='sobre'] #root .dk-page .dk-tintBg::after {
   display: none;
 }
+
+/* Toutes les cartes comme le match du jour (17/12, demande utilisateur, capture de référence).
+   1) Les blocs qui contiennent des cartes (championnats, panneau Résultats) deviennent invisibles :
+      sinon leur propre voile s'ajoute à celui de la carte et elle paraît grise au lieu de transparente.
+   2) Les cartes sans calque DkTintBg (Résultats, Programme) reçoivent la même arête de verre en dégradé
+      et le même reflet que le match du jour. */
+html:root[data-theme='sobre'] #root .dk-page :is(.hubCocoon, .dk-hgroup, .accueil__dashPanel) {
+  background: transparent;
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+  box-shadow: none;
+  border-color: rgba(255, 255, 255, 0.06);
+}
+html:root[data-theme='sobre'] #root .dk-page :is(.resultats__card, .matchs__match:not(.dk-upcoming--tinted)) {
+  border: 1px solid transparent;
+  background:
+    radial-gradient(85% 70% at 6% -25%, rgba(255, 255, 255, 0.14) 0%, transparent 55%) padding-box,
+    linear-gradient(180deg, rgba(255, 255, 255, 0.04) 0%, transparent 30%) padding-box,
+    radial-gradient(120% 90% at 100% 100%, rgba(239, 68, 68, 0.05), transparent 60%) padding-box,
+    linear-gradient(
+        155deg,
+        rgba(255, 255, 255, 0.07) 0%,
+        rgba(255, 255, 255, 0.012) 50%,
+        rgba(255, 255, 255, 0.035) 100%
+      )
+      padding-box,
+    linear-gradient(
+        135deg,
+        rgba(255, 255, 255, 0.6) 0%,
+        rgba(255, 255, 255, 0.1) 26%,
+        rgba(255, 255, 255, 0.02) 60%,
+        rgba(248, 113, 113, 0.35) 100%
+      )
+      border-box;
+  box-shadow:
+    0 24px 48px -28px rgba(0, 0, 0, 0.7),
+    inset 0 1px 0 rgba(255, 255, 255, 0.32);
+}
