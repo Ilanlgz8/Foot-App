@@ -3160,6 +3160,8 @@ html[data-theme='sobre'] #root .dk-page :is(.dk-mdj2, .dk-card.dk-lc, .dk-upcomi
   #root .dk-page *,
   #root .dk-page::before {
     animation: none !important;
-    transform: none !important;
+  }
+  #root .dk-page :is(.dk-mdj2, .dk-card.dk-lc, .dk-upcoming, .resultats__card).is-lit {
+    transform: none;
   }
 }
