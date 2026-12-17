@@ -2792,14 +2792,6 @@
    brillantes, vitrées, ni mortes ni flashy). Couleur du championnat bien présente, puis une plaque de
    verre par-dessus : reflet de lumière en haut à gauche, arête claire en haut, contour en verre plus
    lumineux sur les angles, léger creux sombre en bas pour le volume. Aucun voile gris. */
-:root[data-theme='sobre'] #root .dk-tintBg .poster__bg--gradient,
-:root[data-theme='sobre'] #root .dk-tintBg .poster__bg--gradientAlt,
-:root[data-theme='sobre'] #root .dk-tintBg .poster__bg--gradientTri {
-  opacity: 0.78;
-}
-:root[data-theme='sobre'] #root .dk-tintBg .poster__overlay {
-  opacity: 0.3;
-}
 .dk-tintBg::after {
   content: '';
   position: absolute;
