@@ -77,11 +77,7 @@ export function ResultCard({ match, showComp = false }) {
       onClick={() => {
         if (!match._noDetail) navigate(`/match/${match.id}`, { state: { match } })
       }}
-      // --poster-comp : couleur du championnat, lue seulement par le verre coloré de l'ordinateur (17/12).
-      style={{
-        cursor: match._noDetail ? 'default' : 'pointer',
-        '--poster-comp': compForMatch(match)?.tint ?? undefined,
-      }}
+      style={{ cursor: match._noDetail ? 'default' : 'pointer' }}
     >
       {isFav && <FavStarBadge variant="row" color={favColor} />}
       {showComp && compName && (
