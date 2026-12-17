@@ -2895,11 +2895,11 @@
    repère à son logo dans l'en-tête des blocs. ══ */
 
 /* Fond : lueurs froides fixes + trame très fine qui s'efface vers le bas — c'est ce qui rend le verre visible. */
-html[data-theme='sobre'] #root .dk-page {
+html:root[data-theme='sobre'] #root .dk-page {
   position: relative;
   isolation: isolate;
 }
-html[data-theme='sobre'] #root .dk-page::before {
+html:root[data-theme='sobre'] #root .dk-page::before {
   content: '';
   position: fixed;
   inset: 0;
@@ -2911,7 +2911,7 @@ html[data-theme='sobre'] #root .dk-page::before {
     radial-gradient(40% 34% at 50% 96%, rgba(185, 28, 28, 0.08), transparent 72%),
     radial-gradient(30% 24% at 50% 0%, rgba(239, 68, 68, 0.06), transparent 70%);
 }
-html[data-theme='sobre'] #root .dk-page::after {
+html:root[data-theme='sobre'] #root .dk-page::after {
   content: '';
   position: fixed;
   inset: 0;
@@ -2926,21 +2926,21 @@ html[data-theme='sobre'] #root .dk-page::after {
 }
 
 /* Plus aucune couleur de championnat sur les cartes : le calque DkTintBg ne garde que le verre. */
-html[data-theme='sobre'] #root .dk-page .dk-tintBg .poster__bg,
-html[data-theme='sobre'] #root .dk-page .dk-tintBg .poster__overlay {
+html:root[data-theme='sobre'] #root .dk-page .dk-tintBg .poster__bg,
+html:root[data-theme='sobre'] #root .dk-page .dk-tintBg .poster__overlay {
   display: none;
 }
-html[data-theme='sobre'] #root .dk-page .dk-tintBg.poster {
+html:root[data-theme='sobre'] #root .dk-page .dk-tintBg.poster {
   background: transparent;
   filter: none;
 }
 
 /* Plaques de verre : cartes de match, match du jour, haut des pages de match. */
-html[data-theme='sobre'] #root .dk-page .dk-mdj2,
-html[data-theme='sobre'] #root .dk-page .dk-mh,
-html[data-theme='sobre'] #root .dk-page .dk-card.dk-lc,
-html[data-theme='sobre'] #root .dk-page .dk-upcoming,
-html[data-theme='sobre'] #root .dk-page .resultats__card {
+html:root[data-theme='sobre'] #root .dk-page .dk-mdj2,
+html:root[data-theme='sobre'] #root .dk-page .dk-mh,
+html:root[data-theme='sobre'] #root .dk-page .dk-card.dk-lc,
+html:root[data-theme='sobre'] #root .dk-page .dk-upcoming,
+html:root[data-theme='sobre'] #root .dk-page .resultats__card {
   /* 17/12 : un cran plus clair (« tout noir, ça rend pas bien ») + pointe rouge à petite dose. */
   background:
     radial-gradient(120% 90% at 100% 100%, rgba(239, 68, 68, 0.07), transparent 60%),
@@ -2952,12 +2952,12 @@ html[data-theme='sobre'] #root .dk-page .resultats__card {
     0 24px 48px -28px rgba(0, 0, 0, 0.85),
     inset 0 1px 0 rgba(255, 255, 255, 0.14);
 }
-html[data-theme='sobre'] #root .dk-page .dk-upcoming:hover,
-html[data-theme='sobre'] #root .dk-page .dk-card.dk-lc:hover {
+html:root[data-theme='sobre'] #root .dk-page .dk-upcoming:hover,
+html:root[data-theme='sobre'] #root .dk-page .dk-card.dk-lc:hover {
   border-color: rgba(255, 255, 255, 0.18);
 }
 /* Arête de verre : plus brillante en haut à gauche, reflet froid en bas à droite. */
-html[data-theme='sobre'] #root .dk-page .dk-tintBg::before {
+html:root[data-theme='sobre'] #root .dk-page .dk-tintBg::before {
   background: linear-gradient(
     135deg,
     rgba(255, 255, 255, 0.6) 0%,
@@ -2966,22 +2966,22 @@ html[data-theme='sobre'] #root .dk-page .dk-tintBg::before {
     rgba(248, 113, 113, 0.35) 100%
   );
 }
-html[data-theme='sobre'] #root .dk-page .dk-tintBg::after {
+html:root[data-theme='sobre'] #root .dk-page .dk-tintBg::after {
   background:
     radial-gradient(85% 70% at 6% -25%, rgba(255, 255, 255, 0.14) 0%, transparent 55%),
     linear-gradient(180deg, rgba(255, 255, 255, 0.04) 0%, transparent 30%);
   box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.32);
 }
 /* Cartes à venir sans calque (Programme) : même arête, plus simple. */
-html[data-theme='sobre'] #root .dk-page .dk-upcoming:not(.dk-upcoming--tinted)::before {
+html:root[data-theme='sobre'] #root .dk-page .dk-upcoming:not(.dk-upcoming--tinted)::before {
   display: none;
 }
 
 /* Blocs de championnat et panneaux : verre plus léger, sans lueur colorée. */
-html[data-theme='sobre'] #root .dk-page .hubCocoon,
-html[data-theme='sobre'] #root .dk-page .dk-hgroup,
-html[data-theme='sobre'] #root .dk-page .dk-panel,
-html[data-theme='sobre'] #root .dk-page .accueil__dashPanel {
+html:root[data-theme='sobre'] #root .dk-page .hubCocoon,
+html:root[data-theme='sobre'] #root .dk-page .dk-hgroup,
+html:root[data-theme='sobre'] #root .dk-page .dk-panel,
+html:root[data-theme='sobre'] #root .dk-page .accueil__dashPanel {
   background: linear-gradient(180deg, rgba(255, 255, 255, 0.065) 0%, rgba(255, 255, 255, 0.025) 100%);
   -webkit-backdrop-filter: blur(18px);
   backdrop-filter: blur(18px);
@@ -3007,7 +3007,10 @@ html[data-theme='sobre'] #root .dk-page .accueil__dashPanel {
 #root .dk-page :is(.dk-mdj2, .dk-card.dk-lc, .dk-upcoming, .resultats__card).is-lit {
   transform: perspective(900px) rotateX(var(--rx)) rotateY(var(--ry)) translateY(-4px);
 }
-html[data-theme='sobre'] #root .dk-page :is(.dk-mdj2, .dk-mh, .dk-card.dk-lc, .dk-upcoming, .resultats__card).is-lit {
+html:root[data-theme='sobre']
+  #root
+  .dk-page
+  :is(.dk-mdj2, .dk-mh, .dk-card.dk-lc, .dk-upcoming, .resultats__card).is-lit {
   background-image:
     radial-gradient(
       340px circle at var(--mx) var(--my),
@@ -3023,7 +3026,7 @@ html[data-theme='sobre'] #root .dk-page :is(.dk-mdj2, .dk-mh, .dk-card.dk-lc, .d
     );
 }
 /* Arête de verre allumée là où passe la souris. */
-html[data-theme='sobre'] #root .dk-page .is-lit .dk-tintBg::before {
+html:root[data-theme='sobre'] #root .dk-page .is-lit .dk-tintBg::before {
   background:
     radial-gradient(220px circle at var(--mx) var(--my), rgba(255, 255, 255, 0.95), transparent 70%),
     linear-gradient(
@@ -3056,7 +3059,7 @@ html[data-theme='sobre'] #root .dk-page .is-lit .dk-tintBg::before {
 }
 
 /* 3. Fond vivant : lueurs rouges StatFootix, à petite dose, qui dérivent (17/12 : pas de bleu/violet). */
-html[data-theme='sobre'] #root .dk-page::before {
+html:root[data-theme='sobre'] #root .dk-page::before {
   background:
     radial-gradient(42% 36% at 12% 6%, rgba(239, 68, 68, 0.14), transparent 70%),
     radial-gradient(34% 30% at 90% 26%, rgba(220, 38, 38, 0.08), transparent 70%),
@@ -3145,7 +3148,7 @@ html[data-theme='sobre'] #root .dk-page::before {
 }
 
 /* 6. Couleur du championnat au survol (thème Sobre) : liseré + halo de sa couleur. */
-html[data-theme='sobre'] #root .dk-page :is(.dk-mdj2, .dk-card.dk-lc, .dk-upcoming--tinted):hover {
+html:root[data-theme='sobre'] #root .dk-page :is(.dk-mdj2, .dk-card.dk-lc, .dk-upcoming--tinted):hover {
   border-color: color-mix(in srgb, var(--poster-comp, var(--acc, #ffffff)) 85%, transparent);
   box-shadow:
     0 30px 60px -30px rgba(0, 0, 0, 0.9),
