@@ -1600,3 +1600,23 @@ export function useFinishedMatchesAllComps(compIds, enabled = true) {
     error: classifyFetchError(error?.message),
   }
 }
+
+// Programme ordinateur, vue « Tous » (17/12, constat utilisateur : « pourquoi pas les matchs de la
+// Copa del Rey ? ») : useUpcomingMatchesAllComps ne lit que les championnats (ESPN par championnat,
+// sans leur coupe nationale). On y ajoute les matchs à venir des coupes nationales (DOMESTIC_CUPS :
+// Copa del Rey, Coupe de France, FA Cup…), même source que la vue « Coupe » du Programme
+// (fetchEspnCupMatches, cache local partagé).
+export function useUpcomingCupMatches(enabled = true) {
+  const { data, isLoading } = useQuery({
+    queryKey: ['matches', 'CUPS_UPCOMING'],
+    enabled,
+    staleTime: 30 * 60 * 1000,
+    queryFn: async () => {
+      const lists = await Promise.allSettled(Object.keys(DOMESTIC_CUPS).map(code => fetchEspnCupMatches(code)))
+      return lists
+        .flatMap(r => (r.status === 'fulfilled' && Array.isArray(r.value) ? r.value : []))
+        .filter(m => m.status !== 'FINISHED')
+    },
+  })
+  return { matches: data ?? [], loading: isLoading }
+}
