@@ -22,6 +22,7 @@ import { DkTicker } from './DkTicker'
 import { DkCompLogo } from './DkCompLogo'
 import { DkTintBg } from './DkTintBg'
 import { matchTint } from '../utils/posterTint'
+import './glassFx'
 import './desktop.css'
 
 const PERIOD = {
