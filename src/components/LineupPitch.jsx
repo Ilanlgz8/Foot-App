@@ -608,54 +608,19 @@ function JerseyFace({ kit, num }) {
 // affiché ; s'il dépasse la place, il défile doucement (~14 px/s, pause à chaque bout) puis revient.
 // Mouvement réduit demandé par le système : pas de défilement, points de suspension comme avant.
 function MarqueeText({ children, align = 'center' }) {
-  const boxRef = useRef(null)
-  const txtRef = useRef(null)
-  const [dist, setDist] = useState(0)
-  useLayoutEffect(() => {
-    const box = boxRef.current
-    const txt = txtRef.current
-    if (!box || !txt) return
-    let raf = 0
-    const measure = () => {
-      cancelAnimationFrame(raf)
-      raf = requestAnimationFrame(() => {
-        const d = Math.ceil(txt.scrollWidth - box.clientWidth)
-        setDist(d > 2 ? d : 0)
-      })
-    }
-    measure()
-    const ro = typeof ResizeObserver !== 'undefined' ? new ResizeObserver(measure) : null
-    ro?.observe(box)
-    document.fonts?.ready?.then(measure).catch(() => {})
-    return () => {
-      cancelAnimationFrame(raf)
-      ro?.disconnect()
-    }
-  }, [children])
-  const moving = dist > 0 && !reduceMotion()
-  const dur = Math.max(5, dist / 14 + 3)
+  // 17/12 (demande utilisateur) : plus de défilement, retour aux noms coupés par « … » comme avant.
+  // (Nom gardé pour ne pas toucher les 3 appels.)
   return (
     <span
-      ref={boxRef}
       style={{
         display: 'block',
         overflow: 'hidden',
         whiteSpace: 'nowrap',
-        textOverflow: moving ? 'clip' : 'ellipsis',
-        textAlign: moving ? 'left' : align,
+        textOverflow: 'ellipsis',
+        textAlign: align,
       }}
     >
-      <span
-        ref={txtRef}
-        style={{
-          display: 'inline-block',
-          ...(moving
-            ? { '--sf-mq': `-${dist}px`, animation: `sfMarquee ${dur}s ease-in-out infinite alternate` }
-            : null),
-        }}
-      >
-        {children}
-      </span>
+      {children}
     </span>
   )
 }
