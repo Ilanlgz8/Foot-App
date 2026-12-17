@@ -29,15 +29,26 @@ const MAX_UPCOMING = 6
 
 // Garde l'ordre des compétitions et coupe à `max` cartes au total (16/12 : les jours chargés, la
 // page ne doit pas devenir un mur de cartes avant « Ce soir »).
+// Répartit `max` cartes entre les compétitions, 2 par 2 (une ligne) et à tour de rôle, pour que
+// CHAQUE compétition du jour apparaisse (17/12 : 6 cartes de Conférence et aucune de Coupe du Roi).
+// Au moins une ligne par compétition, même si ça dépasse `max`.
 function capGroups(groups, max) {
-  let left = max
-  return groups
-    .map(g => {
-      const shown = g.matches.slice(0, Math.max(0, left))
-      left -= shown.length
-      return { ...g, shown }
+  const budget = Math.max(max, groups.length * 2)
+  const counts = groups.map(() => 0)
+  let used = 0
+  let moved = true
+  while (used < budget && moved) {
+    moved = false
+    groups.forEach((g, i) => {
+      const add = Math.min(2, g.matches.length - counts[i], budget - used)
+      if (add > 0) {
+        counts[i] += add
+        used += add
+        moved = true
+      }
     })
-    .filter(g => g.shown.length > 0)
+  }
+  return groups.map((g, i) => ({ ...g, shown: g.matches.slice(0, counts[i]) })).filter(g => g.shown.length > 0)
 }
 
 // Un bloc par compétition : en-tête (logo, nom, nombre) cliquable vers la page complète.
