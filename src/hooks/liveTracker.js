@@ -10,6 +10,7 @@
  */
 
 import { useState, useEffect } from 'react'
+import { isDuplicateMatch } from '../utils/dayUtils'
 
 const STORAGE_KEY = 'foot_live_v2'
 const TTL = 4 * 60 * 60_000 // 4h — un match ne dure pas plus longtemps
@@ -69,6 +70,44 @@ try {
   }
 } catch {}
 
+// ── Doublons ESPN / football-data.org (19/12, constat utilisateur : chaque match en direct
+// affiché 2 fois, « Coventry » à jour et « Coventry City » figé à 90+4' avec un faux score) ──
+// Le même match réel peut être suivi sous 2 ids (ESPN `espn-PL-123`, FD.org numérique). On ne
+// garde qu'une entrée : celle d'ESPN (la source du direct), sinon une entrée confirmée plutôt
+// qu'un « Débute », sinon la plus récente.
+const isEspnId = id => String(id).startsWith('espn-')
+function betterEntry(a, b) {
+  if (isEspnId(a.match.id) !== isEspnId(b.match.id)) return isEspnId(a.match.id) ? a : b
+  if (!!a.pending !== !!b.pending) return a.pending ? b : a
+  return a.ts >= b.ts ? a : b
+}
+function sameRealMatch(a, b) {
+  return a.id !== b.id && isDuplicateMatch(a, [b])
+}
+// Ids des AUTRES entrées qui représentent le même match réel que `match`.
+function duplicateIds(match) {
+  return Object.keys(_tracker).filter(id => id !== String(match.id) && sameRealMatch(match, _tracker[id].match))
+}
+function _dedupeTracker() {
+  let changed = false
+  for (const id of Object.keys(_tracker)) {
+    const entry = _tracker[id]
+    if (!entry) continue
+    for (const other of duplicateIds(entry.match)) {
+      const keep = betterEntry(_tracker[id] ?? entry, _tracker[other])
+      const drop = keep === _tracker[other] ? id : other
+      delete _tracker[drop]
+      changed = true
+      if (drop === id) break
+    }
+  }
+  return changed
+}
+// Nettoie aussi ce qui a déjà été enregistré en double sur le téléphone.
+try {
+  if (_dedupeTracker()) localStorage.setItem(STORAGE_KEY, JSON.stringify(_tracker))
+} catch {}
+
 // ── Fonctions internes ────────────────────────────────────────────────────────
 
 function _persist() {
@@ -90,6 +129,10 @@ function _notify() {
  */
 export function markLive(match) {
   if (!match?.id) return
+  const dups = duplicateIds(match)
+  // Copie FD.org d'un match déjà suivi via ESPN : ignorée (doublon, score figé).
+  if (!isEspnId(match.id) && dups.some(id => isEspnId(id) && !_tracker[id].pending)) return
+  for (const id of dups) delete _tracker[id]
   _tracker[match.id] = {
     match: {
       id: match.id,
@@ -122,8 +165,9 @@ export function markLive(match) {
  */
 export function markPendingKickoff(match) {
   if (!match?.id) return
-  // Ne pas écraser une entrée existante (markLive a priorité)
-  if (_tracker[match.id]) return
+  // Ne pas écraser une entrée existante (markLive a priorité), ni doubler un match déjà suivi
+  // sous l'id de l'autre source (19/12).
+  if (_tracker[match.id] || duplicateIds(match).length > 0) return
   _tracker[match.id] = {
     match: {
       id: match.id,
