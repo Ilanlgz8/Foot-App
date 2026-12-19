@@ -71,4 +71,52 @@ describe('liveTracker — un seul exemplaire par match réel', () => {
     t.markLive(espn({ id: 'espn-PL-740002', homeTeam: { name: 'Leeds' }, awayTeam: { name: 'Fulham' } }))
     expect(t.getLiveMatches()).toHaveLength(2)
   })
+
+  it('deux matchs différents à la même heure ne sont jamais fusionnés (noms proches)', async () => {
+    const t = await freshTracker()
+    t.markLive(
+      espn({
+        id: 'espn-BL1-1',
+        competition: { code: 'BL1' },
+        homeTeam: { name: 'Borussia Dortmund' },
+        awayTeam: { name: 'Bayer Leverkusen' },
+      }),
+    )
+    t.markLive(
+      fd({
+        id: 9001,
+        competition: { code: 'BL1' },
+        homeTeam: { name: 'Borussia Mönchengladbach' },
+        awayTeam: { name: 'FC Bayern München' },
+      }),
+    )
+    expect(t.getLiveMatches()).toHaveLength(2)
+  })
+
+  it('une copie FD.org ne revient pas « en direct » après la fin du match ESPN', async () => {
+    const t = await freshTracker()
+    t.markLive(espn())
+    t.markEnded('espn-PL-740001')
+    t.markLive(fd())
+    expect(t.getLiveMatches()).toHaveLength(0)
+  })
+})
+
+describe('sameClub', () => {
+  it('reconnaît les variantes ESPN / football-data.org', async () => {
+    const { sameClub } = await freshTracker()
+    expect(sameClub('Bournemouth', 'AFC Bournemouth')).toBe(true)
+    expect(sameClub('Hull', 'Hull City AFC')).toBe(true)
+    expect(sameClub('Man. City', 'Manchester City FC')).toBe(true)
+    expect(sameClub('Espanyol', 'RCD Espanyol de Barcelona')).toBe(true)
+    expect(sameClub('Valencia', 'Valencia CF')).toBe(true)
+  })
+  it('ne confond pas deux clubs qui partagent un mot', async () => {
+    const { sameClub } = await freshTracker()
+    expect(sameClub('Real Madrid', 'Real Betis')).toBe(false)
+    expect(sameClub('Manchester City', 'Manchester United FC')).toBe(false)
+    expect(sameClub('Borussia Dortmund', 'Borussia Mönchengladbach')).toBe(false)
+    expect(sameClub('Stade Rennais', 'Stade Brestois 29')).toBe(false)
+    expect(sameClub('Inter Milan', 'Inter Miami')).toBe(false)
+  })
 })
