@@ -32,6 +32,7 @@ import { workerKvGet } from '../src/utils/tursoCache.js'
 import { withCpuMeter } from './_cpuMeter.js'
 import { espnGetText, espnGetJson } from './_espnHttp.js'
 import { saver } from './_cpuSaver.js'
+import { overRateLimit } from './_rateLimit.js'
 
 const kv = new Redis({
   url: process.env.KV_REST_API_URL,
@@ -610,11 +611,8 @@ async function handler(req, res) {
   const ip = (req.headers['x-forwarded-for'] ?? '').split(',')[0].trim() || 'unknown'
   const rlKey = `ratelimit:espn:${ip}`
   if (!fromWorker) {
-    try {
-      const count = await kv.incr(rlKey)
-      if (count === 1) await kv.expire(rlKey, 60)
-      if (count > 100) return res.status(429).json({ error: 'Trop de requêtes' })
-    } catch {}
+    // En mémoire (api/_rateLimit.js, 21/12) : plus aucune commande Upstash par appel.
+    if (overRateLimit(rlKey, 100, 60)) return res.status(429).json({ error: 'Trop de requêtes' })
   }
 
   const { slug, slugs, dates, eventId, recap, forceFresh, fdMatchId, lookupMap, standings } = req.query
@@ -753,12 +751,7 @@ async function handler(req, res) {
     // Mode réservé au Worker (jusqu'à 40 appels ESPN par requête, sans cache) : sans le secret,
     // 6 requêtes / minute / IP au plus — de quoi laisser tourner un Worker pas encore redéployé.
     if (!fromWorker) {
-      try {
-        const k = `ratelimit:espnslugs:${ip}`
-        const n = await kv.incr(k)
-        if (n === 1) await kv.expire(k, 60)
-        if (n > 6) return res.status(429).json({ error: 'Trop de requêtes' })
-      } catch {}
+      if (overRateLimit(`ratelimit:espnslugs:${ip}`, 6, 60)) return res.status(429).json({ error: 'Trop de requêtes' })
     }
     for (const s of slugList) {
       if (!ALLOWED_SLUGS.has(s)) return res.status(400).json({ error: `Slug non autorisé : ${s}` })
