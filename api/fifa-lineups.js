@@ -11,6 +11,7 @@
 
 import { Redis } from '@upstash/redis'
 import { withCpuMeter } from './_cpuMeter.js'
+import { overRateLimit } from './_rateLimit.js'
 
 const kv = new Redis({
   url: process.env.KV_REST_API_URL,
@@ -318,11 +319,7 @@ async function handler(req, res) {
   // très largement en dessous.
   const ip = (req.headers['x-forwarded-for'] ?? '').split(',')[0].trim() || 'unknown'
   const rlKey = `ratelimit:fifalineups:${ip}`
-  try {
-    const count = await kv.incr(rlKey)
-    if (count === 1) await kv.expire(rlKey, 60)
-    if (count > 30) return res.status(429).json({ error: 'Trop de requêtes' })
-  } catch {}
+  if (overRateLimit(rlKey, 30, 60)) return res.status(429).json({ error: 'Trop de requêtes' })
 
   const { fdMatchId, home: fdHome = '', away: fdAway = '', utcDate = '', forceFresh = '', finished = '' } = req.query
   if (!fdMatchId) return res.status(400).json({ error: 'fdMatchId requis' })

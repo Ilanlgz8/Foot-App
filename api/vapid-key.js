@@ -21,6 +21,7 @@
 import Ably from 'ably'
 import { Redis } from '@upstash/redis'
 import { withCpuMeter } from './_cpuMeter.js'
+import { overRateLimit } from './_rateLimit.js'
 
 let kv = null
 function getKv() {
@@ -46,9 +47,7 @@ async function handler(req, res) {
       try {
         const ip = (req.headers['x-forwarded-for'] ?? '').split(',')[0].trim() || 'unknown'
         const rlKey = `ratelimit:ablytoken:${ip}`
-        const count = await redis.incr(rlKey)
-        if (count === 1) await redis.expire(rlKey, 60)
-        if (count > 30) return res.status(429).json({ error: 'Trop de requêtes' })
+        if (overRateLimit(rlKey, 30, 60)) return res.status(429).json({ error: 'Trop de requêtes' })
       } catch {
         /* Redis indisponible → on ne bloque pas le service pour ça */
       }

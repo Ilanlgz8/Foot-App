@@ -24,6 +24,7 @@ import { workerKvGet } from '../src/utils/tursoCache.js'
 import { withCpuMeter } from './_cpuMeter.js'
 import { espnGetJson } from './_espnHttp.js'
 import { saver } from './_cpuSaver.js'
+import { overRateLimit } from './_rateLimit.js'
 
 // ── État officiel des matchs (06/11, étape 1 « le serveur décide, le téléphone affiche ») ──────────
 // Publié chaque minute par le Worker (cf-worker/src/index.js, publishLiveState) sous `pub:liveState` :
@@ -100,6 +101,28 @@ const FIFA_TIMEOUT = 7_000
 // 18 → 8 s (16/11) : avec le rythme « direct » à 15 s côté app, une copie de 18 s rendait la moitié des
 // interrogations inutiles (même donnée renvoyée).
 const FRESH_TTL = saver(8, 20) // 20 s en mode économie (api/_cpuSaver.js)
+
+// ── Mémoire de l'instance (21/12, demande utilisateur : « un ordi ou un téléphone qui reste sur
+// l'app pendant les matchs ne doit pas consommer plus que si on regarde de temps en temps, sans
+// que le direct soit impacté ») ──
+// Sur Vercel Fluid, la même instance sert les appels successifs (un écran ouvert l'appelle toutes
+// les 15 s, ce qui la garde active). Le dernier résultat calculé par match est gardé ICI :
+//   - tant qu'il a moins de FRESH_TTL, il est renvoyé tel quel : 0 commande Upstash ;
+//   - plus vieux, il sert de « dernier état connu » (à la place du MGET Upstash) et le recalcul se
+//     fait sans verrou Upstash (verrou en mémoire) ; seuls les VRAIS changements (but, minute…)
+//     sont écrits dans Upstash, comme avant.
+// Même fraîcheur qu'avant (même FRESH_TTL, mêmes caches ESPN) : le direct n'est pas ralenti. Une
+// instance neuve (redémarrage) repart simplement par l'ancien chemin Upstash, inchangé.
+const memMatch = new Map() // id du match → { data, at }
+let memComputingAt = 0 // verrou en mémoire : un seul recalcul à la fois dans l'instance
+const MEM_LOCK_MS = 5_000
+function rememberMatch(id, data, at) {
+  memMatch.set(String(id), { data, at })
+  if (memMatch.size > 500) {
+    for (const [k, v] of memMatch) if (at - v.at > 6 * 3600_000) memMatch.delete(k)
+  }
+}
+const memSummary = new Map() // eventId ESPN → { stats, exp } (stats du résumé, même durée que SUMMARY_TTL)
 
 // ── Helpers ────────────────────────────────────────────────────────────────────
 
@@ -448,10 +471,23 @@ const SUMMARY_TTL = saver(30, 120) // 120 s en mode économie (api/_cpuSaver.js)
 async function batchGetSummaryCache(espnEventIds) {
   if (!espnEventIds.length) return {}
   const byId = {}
+  // Mémoire de l'instance d'abord (21/12) : Upstash seulement pour ce qui n'y est pas.
+  const now = Date.now()
+  const missing = []
+  for (const id of espnEventIds) {
+    const m = memSummary.get(String(id))
+    if (m && m.exp > now) byId[id] = m.stats
+    else missing.push(id)
+  }
+  if (!missing.length) return byId
   try {
-    const cached = await kv.mget(...espnEventIds.map(id => `espn:sum:${id}`))
-    espnEventIds.forEach((id, i) => {
-      if (cached[i] != null) byId[id] = safeJson(cached[i]) // peut être null si match pas encore de stats
+    const cached = await kv.mget(...missing.map(id => `espn:sum:${id}`))
+    missing.forEach((id, i) => {
+      if (cached[i] != null) {
+        byId[id] = safeJson(cached[i]) // peut être null si match pas encore de stats
+        // Durée restante inconnue côté Upstash : on la garde au plus un quart de SUMMARY_TTL.
+        memSummary.set(String(id), { stats: byId[id], exp: now + (SUMMARY_TTL * 1000) / 4 })
+      }
     })
   } catch {}
   return byId
@@ -470,6 +506,10 @@ async function fetchEspnSummaryStatsNetwork(slug, espnEventId) {
     const homeT = teams.find(t => t.homeAway === 'home')
     const awayT = teams.find(t => t.homeAway === 'away')
     const stats = extractBoxscoreStats(homeT?.statistics, awayT?.statistics)
+    memSummary.set(String(espnEventId), { stats, exp: Date.now() + SUMMARY_TTL * 1000 })
+    if (memSummary.size > 300) {
+      for (const [k, v] of memSummary) if (v.exp <= Date.now()) memSummary.delete(k)
+    }
     // Stocker même si null pour éviter de re-fetcher inutilement
     try {
       await kv.set(`espn:sum:${espnEventId}`, JSON.stringify(stats), { ex: SUMMARY_TTL })
@@ -654,11 +694,8 @@ async function handler(req, res) {
   // Rate limiting : 60 req / IP / minute
   const ip = (req.headers['x-forwarded-for'] ?? '').split(',')[0].trim() || 'unknown'
   const rlKey = `ratelimit:espnlive:${ip}`
-  try {
-    const count = await kv.incr(rlKey)
-    if (count === 1) await kv.expire(rlKey, 60)
-    if (count > 60) return res.status(429).json({ error: 'Trop de requêtes' })
-  } catch {}
+  // En mémoire (api/_rateLimit.js, 21/12) : plus aucune commande Upstash par appel.
+  if (overRateLimit(rlKey, 60, 60)) return res.status(429).json({ error: 'Trop de requêtes' })
 
   // forceFresh : envoyé par le client au retour au premier plan (voir onVisible
   // dans useLiveMinute.js) — contourne le cache Redis (6-8s) pour CET appel
@@ -702,18 +739,34 @@ async function handler(req, res) {
   // de match passe de 120 à 60 commandes rien que sur ce plancher, avant même
   // de compter le rate-limit. Aucun changement de comportement : mêmes données
   // lues, juste regroupées en un aller-retour Redis au lieu de deux.
+  // ── Mémoire de l'instance (21/12, voir memMatch plus haut) ──
+  const memNow = Date.now()
+  const memEntries = matches.map(m => memMatch.get(String(m.id)))
+  const allInMemory = memEntries.every(Boolean)
+  if (!forceFresh && allInMemory && memEntries.every(e => memNow - e.at < FRESH_TTL * 1000)) {
+    const fromMem = {}
+    matches.forEach((m, i) => {
+      // data null : match introuvable chez ESPN au dernier calcul → absent de la réponse, comme avant.
+      if (memEntries[i].data) fromMem[m.id] = { ...memEntries[i].data, fromCache: true }
+    })
+    return res.json(await withServerState(fromMem))
+  }
+
   const matchKeys = matches.map(m => `fm:match:${m.id}`)
   let storedMatches = Array(matches.length).fill(null)
   let freshBatchRaw = null
-  try {
-    const combined = await kv.mget(...matchKeys, 'fm:freshbatch')
-    storedMatches = combined.slice(0, matches.length)
-    freshBatchRaw = combined[matches.length]
-  } catch {}
+  // Tous les matchs déjà connus de l'instance : leur dernier état sert de base, sans lecture Upstash.
+  if (!allInMemory) {
+    try {
+      const combined = await kv.mget(...matchKeys, 'fm:freshbatch')
+      storedMatches = combined.slice(0, matches.length)
+      freshBatchRaw = combined[matches.length]
+    } catch {}
+  }
 
   const storedData = {}
   matches.forEach((m, i) => {
-    const d = safeJson(storedMatches[i])
+    const d = allInMemory ? memEntries[i]?.data : safeJson(storedMatches[i])
     if (d) storedData[m.id] = d
   })
 
@@ -730,7 +783,7 @@ async function handler(req, res) {
   // ⚠️ `freshBatchRaw` vient maintenant du mget combiné ci-dessus (voir son
   // commentaire) — plus aucune commande Redis séparée ici, cette section ne
   // fait plus que de la lecture en mémoire sur une valeur déjà en main.
-  if (!forceFresh) {
+  if (!forceFresh && !allInMemory) {
     const freshIdSet = new Set(safeJson(freshBatchRaw) ?? [])
     const allFresh = matches.every(m => freshIdSet.has(String(m.id)) && storedData[m.id])
     if (allFresh) {
@@ -769,7 +822,17 @@ async function handler(req, res) {
   // ignore déjà le fast-path ci-dessus — sa garantie "toujours frais" ne doit
   // jamais dépendre d'un verrou pris par quelqu'un d'autre.
   const COMPUTE_LOCK_TTL_MS = 5_000
-  if (!forceFresh) {
+  // Matchs connus de l'instance : verrou en mémoire (un seul recalcul à la fois ici), pas Upstash.
+  if (!forceFresh && allInMemory) {
+    if (memNow - memComputingAt < MEM_LOCK_MS) {
+      const fallback = {}
+      matches.forEach(m => {
+        if (storedData[m.id]) fallback[m.id] = { ...storedData[m.id], fromCache: true }
+      })
+      return res.json(await withServerState(fallback))
+    }
+    memComputingAt = memNow
+  } else if (!forceFresh) {
     let lockAcquired
     try {
       lockAcquired = await kv.set('fm:computelock', '1', { px: COMPUTE_LOCK_TTL_MS, nx: true })
@@ -1483,6 +1546,7 @@ async function handler(req, res) {
   for (const [midStr, data] of Object.entries(result)) {
     const prev = storedData[midStr]
     freshIds.push(midStr)
+    rememberMatch(midStr, data, Date.now())
     if (prev && stableFields(data) === stableFields(prev)) continue
     writes.push(kv.set(`fm:match:${midStr}`, JSON.stringify(data), { ex: MATCH_TTL }))
     if (ablyClient) {
@@ -1515,7 +1579,9 @@ async function handler(req, res) {
   // fast-path de CE match reste juste indisponible quelques secondes de plus,
   // jamais une donnée fausse affichée), cohérente avec le niveau de tolérance
   // déjà assumé pour ce mécanisme (voir le commentaire d'origine juste au-dessus).
-  if (freshIds.length > 0) {
+  // Matchs servis depuis la mémoire de l'instance (21/12) : le marqueur Upstash ne sert qu'aux
+  // autres instances, il n'est écrit que sur l'ancien chemin (instance qui ne connaissait pas ces matchs).
+  if (freshIds.length > 0 && !allInMemory) {
     try {
       const existingIds = safeJson(freshBatchRaw) ?? []
       const mergedIds = [...new Set([...existingIds, ...freshIds])]
@@ -1528,9 +1594,13 @@ async function handler(req, res) {
   for (const m of matches) {
     if (result[m.id]) continue
     const stored = storedData[m.id]
+    // Gardé en mémoire aussi (21/12), même introuvable : sinon un seul match absent chez ESPN
+    // (pas encore commencé, déjà sorti du calendrier) renverrait tout l'écran sur le chemin Upstash.
+    rememberMatch(m.id, stored ?? null, Date.now())
     if (stored) result[m.id] = { ...stored, fromCache: true }
   }
 
+  if (allInMemory && !forceFresh) memComputingAt = 0
   return res.json(await withServerState(result))
 }
 

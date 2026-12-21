@@ -26,6 +26,7 @@
 import { Redis } from '@upstash/redis'
 import { withCpuMeter } from './_cpuMeter.js'
 import { gzipSync, gunzipSync } from 'node:zlib'
+import { overRateLimit } from './_rateLimit.js'
 
 // ── Corps de réponse compressés dans Redis (22/11) ──────────────────────────────
 // La bande passante Upstash (≈ 5 Go/mois sur 10 Go gratuits) venait surtout d'ici : chaque appel relit
@@ -370,11 +371,7 @@ async function handler(req, res) {
     if (redis) {
       const ip = (req.headers['x-forwarded-for'] ?? '').split(',')[0].trim() || 'unknown'
       const rlKey = `ratelimit:football:${ip}`
-      try {
-        const count = await redis.incr(rlKey)
-        if (count === 1) await redis.expire(rlKey, 60)
-        if (count > 30) return res.status(429).json({ error: 'Trop de requêtes' })
-      } catch {}
+      if (overRateLimit(rlKey, 30, 60)) return res.status(429).json({ error: 'Trop de requêtes' })
     }
 
     // ── Tentative de lecture depuis Redis ────────────────────────────────────
