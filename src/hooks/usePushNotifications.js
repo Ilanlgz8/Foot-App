@@ -84,9 +84,9 @@ export function usePushNotifications() {
           // L'endpoint /subscribe est idempotent (sadd ignore les doublons).
           // Throttle : on attend au moins 5 min entre deux re-sync pour ne pas spammer.
           // 21/12 (économie Upstash) : renvoyée seulement si l'abonnement ou les choix (équipes,
-          // championnats) ont changé depuis le dernier envoi réussi, sinon une fois par jour au plus
+          // championnats) ont changé depuis le dernier envoi réussi, sinon toutes les 6 h au plus
           // (avant : toutes les 5 min d'ouverture de l'app, 1 écriture Upstash à chaque fois).
-          const SYNC_INTERVAL = 24 * 60 * 60 * 1000 // 24 h
+          const SYNC_INTERVAL = 6 * 60 * 60 * 1000 // 6 h (un abonnement perdu côté serveur revient vite)
           const lastSync = parseInt(localStorage.getItem('push_last_sync') || '0', 10)
           const body = JSON.stringify({ ...sub.toJSON(), comps: getFavoriteTeams(), clubs: favoriteClubNames() })
           const changed = localStorage.getItem('push_last_sync_body') !== body

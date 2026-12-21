@@ -116,11 +116,16 @@ const FRESH_TTL = saver(8, 20) // 20 s en mode économie (api/_cpuSaver.js)
 const memMatch = new Map() // id du match → { data, at }
 let memComputingAt = 0 // verrou en mémoire : un seul recalcul à la fois dans l'instance
 const MEM_LOCK_MS = 5_000
+const MEM_MAX = 500
 function rememberMatch(id, data, at) {
-  memMatch.set(String(id), { data, at })
-  if (memMatch.size > 500) {
-    for (const [k, v] of memMatch) if (at - v.at > 6 * 3600_000) memMatch.delete(k)
-  }
+  const key = String(id)
+  // COPIE : la réponse (withServerState) ajoute ensuite `serverState` sur l'objet du résultat ; sans
+  // copie, la base du recalcul suivant différait toujours (écriture Upstash + Ably à chaque fois,
+  // relecture 21/12).
+  memMatch.delete(key) // réinséré en fin : la Map reste rangée du plus ancien au plus récent
+  memMatch.set(key, { data: data ? { ...data } : null, at })
+  // Taille bornée (relecture 21/12 : ids inventés en rafale) : on retire les plus anciens.
+  while (memMatch.size > MEM_MAX) memMatch.delete(memMatch.keys().next().value)
 }
 const memSummary = new Map() // eventId ESPN → { stats, exp } (stats du résumé, même durée que SUMMARY_TTL)
 
@@ -487,6 +492,7 @@ async function batchGetSummaryCache(espnEventIds) {
         byId[id] = safeJson(cached[i]) // peut être null si match pas encore de stats
         // Durée restante inconnue côté Upstash : on la garde au plus un quart de SUMMARY_TTL.
         memSummary.set(String(id), { stats: byId[id], exp: now + (SUMMARY_TTL * 1000) / 4 })
+        while (memSummary.size > 300) memSummary.delete(memSummary.keys().next().value)
       }
     })
   } catch {}
@@ -507,9 +513,7 @@ async function fetchEspnSummaryStatsNetwork(slug, espnEventId) {
     const awayT = teams.find(t => t.homeAway === 'away')
     const stats = extractBoxscoreStats(homeT?.statistics, awayT?.statistics)
     memSummary.set(String(espnEventId), { stats, exp: Date.now() + SUMMARY_TTL * 1000 })
-    if (memSummary.size > 300) {
-      for (const [k, v] of memSummary) if (v.exp <= Date.now()) memSummary.delete(k)
-    }
+    while (memSummary.size > 300) memSummary.delete(memSummary.keys().next().value)
     // Stocker même si null pour éviter de re-fetcher inutilement
     try {
       await kv.set(`espn:sum:${espnEventId}`, JSON.stringify(stats), { ex: SUMMARY_TTL })
