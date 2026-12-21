@@ -4,8 +4,23 @@
     <meta charset="UTF-8" />
     <link rel="icon" type="image/png" href="/statfootix.png" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-    <title>StatFootix</title>
-    <meta name="description" content="Scores et statistiques football en direct" />
+    <title>StatFootix — scores en direct, classements et stats foot</title>
+    <meta
+      name="description"
+      content="StatFootix : scores de foot en direct, buteurs, compositions, classements, programme et résultats de la Ligue 1, Premier League, LaLiga, Serie A, Bundesliga et Ligue des champions. Gratuit, sans publicité."
+    />
+    <!-- Aperçu de lien (21/12, référencement) : réseaux sociaux, messageries. -->
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="StatFootix" />
+    <meta property="og:locale" content="fr_FR" />
+    <meta property="og:title" content="StatFootix — scores en direct, classements et stats foot" />
+    <meta
+      property="og:description"
+      content="Scores en direct, buteurs, compositions, classements et résultats des grands championnats. Gratuit, sans publicité."
+    />
+    <meta property="og:url" content="https://statfootix.vercel.app/" />
+    <meta property="og:image" content="https://statfootix.vercel.app/statfootix.png" />
+    <meta name="twitter:card" content="summary" />
     <meta name="theme-color" content="#0a0c14" />
     <link rel="apple-touch-icon" href="/statfootix.png" />
     <meta name="apple-mobile-web-app-capable" content="yes" />
@@ -28,6 +43,14 @@
   </head>
   <body>
     <div id="root"></div>
+    <noscript>
+      <h1>StatFootix — scores de foot en direct</h1>
+      <p>
+        Scores en direct, buteurs, compositions, classements, programme et résultats de la Ligue 1, de la Premier
+        League, de LaLiga, de la Serie A, de la Bundesliga et de la Ligue des champions. Activez JavaScript pour
+        utiliser l'application.
+      </p>
+    </noscript>
     <!-- ⚠️ FILET ULTIME anti-écran-blanc (12/09, cause réelle trouvée en
          reproduisant en direct le "écran blanc, rien dessus" signalé par
          l'utilisateur sur Opera desktop) : le filet existant dans main.jsx
