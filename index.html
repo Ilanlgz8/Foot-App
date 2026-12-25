@@ -81,8 +81,53 @@
          d'affiche du "Match du jour", utilisée pour le VS ET le score/heure
          de la carte hero — toujours chargée via @fontsource/bebas-neue
          désormais. -->
+    <!-- Écran de lancement (25/12, demande utilisateur) : animation néon DANS la page, pour qu'elle démarre
+         dès l'ouverture, pendant le chargement de l'app (avant : écran noir puis l'animation). « Stat » arrive
+         de la gauche et « Footix » de la droite et se rejoignent au milieu (comme un rideau qui se ferme), puis
+         le ballon roule et se pose sur le i et le trait rouge souligne le nom — mêmes ballon, néon et trait
+         qu'avant (ex-splashScreen.css). SplashScreen.jsx ne fait que le fondu de sortie et le retrait.
+         Police : Archivo 900 servie ici (préchargée, font-display: block) pour ne jamais changer de police en
+         pleine animation. Couleurs en dur (#fb3b4e = --red de theme-v2.css, pas encore chargé à ce moment).
+         Filet : masqué tout seul au bout de 12 s si l'app ne démarre jamais (ErrorBoundary et showBootError le
+         retirent aussi). Style en ligne autorisé par la CSP (style-src 'unsafe-inline'), aucun script ajouté. -->
+    <link rel="preload" as="font" type="font/woff2" href="/splash-archivo-900.woff2" crossorigin />
+    <style>
+      @font-face{font-family:SFBoot;src:url(/splash-archivo-900.woff2) format('woff2');font-weight:900;font-display:block}
+      .boot{position:fixed;inset:0;z-index:9999;display:flex;align-items:center;justify-content:center;overflow:hidden;background:radial-gradient(circle at 50% 42%,#2b0a0a 0%,#170606 42%,#0b0505 100%);transition:opacity .5s ease;animation:bootFailsafe 0s linear 12s forwards}
+      .boot--fading{opacity:0;pointer-events:none}
+      @keyframes bootFailsafe{to{visibility:hidden;pointer-events:none}}
+      .boot__glow{position:absolute;width:60vw;max-width:520px;height:60vw;max-height:520px;border-radius:50%;background:radial-gradient(circle,rgba(251,59,78,.35) 0%,rgba(251,59,78,0) 70%);animation:bootGlow 2.6s ease-in-out infinite}
+      @keyframes bootGlow{0%,100%{opacity:.55;transform:scale(.94)}50%{opacity:1;transform:scale(1.06)}}
+      .boot__logo{position:relative;z-index:1;display:flex;font-family:SFBoot,Archivo,system-ui,sans-serif;font-size:clamp(2rem,8vw,3.4rem);font-weight:900;line-height:1.6;letter-spacing:.01em;white-space:nowrap}
+      .boot__stat{display:inline-block;color:#fb3b4e;text-shadow:0 0 22px rgba(251,59,78,.45);animation:bootFromLeft .9s cubic-bezier(.25,.8,.3,1) both}
+      .boot__right{display:inline-flex;color:#fff;text-shadow:0 0 22px rgba(251,59,78,.25);animation:bootFromRight .9s cubic-bezier(.25,.8,.3,1) both}
+      @keyframes bootFromLeft{from{transform:translateX(-60vw)}to{transform:none}}
+      @keyframes bootFromRight{from{transform:translateX(60vw)}to{transform:none}}
+      .boot__doti{position:relative;display:inline-block}
+      .boot__ball{position:absolute;left:50%;top:calc(.465em - 11px);width:.9em;height:.9em;margin:-.45em 0 0 -.45em;display:flex;align-items:center;justify-content:center;font-size:.9em;line-height:1;text-shadow:none;z-index:2;opacity:0;will-change:transform,opacity;filter:drop-shadow(0 0 6px rgba(251,59,78,.9));animation:bootBall 2.2s linear 1s forwards}
+      @keyframes bootBall{
+        0%{opacity:0;transform:translate(-5.5em,1.9em) rotate(0deg) scale(.55)}
+        5%{opacity:1;transform:translate(-5.3em,1.9em) rotate(50deg) scale(1.25)}
+        28%{opacity:1;transform:translate(-2.86em,1.9em) rotate(330deg) scale(1.2)}
+        48%{opacity:1;transform:translate(-1.21em,1.14em) rotate(570deg) scale(1.02)}
+        66%{opacity:1;transform:translate(-.17em,.29em) rotate(770deg) scale(.84)}
+        80%{opacity:1;transform:translate(.15em,-.2em) rotate(900deg) scale(.72);animation-timing-function:ease-out}
+        90%{opacity:1;transform:translate(-.06em,.12em) rotate(900deg) scale(.67);animation-timing-function:ease-out}
+        100%{opacity:1;transform:translate(0,0) rotate(900deg) scale(.64)}}
+      .boot__line{position:absolute;left:0;bottom:-8px;height:2px;width:38%;transform-origin:left center;transform:scaleX(0);opacity:0;background:#fb3b4e;box-shadow:0 0 10px #fb3b4e,0 0 20px #fb3b4e;animation:bootLine .8s cubic-bezier(.2,.7,.3,1) 1.8s forwards}
+      @keyframes bootLine{0%{transform:scaleX(0);opacity:0}100%{transform:scaleX(1);opacity:1}}
+      @media (prefers-reduced-motion:reduce){.boot__glow,.boot__stat,.boot__right,.boot__line{animation:none}.boot__line{transform:none;opacity:1}.boot__ball{display:none}}
+    </style>
   </head>
   <body>
+    <div id="boot" class="boot" aria-hidden="true">
+      <div class="boot__glow"></div>
+      <div class="boot__logo">
+        <span class="boot__stat">Stat</span>
+        <span class="boot__right">Foot<span class="boot__doti">ı<span class="boot__ball">⚽</span></span>x</span>
+        <span class="boot__line"></span>
+      </div>
+    </div>
     <div id="root"></div>
     <noscript>
       <h1>StatFootix — scores de foot en direct</h1>
