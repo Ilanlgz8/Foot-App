@@ -81,66 +81,8 @@
          d'affiche du "Match du jour", utilisée pour le VS ET le score/heure
          de la carte hero — toujours chargée via @fontsource/bebas-neue
          désormais. -->
-    <!-- Écran de lancement (25/12, demande utilisateur) : le logo de l'icône s'affiche dès l'ouverture,
-         avant même le chargement de l'app (plus d'écran noir). Le ballon n'est pas sur le i au départ :
-         SplashScreen.jsx ajoute la classe `go` au montage de React, le ballon arrive alors en roulant et se
-         pose sur le i, puis l'écran disparaît en fondu. Positions en % du carré du logo (même cadrage que
-         l'icône). Filet : masqué tout seul au bout de 12 s si l'app ne démarre jamais (main.jsx le retire
-         aussi avant d'afficher une erreur). Style en ligne autorisé par la CSP (style-src 'unsafe-inline'). -->
-    <!-- iPhone : image affichée par iOS avant même la page (une par taille d'écran, même rendu que #boot). -->
-    <link rel="apple-touch-startup-image" href="/splash/ios-1320x2868.png" media="(device-width: 440px) and (device-height: 956px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)" />
-    <link rel="apple-touch-startup-image" href="/splash/ios-1260x2736.png" media="(device-width: 420px) and (device-height: 912px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)" />
-    <link rel="apple-touch-startup-image" href="/splash/ios-1290x2796.png" media="(device-width: 430px) and (device-height: 932px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)" />
-    <link rel="apple-touch-startup-image" href="/splash/ios-1284x2778.png" media="(device-width: 428px) and (device-height: 926px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)" />
-    <link rel="apple-touch-startup-image" href="/splash/ios-1242x2688.png" media="(device-width: 414px) and (device-height: 896px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)" />
-    <link rel="apple-touch-startup-image" href="/splash/ios-828x1792.png" media="(device-width: 414px) and (device-height: 896px) and (-webkit-device-pixel-ratio: 2) and (orientation: portrait)" />
-    <link rel="apple-touch-startup-image" href="/splash/ios-1206x2622.png" media="(device-width: 402px) and (device-height: 874px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)" />
-    <link rel="apple-touch-startup-image" href="/splash/ios-1179x2556.png" media="(device-width: 393px) and (device-height: 852px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)" />
-    <link rel="apple-touch-startup-image" href="/splash/ios-1170x2532.png" media="(device-width: 390px) and (device-height: 844px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)" />
-    <link rel="apple-touch-startup-image" href="/splash/ios-1125x2436.png" media="(device-width: 375px) and (device-height: 812px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)" />
-    <link rel="apple-touch-startup-image" href="/splash/ios-1242x2208.png" media="(device-width: 414px) and (device-height: 736px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)" />
-    <link rel="apple-touch-startup-image" href="/splash/ios-750x1334.png" media="(device-width: 375px) and (device-height: 667px) and (-webkit-device-pixel-ratio: 2) and (orientation: portrait)" />
-    <link rel="preload" as="image" href="/splash/stat.png" />
-    <link rel="preload" as="image" href="/splash/footix.png" />
-    <style>
-      .boot{position:fixed;inset:0;z-index:9999;overflow:hidden;background:#0c0c0f radial-gradient(circle at 50% 50%,#342428 0vmin,#312226 9vmin,#2c1f23 18vmin,#261c1f 27vmin,#1f181b 36vmin,#181317 45vmin,#110f12 54vmin,#0c0c0f 60vmin);transition:opacity .5s ease;animation:bootFailsafe 0s linear 12s forwards}
-      .boot--fading{opacity:0;pointer-events:none}
-      @keyframes bootFailsafe{to{visibility:hidden;pointer-events:none}}
-      .boot__logo{position:absolute;left:50%;top:50%;width:min(80vw,300px);aspect-ratio:1;transform:translate(-50%,-50%)}
-      .boot__logo img{position:absolute;display:block;height:auto}
-      .boot__stat{left:20.313%;top:28.125%;width:59.375%}
-      .boot__foot{left:4.98%;top:46.777%;width:90.039%}
-      .boot__ball{left:74.752%;top:51.758%;width:9.961%;opacity:0;transform:translate(-50%,-50%);will-change:transform,opacity}
-      .boot__glow{position:absolute;left:50%;top:50%;width:min(110vw,420px);aspect-ratio:1;border-radius:50%;background:radial-gradient(circle,rgba(239,68,68,.32),rgba(239,68,68,0) 65%);opacity:0;transform:translate(-50%,-50%) scale(.85)}
-      .boot__line{position:absolute;left:12%;top:73.5%;width:76%;height:1.2%;border-radius:4px;background:#ef4444;box-shadow:0 0 10px #ef4444,0 0 20px #ef4444;transform:scaleX(0);transform-origin:left center}
-      .boot.go .boot__glow{animation:bootGlow 2.4s ease-in-out .3s infinite}
-      .boot.go .boot__ball{animation:bootBall 2.2s linear .5s forwards}
-      .boot.go .boot__line{animation:bootLine .6s cubic-bezier(.2,.7,.3,1) 2.6s forwards}
-      @keyframes bootGlow{0%,100%{opacity:.45;transform:translate(-50%,-50%) scale(.85)}50%{opacity:1;transform:translate(-50%,-50%) scale(1.05)}}
-      @keyframes bootLine{to{transform:scaleX(1)}}
-      @keyframes bootBall{
-        0%{opacity:0;transform:translate(-50%,-50%) translate(-570%,280%) rotate(0) scale(.6)}
-        5%{opacity:1;transform:translate(-50%,-50%) translate(-550%,280%) rotate(50deg) scale(1)}
-        30%{opacity:1;transform:translate(-50%,-50%) translate(-300%,280%) rotate(360deg)}
-        50%{opacity:1;transform:translate(-50%,-50%) translate(-135%,175%) rotate(600deg)}
-        66%{opacity:1;transform:translate(-50%,-50%) translate(-40%,50%) rotate(790deg)}
-        80%{opacity:1;transform:translate(-50%,-50%) translate(0,-45%) rotate(930deg)}
-        90%{opacity:1;transform:translate(-50%,-50%) translate(0,0) rotate(1030deg)}
-        95%{opacity:1;transform:translate(-50%,-50%) translate(0,-14%) rotate(1060deg)}
-        100%{opacity:1;transform:translate(-50%,-50%) translate(0,0) rotate(1080deg)}}
-      @media (prefers-reduced-motion:reduce){.boot.go .boot__ball{animation:none;opacity:1}.boot.go .boot__glow{animation:none;opacity:.7}.boot.go .boot__line{animation:none;transform:none}}
-    </style>
   </head>
   <body>
-    <div id="boot" class="boot" aria-hidden="true">
-      <div class="boot__glow"></div>
-      <div class="boot__logo">
-        <img class="boot__stat" src="/splash/stat.png" alt="" />
-        <img class="boot__foot" src="/splash/footix.png" alt="" />
-        <img class="boot__ball" src="/splash/ball.svg" alt="" />
-        <div class="boot__line"></div>
-      </div>
-    </div>
     <div id="root"></div>
     <noscript>
       <h1>StatFootix — scores de foot en direct</h1>

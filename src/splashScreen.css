@@ -1,0 +1,251 @@
+/* Écran de lancement — fond rouge-neige sombre + "StatFootix" en deux tons
+   (Stat en rouge, Footıx en blanc) avec un ballon qui roule sous le nom et
+   vient rebondir/atterrir exactement sur le point du "i". Design validé en
+   maquette (mcp__visualize) avant portage ici, 26/07.
+   Variables reprises de theme-v2.css (--bg-deep, --red, --red-rgb…) pour
+   rester cohérent avec le reste de l'app plutôt que d'inventer une palette
+   à part. */
+
+.splash {
+  position: fixed;
+  inset: 0;
+  z-index: 9999;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 28px;
+  background: radial-gradient(circle at 50% 42%, #2b0a0a 0%, #170606 42%, #0b0505 100%);
+  opacity: 1;
+  transition: opacity 0.5s ease;
+}
+
+.splash--fading {
+  opacity: 0;
+  pointer-events: none;
+}
+
+/* Halo rouge diffus derrière le texte, pulse lentement */
+.splash__glow {
+  position: absolute;
+  width: 60vw;
+  max-width: 520px;
+  height: 60vw;
+  max-height: 520px;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(var(--red-rgb), 0.35) 0%, rgba(var(--red-rgb), 0) 70%);
+  animation: splashGlowPulse 2.6s ease-in-out infinite;
+}
+
+@keyframes splashGlowPulse {
+  0%,
+  100% {
+    opacity: 0.55;
+    transform: scale(0.94);
+  }
+  50% {
+    opacity: 1;
+    transform: scale(1.06);
+  }
+}
+
+.splash__logo {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  /* Même police et même rouge que le logo du header (14/11) : l'écran de lancement se fond
+     dans l'app au lieu d'afficher un « autre » logo. */
+  font-family: Archivo, 'Chakra Petch', system-ui, sans-serif;
+  font-size: clamp(2rem, 8vw, 3.4rem);
+  font-weight: 900;
+  line-height: 1.6;
+  letter-spacing: 0.01em;
+  white-space: nowrap;
+}
+
+.splash__stat,
+.splash__foot,
+.splash__doti,
+.splash__x {
+  display: inline-block;
+  opacity: 0;
+}
+
+.splash__doti {
+  position: relative;
+}
+
+.splash__stat {
+  /* Rouge franc (14/11 : « pas assez rouge ») : le halo serré blanchissait les lettres. */
+  color: var(--red);
+  text-shadow: 0 0 22px rgba(var(--red-rgb), 0.45);
+  animation: splashTextFromLeft 1.1s cubic-bezier(0.2, 0.7, 0.3, 1) forwards;
+}
+
+.splash__foot,
+.splash__doti,
+.splash__x {
+  color: #fff;
+  text-shadow: 0 0 22px rgba(var(--red-rgb), 0.25);
+  animation: splashTextFromRight 1.1s cubic-bezier(0.2, 0.7, 0.3, 1) forwards;
+}
+
+@keyframes splashTextFromLeft {
+  0% {
+    opacity: 0;
+    transform: translateX(-42px);
+  }
+  60% {
+    opacity: 1;
+    transform: translateX(0);
+  }
+  100% {
+    opacity: 1;
+    transform: translateX(0);
+  }
+}
+
+@keyframes splashTextFromRight {
+  0% {
+    opacity: 0;
+    transform: translateX(42px);
+  }
+  60% {
+    opacity: 1;
+    transform: translateX(0);
+  }
+  100% {
+    opacity: 1;
+    transform: translateX(0);
+  }
+}
+
+/* Petit trait rouge qui se dessine sous "Stat" une fois le texte assemblé
+   (transform, pas width : n'oblige plus à recalculer la mise en page). */
+.splash__underline {
+  position: absolute;
+  left: 0;
+  bottom: -8px;
+  height: 2px;
+  width: 38%;
+  transform-origin: left center;
+  transform: scaleX(0);
+  opacity: 0;
+  background: var(--red);
+  box-shadow:
+    0 0 10px var(--red),
+    0 0 20px var(--red);
+  /* 20/11 : démarre à 1,7 s (avant 0,7 s) — le ballon roulait par-dessus le trait pendant qu'il se
+     dessinait (croisement mesuré entre 0,95 s et 1,7 s). Il apparaît maintenant juste après son passage. */
+  animation: splashUnderline 0.8s cubic-bezier(0.2, 0.7, 0.3, 1) 1.7s forwards;
+}
+
+@keyframes splashUnderline {
+  0% {
+    transform: scaleX(0);
+    opacity: 0;
+  }
+  100% {
+    transform: scaleX(1);
+    opacity: 1;
+  }
+}
+
+/* Ballon : enfant du "ı", donc toujours collé à lui, quelle que soit la police
+   ou la taille d'écran — plus aucune mesure JavaScript. Il est centré sur le
+   point d'atterrissage (juste au-dessus du ı, là où serait son point) et ne
+   s'anime qu'en transform/opacity (compositeur, fluide même quand le
+   téléphone charge encore l'app). Les décalages sont en `em` (taille du texte
+   du logo) : le trajet s'adapte tout seul à l'écran. Il démarre 1,4 s après
+   l'affichage, quand le texte est en place, pour un atterrissage à ~4,6 s.
+   Départ sous le texte, à gauche (roule), puis arc, petit rebond, pose. */
+.splash__ball {
+  position: absolute;
+  left: 50%;
+  /* Archivo 900 (14/11) : point du « i » mesuré ~0,42em sous le haut de la ligne (interligne 1.6). */
+  /* em du ballon = 0,9 × celui du texte. 15/11 : remonté de ~1,5 mm (« il écrase un peu le i »). */
+  top: calc(0.465em - 11px); /* 9 px ≈ 1,5 mm sur un téléphone */
+  width: 0.9em;
+  height: 0.9em;
+  margin: -0.45em 0 0 -0.45em;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 0.9em;
+  line-height: 1;
+  text-shadow: none;
+  z-index: 2;
+  opacity: 0;
+  will-change: transform, opacity;
+  filter: drop-shadow(0 0 6px rgba(var(--red-rgb), 0.9));
+  /* linear : vitesse constante entre keyframes (un easing par segment donnait
+     un ballon qui "s'arrête" plusieurs fois) ; l'aisance n'est remise que sur
+     les 2 derniers segments (atterrissage). */
+  animation: splashBallFly 2.2s linear 0.9s forwards;
+}
+
+@keyframes splashBallFly {
+  0% {
+    opacity: 0;
+    transform: translate(-5.5em, 1.9em) rotate(0deg) scale(0.55);
+  }
+  5% {
+    opacity: 1;
+    transform: translate(-5.3em, 1.9em) rotate(50deg) scale(1.25);
+  }
+  28% {
+    opacity: 1;
+    transform: translate(-2.86em, 1.9em) rotate(330deg) scale(1.2);
+  }
+  48% {
+    opacity: 1;
+    transform: translate(-1.21em, 1.14em) rotate(570deg) scale(1.02);
+  }
+  66% {
+    opacity: 1;
+    transform: translate(-0.17em, 0.29em) rotate(770deg) scale(0.84);
+  }
+  80% {
+    opacity: 1;
+    transform: translate(0.15em, -0.2em) rotate(900deg) scale(0.72);
+    animation-timing-function: ease-out;
+  }
+  90% {
+    opacity: 1;
+    transform: translate(-0.06em, 0.12em) rotate(900deg) scale(0.67);
+    animation-timing-function: ease-out;
+  }
+  100% {
+    opacity: 1;
+    transform: translate(0, 0) rotate(900deg) scale(0.64);
+  }
+}
+
+/* Repli accessibilité : `animation:none` seul laisserait le texte à opacity:0
+   (état de départ de leurs keyframes) et le ballon figé sous le nom au lieu
+   d'être posé dessus — donc on fixe explicitement l'état final voulu plutôt
+   que de simplement couper les animations. */
+@media (prefers-reduced-motion: reduce) {
+  .splash__glow,
+  .splash__stat,
+  .splash__foot,
+  .splash__doti,
+  .splash__x,
+  .splash__underline {
+    animation: none;
+  }
+  .splash__stat,
+  .splash__foot,
+  .splash__doti,
+  .splash__x {
+    opacity: 1;
+    transform: none;
+  }
+  .splash__underline {
+    transform: none;
+    opacity: 1;
+  }
+  .splash__ball {
+    display: none;
+  }
+}
