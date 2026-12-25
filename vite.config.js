@@ -17,7 +17,7 @@ export default defineConfig(({ mode }) => {
         // blocage du rendu », ~480 ms sur mobile 4G lente) — même comportement, il ne bloque plus
         // le premier affichage.
         injectRegister: 'script-defer',
-        includeAssets: ['statfootix.png', 'statfootix.png', 'statfootix.png'],
+        includeAssets: ['icon-192.png', 'icon-512.png', 'apple-touch-icon.png'],
         manifest: {
           name: 'StatFootix',
           short_name: 'StatFootix',
@@ -29,8 +29,10 @@ export default defineConfig(({ mode }) => {
           scope: '/',
           start_url: '/',
           icons: [
-            { src: '/statfootix.png', sizes: '192x192', type: 'image/png' },
-            { src: '/statfootix.png', sizes: '512x512', type: 'image/png', purpose: 'any maskable' },
+            // Logo « SF + ballon » (25/12). Le maskable a une marge : Android découpe l'icône en rond/goutte.
+            { src: '/icon-192.png', sizes: '192x192', type: 'image/png' },
+            { src: '/icon-512.png', sizes: '512x512', type: 'image/png', purpose: 'any' },
+            { src: '/icon-maskable-512.png', sizes: '512x512', type: 'image/png', purpose: 'maskable' },
           ],
         },
         workbox: {
