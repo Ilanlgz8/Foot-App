@@ -25,6 +25,41 @@
     <meta property="og:url" content="https://statfootix.vercel.app/" />
     <meta property="og:image" content="https://statfootix.vercel.app/statfootix.png" />
     <meta name="twitter:card" content="summary" />
+    <!-- Données structurées (25/12) : dit à Google que « StatFootix » est le nom du site et de la marque
+         (sans ça, il proposait « FootStatix »), avec son logo. Bloc de données JSON, pas un script
+         exécuté : la CSP (empreintes des scripts inline) n'est pas concernée. -->
+    <script type="application/ld+json">
+      {
+        "@context": "https://schema.org",
+        "@graph": [
+          {
+            "@type": "WebSite",
+            "@id": "https://statfootix.vercel.app/#site",
+            "name": "StatFootix",
+            "alternateName": ["Stat Footix", "StatFootix foot"],
+            "url": "https://statfootix.vercel.app/",
+            "inLanguage": "fr-FR",
+            "description": "Scores de foot en direct, buteurs, compositions, classements, programme et résultats des grands championnats. Gratuit, sans publicité.",
+            "publisher": { "@id": "https://statfootix.vercel.app/#org" }
+          },
+          {
+            "@type": "Organization",
+            "@id": "https://statfootix.vercel.app/#org",
+            "name": "StatFootix",
+            "url": "https://statfootix.vercel.app/",
+            "logo": "https://statfootix.vercel.app/favicon-512.png"
+          },
+          {
+            "@type": "WebApplication",
+            "name": "StatFootix",
+            "url": "https://statfootix.vercel.app/",
+            "applicationCategory": "SportsApplication",
+            "operatingSystem": "Web, iOS, Android",
+            "offers": { "@type": "Offer", "price": "0", "priceCurrency": "EUR" }
+          }
+        ]
+      }
+    </script>
     <meta name="theme-color" content="#0a0c14" />
     <link rel="apple-touch-icon" href="/statfootix.png" />
     <meta name="apple-mobile-web-app-capable" content="yes" />
