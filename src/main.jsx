@@ -375,6 +375,7 @@ const CACHE_BUSTER = 'v17-2026-11-05-storage-full-iphone'
 function showBootError(err) {
   const root = document.getElementById('root')
   if (!root || root.childElementCount > 0) return // l'app tourne, rien à faire
+  document.getElementById('boot')?.remove() // l'écran de lancement (index.html) cacherait l'erreur
   const msg = (err && (err.message || err.reason?.message || String(err))) || 'Erreur inconnue'
   root.innerHTML = `
     <div style="min-height:100vh;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;padding:24px;background:#0a0a0d;color:#fff;font-family:system-ui,sans-serif;text-align:center">
