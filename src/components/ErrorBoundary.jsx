@@ -37,8 +37,6 @@ export class ErrorBoundary extends Component {
 
   componentDidCatch(error, info) {
     console.error('[ErrorBoundary]', error, info?.componentStack)
-    // Le logo de lancement (#boot, index.html) ne doit jamais rester par-dessus le message d'erreur.
-    document.getElementById('boot')?.remove()
     // Envoyé à Sentry si configuré (voir utils/errorReporting.js).
     reportError(error, { componentStack: info?.componentStack })
   }
