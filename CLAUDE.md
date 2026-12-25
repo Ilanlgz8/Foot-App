@@ -226,6 +226,8 @@ Historique complet de chaque problème/correction : `docs/HISTORIQUE.md` (dépla
 
 - **Programme / forme / flèches (06/12, suite)** : Programme retire aussi tout match que le serveur donne commencé ou fini (`startedOnServer`, Match.jsx : flux du Worker `useTodayMatches()` + direct, rapprochement par noms + compétition + ±6 h, jamais par id). Forme et rattrapage du classement : `withServerResults` (standingsLive.js) ajoute les résultats terminés du flux serveur aux matchs football-data.org (Classement + MatchModal) → forme et classement bougent ensemble. Ligue 2 : forme des cards/pages de match complétée par la saison FFF (`enrichLigue2Safe` dans fetchTeamForm). Flèches : nombre de places sous la flèche (`classement__rankChangeN`) ; dernier calcul complet gardé par journée (`keepMovementUntilNextRound`, localStorage `sf_move_{comp}`) et réaffiché tant que la dernière journée n'a pas changé. Ligue 3 en direct : aucune source gratuite exploitable trouvée (06/12, seulement des sites grand public).
 
+- **Écran de lancement (25/12)** : logo de l'icône (« Stat » / « Footix », fond anthracite teinté rouge) en HTML/CSS statique dans index.html (`#boot`, images `public/splash/`), affiché avant le chargement de l'app. `SplashScreen.jsx` ne dessine plus rien : classe `go` au montage (le ballon arrive en roulant et se pose sur le i, trait rouge), fondu puis retrait. Retiré aussi par ErrorBoundary/showBootError ; filet CSS 12 s. iPhone : `apple-touch-startup-image` (12 tailles, `public/splash/ios-*.png`, même rendu) ; Android : `background_color` #0c0c0f.
+
 ## Conventions
 - Noms français partout dans l'UI
 - `translateTeam(name)` pour tout nom d'équipe affiché

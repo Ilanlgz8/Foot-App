@@ -17,13 +17,21 @@ export default defineConfig(({ mode }) => {
         // blocage du rendu », ~480 ms sur mobile 4G lente) — même comportement, il ne bloque plus
         // le premier affichage.
         injectRegister: 'script-defer',
-        includeAssets: ['icon-192.png', 'icon-512.png', 'apple-touch-icon.png'],
+        includeAssets: [
+          'icon-192.png',
+          'icon-512.png',
+          'apple-touch-icon.png',
+          'splash/stat.png',
+          'splash/footix.png',
+          'splash/ball.svg',
+        ],
         manifest: {
           name: 'StatFootix',
           short_name: 'StatFootix',
           description: 'Scores et stats foot en direct',
           theme_color: '#0f172a',
-          background_color: '#0f172a',
+          // Fond de l'écran de démarrage Android : même anthracite que le logo de lancement (25/12).
+          background_color: '#0c0c0f',
           display: 'standalone',
           orientation: 'portrait',
           scope: '/',
