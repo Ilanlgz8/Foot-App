@@ -79,7 +79,7 @@ self.addEventListener('push', event => {
   event.waitUntil(Promise.all([
     self.registration.showNotification(title, {
       body,
-      icon:  typeof icon === 'string' && icon.startsWith('https://') ? icon : '/statfootix.png',
+      icon:  typeof icon === 'string' && icon.startsWith('https://') ? icon : '/icon-192.png',
       badge: '/statfootix.png',   // badge (barre de notifs Android)
       tag, silent, renotify,
       // Données transmises au click handler
