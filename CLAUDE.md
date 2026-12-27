@@ -228,6 +228,8 @@ Historique complet de chaque problème/correction : `docs/HISTORIQUE.md` (dépla
 
 - **Écran de lancement (25/12)** : animation néon dans index.html (`#boot`, HTML/CSS seuls, police `public/splash-archivo-900.woff2` préchargée) → démarre dès l'ouverture, plus d'écran noir. « Stat » arrive de la gauche, « Footix » de la droite (rideau), puis le ballon roule et se pose sur le i, trait rouge. `SplashScreen.jsx` ne fait que le fondu (MIN 3,5 s / MAX 4,5 s depuis l'ouverture de la page) et le retrait ; retiré aussi par ErrorBoundary/showBootError ; filet CSS 12 s. Essai logo sur deux lignes (#109) refusé par l'utilisateur.
 
+- **Sanctions / retraits de points (27/12)** : `src/utils/pointCorrections.js` (`POINT_DEDUCTIONS`, ajout MANUEL après décision officielle confirmée, source en commentaire), appliqué dans `fetchStandingsData` (useStandings.js) ET le mode standings de `api/espn.js` (Worker, rappel du matin). Le total est affiché déjà corrigé (OM 26, pas « 27 −1 », demande utilisateur). Anti double retrait : appliqué seulement si points = 3V + N dans la source. Premier cas : OM −1 (DNCG 17/12/2026), FD et ESPN toujours à 27 le 27/12. Retirer les entrées en août (`until`).
+
 ## Conventions
 - Noms français partout dans l'UI
 - `translateTeam(name)` pour tout nom d'équipe affiché

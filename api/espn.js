@@ -29,6 +29,7 @@ import { Redis } from '@upstash/redis'
 import { removeWhiteBackground } from '../src/utils/logoNoBg.js'
 import { compactEspnSummary, compactEspnStandings, extractMatchDetails } from '../src/utils/espnSummaryParse.js'
 import { workerKvGet } from '../src/utils/tursoCache.js'
+import { applyPointCorrections } from '../src/utils/pointCorrections.js'
 import { withCpuMeter } from './_cpuMeter.js'
 import { espnGetText, espnGetJson } from './_espnHttp.js'
 import { saver } from './_cpuSaver.js'
@@ -810,7 +811,7 @@ async function handler(req, res) {
             .status(200)
             .setHeader('Content-Type', 'application/json')
             .setHeader('Cache-Control', 'public, s-maxage=300, stale-while-revalidate=150')
-            .json(cachedObj)
+            .json(applyPointCorrections(slug, cachedObj))
         }
       } catch {
         /* Redis indisponible → on continue vers le fetch direct */
@@ -838,7 +839,7 @@ async function handler(req, res) {
         .status(200)
         .setHeader('Content-Type', 'application/json')
         .setHeader('Cache-Control', 'public, s-maxage=300, stale-while-revalidate=150')
-        .json(compact)
+        .json(applyPointCorrections(slug, compact)) // sanctions non appliquées par ESPN (utils/pointCorrections.js)
     }
 
     // ── Mode scorers ESPN `/statistics` : AJOUTÉ PUIS RETIRÉ LE MÊME JOUR
