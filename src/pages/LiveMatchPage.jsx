@@ -54,6 +54,7 @@ import { ShareMatchButton } from '../components/MatchActions'
 import './MatchPage.css'
 import '../live.css'
 import '../matchModal.css'
+import { useMatchSeo } from '../utils/routeMeta'
 
 // ── Raccourcis noms ───────────────────────────────────────────────────────────
 // 5 pastilles par équipe pendant la séance de tab : gris = pas encore marqué,
@@ -694,6 +695,7 @@ export default function LiveMatchPage() {
       awayTeam: { ...rawMatch.awayTeam, id: awayId },
     }
   }, [rawMatch, resolveMatches])
+  useMatchSeo(match, { live: true }) // titre/description Google propres au match (utils/routeMeta.js)
 
   // ⚠️ AJOUT (18/08, constat utilisateur : "si je vais pas dans LiveMatchPage
   // pendant tout le match... quand le match se finit les stats affichent pas

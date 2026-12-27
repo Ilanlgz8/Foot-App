@@ -29,9 +29,11 @@ import { Redis } from '@upstash/redis'
 import { removeWhiteBackground } from '../src/utils/logoNoBg.js'
 import { compactEspnSummary, compactEspnStandings, extractMatchDetails } from '../src/utils/espnSummaryParse.js'
 import { workerKvGet } from '../src/utils/tursoCache.js'
+import { applyPointCorrections } from '../src/utils/pointCorrections.js'
 import { withCpuMeter } from './_cpuMeter.js'
 import { espnGetText, espnGetJson } from './_espnHttp.js'
 import { saver } from './_cpuSaver.js'
+import { overRateLimit } from './_rateLimit.js'
 
 const kv = new Redis({
   url: process.env.KV_REST_API_URL,
@@ -610,11 +612,8 @@ async function handler(req, res) {
   const ip = (req.headers['x-forwarded-for'] ?? '').split(',')[0].trim() || 'unknown'
   const rlKey = `ratelimit:espn:${ip}`
   if (!fromWorker) {
-    try {
-      const count = await kv.incr(rlKey)
-      if (count === 1) await kv.expire(rlKey, 60)
-      if (count > 100) return res.status(429).json({ error: 'Trop de requêtes' })
-    } catch {}
+    // En mémoire (api/_rateLimit.js, 21/12) : plus aucune commande Upstash par appel.
+    if (overRateLimit(rlKey, 100, 60)) return res.status(429).json({ error: 'Trop de requêtes' })
   }
 
   const { slug, slugs, dates, eventId, recap, forceFresh, fdMatchId, lookupMap, standings } = req.query
@@ -670,6 +669,62 @@ async function handler(req, res) {
       // Repli : le logo d'origine (avec son fond blanc) plutôt que rien.
       return res.status(302).setHeader('Cache-Control', 'public, s-maxage=3600').setHeader('Location', src).end()
     }
+  }
+
+  // ── Mode « sitemap » (27/12, demande utilisateur : être trouvé sur Google match par match) ──────
+  // /sitemap.xml (réécriture dans vercel.json) : les pages fixes + une page par match des grandes
+  // compétitions, des 2 derniers jours aux 3 prochaines semaines (`/match/espn-{code}-{id}`, adresse
+  // que l'app sait ouvrir à froid, voir MatchPage.jsx). Calendriers mensuels déjà gardés en mémoire
+  // (getMonthEvents) ; réponse gardée 6 h par le CDN → quelques exécutions par jour au plus.
+  if (req.query.sitemap === '1') {
+    const ORIGIN = 'https://statfootix.vercel.app'
+    const STATIC = ['/', '/live', '/matchs', '/resultats', '/classement', '/pronos', '/tous-les-resultats']
+    const COMPS = {
+      FL1: 'fra.1',
+      PL: 'eng.1',
+      PD: 'esp.1',
+      SA: 'ita.1',
+      BL1: 'ger.1',
+      CL: 'uefa.champions',
+      UEL: 'uefa.europa',
+      UECL: 'uefa.europa.conf',
+      FL2: 'fra.2',
+    }
+    const now = Date.now()
+    const from = now - 2 * 86400_000
+    const to = now + 21 * 86400_000
+    const months = [...new Set([from, now, to].map(t => new Date(t).toISOString().slice(0, 7).replace('-', '')))]
+    const urls = STATIC.map(p => ({ loc: ORIGIN + p, freq: 'hourly' }))
+    try {
+      const lists = await Promise.all(
+        Object.entries(COMPS).map(async ([code, sl]) => {
+          const res = await Promise.all(months.map(ym => getMonthEvents(sl, ym)))
+          return res.flatMap(r => r.events).map(e => ({ code, e }))
+        }),
+      )
+      const seen = new Set()
+      for (const { code, e } of lists.flat()) {
+        const t = Date.parse(e?.date)
+        if (!e?.id || !Number.isFinite(t) || t < from || t > to || seen.has(e.id)) continue
+        seen.add(e.id)
+        urls.push({
+          loc: `${ORIGIN}/match/espn-${code}-${encodeURIComponent(e.id)}`,
+          freq: t > now ? 'daily' : 'hourly',
+        })
+      }
+    } catch {
+      /* ESPN indisponible : au moins les pages fixes */
+    }
+    const esc = v => v.replace(/&/g, '&amp;').replace(/</g, '&lt;')
+    const xml =
+      '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n' +
+      urls.map(u => `  <url><loc>${esc(u.loc)}</loc><changefreq>${u.freq}</changefreq></url>`).join('\n') +
+      '\n</urlset>\n'
+    return res
+      .status(200)
+      .setHeader('Content-Type', 'application/xml; charset=utf-8')
+      .setHeader('Cache-Control', 'public, s-maxage=21600, stale-while-revalidate=21600')
+      .send(xml)
   }
 
   const skipCache = forceFresh === '1' || forceFresh === 'true'
@@ -753,12 +808,7 @@ async function handler(req, res) {
     // Mode réservé au Worker (jusqu'à 40 appels ESPN par requête, sans cache) : sans le secret,
     // 6 requêtes / minute / IP au plus — de quoi laisser tourner un Worker pas encore redéployé.
     if (!fromWorker) {
-      try {
-        const k = `ratelimit:espnslugs:${ip}`
-        const n = await kv.incr(k)
-        if (n === 1) await kv.expire(k, 60)
-        if (n > 6) return res.status(429).json({ error: 'Trop de requêtes' })
-      } catch {}
+      if (overRateLimit(`ratelimit:espnslugs:${ip}`, 6, 60)) return res.status(429).json({ error: 'Trop de requêtes' })
     }
     for (const s of slugList) {
       if (!ALLOWED_SLUGS.has(s)) return res.status(400).json({ error: `Slug non autorisé : ${s}` })
@@ -817,7 +867,7 @@ async function handler(req, res) {
             .status(200)
             .setHeader('Content-Type', 'application/json')
             .setHeader('Cache-Control', 'public, s-maxage=300, stale-while-revalidate=150')
-            .json(cachedObj)
+            .json(applyPointCorrections(slug, cachedObj))
         }
       } catch {
         /* Redis indisponible → on continue vers le fetch direct */
@@ -845,7 +895,7 @@ async function handler(req, res) {
         .status(200)
         .setHeader('Content-Type', 'application/json')
         .setHeader('Cache-Control', 'public, s-maxage=300, stale-while-revalidate=150')
-        .json(compact)
+        .json(applyPointCorrections(slug, compact)) // sanctions non appliquées par ESPN (utils/pointCorrections.js)
     }
 
     // ── Mode scorers ESPN `/statistics` : AJOUTÉ PUIS RETIRÉ LE MÊME JOUR

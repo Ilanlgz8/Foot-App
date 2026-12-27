@@ -5,6 +5,7 @@ import { classifyFetchError } from '../utils/fetchErrors'
 import { COMPETITION_ESPN_SLUG } from '../data/competitions'
 import { registerFdCallAttempt } from '../utils/fdSpacingTracker'
 import { fetchLigue3Standings } from '../utils/ligue3'
+import { applyPointCorrections } from '../utils/pointCorrections'
 
 // Aligné sur le TTL du cache serveur (api/football.js).
 const STALE_MS = 1000 * 60 * 2 // 2min (était 10min) — se met à jour pendant les matchs live
@@ -56,6 +57,12 @@ const NO_MATCH_STALE_MS = 1000 * 60 * 60 * 24 // 24h
 // via la page Classement n'est jamais re-fetché pour la fiche équipe, et
 // vice-versa.
 export async function fetchStandingsData(selectedComp) {
+  // Sanctions officielles non appliquées par les sources (ex. OM −1, DNCG 17/12/2026) : voir
+  // utils/pointCorrections.js. Sans effet si la source les intègre déjà.
+  return applyPointCorrections(selectedComp, await fetchStandingsDataRaw(selectedComp))
+}
+
+async function fetchStandingsDataRaw(selectedComp) {
   // Ligue 3 : classement officiel FFF (voir src/utils/ligue3.js).
   if (selectedComp === 'L3') {
     const key = `standings_v2_${selectedComp}`

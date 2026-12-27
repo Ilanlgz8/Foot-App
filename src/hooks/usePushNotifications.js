@@ -83,17 +83,23 @@ export function usePushNotifications() {
           // ou si la première subscription n'a pas été stockée, on la renvoie silencieusement.
           // L'endpoint /subscribe est idempotent (sadd ignore les doublons).
           // Throttle : on attend au moins 5 min entre deux re-sync pour ne pas spammer.
-          const SYNC_INTERVAL = 5 * 60 * 1000 // 5 min
+          // 21/12 (économie Upstash) : renvoyée seulement si l'abonnement ou les choix (équipes,
+          // championnats) ont changé depuis le dernier envoi réussi, sinon toutes les 6 h au plus
+          // (avant : toutes les 5 min d'ouverture de l'app, 1 écriture Upstash à chaque fois).
+          const SYNC_INTERVAL = 6 * 60 * 60 * 1000 // 6 h (un abonnement perdu côté serveur revient vite)
           const lastSync = parseInt(localStorage.getItem('push_last_sync') || '0', 10)
-          if (Date.now() - lastSync > SYNC_INTERVAL) {
+          const body = JSON.stringify({ ...sub.toJSON(), comps: getFavoriteTeams(), clubs: favoriteClubNames() })
+          const changed = localStorage.getItem('push_last_sync_body') !== body
+          if (changed || Date.now() - lastSync > SYNC_INTERVAL) {
             try {
               const storeRes = await fetch('/api/subscribe', {
                 method: 'POST',
                 headers: { 'Content-Type': 'application/json' },
-                body: JSON.stringify({ ...sub.toJSON(), comps: getFavoriteTeams(), clubs: favoriteClubNames() }),
+                body,
               })
               if (storeRes.ok || storeRes.status === 201) {
                 localStorage.setItem('push_last_sync', String(Date.now()))
+                localStorage.setItem('push_last_sync_body', body)
               }
             } catch {
               /* silently fail — pas critique */

@@ -9,6 +9,7 @@
 // retombe sur le cache au lieu de re-taper les flux à chaque fois.
 import { Redis } from '@upstash/redis'
 import { withCpuMeter } from './_cpuMeter.js'
+import { overRateLimit } from './_rateLimit.js'
 
 let kv = null
 function getKv() {
@@ -94,11 +95,7 @@ async function handler(req, res) {
     // (30/min/IP, cohérent avec fifa-lineups.js).
     const ip = (req.headers['x-forwarded-for'] ?? '').split(',')[0].trim() || 'unknown'
     const rlKey = `ratelimit:news:${ip}`
-    try {
-      const count = await redis?.incr(rlKey)
-      if (count === 1) await redis.expire(rlKey, 60)
-      if (count > 30) return res.status(429).json({ error: 'Trop de requêtes' })
-    } catch {}
+    if (overRateLimit(rlKey, 30, 60)) return res.status(429).json({ error: 'Trop de requêtes' })
 
     if (redis) {
       try {

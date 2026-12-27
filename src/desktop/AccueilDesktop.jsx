@@ -21,7 +21,6 @@ import '../accueil.css'
 import { DkMatchItem } from './DkMatch'
 import { DkLiveCard } from './DkLiveCard'
 import { DkMatchDuJour } from './DkMatchDuJour'
-import { DkMyTeam } from './DkMyTeam'
 import { DkDayNav } from './DkDayNav'
 import './glassFx'
 import './desktop.css'
@@ -71,8 +70,6 @@ function SectionHead({ title, meta, live = false, linkLabel, onLink }) {
 }
 
 export function AccueilDesktop({
-  favMatch,
-  onOpenFav,
   matchDuJour,
   espnScores,
   liveMatches,
@@ -196,15 +193,6 @@ export function AccueilDesktop({
         </div>
 
         <div className="dk-col dk-home__side">
-          {favMatch && (
-            <DkMyTeam
-              match={favMatch.match}
-              isLive={favMatch.isLive}
-              espn={espnScores[favMatch.match.id]}
-              onClick={onOpenFav}
-            />
-          )}
-
           {/* 17/12 (demande utilisateur) : exactement le panneau du mobile (Tous / Par compétition,
               jour par jour, mêmes cartes, « Voir tous les résultats »). */}
           <div className="accueil__dashPanel accueil__dashPanel--result dk-resultPanel">

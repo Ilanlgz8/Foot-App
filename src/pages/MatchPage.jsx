@@ -70,6 +70,7 @@ import { useTodayMatches } from '../hooks/useTodayMatches'
 import { clubNameMatch } from '../utils/espnSummaryParse'
 import { localDayKey } from '../desktop/dayGroups'
 import { LiveMatchDesktop } from '../desktop/LiveMatchDesktop'
+import { useMatchSeo } from '../utils/routeMeta'
 
 // ── Fetch fallback si accès direct par URL ────────────────────────────────────
 // Match introuvable dans les listes déjà chargées → rechercher dans le cache React Query
@@ -1053,6 +1054,7 @@ export default function MatchPage() {
   const stateMatch = location.state?.match ?? null
   const { data: fetchedMatch, isLoading, isError: matchError } = useMatchData(matchId, stateMatch)
   const rawMatch = stateMatch ?? fetchedMatch
+  useMatchSeo(rawMatch) // titre/description Google propres au match (utils/routeMeta.js)
 
   // Même correction que dans MatchPageHero — voir le commentaire là-bas.
   const isFinished = rawMatch?.status === 'FINISHED' || (rawMatch?.id != null && getMatchState(rawMatch.id).ft === true)

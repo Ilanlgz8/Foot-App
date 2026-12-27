@@ -14,6 +14,7 @@ import { useWeakNetwork } from './hooks/useNetworkQuality'
 import { WeakNetworkBanner } from './components/WeakNetworkBanner'
 import { ErrorBoundary } from './components/ErrorBoundary'
 import { SplashScreen } from './components/SplashScreen'
+import { useRouteMeta } from './utils/routeMeta'
 
 const MatchAVenir = lazy(() => import('./components/Match.jsx'))
 const Resultat = lazy(() => import('./components/Resultat.jsx'))
@@ -59,6 +60,7 @@ function App() {
   const location = useLocation()
   const navType = useNavigationType() // 'PUSH' | 'POP' | 'REPLACE'
   const online = useOnline()
+  useRouteMeta() // titre + description par page (référencement, 21/12)
   // ⚠️ AJOUTÉ (14/09, refonte structurelle — voir le commentaire détaillé
   // juste avant le JSX retourné, tout en bas de ce fichier) : depuis le
   // passage à une mise en page en colonne flex pleine hauteur, TOUT l'app

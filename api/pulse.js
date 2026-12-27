@@ -34,6 +34,7 @@
 
 import { Redis } from '@upstash/redis'
 import { withCpuMeter } from './_cpuMeter.js'
+import { overRateLimit } from './_rateLimit.js'
 
 const kv = new Redis({
   url: process.env.KV_REST_API_URL,
@@ -183,13 +184,8 @@ async function handler(req, res) {
   // pas seulement sur clic utilisateur.
   const ip = (req.headers['x-forwarded-for'] ?? '').split(',')[0].trim() || 'unknown'
   const rateLimitKey = `ratelimit:pulse:${ip}`
-  try {
-    const count = await kv.incr(rateLimitKey)
-    if (count === 1) await kv.expire(rateLimitKey, 600)
-    if (count > 300) return res.status(429).json({ error: 'Trop de tentatives — réessayez plus tard' })
-  } catch (e) {
-    console.error('[pulse] rate limit error:', e.message)
-  }
+  if (overRateLimit(rateLimitKey, 300, 600))
+    return res.status(429).json({ error: 'Trop de tentatives — réessayez plus tard' })
 
   let body
   try {

@@ -10,6 +10,7 @@
  */
 
 import { useState, useEffect } from 'react'
+import { normalize } from '../utils/espnSummaryParse'
 
 const STORAGE_KEY = 'foot_live_v2'
 const TTL = 4 * 60 * 60_000 // 4h — un match ne dure pas plus longtemps
@@ -69,6 +70,112 @@ try {
   }
 } catch {}
 
+// ── Doublons ESPN / football-data.org (19/12, constat utilisateur : chaque match en direct
+// affiché 2 fois, « Coventry » à jour et « Coventry City » figé à 90+4' avec un faux score) ──
+// Le même match réel peut être suivi sous 2 ids (ESPN `espn-PL-123`, FD.org numérique). On ne
+// garde qu'une entrée : celle d'ESPN (la source du direct), sinon une entrée confirmée plutôt
+// qu'un « Débute », sinon la plus récente.
+const isEspnId = id => String(id).startsWith('espn-')
+function betterEntry(a, b) {
+  if (isEspnId(a.match.id) !== isEspnId(b.match.id)) return isEspnId(a.match.id) ? a : b
+  if (!!a.pending !== !!b.pending) return a.pending ? b : a
+  return a.ts >= b.ts ? a : b
+}
+// Même club sous 2 sources : « Bournemouth » / « AFC Bournemouth », « Hull » / « Hull City »,
+// « Man. City » / « Manchester City FC ». Chaque mot du nom le plus court doit se retrouver
+// (entier, ou en début de mot pour une abréviation de 3 lettres ou plus) dans l'autre nom, hors
+// sigles (FC, AFC…). Jamais un seul mot commun : « Borussia Dortmund » ≠ « Borussia
+// Mönchengladbach », « Real Madrid » ≠ « Real Betis » (relecture 19/12, fuzzyTeam trop large).
+const FILLER = new Set([
+  'fc',
+  'afc',
+  'cf',
+  'sc',
+  'ac',
+  'as',
+  'ss',
+  'ssc',
+  'rc',
+  'rcd',
+  'club',
+  'de',
+  'the',
+  'cd',
+  'ud',
+  'sv',
+  'vfb',
+  'vfl',
+  'tsg',
+  'fk',
+  'sk',
+  'bk',
+])
+function words(name) {
+  return normalize(name ?? '')
+    .replace(/[.\-']/g, ' ')
+    .split(/\s+/)
+    .filter(w => w && !FILLER.has(w))
+}
+export function sameClub(a, b) {
+  const wa = words(a)
+  const wb = words(b)
+  if (!wa.length || !wb.length) return false
+  const [short, long] = wa.length <= wb.length ? [wa, wb] : [wb, wa]
+  return short.every(w => long.some(l => l === w || (w.length >= 3 && l.startsWith(w))))
+}
+const teamName = t => t?.name ?? t?.shortName ?? ''
+// Uniquement une paire ESPN / football-data.org (2 matchs ESPN ne sont jamais le même), même
+// compétition, coup d'envoi à moins de 3 h, et les DEUX équipes identiques.
+function sameRealMatch(a, b) {
+  if (a.id === b.id || isEspnId(a.id) === isEspnId(b.id)) return false
+  const ca = a.competition?.code
+  const cb = b.competition?.code
+  if (ca && cb && ca !== cb) return false
+  if (!a.utcDate || !b.utcDate) return false
+  if (Math.abs(new Date(a.utcDate) - new Date(b.utcDate)) > 3 * 60 * 60_000) return false
+  return sameClub(teamName(a.homeTeam), teamName(b.homeTeam)) && sameClub(teamName(a.awayTeam), teamName(b.awayTeam))
+}
+// Matchs ESPN terminés récemment : leur copie FD.org (statut souvent en retard) ne doit pas
+// revenir seule « en direct » avec un score figé (relecture 19/12). Gardés 4 h.
+const ENDED_KEY = 'foot_live_ended_v1'
+let _endedEspn = []
+try {
+  _endedEspn = (JSON.parse(localStorage.getItem(ENDED_KEY) || '[]') || []).filter(e => e.ts > Date.now() - TTL)
+} catch {}
+function _rememberEnded(match) {
+  _endedEspn = [
+    ..._endedEspn.filter(e => e.ts > Date.now() - TTL && e.match.id !== match.id),
+    { match, ts: Date.now() },
+  ]
+  try {
+    localStorage.setItem(ENDED_KEY, JSON.stringify(_endedEspn))
+  } catch {}
+}
+const endedOnEspn = match => !isEspnId(match.id) && _endedEspn.some(e => sameRealMatch(match, e.match))
+// Ids des AUTRES entrées qui représentent le même match réel que `match`.
+function duplicateIds(match) {
+  return Object.keys(_tracker).filter(id => id !== String(match.id) && sameRealMatch(match, _tracker[id].match))
+}
+function _dedupeTracker() {
+  let changed = false
+  for (const id of Object.keys(_tracker)) {
+    const entry = _tracker[id]
+    if (!entry) continue
+    for (const other of duplicateIds(entry.match)) {
+      const keep = betterEntry(_tracker[id] ?? entry, _tracker[other])
+      const drop = keep === _tracker[other] ? id : other
+      delete _tracker[drop]
+      changed = true
+      if (drop === id) break
+    }
+  }
+  return changed
+}
+// Nettoie aussi ce qui a déjà été enregistré en double sur le téléphone.
+try {
+  if (_dedupeTracker()) localStorage.setItem(STORAGE_KEY, JSON.stringify(_tracker))
+} catch {}
+
 // ── Fonctions internes ────────────────────────────────────────────────────────
 
 function _persist() {
@@ -90,6 +197,10 @@ function _notify() {
  */
 export function markLive(match) {
   if (!match?.id) return
+  const dups = duplicateIds(match)
+  // Copie FD.org d'un match déjà suivi (ou déjà terminé) via ESPN : ignorée (doublon, score figé).
+  if (!isEspnId(match.id) && (endedOnEspn(match) || dups.some(id => isEspnId(id) && !_tracker[id].pending))) return
+  for (const id of dups) delete _tracker[id]
   _tracker[match.id] = {
     match: {
       id: match.id,
@@ -122,8 +233,9 @@ export function markLive(match) {
  */
 export function markPendingKickoff(match) {
   if (!match?.id) return
-  // Ne pas écraser une entrée existante (markLive a priorité)
-  if (_tracker[match.id]) return
+  // Ne pas écraser une entrée existante (markLive a priorité), ni doubler un match déjà suivi
+  // sous l'id de l'autre source (19/12).
+  if (_tracker[match.id] || duplicateIds(match).length > 0 || endedOnEspn(match)) return
   _tracker[match.id] = {
     match: {
       id: match.id,
@@ -149,6 +261,7 @@ export function markPendingKickoff(match) {
  */
 export function markEnded(matchId) {
   if (!matchId || !_tracker[matchId]) return
+  if (isEspnId(matchId)) _rememberEnded(_tracker[matchId].match)
   delete _tracker[matchId]
   _persist()
   _notify()

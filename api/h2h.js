@@ -31,6 +31,7 @@
 import { Redis } from '@upstash/redis'
 import { FDCOUK_LEAGUE_FILE, toFdcoukName } from '../src/data/fdcoukTeamNames.js'
 import { withCpuMeter } from './_cpuMeter.js'
+import { overRateLimit } from './_rateLimit.js'
 
 let kv = null
 function getKv() {
@@ -145,11 +146,7 @@ async function handler(req, res) {
   const kvClient = getKv()
   if (kvClient) {
     const rlKey = `ratelimit:h2h:${ip}`
-    try {
-      const count = await kvClient.incr(rlKey)
-      if (count === 1) await kvClient.expire(rlKey, 60)
-      if (count > 30) return res.status(429).json({ error: 'Trop de requêtes' })
-    } catch {}
+    if (overRateLimit(rlKey, 30, 60)) return res.status(429).json({ error: 'Trop de requêtes' })
   }
 
   const { comp, home, away } = req.query

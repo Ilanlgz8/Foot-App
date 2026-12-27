@@ -2,12 +2,68 @@
 <html lang="fr">
   <head>
     <meta charset="UTF-8" />
-    <link rel="icon" type="image/png" href="/statfootix.png" />
+    <!-- Icône (25/12, choix utilisateur) : le nom « StatFootix » en entier sur une ligne (Stat rouge,
+         Footix blanc, ballon sur le i), partout. Rond pour Google et l'onglet (carré multiple de 48 px). -->
+    <link rel="icon" href="/favicon.ico" sizes="48x48" />
+    <link rel="icon" type="image/png" sizes="192x192" href="/favicon-192.png" />
+    <link rel="icon" type="image/png" sizes="96x96" href="/favicon-96.png" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-    <title>StatFootix</title>
-    <meta name="description" content="Scores et statistiques football en direct" />
+    <title>StatFootix — scores en direct, classements et stats foot</title>
+    <meta
+      name="description"
+      content="StatFootix : scores de foot en direct, buteurs, compositions, classements, programme et résultats de la Ligue 1, Premier League, LaLiga, Serie A, Bundesliga et Ligue des champions. Gratuit, sans publicité."
+    />
+    <!-- Aperçu de lien (21/12, référencement) : réseaux sociaux, messageries. -->
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="StatFootix" />
+    <meta property="og:locale" content="fr_FR" />
+    <meta property="og:title" content="StatFootix — scores en direct, classements et stats foot" />
+    <meta
+      property="og:description"
+      content="Scores en direct, buteurs, compositions, classements et résultats des grands championnats. Gratuit, sans publicité."
+    />
+    <meta property="og:url" content="https://statfootix.vercel.app/" />
+    <meta property="og:image" content="https://statfootix.vercel.app/og-image.jpg" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta name="twitter:card" content="summary" />
+    <!-- Données structurées (25/12) : dit à Google que « StatFootix » est le nom du site et de la marque
+         (sans ça, il proposait « FootStatix »), avec son logo. Bloc de données JSON, pas un script
+         exécuté : la CSP (empreintes des scripts inline) n'est pas concernée. -->
+    <script type="application/ld+json">
+      {
+        "@context": "https://schema.org",
+        "@graph": [
+          {
+            "@type": "WebSite",
+            "@id": "https://statfootix.vercel.app/#site",
+            "name": "StatFootix",
+            "alternateName": ["Stat Footix", "statfootix.vercel.app"],
+            "url": "https://statfootix.vercel.app/",
+            "inLanguage": "fr-FR",
+            "description": "Scores de foot en direct, buteurs, compositions, classements, programme et résultats des grands championnats. Gratuit, sans publicité.",
+            "publisher": { "@id": "https://statfootix.vercel.app/#org" }
+          },
+          {
+            "@type": "Organization",
+            "@id": "https://statfootix.vercel.app/#org",
+            "name": "StatFootix",
+            "url": "https://statfootix.vercel.app/",
+            "logo": "https://statfootix.vercel.app/favicon-512.png"
+          },
+          {
+            "@type": "WebApplication",
+            "name": "StatFootix",
+            "url": "https://statfootix.vercel.app/",
+            "applicationCategory": "SportsApplication",
+            "operatingSystem": "Web, iOS, Android",
+            "offers": { "@type": "Offer", "price": "0", "priceCurrency": "EUR" }
+          }
+        ]
+      }
+    </script>
     <meta name="theme-color" content="#0a0c14" />
-    <link rel="apple-touch-icon" href="/statfootix.png" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
     <meta name="apple-mobile-web-app-capable" content="yes" />
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
     <meta name="apple-mobile-web-app-title" content="StatFootix" />
@@ -25,9 +81,62 @@
          d'affiche du "Match du jour", utilisée pour le VS ET le score/heure
          de la carte hero — toujours chargée via @fontsource/bebas-neue
          désormais. -->
+    <!-- Écran de lancement (25/12, demande utilisateur) : animation néon DANS la page, pour qu'elle démarre
+         dès l'ouverture, pendant le chargement de l'app (avant : écran noir puis l'animation). « Stat » arrive
+         de la gauche et « Footix » de la droite et se rejoignent au milieu (comme un rideau qui se ferme), puis
+         le ballon roule et se pose sur le i et le trait rouge souligne le nom — mêmes ballon, néon et trait
+         qu'avant (ex-splashScreen.css). SplashScreen.jsx ne fait que le fondu de sortie et le retrait.
+         Police : Archivo 900 servie ici (préchargée, font-display: block) pour ne jamais changer de police en
+         pleine animation. Couleurs en dur (#fb3b4e = --red de theme-v2.css, pas encore chargé à ce moment).
+         Filet : masqué tout seul au bout de 12 s si l'app ne démarre jamais (ErrorBoundary et showBootError le
+         retirent aussi). Style en ligne autorisé par la CSP (style-src 'unsafe-inline'), aucun script ajouté. -->
+    <link rel="preload" as="font" type="font/woff2" href="/splash-archivo-900.woff2" crossorigin />
+    <style>
+      @font-face{font-family:SFBoot;src:url(/splash-archivo-900.woff2) format('woff2');font-weight:900;font-display:block}
+      .boot{position:fixed;inset:0;z-index:9999;display:flex;align-items:center;justify-content:center;overflow:hidden;background:radial-gradient(circle at 50% 42%,#2b0a0a 0%,#170606 42%,#0b0505 100%);transition:opacity .5s ease;animation:bootFailsafe 0s linear 12s forwards}
+      .boot--fading{opacity:0;pointer-events:none}
+      @keyframes bootFailsafe{to{visibility:hidden;pointer-events:none}}
+      .boot__glow{position:absolute;width:60vw;max-width:520px;height:60vw;max-height:520px;border-radius:50%;background:radial-gradient(circle,rgba(251,59,78,.35) 0%,rgba(251,59,78,0) 70%);animation:bootGlow 2.6s ease-in-out infinite}
+      @keyframes bootGlow{0%,100%{opacity:.55;transform:scale(.94)}50%{opacity:1;transform:scale(1.06)}}
+      .boot__logo{position:relative;z-index:1;display:flex;font-family:SFBoot,Archivo,system-ui,sans-serif;font-size:clamp(2rem,8vw,3.4rem);font-weight:900;line-height:1.6;letter-spacing:.01em;white-space:nowrap}
+      .boot__stat{display:inline-block;color:#fb3b4e;text-shadow:0 0 22px rgba(251,59,78,.45);animation:bootFromLeft .9s cubic-bezier(.25,.8,.3,1) both}
+      .boot__right{display:inline-flex;color:#fff;text-shadow:0 0 22px rgba(251,59,78,.25);animation:bootFromRight .9s cubic-bezier(.25,.8,.3,1) both}
+      @keyframes bootFromLeft{from{transform:translateX(-60vw)}to{transform:none}}
+      @keyframes bootFromRight{from{transform:translateX(60vw)}to{transform:none}}
+      .boot__doti{position:relative;display:inline-block}
+      .boot__ball{position:absolute;left:50%;top:calc(.465em - 11px);width:.9em;height:.9em;margin:-.45em 0 0 -.45em;display:flex;align-items:center;justify-content:center;font-size:.9em;line-height:1;text-shadow:none;z-index:2;opacity:0;will-change:transform,opacity;filter:drop-shadow(0 0 6px rgba(251,59,78,.9));animation:bootBall 2.2s linear 1s forwards}
+      @keyframes bootBall{
+        0%{opacity:0;transform:translate(-5.5em,1.9em) rotate(0deg) scale(.55)}
+        5%{opacity:1;transform:translate(-5.3em,1.9em) rotate(50deg) scale(1.25)}
+        28%{opacity:1;transform:translate(-2.86em,1.9em) rotate(330deg) scale(1.2)}
+        48%{opacity:1;transform:translate(-1.21em,1.14em) rotate(570deg) scale(1.02)}
+        66%{opacity:1;transform:translate(-.17em,.29em) rotate(770deg) scale(.84)}
+        80%{opacity:1;transform:translate(.15em,-.2em) rotate(900deg) scale(.72);animation-timing-function:ease-out}
+        90%{opacity:1;transform:translate(-.06em,.12em) rotate(900deg) scale(.67);animation-timing-function:ease-out}
+        100%{opacity:1;transform:translate(0,0) rotate(900deg) scale(.64)}}
+      .boot__line{position:absolute;left:0;bottom:-8px;height:2px;width:38%;transform-origin:left center;transform:scaleX(0);opacity:0;background:#fb3b4e;box-shadow:0 0 10px #fb3b4e,0 0 20px #fb3b4e;animation:bootLine .8s cubic-bezier(.2,.7,.3,1) 1.8s forwards}
+      @keyframes bootLine{0%{transform:scaleX(0);opacity:0}100%{transform:scaleX(1);opacity:1}}
+      @media (prefers-reduced-motion:reduce){.boot__glow,.boot__stat,.boot__right,.boot__line{animation:none}.boot__line{transform:none;opacity:1}.boot__ball{display:none}}
+    </style>
   </head>
   <body>
+    <div id="boot" class="boot" aria-hidden="true">
+      <div class="boot__glow"></div>
+      <div class="boot__logo">
+        <span class="boot__stat">Stat</span>
+        <span class="boot__right">Foot<span class="boot__doti">ı<span class="boot__ball">⚽</span></span>x</span>
+        <span class="boot__line"></span>
+      </div>
+    </div>
     <div id="root"></div>
+    <noscript>
+      <h1>StatFootix — scores de foot en direct</h1>
+      <p>
+        Scores en direct, buteurs, compositions, classements, programme et résultats de la Ligue 1, de la Premier
+        League, de LaLiga, de la Serie A, de la Bundesliga et de la Ligue des champions. Activez JavaScript pour
+        utiliser l'application.
+      </p>
+    </noscript>
     <!-- ⚠️ FILET ULTIME anti-écran-blanc (12/09, cause réelle trouvée en
          reproduisant en direct le "écran blanc, rien dessus" signalé par
          l'utilisateur sur Opera desktop) : le filet existant dans main.jsx

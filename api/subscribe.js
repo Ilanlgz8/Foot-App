@@ -10,6 +10,7 @@
 
 import { Redis } from '@upstash/redis'
 import { withCpuMeter } from './_cpuMeter.js'
+import { overRateLimit } from './_rateLimit.js'
 
 const kv = new Redis({
   url: process.env.KV_REST_API_URL,
@@ -101,16 +102,8 @@ async function handler(req, res) {
   // Augmenté à 20 car la re-sync automatique à chaque ouverture d'app consomme des slots.
   const ip = (req.headers['x-forwarded-for'] ?? '').split(',')[0].trim() || 'unknown'
   const rateLimitKey = `ratelimit:subscribe:${ip}`
-  try {
-    const count = await kv.incr(rateLimitKey)
-    // TTL seulement à la 1ère incrémentation (évite de reset à chaque appel)
-    if (count === 1) await kv.expire(rateLimitKey, 3600)
-    if (count > 20) {
-      return res.status(429).json({ error: 'Trop de tentatives — réessayez dans 1 heure' })
-    }
-  } catch (kvErr) {
-    // Si KV indisponible, on continue (dégradation gracieuse)
-    console.error('[subscribe] KV rate limit error:', kvErr.message)
+  if (overRateLimit(rateLimitKey, 20, 3600)) {
+    return res.status(429).json({ error: 'Trop de tentatives — réessayez dans 1 heure' })
   }
 
   // ── Parsing du body ───────────────────────────────────────────────────────
