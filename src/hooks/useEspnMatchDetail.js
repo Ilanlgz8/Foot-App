@@ -207,6 +207,9 @@ export function useEspnMatchDetail(match, compId, enabled = true) {
         stats: summaryResult?.stats ?? boardResult.stats,
         // Remplacements (20/11) : déroulement du hero de MatchPage, avec buts et cartons.
         subs: substitutionsFromLineups(summaryResult?.lineups),
+        // Texte du match (27/12) : de quoi demander le commentaire ESPN (CommentaryTab).
+        espnEventId: found.eventId,
+        espnSlug: slug,
       }
 
       // ⚠️ BUG CORRIGÉ (constat utilisateur : timeline vide sur les 2 derniers

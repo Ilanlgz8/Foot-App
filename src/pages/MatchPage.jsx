@@ -71,6 +71,7 @@ import { clubNameMatch } from '../utils/espnSummaryParse'
 import { localDayKey } from '../desktop/dayGroups'
 import { LiveMatchDesktop } from '../desktop/LiveMatchDesktop'
 import { useMatchSeo } from '../utils/routeMeta'
+import { CommentaryTab } from '../components/CommentaryTab'
 
 // ── Fetch fallback si accès direct par URL ────────────────────────────────────
 // Match introuvable dans les listes déjà chargées → rechercher dans le cache React Query
@@ -1254,7 +1255,13 @@ export default function MatchPage() {
   const { rows: pronoH2H } = useH2HRows(match, h2hPool, 0, { looseTeamMatch: true })
   const pronoFullH2H = pronoH2H.length > 0 ? pronoH2H : h2hPool
   const lowerDivMatches = useLowerDivisionStats(compId, compMatches)
-  const TABS = ['statistiques', 'compos', 'classement']
+  // « Récit » (27/12) : texte du match phrase par phrase (CommentaryTab), une fois le match terminé.
+  const espnIdMatch = /^espn-([A-Za-z0-9]+)-(\d+)$/.exec(String(matchId))
+  const cmtEventId = composEspnData?.espnEventId ?? espnIdMatch?.[2] ?? null
+  const cmtSlug = composEspnData?.espnSlug ?? (espnIdMatch ? COMPETITION_ESPN_SLUG[espnIdMatch[1]] : null)
+  const TABS = doneForDesktop
+    ? ['statistiques', 'recit', 'compos', 'classement']
+    : ['statistiques', 'compos', 'classement']
 
   const [activeTab, setActiveTab] = useState('statistiques')
   const [tabDir, setTabDir] = useState(null)
@@ -1386,7 +1393,15 @@ export default function MatchPage() {
                 className={`mp__tab${activeTab === t ? ' mp__tab--active' : ''}`}
                 onClick={() => goTab(t, null)}
               >
-                {t === 'statistiques' ? 'Statistiques' : t === 'compos' ? 'Compos' : 'Classement'}
+                {t === 'statistiques'
+                  ? TABS.length > 3
+                    ? 'Stats'
+                    : 'Statistiques'
+                  : t === 'recit'
+                    ? 'Récit'
+                    : t === 'compos'
+                      ? 'Compos'
+                      : 'Classement'}
               </button>
             ))}
           </div>
@@ -1488,6 +1503,7 @@ export default function MatchPage() {
                 fallback "compositions probables" de ComposTab (dernier XI
                 connu), maintenant aussi actif après-coup si la vraie compo
                 n'a jamais pu être récupérée. */}
+            {activeTab === 'recit' && <CommentaryTab eventId={cmtEventId} slug={cmtSlug} />}
             {activeTab === 'compos' && (
               <ComposTab match={match} dataMatch={dataMatch} compMatches={compMatches} scorers={composScorers} />
             )}
