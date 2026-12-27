@@ -55,6 +55,7 @@ import './MatchPage.css'
 import '../live.css'
 import '../matchModal.css'
 import { useMatchSeo } from '../utils/routeMeta'
+import { CommentaryTab } from '../components/CommentaryTab'
 
 // ── Raccourcis noms ───────────────────────────────────────────────────────────
 // 5 pastilles par équipe pendant la séance de tab : gris = pas encore marqué,
@@ -781,7 +782,8 @@ export default function LiveMatchPage() {
   // l'onglet tout de suite — le contenu se complète tout seul avec
   // l'historique FD.org complet dès qu'il arrive.
   const showH2HTab = h2hRows.length > 0
-  const TABS = ['stats', 'compos', 'classement']
+  // « Direct » (27/12) : texte du match phrase par phrase (CommentaryTab).
+  const TABS = ['stats', 'direct', 'compos', 'classement']
 
   const [activeTab, setActiveTab] = useState('stats')
   const [tabDir, setTabDir] = useState(null)
@@ -915,7 +917,7 @@ export default function LiveMatchPage() {
                     className={`mp__tab${activeTab === t ? ' mp__tab--active' : ''}`}
                     onClick={() => goTab(t, null)}
                   >
-                    {t === 'stats' ? 'Statistiques' : t === 'compos' ? 'Compos' : 'Classement'}
+                    {t === 'stats' ? 'Stats' : t === 'direct' ? 'Direct' : t === 'compos' ? 'Compos' : 'Classement'}
                   </button>
                 ))}
               </div>
@@ -980,6 +982,7 @@ export default function LiveMatchPage() {
                   )}
                 </>
               )}
+              {activeTab === 'direct' && <CommentaryTab eventId={espn?.espnEventId} slug={espn?.espnSlug} live />}
               {activeTab === 'compos' && (
                 <ComposTab match={match} compMatches={compMatches} scorers={espn?.scorers ?? []} liveEspn={espn} />
               )}

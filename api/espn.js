@@ -727,6 +727,36 @@ async function handler(req, res) {
       .send(xml)
   }
 
+  // ── Mode « commentary » (27/12, demande utilisateur : texte du match en direct) ───────────────
+  // Commentaire écrit d'ESPN (`summary.commentary`, ~120 lignes/match, anglais), réduit à
+  // { m, type, text } — traduit côté app (src/utils/commentaryFr.js). Demandé seulement quand
+  // l'onglet « Direct » est ouvert. Aucun Redis : cache CDN partagé entre tous les spectateurs,
+  // 30 s pendant le match, 1 jour une fois terminé.
+  if (req.query.commentary === '1') {
+    const ev = String(eventId ?? '')
+    const sl = String(slug ?? '')
+    if (!/^\d{4,12}$/.test(ev) || !/^[a-z0-9._]{2,40}$/.test(sl))
+      return res.status(400).json({ error: 'paramètres invalides' })
+    const r = await espnGetJson(`https://site.api.espn.com/apis/site/v2/sports/soccer/${sl}/summary?event=${ev}`)
+    if (!r.ok || !r.json)
+      return res.status(502).setHeader('Cache-Control', 'public, s-maxage=15').json({ error: 'ESPN indisponible' })
+    const rows = (r.json.commentary ?? [])
+      .filter(c => c?.text)
+      .map(c => ({
+        m: c.time?.displayValue ?? '',
+        type: c.play?.type?.type ?? null,
+        text: String(c.text).slice(0, 400),
+      }))
+    const done = r.json.header?.competitions?.[0]?.status?.type?.completed === true
+    return res
+      .status(200)
+      .setHeader(
+        'Cache-Control',
+        done ? 'public, s-maxage=86400, stale-while-revalidate=3600' : 'public, s-maxage=30, stale-while-revalidate=15',
+      )
+      .json({ rows, done })
+  }
+
   const skipCache = forceFresh === '1' || forceFresh === 'true'
   // Validation minimale (fdMatchId doit être un id FD.org numérique) avant
   // toute lecture/écriture du mapping — évite d'accepter n'importe quelle
