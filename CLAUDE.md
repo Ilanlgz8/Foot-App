@@ -230,6 +230,8 @@ Historique complet de chaque problème/correction : `docs/HISTORIQUE.md` (dépla
 
 - **Sanctions / retraits de points (27/12)** : `src/utils/pointCorrections.js` (`POINT_DEDUCTIONS`, ajout MANUEL après décision officielle confirmée, source en commentaire), appliqué dans `fetchStandingsData` (useStandings.js) ET le mode standings de `api/espn.js` (Worker, rappel du matin). Le total est affiché déjà corrigé (OM 26, pas « 27 −1 », demande utilisateur). Anti double retrait : appliqué seulement si points = 3V + N dans la source. Premier cas : OM −1 (DNCG 17/12/2026), FD et ESPN toujours à 27 le 27/12. Retirer les entrées en août (`until`).
 
+- **Référencement match par match (27/12)** : `useMatchSeo` (utils/routeMeta.js, testé) dans MatchPage et LiveMatchPage → titre (« Lens – PSG : compos, cotes et score en direct »), description, canonical et JSON-LD SportsEvent propres au match (lieu seulement s'il est connu). `/sitemap.xml` = réécriture vers `api/espn.js?sitemap=1` (pages fixes + `/match/espn-{code}-{id}` des 9 grandes compétitions, J-2 à J+21, CDN 6 h) — l'ancien public/sitemap.xml est supprimé (un fichier statique passerait avant la réécriture).
+
 ## Conventions
 - Noms français partout dans l'UI
 - `translateTeam(name)` pour tout nom d'équipe affiché

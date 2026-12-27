@@ -7,6 +7,7 @@
   "rewrites": [
     { "source": "/news", "destination": "/api/news" },
     { "source": "/espn", "destination": "/api/espn" },
+    { "source": "/sitemap.xml", "destination": "/api/espn?sitemap=1" },
     { "source": "/apifootball", "destination": "/api/apifootball" },
     { "source": "/api/fifa-live", "destination": "/api/fifa-live" },
     { "source": "/api/fifa-lineups", "destination": "/api/fifa-lineups" },
