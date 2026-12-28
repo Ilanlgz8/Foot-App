@@ -782,7 +782,9 @@ export default function TeamSearchPage() {
         const key = teamIdentityKey(t)
         const exact = key === slugKey
         // Hors clé exacte : le nom de l'adresse en MOTS ENTIERS (« angers » ≠ « rangers »).
-        if (!exact && !` ${key} `.includes(` ${slugKey} `)) continue
+        // Ou l'inverse : nom affiché plus court que celui de l'adresse (« lask » pour « lask linz »).
+        const shorter = key.length >= 4 && slugKey.startsWith(`${key} `)
+        if (!exact && !shorter && !` ${key} `.includes(` ${slugKey} `)) continue
         const e = byKey.get(key) ?? { key, displayName: teamDisplayName(t), crest: null, count: 0, exact }
         if (!e.crest && t.crest) e.crest = t.crest
         e.count++
