@@ -1367,7 +1367,14 @@ export function SeasonStatsTab({ match, compMatches }) {
 // n'afficher que les sous-onglets pertinents (ex: pas de "Stats live" avant
 // le coup d'envoi dans MatchPage.jsx, pas de "Historique" tant qu'aucune
 // confrontation connue n'est confirmée).
-export function StatsSubTabs({ view, onChange, showLive = true, showSaison = true, showHistorique = false }) {
+export function StatsSubTabs({
+  view,
+  onChange,
+  showLive = true,
+  showSaison = true,
+  showHistorique = false,
+  showResume = false,
+}) {
   return (
     <div className="statsSubTabs">
       {showLive && (
@@ -1376,6 +1383,15 @@ export function StatsSubTabs({ view, onChange, showLive = true, showSaison = tru
           onClick={() => onChange('live')}
         >
           Stats live
+        </button>
+      )}
+      {/* Résumé (27/12) : texte du match phrase par phrase (CommentaryTab). */}
+      {showResume && (
+        <button
+          className={`statsSubTabs__btn${view === 'resume' ? ' statsSubTabs__btn--active' : ''}`}
+          onClick={() => onChange('resume')}
+        >
+          Résumé
         </button>
       )}
       {showSaison && (
