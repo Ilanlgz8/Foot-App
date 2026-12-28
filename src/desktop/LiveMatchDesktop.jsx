@@ -402,16 +402,6 @@ export function LiveMatchDesktop({
               subsOverride={subs}
             />
           )}
-          {!upcoming && cmtEventId && cmtSlug && (
-            <section className="dk-panel dk-cmt">
-              <header className="dk-panel__head">
-                <h2>Résumé</h2>
-              </header>
-              <div className="dk-cmt__scroll">
-                <CommentaryTab eventId={cmtEventId} slug={cmtSlug} live={!finished} />
-              </div>
-            </section>
-          )}
           {(h2hLoading || h2hRows?.length > 0) && (
             <section className="dk-panel">
               <header className="dk-panel__head">
@@ -456,6 +446,16 @@ export function LiveMatchDesktop({
               liveEspn={!upcoming && !subs ? espn : null}
             />
           </section>
+          {!upcoming && cmtEventId && cmtSlug && (
+            <section className="dk-panel dk-cmt">
+              <header className="dk-panel__head">
+                <h2>Résumé</h2>
+              </header>
+              <div className="dk-cmt__scroll">
+                <CommentaryTab eventId={cmtEventId} slug={cmtSlug} live={!finished} />
+              </div>
+            </section>
+          )}
         </div>
       </div>
     </div>
