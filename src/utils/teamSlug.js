@@ -5,8 +5,12 @@
 // /sitemap.xml (api/espn.js), d'où les imports avec extension.
 import { translateTeam } from '../data/teamNames.js'
 
+const SPECIAL_LETTERS = { ø: 'o', æ: 'ae', œ: 'oe', ß: 'ss', ł: 'l', đ: 'd', ð: 'd', þ: 'th', ı: 'i' }
+
 export function slugifyTeamName(name = '') {
   return String(name)
+    .toLowerCase()
+    .replace(/[øæœßłđðþı]/g, c => SPECIAL_LETTERS[c])
     .normalize('NFD')
     .replace(/[\u0300-\u036f]/g, '')
     .toLowerCase()

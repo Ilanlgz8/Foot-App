@@ -19,8 +19,15 @@ import { translateTeam } from '../data/teamNames'
 
 // Retire les accents/diacritiques (ex. "Málaga" → "Malaga", "Séville" → "Seville")
 // pour que la recherche ne dépende pas de la frappe exacte de l'utilisateur.
+// 28/12 : lettres que NFD ne décompose pas (Bodø, Øster, Großaspach, Łódź…) → équivalent latin,
+// sinon elles disparaissaient (« bod glimt »). Même table dans teamSlug.js.
+const SPECIAL_LETTERS = { ø: 'o', æ: 'ae', œ: 'oe', ß: 'ss', ł: 'l', đ: 'd', ð: 'd', þ: 'th', ı: 'i' }
 function stripAccents(s) {
-  return String(s).normalize('NFD').replace(/[̀-ͯ]/g, '')
+  return String(s)
+    .toLowerCase()
+    .replace(/[øæœßłđðþı]/g, c => SPECIAL_LETTERS[c])
+    .normalize('NFD')
+    .replace(/[\u0300-\u036f]/g, '')
 }
 
 // Normalisation commune à la requête tapée ET à chaque variante de nom

@@ -6,6 +6,7 @@ describe('teamSlug', () => {
   it('nettoie accents et ponctuation', () => {
     expect(slugifyTeamName('Atlético Madrid')).toBe('atletico-madrid')
     expect(slugifyTeamName('  St. Pauli ')).toBe('st-pauli')
+    expect(slugifyTeamName('Bodø/Glimt')).toBe('bodo-glimt')
   })
   it('aller-retour clé ↔ slug', () => {
     expect(slugFromKey('real madrid')).toBe('real-madrid')
@@ -18,6 +19,7 @@ describe('teamSlug', () => {
       { shortDisplayName: 'Marseille', name: 'Marseille' },
       { shortDisplayName: 'Man City', name: 'Manchester City' },
       { shortDisplayName: 'Atlético', name: 'Atlético Madrid' },
+      { shortDisplayName: 'Bodø/Glimt', name: 'FK Bodø/Glimt' },
     ]) {
       const key = teamIdentityKey({ shortName: t.shortDisplayName, name: t.name })
       expect(espnTeamSlug(t)).toBe(slugFromKey(key))

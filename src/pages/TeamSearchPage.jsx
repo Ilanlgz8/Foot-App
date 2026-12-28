@@ -788,8 +788,13 @@ export default function TeamSearchPage() {
         byKey.set(key, e)
       }
     }
-    const list = [...byKey.values()]
-    return list.find(e => e.exact) ?? list.sort((a, b) => b.count - a.count)[0] ?? null
+    const list = [...byKey.values()].sort((a, b) => b.count - a.count)
+    const exact = list.find(e => e.exact)
+    // Même nom en plus long avec bien plus de matchs (adresse « atletico » venue d'une coupe ESPN,
+    // saison complète sous « Atlético Madrid ») : c'est la vraie fiche.
+    const fuller = list.find(e => !e.exact && ` ${e.key} `.includes(` ${slugKey} `))
+    if (exact && fuller && fuller.count >= 3 * exact.count) return fuller
+    return exact ?? list[0] ?? null
   }, [matches, slugKey])
 
   const selectedKey = team?.key ?? null
