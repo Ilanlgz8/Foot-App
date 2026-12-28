@@ -40,6 +40,32 @@ describe('translateCommentary (vraies phrases ESPN, Lyon – Marseille 13/12/202
     )
   })
 
+  it('hors-jeu sur passe en profondeur (forme longue Opta)', () => {
+    expect(
+      translateCommentary(
+        'Offside, Lyon. Corentin Tolisso tries a through ball, but Keito Nakamura is caught offside.',
+      ),
+    ).toBe('Hors-jeu de Keito Nakamura (Lyon), lancé en profondeur par Corentin Tolisso.')
+  })
+
+  it('noms d’équipe avec un point', () => {
+    expect(translateCommentary('Substitution, Paris St. Germain. Lee Kang-In replaces Bradley Barcola.')).toBe(
+      'Changement pour Paris St. Germain : Lee Kang-In remplace Bradley Barcola.',
+    )
+    expect(translateCommentary('Corner, 1. FC Köln. Conceded by Robin Koch.')).toBe(
+      'Corner pour 1. FC Köln, concédé par Robin Koch.',
+    )
+    expect(translateCommentary('Foul by Jonas Hector (1. FC Köln).')).toBe('Faute de Jonas Hector (1. FC Köln).')
+  })
+
+  it('VAR : formes sûres seulement', () => {
+    expect(translateCommentary('VAR Decision: Goal Lyon 1-1 Marseille.')).toBe(
+      'Décision de la VAR : but validé (Lyon 1-1 Marseille).',
+    )
+    expect(translateCommentary('VAR Decision: Goal cancelled after review.')).toBeNull()
+    expect(translateCommentary('VAR Decision: Penalty cancelled Lyon.')).toBeNull()
+  })
+
   it('phrase inconnue → null (jamais à moitié traduite)', () => {
     expect(translateCommentary('Something totally new happens.')).toBeNull()
   })

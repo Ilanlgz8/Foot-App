@@ -735,8 +735,7 @@ async function handler(req, res) {
   if (req.query.commentary === '1') {
     const ev = String(eventId ?? '')
     const sl = String(slug ?? '')
-    if (!/^\d{4,12}$/.test(ev) || !/^[a-z0-9._]{2,40}$/.test(sl))
-      return res.status(400).json({ error: 'paramètres invalides' })
+    if (!/^\d{4,12}$/.test(ev) || !ALLOWED_SLUGS.has(sl)) return res.status(400).json({ error: 'paramètres invalides' })
     const r = await espnGetJson(`https://site.api.espn.com/apis/site/v2/sports/soccer/${sl}/summary?event=${ev}`)
     if (!r.ok || !r.json)
       return res.status(502).setHeader('Cache-Control', 'public, s-maxage=15').json({ error: 'ESPN indisponible' })

@@ -232,6 +232,8 @@ Historique complet de chaque problème/correction : `docs/HISTORIQUE.md` (dépla
 
 - **Référencement match par match (27/12)** : `useMatchSeo` (utils/routeMeta.js, testé) dans MatchPage et LiveMatchPage → titre (« Lens – PSG : compos, cotes et score en direct »), description, canonical et JSON-LD SportsEvent propres au match (lieu seulement s'il est connu). `/sitemap.xml` = réécriture vers `api/espn.js?sitemap=1` (pages fixes + `/match/espn-{code}-{id}` des 9 grandes compétitions, J-2 à J+21, CDN 6 h) — l'ancien public/sitemap.xml est supprimé (un fichier statique passerait avant la réécriture).
 
+- **Texte du match (27-28/12)** : sous-onglet « Résumé » de Statistiques (`StatsSubTabs` showResume) sur LiveMatchPage (30 s) et MatchPage terminé — PAS d'onglet à part (demande utilisateur). Source : `api/espn.js?commentary=1&eventId&slug` (ALLOWED_SLUGS, cache CDN 30 s / 1 j, aucun Redis). Traduction sans IA `src/utils/commentaryFr.js` (règles Opta, phrase non reconnue → texte anglais en italique, jamais à moitié traduite ; tests + fixtures réelles). Requête `commentary` non persistée (main.jsx). Pas encore sur la page direct ordinateur (`LiveMatchDesktop`).
+
 ## Conventions
 - Noms français partout dans l'UI
 - `translateTeam(name)` pour tout nom d'équipe affiché

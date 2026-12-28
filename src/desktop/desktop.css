@@ -3045,3 +3045,15 @@ html:root[data-theme='sobre'] #root .dk-tintBg::after {
 .dk-seeAll:hover svg {
   transform: translateX(3px);
 }
+
+/* Résumé (texte du match, 28/12) : panneau de hauteur bornée, défilement interne. */
+.dk-cmt__scroll {
+  max-height: 520px;
+  overflow-y: auto;
+  margin: 0 -6px;
+  padding: 0 6px;
+  scrollbar-width: thin;
+}
+.dk-cmt .cmt {
+  margin-top: 0;
+}
