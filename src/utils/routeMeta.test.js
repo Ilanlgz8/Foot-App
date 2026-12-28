@@ -26,3 +26,13 @@ describe('matchSeo', () => {
     expect(matchSeo({ ...base, awayTeam: null })).toBeNull()
   })
 })
+
+describe('teamSeo', () => {
+  it('titre et description de la fiche équipe', async () => {
+    const { teamSeo } = await import('./routeMeta')
+    const s = teamSeo({ displayName: 'Paris SG' })
+    expect(s.title).toBe('Paris SG : calendrier, résultats et classement | StatFootix')
+    expect(s.description).toMatch(/^Paris SG : prochains matchs/)
+    expect(teamSeo({})).toBeNull()
+  })
+})
