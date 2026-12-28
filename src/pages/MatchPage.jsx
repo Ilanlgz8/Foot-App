@@ -1369,6 +1369,8 @@ export default function MatchPage() {
         h2hHomeId={h2hHomeId}
         onBack={() => navigate(-1)}
         finished
+        commentaryEventId={cmtEventId}
+        commentarySlug={cmtSlug}
         subs={composEspnData?.subs ?? []}
         // Mêmes statistiques que la page mobile d'un match terminé (MpMatchStats), même police (13/12).
         statsNode={<MpMatchStats match={shown} dataMatch={dataMatch} />}
