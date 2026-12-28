@@ -362,6 +362,7 @@ function App() {
                     <Route path="/match/:matchId" element={<MatchPage />} />
                     <Route path="/favoris" element={<FavoritesPage />} />
                     <Route path="/equipe" element={<TeamSearchPage />} />
+                    <Route path="/equipe/:slug" element={<TeamSearchPage />} />
                     <Route path="/pronos" element={<Pronos />} />
                     <Route path="/profil" element={<ProfilPage />} />
                     <Route path="/tous-les-resultats" element={<TousResultatsPage />} />

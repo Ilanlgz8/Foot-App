@@ -38,6 +38,10 @@ const PAGES = {
     title: `Pronos foot entre amis | ${SITE}`,
     description: 'Pronostiquez les matchs avec vos amis et posez vos questions foot à l’assistant.',
   },
+  '/equipe': {
+    title: `Fiche équipe — calendrier, résultats et classement | ${SITE}`,
+    description: 'Cherchez une équipe : tous ses matchs de la saison, ses résultats, sa forme et son classement.',
+  },
   '/mentions-legales': { title: `Mentions légales | ${SITE}`, description: 'Mentions légales de StatFootix.' },
 }
 
@@ -52,7 +56,7 @@ export function useRouteMeta() {
     // Page de match dont le titre précis est déjà posé par useMatchSeo (effet de la page, exécuté
     // avant celui-ci) : on n'y touche pas.
     if (
-      (pathname.startsWith('/live/') || pathname.startsWith('/match/')) &&
+      (pathname.startsWith('/live/') || pathname.startsWith('/match/') || pathname.startsWith('/equipe/')) &&
       document.head.querySelector('link[rel="canonical"]')
     )
       return
@@ -175,4 +179,49 @@ export function useMatchSeo(match, { live = false } = {}) {
       document.head.querySelector('link[rel="canonical"]')?.remove()
     }
   }, [key, live]) // eslint-disable-line react-hooks/exhaustive-deps
+}
+
+// ── Fiches équipe (28/12, demande utilisateur : une page par équipe pour Google) ─────────────────
+/** Textes de référencement d'une fiche équipe (pure, testée). */
+export function teamSeo(team) {
+  const name = team?.displayName
+  if (!name) return null
+  return {
+    title: `${name} : calendrier, résultats et classement | ${SITE}`,
+    description: `${name} : prochains matchs, résultats de la saison, forme récente, classement et buteurs, toutes compétitions confondues.`,
+  }
+}
+
+export function useTeamSeo(team) {
+  const name = team?.displayName ?? ''
+  useEffect(() => {
+    const seo = teamSeo(team)
+    if (!seo) return
+    document.title = seo.title
+    setMetaDescription(seo.description)
+    const url = ORIGIN + window.location.pathname
+    setTag('link[rel="canonical"]', () => document.createElement('link'), { rel: 'canonical', href: url })
+    setTag('meta[property="og:title"]', () => document.createElement('meta'), {
+      property: 'og:title',
+      content: seo.title,
+    })
+    setTag('meta[property="og:url"]', () => document.createElement('meta'), { property: 'og:url', content: url })
+    const ld = { '@context': 'https://schema.org', '@type': 'SportsTeam', name, sport: 'Football', url }
+    // Blason seulement si c'est une vraie adresse web.
+    if (typeof team.crest === 'string' && /^https:\/\//.test(team.crest)) ld.logo = team.crest
+    const el = setTag(
+      'script#sf-team-ld',
+      () => {
+        const s = document.createElement('script')
+        s.id = 'sf-team-ld'
+        return s
+      },
+      { type: 'application/ld+json' },
+    )
+    el.textContent = JSON.stringify(ld)
+    return () => {
+      document.getElementById('sf-team-ld')?.remove()
+      document.head.querySelector('link[rel="canonical"]')?.remove()
+    }
+  }, [name]) // eslint-disable-line react-hooks/exhaustive-deps
 }
