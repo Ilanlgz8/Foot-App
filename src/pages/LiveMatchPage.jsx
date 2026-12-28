@@ -782,8 +782,7 @@ export default function LiveMatchPage() {
   // l'onglet tout de suite — le contenu se complète tout seul avec
   // l'historique FD.org complet dès qu'il arrive.
   const showH2HTab = h2hRows.length > 0
-  // « Direct » (27/12) : texte du match phrase par phrase (CommentaryTab).
-  const TABS = ['stats', 'direct', 'compos', 'classement']
+  const TABS = ['stats', 'compos', 'classement']
 
   const [activeTab, setActiveTab] = useState('stats')
   const [tabDir, setTabDir] = useState(null)
@@ -917,7 +916,7 @@ export default function LiveMatchPage() {
                     className={`mp__tab${activeTab === t ? ' mp__tab--active' : ''}`}
                     onClick={() => goTab(t, null)}
                   >
-                    {t === 'stats' ? 'Stats' : t === 'direct' ? 'Direct' : t === 'compos' ? 'Compos' : 'Classement'}
+                    {t === 'stats' ? 'Statistiques' : t === 'compos' ? 'Compos' : 'Classement'}
                   </button>
                 ))}
               </div>
@@ -948,8 +947,16 @@ export default function LiveMatchPage() {
                     sinon "Stats live" reste seule sans sélecteur inutile. */}
                   {/* Cotes AU-DESSUS des sous-onglets (22/11, demande utilisateur). */}
                   <LiveOddsBlock match={match} />
-                  <StatsSubTabs view={statsView} onChange={setStatsView} showHistorique={showH2HTab} />
-                  {statsView === 'historique' ? (
+                  {/* Résumé (27/12) : texte du match phrase par phrase, mis à jour toutes les 30 s. */}
+                  <StatsSubTabs
+                    view={statsView}
+                    onChange={setStatsView}
+                    showHistorique={showH2HTab}
+                    showResume={!!espn?.espnEventId}
+                  />
+                  {statsView === 'resume' ? (
+                    <CommentaryTab eventId={espn?.espnEventId} slug={espn?.espnSlug} live />
+                  ) : statsView === 'historique' ? (
                     <H2HTabContent match={match} rows={h2hRows} isLoading={h2hLoading} homeId={h2hHomeId} />
                   ) : statsView === 'saison' ? (
                     // ⚠️ isLastSeason (27/07, demande explicite utilisateur :
@@ -982,7 +989,6 @@ export default function LiveMatchPage() {
                   )}
                 </>
               )}
-              {activeTab === 'direct' && <CommentaryTab eventId={espn?.espnEventId} slug={espn?.espnSlug} live />}
               {activeTab === 'compos' && (
                 <ComposTab match={match} compMatches={compMatches} scorers={espn?.scorers ?? []} liveEspn={espn} />
               )}
