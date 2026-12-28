@@ -1,0 +1,162 @@
+[
+  {
+    "type": "-",
+    "text": "Lineups are announced and players are warming up."
+  },
+  {
+    "type": "kickoff",
+    "text": "First Half begins."
+  },
+  {
+    "type": "shot-on-target",
+    "text": "Attempt saved. Zachary Athekame (Lyon) right footed shot from the right side of the box is saved in the top right corner by Jeffrey de Lange (Marseille). Assisted by Ernest Nuamah."
+  },
+  {
+    "type": "corner-awarded",
+    "text": "Corner, Lyon. Conceded by Jeffrey de Lange."
+  },
+  {
+    "type": "shot-blocked",
+    "text": "Attempt blocked. Zachary Athekame (Lyon) right footed shot from outside the box is blocked."
+  },
+  {
+    "type": "foul",
+    "text": "Foul by Nayef Aguerd (Marseille)."
+  },
+  {
+    "type": "foul",
+    "text": "Khalis Merah (Lyon) wins a free kick in the defensive half."
+  },
+  {
+    "type": "shot-off-target",
+    "text": "Attempt missed. Khalis Merah (Lyon) right footed shot from outside the box is too high. Assisted by Corentin Tolisso."
+  },
+  {
+    "type": "foul",
+    "text": "Amine Harit (Marseille) wins a free kick on the right wing."
+  },
+  {
+    "type": "handball",
+    "text": "Handball by Amine Gouiri (Marseille)."
+  },
+  {
+    "type": "shot-blocked",
+    "text": "Attempt blocked. Corentin Tolisso (Lyon) left footed shot from the centre of the box is blocked. Assisted by Keito Nakamura with a cross."
+  },
+  {
+    "type": "goal",
+    "text": "Goal! Lyon 0, Marseille 1. Amine Gouiri (Marseille) right footed shot from outside the box to the bottom left corner. Assisted by Pierre-Emile Højbjerg."
+  },
+  {
+    "type": "shot-on-target",
+    "text": "Attempt saved. Igor Paixão (Marseille) right footed shot from outside the box is saved in the bottom right corner by Dominik Greif (Lyon). Assisted by Pierre-Emile Højbjerg."
+  },
+  {
+    "type": "goal",
+    "text": "Goal! Lyon 1, Marseille 1. Zachary Athekame (Lyon) right footed shot from outside the box to the bottom left corner following a corner."
+  },
+  {
+    "type": "foul",
+    "text": "Penalty Marseille. Amine Gouiri draws a foul in the penalty area."
+  },
+  {
+    "type": "foul",
+    "text": "Penalty conceded by Nicolás Tagliafico (Lyon) after a foul in the penalty area."
+  },
+  {
+    "type": "yellow-card",
+    "text": "Nicolás Tagliafico (Lyon) is shown the yellow card for a bad foul."
+  },
+  {
+    "type": "penalty---scored",
+    "text": "Goal! Lyon 1, Marseille 2. Amine Gouiri (Marseille) converts the penalty with a right footed shot to the bottom left corner."
+  },
+  {
+    "type": "foul",
+    "text": "Khalis Merah (Lyon) wins a free kick in the attacking half."
+  },
+  {
+    "type": "shot-on-target",
+    "text": "Attempt saved. Keito Nakamura (Lyon) right footed shot from the left side of the box is saved in the centre of the goal by Jeffrey de Lange (Marseille). Assisted by Abner Vinícius."
+  },
+  {
+    "type": "shot-off-target",
+    "text": "Attempt missed. Zachary Athekame (Lyon) right footed shot from outside the box misses to the left following a corner."
+  },
+  {
+    "type": "offside",
+    "text": "Offside, Marseille. Igor Paixão is caught offside."
+  },
+  {
+    "type": "shot-off-target",
+    "text": "Attempt missed. Zachary Athekame (Lyon) left footed shot from the centre of the box is close, but misses to the right."
+  },
+  {
+    "type": "-",
+    "text": "Fourth official has announced 2 minutes of added time."
+  },
+  {
+    "type": "-",
+    "text": "First Half ends, Lyon 1, Marseille 2."
+  },
+  {
+    "type": "start-2nd-half",
+    "text": "Second Half begins Lyon 1, Marseille 2."
+  },
+  {
+    "type": "shot-off-target",
+    "text": "Attempt missed. Timothy Weah (Marseille) right footed shot from outside the box is too high. Assisted by Tochukwu Nnadi following a corner."
+  },
+  {
+    "type": "substitution",
+    "text": "Substitution, Lyon. Noah Nartey replaces Nicolás Tagliafico."
+  },
+  {
+    "type": "start-delay",
+    "text": "Delay in match because of an injury Ulisses Garcia (Marseille)."
+  },
+  {
+    "type": "end-delay",
+    "text": "Delay over. They are ready to continue."
+  },
+  {
+    "type": "substitution",
+    "text": "Substitution, Marseille. Alexi Koum replaces Ulisses Garcia because of an injury."
+  },
+  {
+    "type": "shot-off-target",
+    "text": "Attempt missed. Himad Abdelli (Marseille) right footed shot from outside the box is high and wide to the right. Assisted by Igor Paixão."
+  },
+  {
+    "type": "shot-off-target",
+    "text": "Attempt missed. Keito Nakamura (Lyon) right footed shot from the left side of the box misses to the right. Assisted by Tanner Tessmann following a fast break."
+  },
+  {
+    "type": "shot-hit-woodwork",
+    "text": "Kaïl Boudache (Lyon) hits the left post with a left footed shot from the centre of the box. Assisted by Keito Nakamura with a cross."
+  },
+  {
+    "type": "shot-off-target",
+    "text": "Attempt missed. Corentin Tolisso (Lyon) header from very close range misses to the right. Assisted by Keito Nakamura with a cross following a corner."
+  },
+  {
+    "type": "shot-blocked",
+    "text": "Attempt blocked. Abner Vinícius (Lyon) header from the left side of the box is blocked. Assisted by Kaïl Boudache with a cross."
+  },
+  {
+    "type": "shot-on-target",
+    "text": "Attempt saved. Keito Nakamura (Lyon) right footed shot from the left side of the box is saved in the top right corner by Jeffrey de Lange (Marseille)."
+  },
+  {
+    "type": "-",
+    "text": "Fourth official has announced 3 minutes of added time."
+  },
+  {
+    "type": "end-regular-time",
+    "text": "Second Half ends, Lyon 1, Marseille 2."
+  },
+  {
+    "type": "-",
+    "text": "Match ends, Lyon 1, Marseille 2."
+  }
+]

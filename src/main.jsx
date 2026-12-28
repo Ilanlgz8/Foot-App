@@ -201,6 +201,7 @@ const persister = createAsyncStoragePersister({
 // aucun risque de croissance illimitée de ce côté-là.
 const UNPERSISTED_QUERY_KEYS = new Set([
   'espnMatchDetail2', // déroulement (buteurs/cartons) — useEspnMatchDetail.js
+  'commentary', // texte du match (27/12) — CommentaryTab.jsx, ~20-30 Ko par match
   'espnSummary2', // stats live + remplacements (MatchModal.jsx)
   'lineups2', // compos — useLineups
   'espnMatchStats2', // stats + compos (Résultat) — useEspnMatchStats

@@ -582,6 +582,7 @@
   display: flex;
   justify-content: center;
   width: fit-content;
+  max-width: 100%;
   gap: 0.3rem;
   margin: 0 auto 0.85rem;
   padding: 3px;
@@ -590,7 +591,8 @@
   border-radius: 10px;
 }
 .statsSubTabs__btn {
-  padding: 0.45rem 0.85rem;
+  /* 4 sous-onglets possibles (Résumé, 27/12) : resserrés sur petit écran. */
+  padding: 0.45rem clamp(0.5rem, 2.4vw, 0.85rem);
   background: transparent;
   border: none;
   border-radius: 7px;

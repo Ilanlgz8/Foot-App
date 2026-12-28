@@ -55,6 +55,7 @@ import './MatchPage.css'
 import '../live.css'
 import '../matchModal.css'
 import { useMatchSeo } from '../utils/routeMeta'
+import { CommentaryTab } from '../components/CommentaryTab'
 
 // ── Raccourcis noms ───────────────────────────────────────────────────────────
 // 5 pastilles par équipe pendant la séance de tab : gris = pas encore marqué,
@@ -946,8 +947,16 @@ export default function LiveMatchPage() {
                     sinon "Stats live" reste seule sans sélecteur inutile. */}
                   {/* Cotes AU-DESSUS des sous-onglets (22/11, demande utilisateur). */}
                   <LiveOddsBlock match={match} />
-                  <StatsSubTabs view={statsView} onChange={setStatsView} showHistorique={showH2HTab} />
-                  {statsView === 'historique' ? (
+                  {/* Résumé (27/12) : texte du match phrase par phrase, mis à jour toutes les 30 s. */}
+                  <StatsSubTabs
+                    view={statsView}
+                    onChange={setStatsView}
+                    showHistorique={showH2HTab}
+                    showResume={!!espn?.espnEventId}
+                  />
+                  {statsView === 'resume' ? (
+                    <CommentaryTab eventId={espn?.espnEventId} slug={espn?.espnSlug} live />
+                  ) : statsView === 'historique' ? (
                     <H2HTabContent match={match} rows={h2hRows} isLoading={h2hLoading} homeId={h2hHomeId} />
                   ) : statsView === 'saison' ? (
                     // ⚠️ isLastSeason (27/07, demande explicite utilisateur :

@@ -71,6 +71,7 @@ import { clubNameMatch } from '../utils/espnSummaryParse'
 import { localDayKey } from '../desktop/dayGroups'
 import { LiveMatchDesktop } from '../desktop/LiveMatchDesktop'
 import { useMatchSeo } from '../utils/routeMeta'
+import { CommentaryTab } from '../components/CommentaryTab'
 
 // ── Fetch fallback si accès direct par URL ────────────────────────────────────
 // Match introuvable dans les listes déjà chargées → rechercher dans le cache React Query
@@ -1254,6 +1255,10 @@ export default function MatchPage() {
   const { rows: pronoH2H } = useH2HRows(match, h2hPool, 0, { looseTeamMatch: true })
   const pronoFullH2H = pronoH2H.length > 0 ? pronoH2H : h2hPool
   const lowerDivMatches = useLowerDivisionStats(compId, compMatches)
+  // Résumé (27/12) : texte du match phrase par phrase (CommentaryTab), sous-onglet de Statistiques une fois le match terminé.
+  const espnIdMatch = /^espn-([A-Za-z0-9]+)-(\d+)$/.exec(String(matchId))
+  const cmtEventId = composEspnData?.espnEventId ?? espnIdMatch?.[2] ?? null
+  const cmtSlug = composEspnData?.espnSlug ?? (espnIdMatch ? COMPETITION_ESPN_SLUG[espnIdMatch[1]] : null)
   const TABS = ['statistiques', 'compos', 'classement']
 
   const [activeTab, setActiveTab] = useState('statistiques')
@@ -1410,13 +1415,20 @@ export default function MatchPage() {
             {activeTab === 'statistiques' &&
               (isFinished ? (
                 <>
-                  <StatsSubTabs view={statsView} onChange={setStatsView} showHistorique={showH2HTab} />
+                  <StatsSubTabs
+                    view={statsView}
+                    onChange={setStatsView}
+                    showHistorique={showH2HTab}
+                    showResume={!!(cmtEventId && cmtSlug)}
+                  />
                   {/* Pronostic des fans + courbe de bascule — sous les
                         onglets Stats Live/Stats Saison, au-dessus du
                         contenu des stats (remplace l'ancienne barre de
                         proba algorithmique, déjà visible sur l'Accueil
                         via MatchPoster). */}
-                  {statsView === 'live' ? (
+                  {statsView === 'resume' ? (
+                    <CommentaryTab eventId={cmtEventId} slug={cmtSlug} />
+                  ) : statsView === 'live' ? (
                     <MpMatchStats match={match} dataMatch={dataMatch} />
                   ) : statsView === 'historique' ? (
                     <H2HTabContent match={match} rows={h2hRows} isLoading={h2hLoading} homeId={h2hHomeId} />
