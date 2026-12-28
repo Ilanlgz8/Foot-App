@@ -123,6 +123,9 @@ function shotPart(shot, origin) {
   return `${s} ${o}`
 }
 
+// Mots qui signalent une variante de phrase VAR non prévue (« cancelled », « after review »…).
+const VAR_UNSURE = /\b(cancelled|canceled|after|review|awarded|overturned|for|by|no)\b/i
+
 const RULES = [
   [
     /^Lineups are announced and players are warming up\.$/,
@@ -151,7 +154,11 @@ const RULES = [
     m => `${m[1]} (${m[2]}) obtient un coup franc ${ZONE[m[3]]}.`,
   ],
   [/^Corner,\s+([^.]+)\. Conceded by ([^.]+)\.$/, m => `Corner pour ${m[1]}, concédé par ${m[2]}.`],
-  [/^Offside, ([^.]+)\. ([^.]+) is caught offside\.$/, m => `Hors-jeu ${de(m[2])} (${m[1]}).`],
+  [/^Offside, ([^.]+)\. ([^.,]+) is caught offside\.$/, m => `Hors-jeu ${de(m[2])} (${m[1]}).`],
+  [
+    /^Offside, ([^.]+)\. ([^.,]+?) tries a through ball, but ([^.,]+?) is caught offside\.$/,
+    m => `Hors-jeu ${de(m[3])} (${m[1]}), lancé en profondeur par ${m[2]}.`,
+  ],
   [
     /^Substitution, ([^.]+)\. (.+?) replaces (.+?)( because of an injury)?\.$/,
     m => `Changement pour ${m[1]} : ${m[2]} remplace ${m[3]}${m[4] ? ', blessé' : ''}.`,
@@ -183,10 +190,17 @@ const RULES = [
   [/^Delay in match because of an injury (.+?) \(([^()]+)\)\.$/, m => `Arrêt de jeu : ${m[1]} (${m[2]}) est blessé.`],
   [/^Delay in match because of an injury\.$/, () => 'Arrêt de jeu pour une blessure.'],
   [/^Delay over\. They are ready to continue\.$/, () => 'Reprise du jeu.'],
-  [/^VAR Decision: Goal (.+)\.$/, m => `Décision de la VAR : but ${m[1]}.`],
-  [/^VAR Decision: No Goal (.+)\.$/, m => `Décision de la VAR : pas de but (${m[1]}).`],
-  [/^VAR Decision: Penalty (.+)\.$/, m => `Décision de la VAR : penalty (${m[1]}).`],
-  [/^VAR Decision: No Penalty (.+)\.$/, m => `Décision de la VAR : pas de penalty (${m[1]}).`],
+  // VAR : seulement les formes sûres (équipe, ou score « A 1-0 B ») — sinon null.
+  [/^VAR Decision: Goal ([^.]+ \d+-\d+ [^.]+)\.$/, m => `Décision de la VAR : but validé (${m[1]}).`],
+  [/^VAR Decision: No Goal ([^.]+ \d+-\d+ [^.]+)\.$/, m => `Décision de la VAR : but refusé (${m[1]}).`],
+  [
+    /^VAR Decision: Penalty ([^.]+)\.$/,
+    m => (VAR_UNSURE.test(m[1]) ? null : `Décision de la VAR : penalty pour ${m[1]}.`),
+  ],
+  [
+    /^VAR Decision: No Penalty ([^.]+)\.$/,
+    m => (VAR_UNSURE.test(m[1]) ? null : `Décision de la VAR : pas de penalty (${m[1]}).`),
+  ],
   [/^Own Goal by (.+?), ([^.]+)\. (.+)\.$/, m => `But contre son camp ${de(m[1])} (${m[2]}). ${m[3]}.`],
   // Buts
   [
@@ -262,14 +276,21 @@ const RULES = [
 ]
 
 /** Phrase ESPN → phrase en français, ou null si elle n'est pas entièrement reconnue. */
+// Points qui font partie d'un nom d'équipe (« Paris St. Germain », « 1. FC Köln ») : remplacés le
+// temps de la reconnaissance par un caractère neutre, puis remis, pour que les règles qui coupent
+// « Équipe. Suite » ne coupent pas au milieu du nom.
+const DOT = '\u2024'
+const protect = t => t.replace(/\bSt\.(?= )/g, `St${DOT}`).replace(/\b(\d)\.(?= (?:FC|FSV|SC|SV|FFC)\b)/g, `$1${DOT}`)
+const restore = t => t.replaceAll(DOT, '.')
+
 export function translateCommentary(text) {
-  const t = String(text ?? '').trim()
+  const t = protect(String(text ?? '').trim())
   if (!t) return null
   for (const [re, fn] of RULES) {
     const m = re.exec(t)
     if (m) {
       const out = fn(m)
-      if (out) return out.replace(/\s+/g, ' ').replace(/\.\.$/, '.')
+      if (out) return restore(out.replace(/\s+/g, ' ').replace(/\.\.$/, '.'))
     }
   }
   return null

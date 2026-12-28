@@ -1,90 +1,90 @@
 [
-{
-"type": "goal",
-"text": "Goal! Newcastle United 0, Manchester City 1. Erling Haaland (Manchester City) left footed shot from the centre of the box to the centre of the goal. Assisted by Josko Gvardiol with a through ball."
-},
-{
-"type": "shot-on-target",
-"text": "Attempt saved. Erling Haaland (Manchester City) header from the centre of the box is saved in the top right corner by Lukás Hornícek (Newcastle United). Assisted by Elliot Anderson with a cross."
-},
-{
-"type": "shot-off-target",
-"text": "Attempt missed. Matias Fernandez-Pardo (Newcastle United) right footed shot from very close range is close, but misses to the left. Assisted by Harvey Barnes."
-},
-{
-"type": "foul",
-"text": "Joelinton (Newcastle United) wins a free kick on the right wing."
-},
-{
-"type": "goal",
-"text": "Goal! Newcastle United 1, Manchester City 1. Jacob Murphy (Newcastle United) right footed shot from outside the box to the centre of the goal."
-},
-{
-"type": "halftime",
-"text": "First Half ends, Newcastle United 1, Manchester City 2."
-},
-{
-"type": "shot-blocked",
-"text": "Attempt blocked. Antoine Semenyo (Manchester City) right footed shot from the right side of the six yard box is blocked. Assisted by Erling Haaland with a headed pass."
-},
-{
-"type": "shot-off-target",
-"text": "Attempt missed. Nico O'Reilly (Manchester City) left footed shot from very close range misses to the left."
-},
-{
-"type": "shot-off-target",
-"text": "Attempt missed. Joe Willock (Newcastle United) right footed shot from the centre of the box is close, but misses the top right corner. Assisted by Lewis Miley."
-},
-{
-"type": "handball",
-"text": "Handball by Nico O'Reilly (Manchester City)."
-},
-{
-"type": "-",
-"text": "Fourth official has announced 8 minutes of added time."
-},
-{
-"type": "goal",
-"text": "Goal! Aston Villa 1, Leeds United 0. Nicolas Jackson (Aston Villa) left footed shot from the centre of the box to the bottom left corner. Assisted by Johan Manzambi following a fast break."
-},
-{
-"type": "own-goal",
-"text": "Own Goal by Ilia Gruev, Leeds United. Aston Villa 2, Leeds United 0."
-},
-{
-"type": "-",
-"text": "Fourth official has announced 1 minutes of added time."
-},
-{
-"type": "shot-on-target",
-"text": "Attempt saved. Johan Manzambi (Aston Villa) right footed shot from outside the box is saved in the top centre of the goal by James Trafford (Leeds United). Assisted by Emiliano Buendía."
-},
-{
-"type": "shot-off-target",
-"text": "Attempt missed. Ian Maatsen (Aston Villa) left footed shot from the centre of the box is too high following a set piece situation."
-},
-{
-"type": "foul",
-"text": "Foul by Jan Paul van Hecke (Tottenham Hotspur)."
-},
-{
-"type": "shot-blocked",
-"text": "Attempt blocked. Rayan (Bournemouth) left footed shot from the left side of the six yard box is blocked. Assisted by Adrien Truffert."
-},
-{
-"type": "yellow-card",
-"text": "Amine Adli (Bournemouth) is shown the yellow card."
-},
-{
-"type": "shot-off-target",
-"text": "Attempt missed. Evanilson (Bournemouth) header from the left side of the six yard box is high and wide to the left. Assisted by Tyler Adams with a cross following a set piece situation."
-},
-{
-"type": "corner-awarded",
-"text": "Corner, Bournemouth. Conceded by Micky van de Ven."
-},
-{
-"type": "shot-hit-woodwork",
-"text": "Dominic Solanke (Tottenham Hotspur) hits the left post with a left footed shot from the centre of the box."
-}
+  {
+    "type": "goal",
+    "text": "Goal! Newcastle United 0, Manchester City 1. Erling Haaland (Manchester City) left footed shot from the centre of the box to the centre of the goal. Assisted by Josko Gvardiol with a through ball."
+  },
+  {
+    "type": "shot-on-target",
+    "text": "Attempt saved. Erling Haaland (Manchester City) header from the centre of the box is saved in the top right corner by Lukás Hornícek (Newcastle United). Assisted by Elliot Anderson with a cross."
+  },
+  {
+    "type": "shot-off-target",
+    "text": "Attempt missed. Matias Fernandez-Pardo (Newcastle United) right footed shot from very close range is close, but misses to the left. Assisted by Harvey Barnes."
+  },
+  {
+    "type": "foul",
+    "text": "Joelinton (Newcastle United) wins a free kick on the right wing."
+  },
+  {
+    "type": "goal",
+    "text": "Goal! Newcastle United 1, Manchester City 1. Jacob Murphy (Newcastle United) right footed shot from outside the box to the centre of the goal."
+  },
+  {
+    "type": "halftime",
+    "text": "First Half ends, Newcastle United 1, Manchester City 2."
+  },
+  {
+    "type": "shot-blocked",
+    "text": "Attempt blocked. Antoine Semenyo (Manchester City) right footed shot from the right side of the six yard box is blocked. Assisted by Erling Haaland with a headed pass."
+  },
+  {
+    "type": "shot-off-target",
+    "text": "Attempt missed. Nico O'Reilly (Manchester City) left footed shot from very close range misses to the left."
+  },
+  {
+    "type": "shot-off-target",
+    "text": "Attempt missed. Joe Willock (Newcastle United) right footed shot from the centre of the box is close, but misses the top right corner. Assisted by Lewis Miley."
+  },
+  {
+    "type": "handball",
+    "text": "Handball by Nico O'Reilly (Manchester City)."
+  },
+  {
+    "type": "-",
+    "text": "Fourth official has announced 8 minutes of added time."
+  },
+  {
+    "type": "goal",
+    "text": "Goal! Aston Villa 1, Leeds United 0. Nicolas Jackson (Aston Villa) left footed shot from the centre of the box to the bottom left corner. Assisted by Johan Manzambi following a fast break."
+  },
+  {
+    "type": "own-goal",
+    "text": "Own Goal by Ilia Gruev, Leeds United. Aston Villa 2, Leeds United 0."
+  },
+  {
+    "type": "-",
+    "text": "Fourth official has announced 1 minutes of added time."
+  },
+  {
+    "type": "shot-on-target",
+    "text": "Attempt saved. Johan Manzambi (Aston Villa) right footed shot from outside the box is saved in the top centre of the goal by James Trafford (Leeds United). Assisted by Emiliano Buendía."
+  },
+  {
+    "type": "shot-off-target",
+    "text": "Attempt missed. Ian Maatsen (Aston Villa) left footed shot from the centre of the box is too high following a set piece situation."
+  },
+  {
+    "type": "foul",
+    "text": "Foul by Jan Paul van Hecke (Tottenham Hotspur)."
+  },
+  {
+    "type": "shot-blocked",
+    "text": "Attempt blocked. Rayan (Bournemouth) left footed shot from the left side of the six yard box is blocked. Assisted by Adrien Truffert."
+  },
+  {
+    "type": "yellow-card",
+    "text": "Amine Adli (Bournemouth) is shown the yellow card."
+  },
+  {
+    "type": "shot-off-target",
+    "text": "Attempt missed. Evanilson (Bournemouth) header from the left side of the six yard box is high and wide to the left. Assisted by Tyler Adams with a cross following a set piece situation."
+  },
+  {
+    "type": "corner-awarded",
+    "text": "Corner, Bournemouth. Conceded by Micky van de Ven."
+  },
+  {
+    "type": "shot-hit-woodwork",
+    "text": "Dominic Solanke (Tottenham Hotspur) hits the left post with a left footed shot from the centre of the box."
+  }
 ]
