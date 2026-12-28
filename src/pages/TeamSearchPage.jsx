@@ -10,7 +10,7 @@
  * ESPN pour les 2 autres coupes européennes), donc impossible de relier les
  * matchs d'une même équipe entre compétitions autrement que par son nom.
  */
-import { useEffect, useMemo, useState } from 'react'
+import { useEffect, useMemo, useRef, useState } from 'react'
 import { useNavigate, useParams } from 'react-router-dom'
 import {
   useTeamSearchMatches,
@@ -781,7 +781,8 @@ export default function TeamSearchPage() {
         if (!t) continue
         const key = teamIdentityKey(t)
         const exact = key === slugKey
-        if (!exact && !teamMatchesQuery(t, slugKey)) continue
+        // Hors clé exacte : le nom de l'adresse en MOTS ENTIERS (« angers » ≠ « rangers »).
+        if (!exact && !` ${key} `.includes(` ${slugKey} `)) continue
         const e = byKey.get(key) ?? { key, displayName: teamDisplayName(t), crest: null, count: 0, exact }
         if (!e.crest && t.crest) e.crest = t.crest
         e.count++
@@ -793,9 +794,12 @@ export default function TeamSearchPage() {
     // Même nom en plus long avec bien plus de matchs (adresse « atletico » venue d'une coupe ESPN,
     // saison complète sous « Atlético Madrid ») : c'est la vraie fiche.
     const fuller = list.find(e => !e.exact && ` ${e.key} `.includes(` ${slugKey} `))
-    if (exact && fuller && fuller.count >= 3 * exact.count) return fuller
-    return exact ?? list[0] ?? null
-  }, [matches, slugKey])
+    if (exact && (isLoading || !fuller || fuller.count < 3 * exact.count)) return exact
+    // Repli approché seulement une fois toutes les compétitions chargées (sinon une équipe d'une
+    // compétition arrivée plus tôt pourrait passer devant).
+    if (isLoading) return null
+    return fuller ?? list[0] ?? null
+  }, [matches, slugKey, isLoading])
 
   const selectedKey = team?.key ?? null
 
@@ -804,9 +808,13 @@ export default function TeamSearchPage() {
   }, [team, slugKey, navigate])
 
   // Champ de recherche : nom de l'équipe affichée.
+  // Champ vidé en revenant sur /equipe (bouton retour), sauf si c'est la frappe qui y a ramené.
+  const typedRef = useRef(false)
   useEffect(() => {
     if (team?.displayName) setQuery(team.displayName)
-  }, [team?.displayName])
+    else if (!slug && !typedRef.current) setQuery('')
+    typedRef.current = false
+  }, [team?.displayName, slug])
 
   useTeamSeo(team && team.key === slugKey ? team : null)
 
@@ -822,7 +830,10 @@ export default function TeamSearchPage() {
 
   const handleQueryChange = e => {
     setQuery(e.target.value)
-    if (slug) navigate('/equipe', { replace: true })
+    if (slug) {
+      typedRef.current = true
+      navigate('/equipe', { replace: true })
+    }
   }
 
   const selected = team
@@ -890,6 +901,7 @@ export default function TeamSearchPage() {
       {selected &&
         (teamRows.length > 0 ? (
           <TeamProfile
+            key={selected.key}
             rows={teamRows}
             teamName={selected.displayName}
             teamCrest={selected.crest}

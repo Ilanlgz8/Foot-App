@@ -58,6 +58,7 @@ const scrollPositions = new Map()
 
 function App() {
   const location = useLocation()
+  const pageKey = location.pathname.startsWith('/equipe') ? '/equipe' : location.pathname
   const navType = useNavigationType() // 'PUSH' | 'POP' | 'REPLACE'
   const online = useOnline()
   useRouteMeta() // titre + description par page (référencement, 21/12)
@@ -349,8 +350,10 @@ function App() {
               position de scroll et le verrou de scroll des modals
               (scrollLock.js) ciblent tous les deux cette réf. */}
           <div className="appScroll" ref={appScrollRef}>
-            <div key={location.pathname} className="page-transition">
-              <ErrorBoundary key={location.pathname}>
+            {/* 28/12 : toutes les adresses /equipe/* gardent la même page (taper dans la recherche ou
+                choisir une équipe ne la recrée pas, le clavier reste ouvert). */}
+            <div key={pageKey} className="page-transition">
+              <ErrorBoundary key={pageKey}>
                 <Suspense fallback={<div className="routeFallback" />}>
                   <Routes location={location}>
                     <Route path="/" element={<Accueil />} />
