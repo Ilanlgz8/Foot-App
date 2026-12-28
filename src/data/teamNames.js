@@ -46,6 +46,8 @@ export const TEAM_NAMES_FR = {
   Chelsea: 'Chelsea',
   'Crystal Palace': 'Crystal Palace',
   'Man United': 'Man. United',
+  // 28/12 : nom court ESPN (coupes anglaises) — sinon 2e fiche équipe « Man Utd » vide.
+  'Man Utd': 'Man. United',
   Arsenal: 'Arsenal',
   'Leeds United': 'Leeds',
   Everton: 'Everton',

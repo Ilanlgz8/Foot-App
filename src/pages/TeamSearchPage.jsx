@@ -10,8 +10,8 @@
  * ESPN pour les 2 autres coupes européennes), donc impossible de relier les
  * matchs d'une même équipe entre compétitions autrement que par son nom.
  */
-import { useMemo, useState } from 'react'
-import { useNavigate } from 'react-router-dom'
+import { useEffect, useMemo, useRef, useState } from 'react'
+import { useNavigate, useParams } from 'react-router-dom'
 import {
   useTeamSearchMatches,
   useTeamStandingsMulti,
@@ -29,6 +29,8 @@ import { FormDiamonds } from '../accueil/FormDiamonds'
 import { StandingsTable } from '../components/StandingsTable'
 import { getStandingsRules } from '../data/standingsRules'
 import LineupPitch from '../components/LineupPitch'
+import { slugFromKey, keyFromSlug } from '../utils/teamSlug'
+import { useTeamSeo } from '../utils/routeMeta'
 import '../teamSearchPage.css'
 
 // isCup : un match de coupe garde le code du championnat parent → logo de la COUPE (12/11).
@@ -742,9 +744,13 @@ function TeamProfile({ rows, teamName, teamCrest, teamKey }) {
 
 export default function TeamSearchPage() {
   const navigate = useNavigate()
+  const { slug } = useParams()
   const { matches, isLoading } = useTeamSearchMatches()
   const [query, setQuery] = useState('')
-  const [selectedKey, setSelectedKey] = useState(null)
+
+  // 28/12 : la fiche d'une équipe a sa propre adresse (/equipe/paris-sg) — partageable et
+  // référencée par Google (sitemap). L'équipe affichée vient TOUJOURS de l'adresse.
+  const slugKey = slug ? keyFromSlug(slug) : null
 
   const normalizedQuery = normalizeTeamQuery(query)
 
@@ -764,9 +770,55 @@ export default function TeamSearchPage() {
     return [...byKey.values()].sort((a, b) => b.count - a.count)
   }, [matches, normalizedQuery])
 
-  const selected = selectedKey
-    ? (candidates.find(c => c.key === selectedKey) ?? { key: selectedKey, displayName: query, crest: null })
-    : null
+  // Équipe de l'adresse : clé exacte, sinon (adresse venue d'une autre source, ex. sitemap ESPN
+  // alors que la saison vient de football-data.org) l'équipe qui correspond le mieux au nom de
+  // l'adresse — puis l'adresse est remplacée par la bonne.
+  const team = useMemo(() => {
+    if (!slugKey) return null
+    const byKey = new Map()
+    for (const m of matches) {
+      for (const t of [m.homeTeam, m.awayTeam]) {
+        if (!t) continue
+        const key = teamIdentityKey(t)
+        const exact = key === slugKey
+        // Hors clé exacte : le nom de l'adresse en MOTS ENTIERS (« angers » ≠ « rangers »).
+        // Ou l'inverse : nom affiché plus court que celui de l'adresse (« lask » pour « lask linz »).
+        const shorter = key.length >= 4 && slugKey.startsWith(`${key} `)
+        if (!exact && !shorter && !` ${key} `.includes(` ${slugKey} `)) continue
+        const e = byKey.get(key) ?? { key, displayName: teamDisplayName(t), crest: null, count: 0, exact }
+        if (!e.crest && t.crest) e.crest = t.crest
+        e.count++
+        byKey.set(key, e)
+      }
+    }
+    const list = [...byKey.values()].sort((a, b) => b.count - a.count)
+    const exact = list.find(e => e.exact)
+    // Même nom en plus long avec bien plus de matchs (adresse « atletico » venue d'une coupe ESPN,
+    // saison complète sous « Atlético Madrid ») : c'est la vraie fiche.
+    const fuller = list.find(e => !e.exact && ` ${e.key} `.includes(` ${slugKey} `))
+    if (exact && (isLoading || !fuller || fuller.count < 3 * exact.count)) return exact
+    // Repli approché seulement une fois toutes les compétitions chargées (sinon une équipe d'une
+    // compétition arrivée plus tôt pourrait passer devant).
+    if (isLoading) return null
+    return fuller ?? list[0] ?? null
+  }, [matches, slugKey, isLoading])
+
+  const selectedKey = team?.key ?? null
+
+  useEffect(() => {
+    if (team && team.key !== slugKey) navigate(`/equipe/${slugFromKey(team.key)}`, { replace: true })
+  }, [team, slugKey, navigate])
+
+  // Champ de recherche : nom de l'équipe affichée.
+  // Champ vidé en revenant sur /equipe (bouton retour), sauf si c'est la frappe qui y a ramené.
+  const typedRef = useRef(false)
+  useEffect(() => {
+    if (team?.displayName) setQuery(team.displayName)
+    else if (!slug && !typedRef.current) setQuery('')
+    typedRef.current = false
+  }, [team?.displayName, slug])
+
+  useTeamSeo(team && team.key === slugKey ? team : null)
 
   const teamRows = useMemo(() => {
     if (!selectedKey) return []
@@ -774,16 +826,20 @@ export default function TeamSearchPage() {
   }, [matches, selectedKey])
 
   const handlePick = candidate => {
-    setSelectedKey(candidate.key)
     setQuery(candidate.displayName)
+    navigate(`/equipe/${slugFromKey(candidate.key)}`)
   }
 
   const handleQueryChange = e => {
     setQuery(e.target.value)
-    setSelectedKey(null)
+    if (slug) {
+      typedRef.current = true
+      navigate('/equipe', { replace: true })
+    }
   }
 
-  const showSuggestions = !selectedKey && normalizedQuery.length >= 2
+  const selected = team
+  const showSuggestions = !slug && normalizedQuery.length >= 2
 
   return (
     <div className="teamSearchPage">
@@ -801,7 +857,7 @@ export default function TeamSearchPage() {
           value={query}
           onChange={handleQueryChange}
           placeholder="Cherche une équipe ou un pays… (PSG, Real Madrid, France…)"
-          autoFocus
+          autoFocus={!slug}
         />
 
         {showSuggestions && (
@@ -829,18 +885,25 @@ export default function TeamSearchPage() {
         )}
       </div>
 
-      {!selectedKey && normalizedQuery.length < 2 && (
+      {!slug && normalizedQuery.length < 2 && (
         <p className="teamSearchPage__hint">
           Tape le nom d'une équipe ou d'un pays pour voir tous ses matchs, toutes compétitions confondues (championnat,
           coupe nationale, coupes européennes, compétitions de sélections).
         </p>
       )}
 
-      {isLoading && !selectedKey && <p className="teamSearchPage__hint">Chargement des données…</p>}
+      {isLoading && !slug && <p className="teamSearchPage__hint">Chargement des données…</p>}
+
+      {slug && !selected && (
+        <p className="teamSearchPage__hint">
+          {isLoading ? 'Chargement des matchs…' : 'Équipe introuvable cette saison.'}
+        </p>
+      )}
 
       {selected &&
         (teamRows.length > 0 ? (
           <TeamProfile
+            key={selected.key}
             rows={teamRows}
             teamName={selected.displayName}
             teamCrest={selected.crest}

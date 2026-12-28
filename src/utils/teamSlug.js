@@ -1,0 +1,31 @@
+// Adresse d'une fiche équipe (28/12, demande utilisateur : une page par équipe pour Google).
+// `/equipe/{slug}`, slug = nom affiché de l'équipe (français si traduit), sans accents ni ponctuation,
+// mots séparés par des tirets : « Paris SG » → paris-sg. Même normalisation que la recherche
+// (teamSearch.js, teamIdentityKey) — vérifié par teamSlug.test.js. Utilisé par l'app ET par
+// /sitemap.xml (api/espn.js), d'où les imports avec extension.
+import { translateTeam } from '../data/teamNames.js'
+
+const SPECIAL_LETTERS = { ø: 'o', æ: 'ae', œ: 'oe', ß: 'ss', ł: 'l', đ: 'd', ð: 'd', þ: 'th', ı: 'i' }
+
+export function slugifyTeamName(name = '') {
+  return String(name)
+    .toLowerCase()
+    .replace(/[øæœßłđðþı]/g, c => SPECIAL_LETTERS[c])
+    .normalize('NFD')
+    .replace(/[\u0300-\u036f]/g, '')
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, '-')
+    .replace(/^-+|-+$/g, '')
+}
+
+/** Slug depuis la clé d'identité de la recherche (« paris sg » → « paris-sg »). */
+export const slugFromKey = key => String(key || '').replace(/ +/g, '-')
+
+/** Clé d'identité depuis un slug d'adresse (« paris-sg » → « paris sg »). */
+export const keyFromSlug = slug => slugifyTeamName(slug).replace(/-/g, ' ')
+
+/** Slug d'une équipe ESPN brute (shortDisplayName / name / displayName). */
+export function espnTeamSlug(team) {
+  const raw = team?.shortDisplayName || team?.name || team?.displayName || ''
+  return slugifyTeamName(translateTeam(raw) || raw)
+}

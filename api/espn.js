@@ -30,6 +30,7 @@ import { removeWhiteBackground } from '../src/utils/logoNoBg.js'
 import { compactEspnSummary, compactEspnStandings, extractMatchDetails } from '../src/utils/espnSummaryParse.js'
 import { workerKvGet } from '../src/utils/tursoCache.js'
 import { applyPointCorrections } from '../src/utils/pointCorrections.js'
+import { espnTeamSlug } from '../src/utils/teamSlug.js'
 import { withCpuMeter } from './_cpuMeter.js'
 import { espnGetText, espnGetJson } from './_espnHttp.js'
 import { saver } from './_cpuSaver.js'
@@ -678,7 +679,7 @@ async function handler(req, res) {
   // (getMonthEvents) ; réponse gardée 6 h par le CDN → quelques exécutions par jour au plus.
   if (req.query.sitemap === '1') {
     const ORIGIN = 'https://statfootix.vercel.app'
-    const STATIC = ['/', '/live', '/matchs', '/resultats', '/classement', '/pronos', '/tous-les-resultats']
+    const STATIC = ['/', '/live', '/matchs', '/resultats', '/classement', '/pronos', '/tous-les-resultats', '/equipe']
     const COMPS = {
       FL1: 'fra.1',
       PL: 'eng.1',
@@ -703,6 +704,18 @@ async function handler(req, res) {
         }),
       )
       const seen = new Set()
+      // Fiches équipe (28/12) : toute équipe des grandes compétitions qui joue dans la fenêtre.
+      // Clubs seulement : ce sont des compétitions de clubs.
+      const teamSlugs = new Set()
+      // Pas la Ligue 2 : la fiche équipe ne charge pas encore sa saison (page presque vide).
+      for (const { code, e } of lists.flat()) {
+        if (code === 'FL2') continue
+        for (const c of e?.competitions?.[0]?.competitors ?? []) {
+          const sl = espnTeamSlug(c?.team)
+          if (sl) teamSlugs.add(sl)
+        }
+      }
+      for (const sl of [...teamSlugs].sort()) urls.push({ loc: `${ORIGIN}/equipe/${sl}`, freq: 'daily' })
       for (const { code, e } of lists.flat()) {
         const t = Date.parse(e?.date)
         if (!e?.id || !Number.isFinite(t) || t < from || t > to || seen.has(e.id)) continue
