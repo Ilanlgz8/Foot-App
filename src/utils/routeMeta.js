@@ -90,6 +90,14 @@ function frDay(utcDate) {
   return `${day} à ${hour}`
 }
 
+// En quittant une page de match/équipe : plus d'adresse de référence, et titre/adresse de partage
+// remis à ceux de l'accueil (index.html).
+function resetShareTags() {
+  document.head.querySelector('link[rel="canonical"]')?.remove()
+  document.head.querySelector('meta[property="og:title"]')?.setAttribute('content', DEFAULT.title)
+  document.head.querySelector('meta[property="og:url"]')?.setAttribute('content', ORIGIN + '/')
+}
+
 function setTag(selector, create, attrs) {
   let el = document.head.querySelector(selector)
   if (!el) {
@@ -176,7 +184,7 @@ export function useMatchSeo(match, { live = false } = {}) {
     return () => {
       // En quittant la page de match : plus de données de match ni d'adresse de référence périmées.
       document.getElementById('sf-match-ld')?.remove()
-      document.head.querySelector('link[rel="canonical"]')?.remove()
+      resetShareTags()
     }
   }, [key, live]) // eslint-disable-line react-hooks/exhaustive-deps
 }
@@ -221,7 +229,7 @@ export function useTeamSeo(team) {
     el.textContent = JSON.stringify(ld)
     return () => {
       document.getElementById('sf-team-ld')?.remove()
-      document.head.querySelector('link[rel="canonical"]')?.remove()
+      resetShareTags()
     }
   }, [name]) // eslint-disable-line react-hooks/exhaustive-deps
 }
