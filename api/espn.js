@@ -705,9 +705,11 @@ async function handler(req, res) {
       )
       const seen = new Set()
       // Fiches équipe (28/12) : toute équipe des grandes compétitions qui joue dans la fenêtre.
-      // Clubs seulement : ce sont les 9 compétitions de clubs ci-dessus.
+      // Clubs seulement : ce sont des compétitions de clubs.
       const teamSlugs = new Set()
-      for (const { e } of lists.flat()) {
+      // Pas la Ligue 2 : la fiche équipe ne charge pas encore sa saison (page presque vide).
+      for (const { code, e } of lists.flat()) {
+        if (code === 'FL2') continue
         for (const c of e?.competitions?.[0]?.competitors ?? []) {
           const sl = espnTeamSlug(c?.team)
           if (sl) teamSlugs.add(sl)
