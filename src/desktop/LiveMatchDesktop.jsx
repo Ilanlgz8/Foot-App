@@ -24,6 +24,7 @@ import { DkTintBg } from './DkTintBg'
 import { matchTint } from '../utils/posterTint'
 import './glassFx'
 import './desktop.css'
+import { CommentaryTab } from '../components/CommentaryTab'
 
 const PERIOD = {
   'Mi-temps': 'Mi-temps',
@@ -376,8 +377,13 @@ export function LiveMatchDesktop({
   statsNode = null,
   dataMatch = null,
   upcoming = false,
+  commentaryEventId = null,
+  commentarySlug = null,
 }) {
   const national = isNationalTeamComp(match)
+  // Résumé (28/12) : texte du match phrase par phrase, comme le sous-onglet mobile (CommentaryTab).
+  const cmtEventId = commentaryEventId ?? espn?.espnEventId ?? null
+  const cmtSlug = commentarySlug ?? espn?.espnSlug ?? null
   return (
     <div className="dk-page dk-mp">
       <h1 className="dk-sr">
@@ -440,6 +446,16 @@ export function LiveMatchDesktop({
               liveEspn={!upcoming && !subs ? espn : null}
             />
           </section>
+          {!upcoming && cmtEventId && cmtSlug && (
+            <section className="dk-panel dk-cmt">
+              <header className="dk-panel__head">
+                <h2>Résumé</h2>
+              </header>
+              <div className="dk-cmt__scroll">
+                <CommentaryTab eventId={cmtEventId} slug={cmtSlug} live={!finished} />
+              </div>
+            </section>
+          )}
         </div>
       </div>
     </div>
