@@ -931,9 +931,17 @@ export default function TeamSearchPage() {
   // Champ de recherche : nom de l'équipe affichée.
   // Champ vidé en revenant sur /equipe (bouton retour), sauf si c'est la frappe qui y a ramené.
   const typedRef = useRef(false)
+  const hadTeamRef = useRef(false)
   useEffect(() => {
-    if (team?.displayName) setQuery(team.displayName)
-    else if (!slug && !typedRef.current) setQuery('')
+    if (team?.displayName) {
+      setQuery(team.displayName)
+      hadTeamRef.current = true
+    } else if (!slug && hadTeamRef.current && !typedRef.current) {
+      // Retour d'une fiche équipe vers /equipe : on vide le nom de l'équipe (pas au 1er
+      // affichage, qui peut reprendre une recherche de joueurs ?joueurs=…).
+      setQuery('')
+      hadTeamRef.current = false
+    }
     typedRef.current = false
   }, [team?.displayName, slug])
 
