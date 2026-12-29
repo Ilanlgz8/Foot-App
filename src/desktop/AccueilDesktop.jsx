@@ -18,8 +18,7 @@ import { NewsCarousel } from '../accueil/NewsCarousel'
 import { CompetitionHead } from '../hub/Cocoon'
 import { ResultPanel } from '../accueil/ResultPanel'
 import '../accueil.css'
-import { DkMatchItem } from './DkMatch'
-import { DkLiveCard } from './DkLiveCard'
+import { DkRowCard } from './DkUpcomingCard'
 import { DkMatchDuJour } from './DkMatchDuJour'
 import { DkDayNav } from './DkDayNav'
 import './glassFx'
@@ -91,8 +90,6 @@ export function AccueilDesktop({
   onSeeAllMatches,
   onSeeAllResults,
   onSeeAllLive,
-  formMapByComp,
-  matchesByComp,
 }) {
   const live = isToday ? liveMatches : []
   const liveIds = new Set(live.map(m => m.id))
@@ -134,9 +131,10 @@ export function AccueilDesktop({
               />
               {liveGroups.map(g => (
                 <CompBlock key={g.key} group={g} count={`${g.matches.length} en direct`} onOpen={onSeeAllLive}>
-                  <div className="dk-home__lcgrid">
+                  {/* 29/12 (demande utilisateur) : une ligne par match, comme Programme. */}
+                  <div className="dk-rows">
                     {g.shown.map(m => (
-                      <DkLiveCard key={m.id} match={m} espn={espnScores[m.id]} onClick={onLive} hideComp />
+                      <DkRowCard key={m.id} match={m} espn={espnScores[m.id]} onClick={onLive} />
                     ))}
                   </div>
                 </CompBlock>
@@ -154,18 +152,12 @@ export function AccueilDesktop({
               {!dayLoading && upcoming.length === 0 && <p className="dk-empty">{emptyText}</p>}
               {upGroups.map(g => (
                 <CompBlock key={g.key} group={g} count={plural(g.matches.length, 'match')} onOpen={onSeeAllMatches}>
-                  <div className="dk-tiles">
+                  <div className="dk-rows">
                     {g.shown.map(m => (
-                      <DkMatchItem
+                      <DkRowCard
                         key={m.id}
                         match={m}
                         espn={espnScores[m.id]}
-                        tile
-                        form
-                        upcomingCard
-                        tinted
-                        formMap={formMapByComp?.[m.competition?.code] ?? null}
-                        compMatches={matchesByComp?.[m.competition?.code] ?? null}
                         onClick={x => (isCardLive(x) ? onLive(x) : onMatch(x))}
                       />
                     ))}
