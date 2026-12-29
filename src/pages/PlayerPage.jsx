@@ -5,7 +5,7 @@
 import { useEffect, useMemo, useState } from 'react'
 import { Link, useNavigate, useParams } from 'react-router-dom'
 import { usePlayer } from '../hooks/usePlayers'
-import { buildPlayerStats, POSITION_FR } from '../utils/playerStats'
+import { buildPlayerStats, POSITION_FR, nationalityFr } from '../utils/playerStats'
 import { idFromPlayerSlug, playerSlug, espnTeamSlug } from '../utils/teamSlug'
 import { translateTeam } from '../data/teamNames'
 import { usePlayerSeo } from '../utils/routeMeta'
@@ -66,7 +66,7 @@ export default function PlayerPage() {
   const current = comps.find(c => c.slug === compSlug) ?? comps.find(c => c.slug === p?.league) ?? comps[0] ?? null
   const stats = useMemo(() => (current ? buildPlayerStats(current, p?.pos) : null), [current, p?.pos])
 
-  const nat = p?.nat ? translateTeam(p.nat) || p.nat : null
+  const nat = nationalityFr(p?.nat, translateTeam)
   const club = p?.team?.name ? translateTeam(p.team.name) || p.team.name : null
   const leagueName = comps.find(c => c.slug === p?.league)?.name
   const badges = [

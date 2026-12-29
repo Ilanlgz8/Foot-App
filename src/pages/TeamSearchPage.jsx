@@ -34,7 +34,7 @@ import { useTeamSeo } from '../utils/routeMeta'
 import { usePlayerIndexes } from '../hooks/usePlayers'
 import { searchPlayers } from '../utils/playerSearch'
 import { playerSlug } from '../utils/teamSlug'
-import { POSITION_FR } from '../utils/playerStats'
+import { POSITION_FR, nationalityFr } from '../utils/playerStats'
 import { COMPETITION_ESPN_SLUG } from '../data/competitions'
 import '../teamSearchPage.css'
 import '../playerPage.css'
@@ -323,7 +323,7 @@ function PlayerLine({ p, showClub }) {
   const sub = [
     showClub ? POSITION_FR[p.pos] : null,
     showClub ? p.team?.name : null,
-    !showClub && p.nat ? translateTeam(p.nat) || p.nat : null,
+    !showClub ? nationalityFr(p.nat, translateTeam) : null,
     !showClub && p.age != null ? `${p.age} ans` : null,
   ]
     .filter(Boolean)
