@@ -40,6 +40,8 @@ const COMP_NAMES = {
   'caf.nations': 'CAN',
 }
 
+const NATIONAL = new Set(['uefa.nations', 'uefa.euro', 'fifa.world', 'caf.nations'])
+
 /** Saison ESPN en cours : 2026 = 2026-27 (bascule en juillet). */
 export function currentSeasonYear(now = new Date()) {
   return now.getUTCMonth() >= 6 ? now.getUTCFullYear() : now.getUTCFullYear() - 1
@@ -151,9 +153,12 @@ export async function buildPlayer(id, now = new Date()) {
   if (!ov.ok) return ov.status === 404 ? null : { error: true }
   const st = ov.json?.statistics
   const names = st?.names ?? []
-  const splits = (st?.splits ?? []).filter(
-    s => COMP_NAMES[s.leagueSlug] && String(s.displayName || '').startsWith(label),
-  )
+  // Ordre des pastilles : championnat, coupes d'Europe, coupes nationales, sélection.
+  const rank = sl =>
+    PLAYER_INDEX_SLUGS.includes(sl) ? 0 : sl.startsWith('uefa.') && !NATIONAL.has(sl) ? 1 : NATIONAL.has(sl) ? 3 : 2
+  const splits = (st?.splits ?? [])
+    .filter(s => COMP_NAMES[s.leagueSlug] && String(s.displayName || '').startsWith(label))
+    .sort((x, y) => rank(x.leagueSlug) - rank(y.leagueSlug))
   // Championnat de référence (infos du joueur, club, classement des buteurs).
   const league =
     splits.find(s => PLAYER_INDEX_SLUGS.includes(s.leagueSlug))?.leagueSlug ?? splits[0]?.leagueSlug ?? null
