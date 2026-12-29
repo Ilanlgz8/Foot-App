@@ -403,8 +403,14 @@ function Classement() {
       movementMatches.push(m)
     }
   }
-  const resolveMovementId = team =>
-    ownForm ? team?.id : resolveFdTeamId(team, movementMatches, { loose: true, strict: true })
+  // Résultat gardé le temps du rendu : appelé pour chaque ligne par plusieurs calculs (flèches, direct).
+  const resolvedIds = new Map()
+  const resolveMovementId = team => {
+    if (ownForm) return team?.id
+    if (!resolvedIds.has(team))
+      resolvedIds.set(team, resolveFdTeamId(team, movementMatches, { loose: true, strict: true }))
+    return resolvedIds.get(team)
+  }
   const movement = isMultiGroup
     ? null
     : keepMovementUntilNextRound(
@@ -412,17 +418,18 @@ function Classement() {
         computeStandingsMovement(standingsLive, movementMatches, resolveMovementId),
         standingsLive.map(r => r.team?.id),
       )
-  // Classement EN DIRECT (28/12, demande utilisateur, version B) : pendant les matchs, tableau
-  // recalculé avec le score du moment, flèches depuis le coup d'envoi, lignes des équipes qui jouent
-  // teintées (voir buildLiveTable, standingsLive.js). Données incohérentes → classement officiel,
-  // sans flèches (jamais celles de la journée précédente, trompeuses en plein direct).
+  // Classement EN DIRECT (28/12, demande utilisateur, version B) : pendant les matchs de championnat,
+  // tableau recalculé avec le score du moment, flèches depuis le coup d'envoi, lignes des équipes qui
+  // jouent teintées (voir buildLiveTable, standingsLive.js). Matchs de coupe ignorés. Données
+  // incohérentes → classement officiel avec les flèches habituelles, seulement la teinte.
+  const liveLeague = liveNow.filter(m => !m.isCup)
   const liveTable =
-    !isMultiGroup && liveNow.length
-      ? buildLiveTable(caughtUp, liveNow, movementMatches, resolveMovementId, row => deductionFor(selectedComp, row))
+    !isMultiGroup && liveLeague.length
+      ? buildLiveTable(caughtUp, liveLeague, movementMatches, resolveMovementId, row => deductionFor(selectedComp, row))
       : null
   let liveTeamIds = liveTable?.liveIds ?? null
   if (!liveTeamIds) {
-    const playing = new Set(liveNow.flatMap(m => [m.homeTeam?.id, m.awayTeam?.id]).filter(v => v != null))
+    const playing = new Set(liveLeague.flatMap(m => [m.homeTeam?.id, m.awayTeam?.id]).filter(v => v != null))
     liveTeamIds = new Set(
       playing.size ? standingsLive.filter(r => playing.has(resolveMovementId(r.team))).map(r => r.team.id) : [],
     )
@@ -430,8 +437,8 @@ function Classement() {
   const isLiveTable = !isMultiGroup && liveTeamIds.size > 0
   const tableRows = liveTable?.rows ?? standingsLive
   const filteredStandings = tableRows.filter(row => matchesTeamSearch(row.team))
-  const shownMovement = isLiveTable ? (liveTable?.movement ?? null) : movement
-  const liveMatchCount = liveNow.length
+  const shownMovement = liveTable ? liveTable.movement : movement
+  const liveMatchCount = liveTable?.liveCount ?? liveLeague.length
 
   const groupMovement = isMultiGroup
     ? Object.fromEntries(
