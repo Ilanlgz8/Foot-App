@@ -242,6 +242,8 @@ Historique complet de chaque problème/correction : `docs/HISTORIQUE.md` (dépla
 
 - **Classement en direct (29/12)** : pendant les matchs de championnat, page Classement = tableau recalculé avec le score du moment (`buildLiveTable`, standingsLive.js : tout est RECOMPTÉ à partir des matchs terminés + score en cours, garde-fou de cohérence avec le classement officiel, sinon classement officiel + teinte seule), flèches depuis le coup d'envoi, lignes des équipes qui jouent teintées + trait rouge (`classement__row--live`, version B choisie par l'utilisateur), bandeau « EN DIRECT · Classement provisoire · N matchs en cours ». Matchs de coupe ignorés ; match déjà terminé côté serveur (autre id) jamais compté deux fois ; égalité entre deux équipes qui ne jouent pas → ordre officiel ; sanctions via `deductionFor` (pointCorrections.js). Validé le 29/12 sur 3 matchs de Premier League réels (calcul vérifié à la main). Pas dans l'onglet Classement des matchs (il surligne déjà les 2 équipes).
 
+- **Accueil ordinateur en lignes (29/12)** : sous le Match du jour, matchs en direct ET matchs du jour = une ligne par match, même carte que Programme (`DkRowCard`, DkUpcomingCard.jsx, classes `matchs__*`, conteneur `.dk-rows`) — plus de widgets (DkLiveCard / tuiles) sur l'Accueil. Direct : minute en pastille rouge pleine centrée au-dessus du score (mi-temps : ambre) ; terminé : « Terminé » + score, perdant atténué ; à venir : jour + heure.
+
 ## Conventions
 - Noms français partout dans l'UI
 - `translateTeam(name)` pour tout nom d'équipe affiché
