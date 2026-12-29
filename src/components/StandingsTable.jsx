@@ -107,6 +107,8 @@ export function StandingsTable({
   compCode = null,
   highlightTeams = [],
   showForm = true,
+  // Classement en direct (28/12) : ids des lignes dont l'équipe joue en ce moment (teinte rouge).
+  liveTeamIds = null,
 }) {
   const highlightKeys = useMemo(
     () => new Set(highlightTeams.map(t => teamIdentityKey(t)).filter(Boolean)),
@@ -210,6 +212,7 @@ export function StandingsTable({
                   topRank ? `classement__row--top${team.position}` : '',
                   isFav ? 'classement__row--favorite' : '',
                   isHighlight ? 'classement__row--highlight' : '',
+                  liveTeamIds?.has(team.team.id) ? 'classement__row--live' : '',
                 ]
                   .filter(Boolean)
                   .join(' ')}
