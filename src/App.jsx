@@ -26,6 +26,7 @@ const MatchPage = lazy(() => import('./pages/MatchPage.jsx'))
 const FavoritesPage = lazy(() => import('./pages/FavoritesPage.jsx'))
 const Pronos = lazy(() => import('./pages/Pronos.jsx'))
 const TeamSearchPage = lazy(() => import('./pages/TeamSearchPage.jsx'))
+const PlayerPage = lazy(() => import('./pages/PlayerPage.jsx'))
 const ProfilPage = lazy(() => import('./pages/ProfilPage.jsx'))
 const TousResultatsPage = lazy(() => import('./pages/TousResultatsPage.jsx'))
 
@@ -366,6 +367,7 @@ function App() {
                     <Route path="/favoris" element={<FavoritesPage />} />
                     <Route path="/equipe" element={<TeamSearchPage />} />
                     <Route path="/equipe/:slug" element={<TeamSearchPage />} />
+                    <Route path="/joueur/:slug" element={<PlayerPage />} />
                     <Route path="/pronos" element={<Pronos />} />
                     <Route path="/profil" element={<ProfilPage />} />
                     <Route path="/tous-les-resultats" element={<TousResultatsPage />} />

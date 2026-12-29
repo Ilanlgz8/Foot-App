@@ -29,3 +29,7 @@ export function espnTeamSlug(team) {
   const raw = team?.shortDisplayName || team?.name || team?.displayName || ''
   return slugifyTeamName(translateTeam(raw) || raw)
 }
+
+// ── Fiches joueurs (29/12) : /joueur/esteban-lepaul-323850 (nom lisible + id ESPN, unique) ───────
+export const playerSlug = (name, id) => `${slugifyTeamName(name) || 'joueur'}-${id}`
+export const idFromPlayerSlug = slug => String(slug || '').match(/-(\d{2,10})$/)?.[1] ?? null
