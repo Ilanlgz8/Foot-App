@@ -45,7 +45,7 @@ import {
   useLiveSubstitutions,
   useShowSubs,
   SubsToggle,
-  SubIcon,
+  EventIcon,
 } from '../components/MatchModal'
 import { useHalftimeAnchor } from '../hooks/useHalftimeAnchor'
 import { LiveMatchDesktop } from '../desktop/LiveMatchDesktop'
@@ -553,7 +553,7 @@ function MatchHeader({ match, espn, onBack, hForm, aForm, homeCrest, awayCrest }
                       17/11 : icône SORTIE du texte (colonne à part) → la 2e ligne repart sous le
                       prénom, plus sous le ballon. */}
                         <span className="lmp__heroScorerIcon" aria-hidden="true">
-                          {e.kind === 'sub' ? <SubIcon size={15} /> : e.icon}
+                          <EventIcon e={e} subSize={15} />
                         </span>
                         {e.kind === 'sub' ? (
                           // Remplacement (20/11, maquette validée) : minute à part en gris, entrant en blanc gras ↑ vert,
@@ -597,7 +597,7 @@ function MatchHeader({ match, espn, onBack, hForm, aForm, homeCrest, awayCrest }
                       17/11 : icône SORTIE du texte (colonne à part) → la 2e ligne repart sous le
                       prénom, plus sous le ballon. */}
                         <span className="lmp__heroScorerIcon" aria-hidden="true">
-                          {e.kind === 'sub' ? <SubIcon size={15} /> : e.icon}
+                          <EventIcon e={e} subSize={15} />
                         </span>
                         {e.kind === 'sub' ? (
                           // Remplacement (20/11, maquette validée) : minute à part en gris, entrant en blanc gras ↑ vert,

@@ -587,6 +587,25 @@ export function buildMatchEvents({
   return events
 }
 
+// Icône d'un événement du déroulement (29/12, demande utilisateur : « un carré jaune ou rouge c'est
+// moche ») : les cartons ne sont plus les emojis 🟨/🟥 (carrés sur iPhone) mais une vraie forme de
+// carton, plus haute que large, comme sur ordinateur (.dk-yellowcard / .dk-redcard). `e.icon` garde
+// l'emoji comme identifiant (tri, séparateurs) ; seul l'affichage change.
+export function EventIcon({ e, subSize }) {
+  if (e.kind === 'sub') return <SubIcon size={subSize} />
+  if (e.icon === '🟨' || e.icon === '🟥') {
+    const red = e.icon === '🟥'
+    return (
+      <span
+        className={`sf-card sf-card--${red ? 'red' : 'yellow'}`}
+        role="img"
+        aria-label={red ? 'Carton rouge' : 'Carton jaune'}
+      />
+    )
+  }
+  return e.icon
+}
+
 // Icône remplacement (20/11) : flèche verte vers le haut (entrant) + flèche rouge vers le bas (sortant).
 export function SubIcon({ size = 16 }) {
   return (
@@ -708,7 +727,7 @@ export function MatchTimeline({ espnScorers, espnCards, fdGoals, fdBookings, fdS
             {e.kind === 'sub' ? <SubNames e={e} home /> : <span className="modal__goalName">{e.name}</span>}
             <span className="modal__goalMeta">{e.minute}</span>
             <span className="modal__goalIcon" aria-hidden="true">
-              {e.kind === 'sub' ? <SubIcon /> : e.icon}
+              <EventIcon e={e} />
             </span>
           </div>
         ))}
@@ -718,7 +737,7 @@ export function MatchTimeline({ espnScorers, espnCards, fdGoals, fdBookings, fdS
         {away.map(e => (
           <div key={e.key} className="modal__goalRow modal__goalRow--away">
             <span className="modal__goalIcon" aria-hidden="true">
-              {e.kind === 'sub' ? <SubIcon /> : e.icon}
+              <EventIcon e={e} />
             </span>
             <span className="modal__goalMeta">{e.minute}</span>
             {e.kind === 'sub' ? <SubNames e={e} /> : <span className="modal__goalName">{e.name}</span>}
