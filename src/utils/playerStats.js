@@ -3,12 +3,15 @@
 // nombres (jamais ceux d'ESPN : son « savePct » d'un gardien valait 29 % pour 29 arrêts et 15 buts
 // encaissés, soit 66 % en vrai — vérifié le 29/12). Pas de barre quand il n'y a rien à diviser.
 
-const n = v => (typeof v === 'number' && Number.isFinite(v) ? v : 0)
-const pct = (a, b) => (b > 0 ? Math.round((a / b) * 100) : null)
-const per90 = (v, minutes) => (minutes >= 90 ? ((v / minutes) * 90).toFixed(2).replace('.', ',') : null)
+// Valeur absente chez ESPN → null → ligne / barre / case masquée (jamais un « 0 » inventé).
+const num = v => (typeof v === 'number' && Number.isFinite(v) ? v : null)
+const pct = (a, b) => Math.round((a / b) * 100)
+const per90 = (v, minutes) => (v != null && minutes >= 90 ? ((v / minutes) * 90).toFixed(2).replace('.', ',') : null)
 
-const bar = (label, a, b) => (b > 0 ? { type: 'bar', label, a, b, pct: pct(a, b) } : null)
-const row = (label, v, sub = null) => ({ type: 'row', label, v, sub })
+// Barre seulement si les deux nombres existent et que la part ne dépasse pas le total.
+const bar = (label, a, b) => (a != null && b > 0 && a <= b ? { type: 'bar', label, a, b, pct: pct(a, b) } : null)
+const row = (label, v, sub = null) => (v != null ? { type: 'row', label, v, sub } : null)
+const cell = (v, l) => (v != null ? { v, l } : null)
 
 export const POSITION_FR = { G: 'Gardien', D: 'Défenseur', M: 'Milieu', F: 'Attaquant' }
 
@@ -20,7 +23,9 @@ export const POSITION_FR = { G: 'Gardien', D: 'Défenseur', M: 'Milieu', F: 'Att
 export function buildPlayerStats(comp, pos) {
   const d = comp?.detail
   const b = comp?.basic ?? {}
-  const g = k => n(d?.[k] ?? b[k])
+  // Une seule source à la fois (jamais un mélange détail / base).
+  const src = d ?? b
+  const g = k => num(src[k])
   const sections = []
   const clean = s => ({ ...s, items: s.items.filter(Boolean) })
   const push = s => {
@@ -31,10 +36,10 @@ export function buildPlayerStats(comp, pos) {
   if (!d) {
     // Coupes nationales : ESPN ne publie que les stats de base.
     const key = [
-      { v: g('totalGoals'), l: 'Buts' },
-      { v: g('goalAssists'), l: 'Passes D.' },
-      { v: g('starts'), l: 'Titulaire' },
-    ]
+      cell(g('totalGoals'), 'Buts'),
+      cell(g('goalAssists'), 'Passes D.'),
+      cell(g('starts'), 'Titulaire'),
+    ].filter(Boolean)
     push({
       title: 'Attaque',
       items: [
@@ -57,14 +62,14 @@ export function buildPlayerStats(comp, pos) {
   const minutes = g('minutes')
   const apps = g('appearances')
   const key = [
-    { v: apps, l: 'Matchs' },
-    pos === 'G' ? { v: g('cleanSheet'), l: 'Clean sheets' } : { v: g('totalGoals'), l: 'Buts' },
-    pos === 'G' ? { v: g('saves'), l: 'Arrêts' } : { v: g('goalAssists'), l: 'Passes D.' },
-    { v: minutes, l: 'Minutes' },
-  ]
+    cell(apps, 'Matchs'),
+    pos === 'G' ? cell(g('cleanSheet'), 'Clean sheets') : cell(g('totalGoals'), 'Buts'),
+    pos === 'G' ? cell(g('saves'), 'Arrêts') : cell(g('goalAssists'), 'Passes D.'),
+    cell(minutes, 'Minutes'),
+  ].filter(Boolean)
 
   if (pos === 'G') {
-    const faced = g('saves') + g('goalsConceded')
+    const faced = g('saves') != null && g('goalsConceded') != null ? g('saves') + g('goalsConceded') : null
     const conc90 = per90(g('goalsConceded'), minutes)
     push({
       title: 'Gardien',
@@ -86,7 +91,7 @@ export function buildPlayerStats(comp, pos) {
         bar('Tirs transformés en but', g('totalGoals'), g('totalShots')),
         bar('Penaltys marqués', g('penaltyKickGoals'), g('penaltyKickShots')),
         g('touchesInOppBox') ? row('Ballons touchés dans la surface', g('touchesInOppBox')) : null,
-        !g('totalShots') ? row('Tirs', 0) : null,
+        g('totalShots') === 0 ? row('Tirs', 0) : null,
       ],
     })
   }

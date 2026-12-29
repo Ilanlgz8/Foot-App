@@ -345,7 +345,12 @@ function PlayerLine({ p, showClub }) {
 }
 
 function SquadTab({ comps, teamKey }) {
-  const code = comps.map(c => c.code).find(c => DOMESTIC_ESPN.includes(c))
+  // Championnat seulement (un match de coupe garde le code du championnat parent : un petit club de
+  // Coupe de France ne doit pas recevoir l'effectif d'un club de Ligue 1 au nom proche).
+  const code = comps
+    .filter(c => !c.isCup)
+    .map(c => c.code)
+    .find(c => DOMESTIC_ESPN.includes(c))
   const slug = code ? COMPETITION_ESPN_SLUG[code] : null
   const { players, isLoading } = usePlayerIndexes(slug ? [slug] : [], !!slug)
   const squad = useMemo(() => {
@@ -545,7 +550,7 @@ function TeamProfile({ rows, teamName, teamCrest, teamKey }) {
           ['stats', 'Statistiques'],
           ...(standingsCompCodes.length > 0 ? [['classement', 'Classement']] : []),
           ['matchs', 'Matchs'],
-          ...(comps.some(c => DOMESTIC_ESPN.includes(c.code)) ? [['effectif', 'Effectif']] : []),
+          ...(comps.some(c => !c.isCup && DOMESTIC_ESPN.includes(c.code)) ? [['effectif', 'Effectif']] : []),
         ].map(([k, label]) => (
           <button
             key={k}
@@ -838,7 +843,10 @@ export default function TeamSearchPage() {
   const navigate = useNavigate()
   const { slug } = useParams()
   const { matches, isLoading } = useTeamSearchMatches()
-  const [query, setQuery] = useState('')
+  // Recherche de joueurs gardée dans l'adresse (?joueurs=kane) : retrouvée en revenant d'une fiche.
+  const [query, setQuery] = useState(() =>
+    slug ? '' : (new URLSearchParams(window.location.search).get('joueurs') ?? ''),
+  )
   // 29/12 : page « Fiches » — Équipes | Joueurs. Le choix est dans l'adresse (?joueurs) pour le
   // retrouver en revenant d'une fiche joueur.
   const [searchParams, setSearchParams] = useSearchParams()
@@ -852,6 +860,7 @@ export default function TeamSearchPage() {
     players: allPlayers,
     isLoading: playersLoading,
     isError: playersError,
+    isPartial: playersPartial,
   } = usePlayerIndexes(undefined, playersMode)
   const playerResults = useMemo(
     () => (playersMode ? searchPlayers(allPlayers, query) : []),
@@ -942,6 +951,7 @@ export default function TeamSearchPage() {
 
   const handleQueryChange = e => {
     setQuery(e.target.value)
+    if (playersMode) setSearchParams({ joueurs: e.target.value }, { replace: true })
     if (slug) {
       typedRef.current = true
       navigate('/equipe', { replace: true })
@@ -1025,6 +1035,9 @@ export default function TeamSearchPage() {
           {playerResults.map(p => (
             <PlayerLine key={p.id} p={p} showClub />
           ))}
+          {playersPartial && !playersLoading && (
+            <p className="teamSearchPage__suggestEmpty">Liste incomplète : un championnat n'a pas pu être chargé.</p>
+          )}
           {!playerResults.length && (
             <p className="teamSearchPage__suggestEmpty">
               {playersLoading

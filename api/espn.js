@@ -798,7 +798,16 @@ async function handler(req, res) {
       return res.status(404).setHeader('Cache-Control', 'public, s-maxage=3600').json({ error: 'joueur introuvable' })
     if (p.error)
       return res.status(502).setHeader('Cache-Control', 'public, s-maxage=60').json({ error: 'ESPN indisponible' })
-    return res.status(200).setHeader('Cache-Control', 'public, s-maxage=21600, stale-while-revalidate=86400').json(p)
+    const { partial, ...body } = p
+    return res
+      .status(200)
+      .setHeader(
+        'Cache-Control',
+        partial
+          ? 'public, s-maxage=60, stale-while-revalidate=60'
+          : 'public, s-maxage=21600, stale-while-revalidate=86400',
+      )
+      .json(body)
   }
 
   const skipCache = forceFresh === '1' || forceFresh === 'true'

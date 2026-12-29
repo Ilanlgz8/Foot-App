@@ -133,9 +133,9 @@ export async function buildPlayerIndex(slug) {
       players.push([a.id, a.displayName, ti, posLetter(a.position), String(a.jersey), a.age, a.citizenship || ''])
     }
   })
-  // Plus d'un effectif sur 4 en échec : index incomplet, on ne le met pas en cache longtemps.
+  // Un effectif en échec : index incomplet, pas mis en cache longtemps (10 min).
   return {
-    partial: failed > teams.length / 4,
+    partial: failed > 0,
     teams: teams.map(tm => ({
       id: tm.id,
       name: tm.shortDisplayName || tm.displayName,
@@ -160,19 +160,35 @@ export async function buildPlayer(id, now = new Date()) {
     .filter(s => COMP_NAMES[s.leagueSlug] && String(s.displayName || '').startsWith(label))
     .sort((x, y) => rank(x.leagueSlug) - rank(y.leagueSlug))
   // Championnat de référence (infos du joueur, club, classement des buteurs).
-  const league =
-    splits.find(s => PLAYER_INDEX_SLUGS.includes(s.leagueSlug))?.leagueSlug ?? splits[0]?.leagueSlug ?? null
-  if (!league) return null
+  let league = splits.find(s => PLAYER_INDEX_SLUGS.includes(s.leagueSlug))?.leagueSlug ?? splits[0]?.leagueSlug ?? null
+  let ath
+  if (!league) {
+    // Aucun match cette saison (remplaçant, blessé, mois de juillet…) : on cherche le joueur dans
+    // les championnats suivis pour afficher au moins sa fiche, sans stats.
+    const tries = await Promise.all(
+      PLAYER_INDEX_SLUGS.map(sl => espnGetJson(`${CORE}/${sl}/seasons/${season}/athletes/${id}`)),
+    )
+    const k = tries.findIndex(t => t.ok && t.json?.displayName)
+    if (k < 0) return tries.some(t => !t.ok && t.status !== 404) ? { error: true } : null
+    league = PLAYER_INDEX_SLUGS[k]
+    ath = tries[k]
+  }
 
-  const [ath, leaders, ...details] = await Promise.all([
-    espnGetJson(`${CORE}/${league}/seasons/${season}/athletes/${id}`),
+  const [athRes, leaders, ...details] = await Promise.all([
+    ath ?? espnGetJson(`${CORE}/${league}/seasons/${season}/athletes/${id}`),
     espnGetJson(`${CORE}/${league}/seasons/${season}/types/1/leaders`),
     ...splits.map(s => espnGetJson(`${CORE}/${s.leagueSlug}/seasons/${season}/types/1/athletes/${id}/statistics`)),
   ])
-  const a = ath.json
-  if (!ath.ok || !a?.displayName) return null
+  const a = athRes.json
+  // Panne passagère ≠ joueur introuvable (sinon « introuvable » resterait 1 h en cache).
+  if (!athRes.ok) return athRes.status === 404 ? null : { error: true }
+  if (!a?.displayName) return null
   const teamId = idFromRef(a.team?.$ref) ?? splits.find(s => s.leagueSlug === league)?.teamId ?? null
   const team = teamId ? await espnGetJson(`${CORE}/${league}/seasons/${season}/teams/${teamId}`) : null
+  // Réponse incomplète (un appel en échec autre qu'un 404 = « pas de stats détaillées ») :
+  // servie quand même, mais pas gardée en cache plus d'une minute.
+  const failed = r => r && !r.ok && r.status !== 404
+  const partial = failed(leaders) || failed(team) || details.some(failed)
 
   const isTop = cat => {
     const list = leaders.json?.categories?.find(c => c.name === cat)?.leaders ?? []
@@ -182,6 +198,7 @@ export async function buildPlayer(id, now = new Date()) {
   }
 
   return {
+    partial,
     id: String(id),
     name: a.displayName,
     age: a.age ?? null,
