@@ -27,6 +27,20 @@ export function liveLabel(view) {
   return { label, tone }
 }
 
+// Statut écrit en haut à droite des lignes du direct (Accueil ordinateur) : déduit de la minute
+// affichée (« 67' », « 45+2' », « 105' »…) — même source que la minute, jamais d'incohérence.
+export function liveStatusText(view) {
+  if (view.isHalftime) return 'Mi-temps'
+  const m = String(view.minute ?? '')
+  if (m === 'Pause') return 'Pause'
+  if (m === 'Retardé') return 'Retardé'
+  const n = parseInt(m, 10)
+  if (!Number.isFinite(n)) return m === 'Débute' ? "Coup d'envoi" : 'En direct'
+  if (n <= 45) return '1re mi-temps'
+  if (n <= 90) return '2e mi-temps'
+  return 'Prolongations'
+}
+
 // État d'un match pour l'affichage : en direct / terminé / à venir.
 export function matchPhase(match) {
   if (isCardLive(match)) return 'live'
