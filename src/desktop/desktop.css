@@ -3069,8 +3069,8 @@ html:root[data-theme='sobre'] #root .dk-tintBg::after {
   margin: 0 !important;
   width: 100%;
 }
-/* Minute du direct : centrée pile au-dessus du score, en pastille bien visible (29/12, retour
-   utilisateur : « pas bien calée et presque pas voyante »). */
+/* Minute du direct : centrée pile au-dessus du score, en texte rouge vif avec point qui pulse,
+   SANS fond (29/12, retour utilisateur : pas de fond rouge autour de la minute). */
 .dk-row .dk-row__live {
   display: flex;
   align-items: center;
@@ -3078,26 +3078,19 @@ html:root[data-theme='sobre'] #root .dk-tintBg::after {
   justify-self: center;
   gap: 6px;
   margin-bottom: 4px;
-  padding: 4px 12px;
-  border-radius: 999px;
-  background: #ef4444;
-  box-shadow: 0 0 18px rgba(239, 68, 68, 0.45);
-  color: #fff !important;
+  color: #ef4444 !important;
   font-size: 0.9rem;
   font-weight: 800;
-  letter-spacing: 0.04em;
-  line-height: 1.2;
+  letter-spacing: 0.02em;
 }
 .dk-row .dk-row__live--ht {
-  background: #f59e0b;
-  box-shadow: 0 0 18px rgba(245, 158, 11, 0.4);
-  color: #1c1203 !important;
+  color: #f59e0b !important;
 }
 .dk-row__live i {
   width: 7px;
   height: 7px;
   border-radius: 50%;
-  background: #fff;
+  background: currentColor;
   animation: dkRowPulse 1.4s ease-in-out infinite;
 }
 @keyframes dkRowPulse {
