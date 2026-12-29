@@ -178,7 +178,7 @@ Historique complet de chaque problème/correction : `docs/HISTORIQUE.md` (dépla
 - Heures des matchs : police Lexend 700 (index.css, bloc « HEURES ») ; scores : Inter 900.
 
 ### Temporaire (à retirer quand tout est stable)
-- ~~`LiveDiag.jsx`~~ retiré le 24/11 (demande utilisateur). Restent : `utils/reloadTrace.js` (journal des relances) + diagnostics `window.__sfAllComps` / `__sfEspnWin` (plus affichés nulle part).
+- ~~`LiveDiag.jsx`~~ retiré le 24/11 ; journal des relances (`sf_boot_log`, battement 5 s) et diagnostics `window.__sfAllComps` / `__sfEspnWin` retirés le 30/12. `utils/reloadTrace.js` ne garde que `markReload`/`shouldSkipSplash` (pas d'écran de lancement après un rechargement voulu).
 - Journal de l'ancienne logique du direct (`noteLegacyFt` → `sf_legacy_ft`, useLiveMinute.js ; plus affiché depuis le retrait de LiveDiag le 24/11, lisible dans localStorage) : chaque fin de match décidée par le TÉLÉPHONE (garde-fous 1-4, double confirmation locale, repli 10 min). S'il reste vide pendant une semaine de matchs, désactiver ces chemins (code gardé) — étape prévue après validation.
 
 ### Déploiement
