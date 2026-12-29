@@ -35,9 +35,12 @@ export function buildPlayerStats(comp, pos) {
 
   if (!d) {
     // Coupes nationales : ESPN ne publie que les stats de base.
+    const ga = g('totalGoals') != null && g('goalAssists') != null ? g('totalGoals') + g('goalAssists') : null
     const key = [
       cell(g('totalGoals'), 'Buts'),
       cell(g('goalAssists'), 'Passes D.'),
+      // « Toutes » : buts + passes décisives de la saison, toutes compétitions (demande utilisateur).
+      comp?.all ? cell(ga, 'Buts + passes D.') : null,
       cell(g('starts'), 'Titulaire'),
     ].filter(Boolean)
     push({
@@ -149,3 +152,20 @@ const NATIONALITY_FR = {
 }
 /** Nationalité ESPN (anglais) → français, avec translateTeam pour le reste. */
 export const nationalityFr = (nat, translate) => (nat ? NATIONALITY_FR[nat] || translate(nat) || nat : null)
+
+/**
+ * « Toutes » (29/12, demande utilisateur : le total buts / passes D. de la saison toutes compétitions
+ * confondues) : somme des stats de BASE de chaque compétition — les seules publiées partout (les
+ * coupes nationales n'ont pas de stats détaillées, les additionner serait incomplet). Une stat n'est
+ * sommée que si TOUTES les compétitions la donnent (sinon le total serait faux) → masquée sinon.
+ */
+export function sumComps(comps) {
+  if (!comps?.length) return null
+  const keys = new Set(comps.flatMap(c => Object.keys(c.basic ?? {})))
+  const basic = {}
+  for (const k of keys) {
+    const vals = comps.map(c => c.basic?.[k])
+    if (vals.every(v => typeof v === 'number' && Number.isFinite(v))) basic[k] = vals.reduce((a, b) => a + b, 0)
+  }
+  return { slug: 'all', name: 'Toutes', all: true, basic, detail: null }
+}

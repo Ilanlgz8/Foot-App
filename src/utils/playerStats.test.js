@@ -84,3 +84,21 @@ describe('buildPlayerStats', () => {
     expect(idFromPlayerSlug('nimporte')).toBeNull()
   })
 })
+
+describe('sumComps (« Toutes »)', () => {
+  it('additionne les stats de base de toutes les compétitions et donne buts + passes D.', async () => {
+    const { sumComps, buildPlayerStats } = await import('./playerStats')
+    const all = sumComps([
+      { slug: 'fra.1', basic: { totalGoals: 12, goalAssists: 2, starts: 9, totalShots: 45, shotsOnTarget: 23 } },
+      {
+        slug: 'fra.coupe_de_france',
+        basic: { totalGoals: 3, goalAssists: 0, starts: 1, totalShots: 6, shotsOnTarget: 5 },
+      },
+      { slug: 'uefa.europa', basic: { totalGoals: 1, goalAssists: 1, starts: 4, totalShots: 8 } },
+    ])
+    expect(all.basic).toMatchObject({ totalGoals: 16, goalAssists: 3, starts: 14, totalShots: 59 })
+    expect(all.basic.shotsOnTarget).toBeUndefined() // absent d'une compétition : pas de total faux
+    const s = buildPlayerStats(all, 'F')
+    expect(s.key.find(k => k.l === 'Buts + passes D.').v).toBe(19)
+  })
+})
