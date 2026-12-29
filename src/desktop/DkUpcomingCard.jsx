@@ -10,7 +10,7 @@ import { FormDiamonds } from '../accueil/FormDiamonds'
 import { matchTint } from '../utils/posterTint'
 import { DkTintBg } from './DkTintBg'
 import { useLiveScoreView } from './useLiveScoreView'
-import { liveLabel, matchPhase, finishedView } from './dkUtils'
+import { liveLabel, liveStatusText, matchPhase, finishedView } from './dkUtils'
 import '../match.css'
 
 const hour = d => new Date(d).toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit' })
@@ -102,7 +102,7 @@ function ScoreCell({ hs, as_, winSide = null }) {
   )
 }
 
-function RowShell({ match, phase, onClick, top, center }) {
+function RowShell({ match, phase, onClick, top, center, status }) {
   const queryClient = useQueryClient()
   const national = isNationalTeamComp(match)
   const open = () => {
@@ -124,6 +124,7 @@ function RowShell({ match, phase, onClick, top, center }) {
         }
       }}
     >
+      {status && <span className="dk-row__status">{status}</span>}
       {top}
       <Team team={match.homeTeam} side="home" national={national} />
       {center}
@@ -147,6 +148,7 @@ function LiveRow({ match, espn, onClick }) {
         </span>
       }
       center={<ScoreCell hs={view.hs} as_={view.as_} />}
+      status={liveStatusText(view)}
     />
   )
 }

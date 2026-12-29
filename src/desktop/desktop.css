@@ -3076,10 +3076,11 @@ html:root[data-theme='sobre'] #root .dk-tintBg::after {
   align-items: center;
   justify-content: center;
   justify-self: center;
-  gap: 6px;
+  gap: 7px;
   margin-bottom: 4px;
+  transform: translateX(-4px);
   color: #ef4444 !important;
-  font-size: 0.9rem;
+  font-size: 1.1rem;
   font-weight: 800;
   letter-spacing: 0.02em;
 }
@@ -3087,8 +3088,8 @@ html:root[data-theme='sobre'] #root .dk-tintBg::after {
   color: #f59e0b !important;
 }
 .dk-row__live i {
-  width: 7px;
-  height: 7px;
+  width: 8px;
+  height: 8px;
   border-radius: 50%;
   background: currentColor;
   animation: dkRowPulse 1.4s ease-in-out infinite;
@@ -3097,6 +3098,22 @@ html:root[data-theme='sobre'] #root .dk-tintBg::after {
   50% {
     opacity: 0.3;
   }
+}
+.dk-row {
+  position: relative;
+}
+/* Statut du direct en haut à droite de la carte (« 1re mi-temps », « Mi-temps »…). */
+.dk-row__status {
+  position: absolute;
+  top: 10px;
+  right: 14px;
+  font-size: 0.7rem;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--fg);
+  opacity: 0.55;
+  pointer-events: none;
 }
 .dk-row__score {
   display: inline-flex;
