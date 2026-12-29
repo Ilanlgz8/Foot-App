@@ -33,6 +33,7 @@ import { applyPointCorrections } from '../src/utils/pointCorrections.js'
 import { espnTeamSlug } from '../src/utils/teamSlug.js'
 import { withCpuMeter } from './_cpuMeter.js'
 import { espnGetText, espnGetJson } from './_espnHttp.js'
+import { buildPlayerIndex, buildPlayer, PLAYER_INDEX_SLUGS } from './_players.js'
 import { saver } from './_cpuSaver.js'
 import { overRateLimit } from './_rateLimit.js'
 
@@ -767,6 +768,46 @@ async function handler(req, res) {
         done ? 'public, s-maxage=86400, stale-while-revalidate=3600' : 'public, s-maxage=30, stale-while-revalidate=15',
       )
       .json({ rows, done })
+  }
+
+  // ── Modes « players » / « player » (29/12, fiches joueurs) — voir api/_players.js ─────────────
+  // Index d'un championnat (recherche de joueurs, onglet Effectif) : ~20 effectifs ESPN, cache CDN
+  // 1 jour. Fiche d'un joueur : ~6 appels ESPN, cache CDN 6 h. Aucun Redis.
+  if (req.query.players === '1') {
+    const sl = String(slug ?? '')
+    if (!PLAYER_INDEX_SLUGS.includes(sl)) return res.status(400).json({ error: 'championnat invalide' })
+    const idx = await buildPlayerIndex(sl)
+    if (!idx)
+      return res.status(502).setHeader('Cache-Control', 'public, s-maxage=60').json({ error: 'ESPN indisponible' })
+    const { partial, ...body } = idx
+    return res
+      .status(200)
+      .setHeader(
+        'Cache-Control',
+        partial
+          ? 'public, s-maxage=600, stale-while-revalidate=600'
+          : 'public, s-maxage=86400, stale-while-revalidate=172800',
+      )
+      .json(body)
+  }
+  if (req.query.player === '1') {
+    const id = String(req.query.id ?? '')
+    if (!/^\d{2,10}$/.test(id)) return res.status(400).json({ error: 'id invalide' })
+    const p = await buildPlayer(id)
+    if (!p)
+      return res.status(404).setHeader('Cache-Control', 'public, s-maxage=3600').json({ error: 'joueur introuvable' })
+    if (p.error)
+      return res.status(502).setHeader('Cache-Control', 'public, s-maxage=60').json({ error: 'ESPN indisponible' })
+    const { partial, ...body } = p
+    return res
+      .status(200)
+      .setHeader(
+        'Cache-Control',
+        partial
+          ? 'public, s-maxage=60, stale-while-revalidate=60'
+          : 'public, s-maxage=21600, stale-while-revalidate=86400',
+      )
+      .json(body)
   }
 
   const skipCache = forceFresh === '1' || forceFresh === 'true'
