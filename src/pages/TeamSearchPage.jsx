@@ -321,7 +321,7 @@ const DOMESTIC_ESPN = ['FL1', 'PL', 'PD', 'BL1', 'SA', 'FL2']
 
 function PlayerLine({ p, showClub }) {
   const sub = [
-    POSITION_FR[p.pos],
+    showClub ? POSITION_FR[p.pos] : null,
     showClub ? p.team?.name : null,
     !showClub && p.nat ? translateTeam(p.nat) || p.nat : null,
     !showClub && p.age != null ? `${p.age} ans` : null,
