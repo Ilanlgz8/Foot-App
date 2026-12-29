@@ -56,7 +56,10 @@ export function useRouteMeta() {
     // Page de match dont le titre précis est déjà posé par useMatchSeo (effet de la page, exécuté
     // avant celui-ci) : on n'y touche pas.
     if (
-      (pathname.startsWith('/live/') || pathname.startsWith('/match/') || pathname.startsWith('/equipe/')) &&
+      (pathname.startsWith('/live/') ||
+        pathname.startsWith('/match/') ||
+        pathname.startsWith('/equipe/') ||
+        pathname.startsWith('/joueur/')) &&
       document.head.querySelector('link[rel="canonical"]')
     )
       return
@@ -232,4 +235,51 @@ export function useTeamSeo(team) {
       resetShareTags()
     }
   }, [name]) // eslint-disable-line react-hooks/exhaustive-deps
+}
+
+// ── Fiches joueurs (29/12) ───────────────────────────────────────────────────────────────────────
+const POS_SEO = { G: 'gardien', D: 'défenseur', M: 'milieu', F: 'attaquant' }
+/** Textes de référencement d'une fiche joueur (pure, testée). */
+export function playerSeo(p) {
+  if (!p?.name) return null
+  const club = p.team?.name ? ` (${p.team.name})` : ''
+  const season = p.season ? ` ${p.season}` : ''
+  return {
+    title: `${p.name} : stats${season}, buts et passes | ${SITE}`,
+    description: `${p.name}${club}${p.pos ? `, ${POS_SEO[p.pos]}` : ''} : matchs, buts, passes décisives, pourcentage de passes réussies, duels et stats détaillées de la saison${season}.`,
+  }
+}
+
+export function usePlayerSeo(p) {
+  const key = p ? `${p.id}|${p.name}` : ''
+  useEffect(() => {
+    const seo = playerSeo(p)
+    if (!seo) return
+    document.title = seo.title
+    setMetaDescription(seo.description)
+    const url = ORIGIN + window.location.pathname
+    setTag('link[rel="canonical"]', () => document.createElement('link'), { rel: 'canonical', href: url })
+    setTag('meta[property="og:title"]', () => document.createElement('meta'), {
+      property: 'og:title',
+      content: seo.title,
+    })
+    setTag('meta[property="og:url"]', () => document.createElement('meta'), { property: 'og:url', content: url })
+    const ld = { '@context': 'https://schema.org', '@type': 'Person', name: p.name, url }
+    if (p.team?.name) ld.affiliation = { '@type': 'SportsTeam', name: p.team.name }
+    if (p.nat) ld.nationality = p.nat
+    const el = setTag(
+      'script#sf-player-ld',
+      () => {
+        const s = document.createElement('script')
+        s.id = 'sf-player-ld'
+        return s
+      },
+      { type: 'application/ld+json' },
+    )
+    el.textContent = JSON.stringify(ld)
+    return () => {
+      document.getElementById('sf-player-ld')?.remove()
+      resetShareTags()
+    }
+  }, [key]) // eslint-disable-line react-hooks/exhaustive-deps
 }
