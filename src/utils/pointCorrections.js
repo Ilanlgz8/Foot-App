@@ -84,3 +84,12 @@ export function applyPointCorrections(comp, data, now = Date.now()) {
       : data.groups,
   }
 }
+
+/** Points retirés à une ligne de classement par une sanction connue et en cours (0 sinon). */
+export function deductionFor(comp, row, now = Date.now()) {
+  if (!comp || !row) return 0
+  const day = new Date(now).toISOString().slice(0, 10)
+  return POINT_DEDUCTIONS.filter(
+    r => r.comps.includes(comp) && day >= r.from && day < r.until && rowMatches(row, r.team),
+  ).reduce((sum, r) => sum + r.points, 0)
+}

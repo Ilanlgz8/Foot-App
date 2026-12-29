@@ -259,3 +259,174 @@ export function withServerResults(compMatches, serverMatches, compCode, resolveI
   const replaced = new Set(extra.map(e => e.known).filter(Boolean))
   return [...compMatches.filter(m => !replaced.has(m)), ...extra.map(e => e.add)]
 }
+
+/**
+ * buildLiveTable — classement EN DIRECT (28/12, demande utilisateur : « le classement en direct
+ * pendant les matchs », version B choisie : lignes des équipes qui jouent teintées, flèches depuis
+ * le coup d'envoi).
+ *
+ * Le classement football-data.org compte le match en cours, mais n'est rafraîchi que toutes les
+ * 5 min et pas forcément avec le même score que la liste des matchs (2 min) : impossible de savoir
+ * de façon sûre quel score il a pris en compte. Ici tout est donc RECOMPTÉ à partir des matchs :
+ *   • classement « au coup d'envoi » = matchs de championnat terminés de la saison (+ sanctions
+ *     connues, pointCorrections.js) ;
+ *   • classement « en direct » = le même + le score actuel des matchs en cours.
+ * Garde-fou : pour chaque équipe qui ne joue pas, le recomptage doit retomber exactement sur ses
+ * matchs joués et ses points officiels ; pour une équipe qui joue, ses matchs joués officiels
+ * doivent valoir les terminés ou les terminés + 1. Sinon (données en retard, ids non résolus) :
+ * null → l'app garde le classement officiel, sans flèches de direct. Jamais de chiffres inventés.
+ *
+ * À égalité de points, de différence et de buts marqués : ordre officiel (critères propres au
+ * championnat, ex. confrontations directes).
+ *
+ * @param {object[]} rows         classement officiel (après catchUpStandings, AVANT reconcileStandings)
+ * @param {object[]} liveMatches  matchs en cours (IN_PLAY/PAUSED), mêmes ids que `matches`
+ * @param {object[]} matches      matchs de la compétition (terminés au moins)
+ * @param {(team) => any} resolveId  id d'une ligne dans `matches` (ou null)
+ * @param {(row) => number} [deduction]  points retirés à une ligne (sanction), 0 par défaut
+ * @returns {{ rows: object[], movement: Map, liveIds: Set, liveCount: number } | null}
+ */
+export function buildLiveTable(rows, liveMatches, matches, resolveId, deduction = () => 0) {
+  if (!rows?.length || !liveMatches?.length || !matches?.length) return null
+  const idOf = rows.map(r => resolveId(r.team))
+  if (idOf.some(id => id == null)) return null
+  const inTable = new Set(idOf)
+  const latest = matches.reduce(
+    (acc, m) => (m.season?.startDate && m.season.startDate > acc ? m.season.startDate : acc),
+    '',
+  )
+  const scoreOf = m => {
+    const h = m?.score?.fullTime?.home
+    const a = m?.score?.fullTime?.away
+    return Number.isInteger(h) && Number.isInteger(a) ? { h, a } : null
+  }
+  const league = m =>
+    !m.isCup &&
+    (!latest || !m.season?.startDate || m.season.startDate === latest) &&
+    inTable.has(m.homeTeam?.id) &&
+    inTable.has(m.awayTeam?.id) &&
+    scoreOf(m)
+  const finishedAll = matches.filter(m => m.status === 'FINISHED' && league(m))
+  // Match déjà donné terminé par une autre source (le serveur sait avant football-data.org, sous
+  // un autre id) : c'est un match terminé, pas en cours — sinon il compterait deux fois.
+  const sameGame = (a, b) =>
+    a.homeTeam.id === b.homeTeam.id &&
+    a.awayTeam.id === b.awayTeam.id &&
+    Math.abs(Date.parse(a.utcDate) - Date.parse(b.utcDate)) <= 6 * 3600 * 1000
+  const live = liveMatches.filter(
+    m => (m.status === 'IN_PLAY' || m.status === 'PAUSED') && league(m) && !finishedAll.some(f => sameGame(f, m)),
+  )
+  if (!live.length) return null
+  const liveSet = new Set(live.map(m => m.id))
+  const finished = finishedAll.filter(m => !liveSet.has(m.id))
+
+  const blank = () => ({ played: 0, won: 0, draw: 0, lost: 0, gf: 0, ga: 0 })
+  const add = (s, f, a) => {
+    s.played++
+    s.gf += f
+    s.ga += a
+    if (f > a) s.won++
+    else if (f === a) s.draw++
+    else s.lost++
+  }
+  const base = new Map()
+  const get = (map, id) => {
+    if (!map.has(id)) map.set(id, blank())
+    return map.get(id)
+  }
+  const seen = new Set()
+  for (const m of finished) {
+    if (seen.has(m.id)) continue
+    seen.add(m.id)
+    const { h, a } = scoreOf(m)
+    add(get(base, m.homeTeam.id), h, a)
+    add(get(base, m.awayTeam.id), a, h)
+  }
+  const liveStats = new Map()
+  for (const m of live) {
+    const { h, a } = scoreOf(m)
+    for (const [id, f, ag] of [
+      [m.homeTeam.id, h, a],
+      [m.awayTeam.id, a, h],
+    ]) {
+      if (liveStats.has(id)) return null // une équipe dans deux matchs en cours : données incohérentes
+      const s = blank()
+      add(s, f, ag)
+      liveStats.set(id, s)
+    }
+  }
+
+  const pts = s => 3 * s.won + s.draw
+  const table = rows.map((row, idx) => {
+    const id = idOf[idx]
+    const b = base.get(id) ?? blank()
+    const l = liveStats.get(id)
+    const ded = deduction(row) || 0
+    return { row, idx, id, b, l, ded }
+  })
+  // Garde-fou : le recomptage doit coller au classement officiel.
+  for (const t of table) {
+    const { row, b, l, ded } = t
+    if (typeof row.playedGames !== 'number') return null
+    if (l) {
+      if (row.playedGames !== b.played && row.playedGames !== b.played + 1) return null
+    } else if (row.playedGames !== b.played || (typeof row.points === 'number' && row.points !== pts(b) - ded)) {
+      return null
+    }
+  }
+
+  const rankBy = key => {
+    const order = [...table].sort((x, y) => {
+      const sx = key(x),
+        sy = key(y)
+      if (sy.points !== sx.points) return sy.points - sx.points
+      // Égalité entre deux équipes qui ne jouent pas : ordre officiel (confrontations directes en
+      // Liga/Serie A…). Si l'une joue : différence de buts puis buts marqués.
+      if (x.l || y.l) {
+        const byGd = sy.gf - sy.ga - (sx.gf - sx.ga)
+        if (byGd) return byGd
+        if (sy.gf !== sx.gf) return sy.gf - sx.gf
+      }
+      return x.idx - y.idx
+    })
+    return order
+  }
+  const statsNow = t => {
+    const s = t.l
+      ? {
+          played: t.b.played + 1,
+          won: t.b.won + t.l.won,
+          draw: t.b.draw + t.l.draw,
+          lost: t.b.lost + t.l.lost,
+          gf: t.b.gf + t.l.gf,
+          ga: t.b.ga + t.l.ga,
+        }
+      : t.b
+    return { ...s, points: pts(s) - t.ded }
+  }
+  const statsPre = t => ({ ...t.b, points: pts(t.b) - t.ded })
+
+  const nowOrder = rankBy(statsNow)
+  const preOrder = rankBy(statsPre)
+  const preRank = new Map(preOrder.map((t, i) => [t.idx, i + 1]))
+  const movement = new Map()
+  const liveIds = new Set()
+  const outRows = nowOrder.map((t, i) => {
+    const s = statsNow(t)
+    movement.set(t.row.team.id, preRank.get(t.idx) - (i + 1))
+    if (t.l) liveIds.add(t.row.team.id)
+    return {
+      ...t.row,
+      position: i + 1,
+      playedGames: s.played,
+      won: s.won,
+      draw: s.draw,
+      lost: s.lost,
+      points: s.points,
+      goalsFor: s.gf,
+      goalsAgainst: s.ga,
+      goalDifference: s.gf - s.ga,
+    }
+  })
+  return { rows: outRows, movement, liveIds, liveCount: live.length }
+}
