@@ -41,7 +41,7 @@ import {
   TabDots,
   TeamFormTable,
   buildMatchEvents,
-  SubIcon,
+  EventIcon,
   useShowSubs,
   SubsToggle,
   substitutionsFromLineups,
@@ -457,7 +457,7 @@ function MatchPageHero({ match, navigate, hForm, aForm, rawHomeId }) {
                   {/* Nom sur plusieurs lignes si besoin, coupé entre les mots ; l'icône reste collée
                     au 1er mot ; initiale + particules collées au nom ; minute jamais coupée. */}
                   <span className="lmp__heroScorerIcon" aria-hidden="true">
-                    {e.kind === 'sub' ? <SubIcon size={15} /> : e.icon}
+                    <EventIcon e={e} subSize={15} />
                   </span>
                   {e.kind === 'sub' ? (
                     // Remplacement (20/11, maquette validée) : minute à part en gris, entrant en blanc gras ↑ vert,
@@ -499,7 +499,7 @@ function MatchPageHero({ match, navigate, hForm, aForm, rawHomeId }) {
                   {/* Nom sur plusieurs lignes si besoin, coupé entre les mots ; l'icône reste collée
                     au 1er mot ; initiale + particules collées au nom ; minute jamais coupée. */}
                   <span className="lmp__heroScorerIcon" aria-hidden="true">
-                    {e.kind === 'sub' ? <SubIcon size={15} /> : e.icon}
+                    <EventIcon e={e} subSize={15} />
                   </span>
                   {e.kind === 'sub' ? (
                     // Remplacement (20/11, maquette validée) : minute à part en gris, entrant en blanc gras ↑ vert,

@@ -940,3 +940,21 @@ img[data-team*='Juventus' i] {
     --sf-font-ui: system-ui, -apple-system, 'Segoe UI', sans-serif;
   }
 }
+
+/* Cartons (29/12) : vraie forme de carton (plus haute que large), comme sur ordinateur, au lieu
+   des emojis 🟨/🟥 qui sont des carrés sur iPhone. Utilisé par EventIcon (MatchModal.jsx). */
+.sf-card {
+  display: inline-block;
+  width: 10px;
+  height: 14px;
+  border-radius: 2px;
+  vertical-align: -2px;
+  flex-shrink: 0;
+  box-shadow: inset 0 0 0 1px rgba(0, 0, 0, 0.15);
+}
+.sf-card--yellow {
+  background: #facc15;
+}
+.sf-card--red {
+  background: #ef4444;
+}
