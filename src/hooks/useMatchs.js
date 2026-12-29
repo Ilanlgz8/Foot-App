@@ -1468,25 +1468,6 @@ export function useUpcomingMatchesAllComps(compIds, windowDays = 7) {
         // une compétition est revenue vide mais sa propre copie a des matchs → on retente vite
         allCompsPartialFailureUntil.set(queryKeyStr, Date.now() + PARTIAL_FAILURE_RETRY_MS)
       }
-      try {
-        window.__sfAllComps = {
-          at: now,
-          byComp: Object.fromEntries(
-            compIds.map((id, i) => [
-              id,
-              results[i]?.status === 'rejected'
-                ? 'échec'
-                : Array.isArray(results[i]?.value)
-                  ? results[i].value.length
-                  : 'vide',
-            ]),
-          ),
-          total: filled.length,
-          nl: filled.filter(m => m.competition?.code === 'NL').length,
-        }
-      } catch {
-        /* hors navigateur */
-      }
       writeCache(key, filled, ttl)
       return filled
     },
