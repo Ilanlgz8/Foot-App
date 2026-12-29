@@ -11,7 +11,7 @@
  * matchs d'une même équipe entre compétitions autrement que par son nom.
  */
 import { useEffect, useMemo, useRef, useState } from 'react'
-import { useNavigate, useParams } from 'react-router-dom'
+import { Link, useNavigate, useParams, useSearchParams } from 'react-router-dom'
 import {
   useTeamSearchMatches,
   useTeamStandingsMulti,
@@ -31,7 +31,13 @@ import { getStandingsRules } from '../data/standingsRules'
 import LineupPitch from '../components/LineupPitch'
 import { slugFromKey, keyFromSlug } from '../utils/teamSlug'
 import { useTeamSeo } from '../utils/routeMeta'
+import { usePlayerIndexes } from '../hooks/usePlayers'
+import { searchPlayers } from '../utils/playerSearch'
+import { playerSlug } from '../utils/teamSlug'
+import { POSITION_FR } from '../utils/playerStats'
+import { COMPETITION_ESPN_SLUG } from '../data/competitions'
 import '../teamSearchPage.css'
+import '../playerPage.css'
 
 // isCup : un match de coupe garde le code du championnat parent → logo de la COUPE (12/11).
 function compEmblem(code, isCup = false) {
@@ -308,6 +314,89 @@ function TeamStandingsOverview({ comps, standingsByComp, teamKey }) {
   )
 }
 
+// ── Fiches joueurs (29/12) : résultats de recherche et onglet Effectif ─────────────────────────
+const POS_ORDER = ['G', 'D', 'M', 'F']
+const POS_GROUP = { G: 'Gardiens', D: 'Défenseurs', M: 'Milieux', F: 'Attaquants' }
+const DOMESTIC_ESPN = ['FL1', 'PL', 'PD', 'BL1', 'SA', 'FL2']
+
+function PlayerLine({ p, showClub }) {
+  const sub = [
+    POSITION_FR[p.pos],
+    showClub ? p.team?.name : null,
+    !showClub && p.nat ? translateTeam(p.nat) || p.nat : null,
+    !showClub && p.age != null ? `${p.age} ans` : null,
+  ]
+    .filter(Boolean)
+    .join(' · ')
+  return (
+    <Link className="fx-p" to={`/joueur/${playerSlug(p.name, p.id)}`}>
+      <span className="fx-n">{p.jersey ?? '–'}</span>
+      <span className="fx-nm">
+        <b>{p.name}</b>
+        <span>{sub}</span>
+      </span>
+      {showClub && p.team?.logo ? (
+        <img className="fx-crest" src={p.team.logo} alt="" />
+      ) : (
+        <span className="fx-ch">›</span>
+      )}
+    </Link>
+  )
+}
+
+function SquadTab({ comps, teamKey }) {
+  const code = comps.map(c => c.code).find(c => DOMESTIC_ESPN.includes(c))
+  const slug = code ? COMPETITION_ESPN_SLUG[code] : null
+  const { players, isLoading } = usePlayerIndexes(slug ? [slug] : [], !!slug)
+  const squad = useMemo(() => {
+    if (!slug) return []
+    const keyOf = p => normalizeTeamQuery(p.team?.name || '')
+    let list = players.filter(p => keyOf(p) === teamKey)
+    if (!list.length) {
+      // Noms ESPN / football-data.org différents (« Man City » / « Man. City ») : mots entiers.
+      const ids = new Set(
+        players
+          .filter(p => {
+            const k = keyOf(p)
+            return k && (` ${k} `.includes(` ${teamKey} `) || ` ${teamKey} `.includes(` ${k} `))
+          })
+          .map(p => p.team.id),
+      )
+      list = ids.size === 1 ? players.filter(p => ids.has(p.team.id)) : []
+    }
+    return list
+  }, [players, teamKey, slug])
+
+  if (!slug)
+    return (
+      <p className="teamSearchPage__hint">
+        Effectif disponible pour les clubs des grands championnats et de la Ligue 2.
+      </p>
+    )
+  if (isLoading) return <p className="teamSearchPage__hint">Chargement de l'effectif…</p>
+  if (!squad.length) return <p className="teamSearchPage__hint">Effectif indisponible pour le moment.</p>
+  return (
+    <>
+      {POS_ORDER.map(pos => {
+        const ps = squad.filter(p => p.pos === pos).sort((a, b) => Number(a.jersey) - Number(b.jersey))
+        if (!ps.length) return null
+        return (
+          <div key={pos} className="fx-grp">
+            <div className="fx-grpT">
+              {POS_GROUP[pos].toUpperCase()} <small>{ps.length}</small>
+            </div>
+            <div className="fx-list">
+              {ps.map(p => (
+                <PlayerLine key={p.id} p={p} />
+              ))}
+            </div>
+          </div>
+        )
+      })}
+    </>
+  )
+}
+
 function TeamProfile({ rows, teamName, teamCrest, teamKey }) {
   const [compFilter, setCompFilter] = useState(null)
   // Onglets (15/11, demande utilisateur : « plusieurs onglets […] pour pas mélanger »).
@@ -456,6 +545,7 @@ function TeamProfile({ rows, teamName, teamCrest, teamKey }) {
           ['stats', 'Statistiques'],
           ...(standingsCompCodes.length > 0 ? [['classement', 'Classement']] : []),
           ['matchs', 'Matchs'],
+          ...(comps.some(c => DOMESTIC_ESPN.includes(c.code)) ? [['effectif', 'Effectif']] : []),
         ].map(([k, label]) => (
           <button
             key={k}
@@ -470,7 +560,7 @@ function TeamProfile({ rows, teamName, teamCrest, teamKey }) {
         ))}
       </div>
 
-      {tab !== 'classement' && comps.length > 1 && (
+      {tab !== 'classement' && tab !== 'effectif' && comps.length > 1 && (
         <div className="teamSearchPage__compChips">
           <button
             type="button"
@@ -495,6 +585,8 @@ function TeamProfile({ rows, teamName, teamCrest, teamKey }) {
           })}
         </div>
       )}
+
+      {tab === 'effectif' && <SquadTab comps={comps} teamKey={teamKey} />}
 
       {tab === 'classement' && standingsCompCodes.length > 0 && (
         <TeamStandingsOverview
@@ -747,6 +839,24 @@ export default function TeamSearchPage() {
   const { slug } = useParams()
   const { matches, isLoading } = useTeamSearchMatches()
   const [query, setQuery] = useState('')
+  // 29/12 : page « Fiches » — Équipes | Joueurs. Le choix est dans l'adresse (?joueurs) pour le
+  // retrouver en revenant d'une fiche joueur.
+  const [searchParams, setSearchParams] = useSearchParams()
+  const playersMode = !slug && searchParams.has('joueurs')
+  const setMode = joueurs => {
+    if (slug) navigate(joueurs ? '/equipe?joueurs' : '/equipe')
+    else setSearchParams(joueurs ? { joueurs: '' } : {}, { replace: true })
+    setQuery('')
+  }
+  const {
+    players: allPlayers,
+    isLoading: playersLoading,
+    isError: playersError,
+  } = usePlayerIndexes(undefined, playersMode)
+  const playerResults = useMemo(
+    () => (playersMode ? searchPlayers(allPlayers, query) : []),
+    [playersMode, allPlayers, query],
+  )
 
   // 28/12 : la fiche d'une équipe a sa propre adresse (/equipe/paris-sg) — partageable et
   // référencée par Google (sitemap). L'équipe affichée vient TOUJOURS de l'adresse.
@@ -839,7 +949,7 @@ export default function TeamSearchPage() {
   }
 
   const selected = team
-  const showSuggestions = !slug && normalizedQuery.length >= 2
+  const showSuggestions = !slug && !playersMode && normalizedQuery.length >= 2
 
   return (
     <div className="teamSearchPage">
@@ -847,7 +957,28 @@ export default function TeamSearchPage() {
         <button className="teamSearchPage__back" onClick={() => navigate(-1)} aria-label="Retour" type="button">
           ‹
         </button>
-        <h1 className="teamSearchPage__title">Fiche équipe</h1>
+        <h1 className="teamSearchPage__title">Fiches</h1>
+      </div>
+
+      <div className="fx-seg" role="tablist">
+        <button
+          type="button"
+          role="tab"
+          aria-selected={!playersMode}
+          className={!playersMode ? 'on' : ''}
+          onClick={() => setMode(false)}
+        >
+          Équipes
+        </button>
+        <button
+          type="button"
+          role="tab"
+          aria-selected={playersMode}
+          className={playersMode ? 'on' : ''}
+          onClick={() => setMode(true)}
+        >
+          Joueurs
+        </button>
       </div>
 
       <div className="teamSearchPage__searchWrap">
@@ -856,7 +987,11 @@ export default function TeamSearchPage() {
           type="text"
           value={query}
           onChange={handleQueryChange}
-          placeholder="Cherche une équipe ou un pays… (PSG, Real Madrid, France…)"
+          placeholder={
+            playersMode
+              ? 'Cherche un joueur… (Dembélé, Kane, Yamal…)'
+              : 'Cherche une équipe ou un pays… (PSG, Real Madrid, France…)'
+          }
           autoFocus={!slug}
         />
 
@@ -885,14 +1020,38 @@ export default function TeamSearchPage() {
         )}
       </div>
 
-      {!slug && normalizedQuery.length < 2 && (
+      {playersMode && normalizedQuery.length >= 2 && (
+        <div className="fx-list fx-results">
+          {playerResults.map(p => (
+            <PlayerLine key={p.id} p={p} showClub />
+          ))}
+          {!playerResults.length && (
+            <p className="teamSearchPage__suggestEmpty">
+              {playersLoading
+                ? 'Chargement des joueurs…'
+                : playersError
+                  ? 'Joueurs indisponibles pour le moment.'
+                  : 'Aucun joueur trouvé.'}
+            </p>
+          )}
+        </div>
+      )}
+
+      {playersMode && normalizedQuery.length < 2 && (
+        <p className="teamSearchPage__hint">
+          Tape le nom d'un joueur des 5 grands championnats ou de la Ligue 2 pour voir sa fiche et ses stats de la
+          saison.
+        </p>
+      )}
+
+      {!slug && !playersMode && normalizedQuery.length < 2 && (
         <p className="teamSearchPage__hint">
           Tape le nom d'une équipe ou d'un pays pour voir tous ses matchs, toutes compétitions confondues (championnat,
           coupe nationale, coupes européennes, compétitions de sélections).
         </p>
       )}
 
-      {isLoading && !slug && <p className="teamSearchPage__hint">Chargement des données…</p>}
+      {isLoading && !slug && !playersMode && <p className="teamSearchPage__hint">Chargement des données…</p>}
 
       {slug && !selected && (
         <p className="teamSearchPage__hint">
