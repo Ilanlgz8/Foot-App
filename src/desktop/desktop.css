@@ -3057,3 +3057,55 @@ html:root[data-theme='sobre'] #root .dk-tintBg::after {
 .dk-cmt .cmt {
   margin-top: 0;
 }
+
+/* ── Accueil : une ligne par match, comme Programme (29/12, demande utilisateur : « pas des
+   widgets ») — DkRowCard (DkUpcomingCard.jsx). ── */
+.dk-rows {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.dk-rows > .matchs__match {
+  margin: 0 !important;
+  width: 100%;
+}
+.dk-row__live {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  color: #ef4444 !important;
+  font-weight: 800;
+}
+.dk-row__live--ht {
+  color: #fbbf24 !important;
+}
+.dk-row__live i {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: #ef4444;
+  animation: dkRowPulse 1.4s ease-in-out infinite;
+}
+@keyframes dkRowPulse {
+  50% {
+    opacity: 0.3;
+  }
+}
+.dk-row__score {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+}
+.dk-row__score b {
+  font: inherit;
+}
+.dk-row__score b.is-lose {
+  opacity: 0.45;
+}
+.dk-row__dash {
+  opacity: 0.5;
+  font-weight: 700;
+}
+.dk-row--live {
+  box-shadow: inset 0 0 0 1px rgba(239, 68, 68, 0.35);
+}
