@@ -284,7 +284,7 @@ export function withServerResults(compMatches, serverMatches, compCode, resolveI
  * @param {object[]} matches      matchs de la compétition (terminés au moins)
  * @param {(team) => any} resolveId  id d'une ligne dans `matches` (ou null)
  * @param {(row) => number} [deduction]  points retirés à une ligne (sanction), 0 par défaut
- * @returns {{ rows: object[], movement: Map, liveIds: Set } | null}
+ * @returns {{ rows: object[], movement: Map, liveIds: Set, liveCount: number } | null}
  */
 export function buildLiveTable(rows, liveMatches, matches, resolveId, deduction = () => 0) {
   if (!rows?.length || !liveMatches?.length || !matches?.length) return null
@@ -306,10 +306,19 @@ export function buildLiveTable(rows, liveMatches, matches, resolveId, deduction 
     inTable.has(m.homeTeam?.id) &&
     inTable.has(m.awayTeam?.id) &&
     scoreOf(m)
-  const live = liveMatches.filter(m => (m.status === 'IN_PLAY' || m.status === 'PAUSED') && league(m))
+  const finishedAll = matches.filter(m => m.status === 'FINISHED' && league(m))
+  // Match déjà donné terminé par une autre source (le serveur sait avant football-data.org, sous
+  // un autre id) : c'est un match terminé, pas en cours — sinon il compterait deux fois.
+  const sameGame = (a, b) =>
+    a.homeTeam.id === b.homeTeam.id &&
+    a.awayTeam.id === b.awayTeam.id &&
+    Math.abs(Date.parse(a.utcDate) - Date.parse(b.utcDate)) <= 6 * 3600 * 1000
+  const live = liveMatches.filter(
+    m => (m.status === 'IN_PLAY' || m.status === 'PAUSED') && league(m) && !finishedAll.some(f => sameGame(f, m)),
+  )
   if (!live.length) return null
   const liveSet = new Set(live.map(m => m.id))
-  const finished = matches.filter(m => m.status === 'FINISHED' && !liveSet.has(m.id) && league(m))
+  const finished = finishedAll.filter(m => !liveSet.has(m.id))
 
   const blank = () => ({ played: 0, won: 0, draw: 0, lost: 0, gf: 0, ga: 0 })
   const add = (s, f, a) => {
@@ -370,7 +379,15 @@ export function buildLiveTable(rows, liveMatches, matches, resolveId, deduction 
     const order = [...table].sort((x, y) => {
       const sx = key(x),
         sy = key(y)
-      return sy.points - sx.points || sy.gf - sy.ga - (sx.gf - sx.ga) || sy.gf - sx.gf || x.idx - y.idx
+      if (sy.points !== sx.points) return sy.points - sx.points
+      // Égalité entre deux équipes qui ne jouent pas : ordre officiel (confrontations directes en
+      // Liga/Serie A…). Si l'une joue : différence de buts puis buts marqués.
+      if (x.l || y.l) {
+        const byGd = sy.gf - sy.ga - (sx.gf - sx.ga)
+        if (byGd) return byGd
+        if (sy.gf !== sx.gf) return sy.gf - sx.gf
+      }
+      return x.idx - y.idx
     })
     return order
   }
@@ -411,5 +428,5 @@ export function buildLiveTable(rows, liveMatches, matches, resolveId, deduction 
       goalDifference: s.gf - s.ga,
     }
   })
-  return { rows: outRows, movement, liveIds }
+  return { rows: outRows, movement, liveIds, liveCount: live.length }
 }

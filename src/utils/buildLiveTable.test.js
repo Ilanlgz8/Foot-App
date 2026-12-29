@@ -82,3 +82,24 @@ describe('buildLiveTable', () => {
     expect(buildLiveTable(official, [], finished, resolve)).toBeNull()
   })
 })
+
+describe('buildLiveTable — cas limites', () => {
+  it('match déjà terminé côté serveur (autre id) : compté une seule fois', () => {
+    const live = [m(2, 4, 1, 0, 'IN_PLAY')]
+    const done = { ...live[0], id: 'srv-1', status: 'FINISHED', utcDate: '2026-12-20T20:00:00Z' }
+    live[0].utcDate = '2026-12-20T20:00:00Z'
+    const off = official.map(r =>
+      r.team.id === 2 ? row(2, 2, 1, 0, 1, 1, 1) : r.team.id === 4 ? row(4, 2, 0, 0, 2, 0, 3) : r,
+    )
+    expect(buildLiveTable(off, live, [...finished, done, ...live], resolve)).toBeNull()
+  })
+
+  it('égalité entre deux équipes qui ne jouent pas : ordre officiel conservé', () => {
+    // 1 et 3 à 3 pts ; officiel : 1 devant 3 (confrontation directe) malgré une moins bonne diff.
+    const off = [row(1, 1, 1, 0, 0, 1, 0), row(3, 1, 1, 0, 0, 2, 0), row(2, 1, 0, 0, 1, 0, 1), row(4, 1, 0, 0, 1, 0, 2)]
+    const live = [m(2, 4, 0, 0, 'IN_PLAY')]
+    const res = buildLiveTable(off, live, [...finished, ...live], resolve)
+    expect(res.rows.slice(0, 2).map(r => r.team.id)).toEqual([1, 3])
+    expect(res.liveCount).toBe(1)
+  })
+})
