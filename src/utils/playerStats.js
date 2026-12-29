@@ -133,3 +133,19 @@ export function buildPlayerStats(comp, pos) {
 
   return { key, sections, detailed: true }
 }
+
+// Nationalités ESPN absentes de translateTeam (relevé du 29/12 sur les 6 championnats indexés ;
+// les autres sont traduites par translateTeam ou s'écrivent pareil en français).
+const NATIONALITY_FR = {
+  'Cape Verde Islands': 'Cap-Vert',
+  'Comoros Islands': 'Comores',
+  'Dominican Republic': 'République dominicaine',
+  'French Guiana': 'Guyane',
+  Indonesia: 'Indonésie',
+  Malaysia: 'Malaisie',
+  Russia: 'Russie',
+  'South Korea': 'Corée du Sud',
+  Thailand: 'Thaïlande',
+}
+/** Nationalité ESPN (anglais) → français, avec translateTeam pour le reste. */
+export const nationalityFr = (nat, translate) => (nat ? NATIONALITY_FR[nat] || translate(nat) || nat : null)
