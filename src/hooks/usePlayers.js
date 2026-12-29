@@ -3,6 +3,7 @@
 // (1 jour / 6 h) ; ici React Query garde le résultat pour la session.
 import { useQueries, useQuery } from '@tanstack/react-query'
 import { translateTeam } from '../data/teamNames'
+import { normalizeTeamQuery } from '../utils/teamSearch'
 
 export const PLAYER_INDEX_SLUGS = ['fra.1', 'eng.1', 'esp.1', 'ger.1', 'ita.1', 'fra.2']
 
@@ -28,6 +29,7 @@ function flatten(slug, idx) {
     return {
       id,
       name,
+      nn: normalizeTeamQuery(name), // nom normalisé une fois (recherche à chaque frappe)
       pos,
       jersey,
       age,
@@ -40,14 +42,17 @@ function flatten(slug, idx) {
 
 /** Index de plusieurs championnats (`enabled` : charger seulement quand l'onglet est ouvert). */
 export function usePlayerIndexes(slugs = PLAYER_INDEX_SLUGS, enabled = true) {
-  const results = useQueries({ queries: slugs.map(s => ({ ...indexQuery(s), enabled })) })
-  const players = results.flatMap((r, i) => flatten(slugs[i], r.data))
-  return {
-    players,
-    teamsBySlug: Object.fromEntries(slugs.map((s, i) => [s, results[i].data?.teams ?? []])),
-    isLoading: enabled && results.some(r => r.isLoading),
-    isError: results.length > 0 && results.every(r => r.isError),
-  }
+  // `combine` : résultat mémorisé par React Query (même objet tant que les données ne changent pas),
+  // donc la liste aplatie n'est pas recalculée à chaque rendu.
+  return useQueries({
+    queries: slugs.map(s => ({ ...indexQuery(s), enabled })),
+    combine: results => ({
+      players: results.flatMap((r, i) => flatten(slugs[i], r.data)),
+      isLoading: enabled && results.some(r => r.isLoading),
+      isError: results.length > 0 && results.every(r => r.isError),
+      isPartial: results.some(r => r.isError) && results.some(r => r.data),
+    }),
+  })
 }
 
 export function usePlayer(id) {
