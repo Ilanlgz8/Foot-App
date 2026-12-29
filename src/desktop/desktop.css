@@ -3069,19 +3069,31 @@ html:root[data-theme='sobre'] #root .dk-tintBg::after {
   margin: 0 !important;
   width: 100%;
 }
-.dk-row__live {
-  display: inline-flex;
+/* Minute du direct : centrée pile au-dessus du score, en pastille bien visible (29/12, retour
+   utilisateur : « pas bien calée et presque pas voyante »). */
+.dk-row .dk-row__live {
+  display: flex;
   align-items: center;
+  justify-content: center;
+  justify-self: center;
   gap: 6px;
-  color: #ef4444 !important;
+  margin-bottom: 4px;
+  padding: 3px 10px;
+  border-radius: 999px;
+  background: rgba(239, 68, 68, 0.16);
+  color: #fca5a5 !important;
+  font-size: 0.82rem;
   font-weight: 800;
+  letter-spacing: 0.04em;
+  line-height: 1.2;
 }
-.dk-row__live--ht {
-  color: #fbbf24 !important;
+.dk-row .dk-row__live--ht {
+  background: rgba(251, 191, 36, 0.16);
+  color: #fcd34d !important;
 }
 .dk-row__live i {
-  width: 6px;
-  height: 6px;
+  width: 7px;
+  height: 7px;
   border-radius: 50%;
   background: #ef4444;
   animation: dkRowPulse 1.4s ease-in-out infinite;
