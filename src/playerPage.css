@@ -1,20 +1,75 @@
-/* ─── Fiche joueur (/joueur/…, 29/12) — design validé sur la démo du 29/12 ─────────────────── */
+/* ─── Fiche joueur (/joueur/…) — refonte du 29/12 au soir ───────────────────────────────────
+   Demande utilisateur : plus moderne (couleurs, boutons), compétitions dans un menu déroulant.
+   Une couleur par bloc : attaque rouge, passes bleu, duels vert, discipline ambre, gardien violet. */
+.pp {
+  --pp-card: #121218;
+  --pp-line: rgba(255, 255, 255, 0.07);
+  --pp-muted: rgba(255, 255, 255, 0.5);
+}
+.pp-sec--red,
+.pp-ring--red {
+  --tone: #ef4444;
+  --tone2: #f97316;
+}
+.pp-sec--blue,
+.pp-ring--blue {
+  --tone: #3b82f6;
+  --tone2: #22d3ee;
+}
+.pp-sec--green,
+.pp-ring--green {
+  --tone: #22c55e;
+  --tone2: #a3e635;
+}
+.pp-sec--amber,
+.pp-ring--amber {
+  --tone: #f59e0b;
+  --tone2: #fde047;
+}
+.pp-sec--violet,
+.pp-ring--violet {
+  --tone: #8b5cf6;
+  --tone2: #e879f9;
+}
+
+.pp-skel {
+  height: 220px;
+  border-radius: 24px;
+  background: linear-gradient(100deg, #15151b 30%, #1d1d25 50%, #15151b 70%);
+  background-size: 200% 100%;
+  animation: ppSkel 1.2s linear infinite;
+}
+@keyframes ppSkel {
+  to {
+    background-position: -200% 0;
+  }
+}
+
+/* Haut de fiche */
 .pp-hero {
   position: relative;
   overflow: hidden;
-  border-radius: 22px;
-  padding: 22px 18px 18px;
-  background: radial-gradient(120% 90% at 50% 0%, rgba(239, 68, 68, 0.22), rgba(239, 68, 68, 0) 60%), #111116;
-  border: 1px solid rgba(255, 255, 255, 0.07);
+  border-radius: 24px;
+  padding: 20px 18px 18px;
+  background:
+    radial-gradient(90% 120% at 0% 0%, rgba(239, 68, 68, 0.28), transparent 55%),
+    radial-gradient(80% 90% at 100% 100%, rgba(59, 130, 246, 0.14), transparent 60%),
+    linear-gradient(160deg, #1a1a22, #0f0f14);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  box-shadow: 0 18px 40px -24px rgba(239, 68, 68, 0.55);
 }
 .pp-num {
   position: absolute;
-  right: -6px;
-  top: -26px;
-  font-size: 150px;
+  right: -4px;
+  top: -30px;
+  font-size: 160px;
   font-weight: 900;
   line-height: 1;
-  color: rgba(255, 255, 255, 0.05);
+  letter-spacing: -0.06em;
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.1), rgba(255, 255, 255, 0));
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
   pointer-events: none;
 }
 .pp-top {
@@ -26,49 +81,72 @@
 .pp-badge {
   position: relative;
   flex: none;
-  width: 64px;
-  height: 64px;
+  width: 70px;
+  height: 70px;
   border-radius: 50%;
+  padding: 2px;
+  background: conic-gradient(from 210deg, #ef4444, #f97316, #ef4444 60%, rgba(239, 68, 68, 0.15) 60%);
+}
+.pp-badge span {
   display: grid;
   place-items: center;
-  background: rgba(255, 255, 255, 0.06);
-  border: 1px solid rgba(255, 255, 255, 0.1);
-  font-size: 26px;
+  width: 100%;
+  height: 100%;
+  border-radius: 50%;
+  background: radial-gradient(circle at 30% 25%, #2a2a33, #131318);
+  font-size: 27px;
   font-weight: 900;
   color: #fff;
 }
 .pp-badge img {
   position: absolute;
-  right: -6px;
-  bottom: -6px;
-  width: 28px;
-  height: 28px;
+  right: -4px;
+  bottom: -4px;
+  width: 30px;
+  height: 30px;
   object-fit: contain;
   border-radius: 50%;
   background: #16161c;
-  padding: 3px;
+  padding: 4px;
+  box-shadow: 0 0 0 2px #0f0f14;
 }
 .pp-id {
   min-width: 0;
 }
+.pp-pos {
+  display: inline-block;
+  margin-bottom: 4px;
+  padding: 2px 8px;
+  border-radius: 6px;
+  background: rgba(239, 68, 68, 0.16);
+  color: #fca5a5;
+  font-size: 10.5px;
+  font-weight: 800;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+}
 .pp-name {
   margin: 0;
-  font-size: 23px;
-  font-weight: 800;
-  line-height: 1.1;
-  letter-spacing: -0.01em;
+  font-size: 24px;
+  font-weight: 900;
+  line-height: 1.08;
+  letter-spacing: -0.02em;
   color: #fff;
 }
-.pp-meta {
-  margin-top: 5px;
-  color: rgba(255, 255, 255, 0.55);
-  font-size: 13px;
-  font-weight: 500;
-}
 .pp-club {
-  color: inherit;
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  margin-top: 5px;
+  color: rgba(255, 255, 255, 0.72);
+  font-size: 13.5px;
+  font-weight: 600;
   text-decoration: none;
-  border-bottom: 1px solid rgba(255, 255, 255, 0.2);
+}
+.pp-club svg {
+  width: 14px;
+  height: 14px;
+  opacity: 0.6;
 }
 .pp-tags {
   position: relative;
@@ -80,99 +158,300 @@
 .pp-tag {
   padding: 5px 10px;
   border-radius: 999px;
-  background: rgba(255, 255, 255, 0.06);
+  background: rgba(255, 255, 255, 0.07);
+  border: 1px solid rgba(255, 255, 255, 0.06);
   font-size: 12px;
   font-weight: 600;
-  color: rgba(255, 255, 255, 0.8);
+  color: rgba(255, 255, 255, 0.85);
 }
-.pp-tag--red {
-  background: rgba(239, 68, 68, 0.15);
-  color: #fca5a5;
+.pp-tag--gold {
+  background: linear-gradient(90deg, rgba(250, 204, 21, 0.18), rgba(249, 115, 22, 0.14));
+  border-color: rgba(250, 204, 21, 0.35);
+  color: #fde68a;
 }
-.pp-key {
+
+/* Menu déroulant des compétitions */
+.pp-sel {
   position: relative;
+  margin-top: 12px;
+  z-index: 5;
+}
+.pp-sel__btn,
+.pp-sel__opt {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  border: 0;
+  font: inherit;
+  color: #fff;
+  text-align: left;
+  cursor: pointer;
+}
+.pp-sel__btn {
+  padding: 10px 14px 10px 10px;
+  border-radius: 18px;
+  background: var(--pp-card);
+  border: 1px solid var(--pp-line);
+  transition: border-color 0.15s;
+}
+.pp-sel.is-open .pp-sel__btn,
+.pp-sel__btn:focus-visible {
+  border-color: rgba(239, 68, 68, 0.55);
+  outline: none;
+}
+.pp-sel__emb {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 38px;
+  height: 38px;
+  border-radius: 12px;
+  background: rgba(255, 255, 255, 0.92);
+  overflow: hidden;
+}
+.pp-sel__emb img {
+  width: 28px;
+  height: 28px;
+  object-fit: contain;
+}
+.pp-sel__emb--all {
+  background: linear-gradient(135deg, #ef4444, #f97316);
+  color: #fff;
+  font-size: 18px;
+  font-weight: 900;
+}
+.pp-sel__emb--none {
+  background: rgba(255, 255, 255, 0.1);
+  color: #fff;
+  font-weight: 800;
+}
+.pp-sel__txt {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+}
+.pp-sel__txt b {
+  font-size: 15px;
+  font-weight: 800;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.pp-sel__lbl {
+  font-size: 11.5px;
+  font-weight: 600;
+  color: var(--pp-muted);
+}
+.pp-sel__btn .pp-sel__lbl {
+  font-size: 10.5px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+.pp-sel__chev {
+  flex: none;
+  width: 20px;
+  height: 20px;
+  color: var(--pp-muted);
+  transition: transform 0.2s;
+}
+.pp-sel.is-open .pp-sel__chev {
+  transform: rotate(180deg);
+}
+.pp-sel__menu {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: calc(100% + 6px);
+  margin: 0;
+  padding: 6px;
+  list-style: none;
+  border-radius: 18px;
+  background: rgba(24, 24, 31, 0.97);
+  -webkit-backdrop-filter: blur(14px);
+  backdrop-filter: blur(14px);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  box-shadow: 0 24px 50px -12px rgba(0, 0, 0, 0.8);
+  animation: ppMenu 0.16s ease-out;
+}
+@keyframes ppMenu {
+  from {
+    opacity: 0;
+    transform: translateY(-6px);
+  }
+}
+.pp-sel__opt {
+  padding: 8px 10px 8px 8px;
+  border-radius: 12px;
+  background: none;
+}
+.pp-sel__opt:hover,
+.pp-sel__opt.is-on {
+  background: rgba(255, 255, 255, 0.06);
+}
+.pp-sel__opt .pp-sel__emb {
+  width: 34px;
+  height: 34px;
+  border-radius: 10px;
+}
+.pp-sel__opt .pp-sel__emb img {
+  width: 24px;
+  height: 24px;
+}
+.pp-sel__check {
+  flex: none;
+  width: 18px;
+  height: 18px;
+  color: #ef4444;
+}
+
+/* Chiffres clés */
+.pp-key {
   display: grid;
   grid-template-columns: repeat(4, 1fr);
   gap: 8px;
-  margin-top: 16px;
+  margin-top: 12px;
 }
 .pp-key--3 {
   grid-template-columns: repeat(3, 1fr);
 }
 .pp-cell {
-  background: rgba(255, 255, 255, 0.04);
-  border-radius: 14px;
-  padding: 10px 4px;
-  text-align: center;
   min-width: 0;
+  padding: 12px 4px 10px;
+  border-radius: 16px;
+  background: var(--pp-card);
+  border: 1px solid var(--pp-line);
+  text-align: center;
 }
 .pp-cell b {
   display: block;
-  font-size: 22px;
+  font-size: 24px;
   font-weight: 900;
+  line-height: 1.05;
   color: #fff;
 }
 .pp-cell span {
   display: block;
-  font-size: 10.5px;
-  font-weight: 600;
-  color: rgba(255, 255, 255, 0.5);
+  margin-top: 4px;
+  font-size: 10px;
+  font-weight: 700;
+  color: var(--pp-muted);
   text-transform: uppercase;
-  letter-spacing: 0.04em;
+  letter-spacing: 0.05em;
   line-height: 1.25;
   overflow-wrap: anywhere;
 }
-.pp-chips {
-  display: flex;
-  gap: 6px;
-  margin: 16px 0 4px;
-  overflow-x: auto;
-  scrollbar-width: none;
+.pp-cell--hl {
+  background: linear-gradient(160deg, rgba(239, 68, 68, 0.22), rgba(249, 115, 22, 0.08));
+  border-color: rgba(239, 68, 68, 0.35);
 }
-.pp-chip {
-  padding: 7px 13px;
-  border-radius: 999px;
-  border: 1px solid rgba(255, 255, 255, 0.1);
-  background: none;
-  font: inherit;
-  font-size: 12.5px;
-  font-weight: 700;
-  color: rgba(255, 255, 255, 0.6);
-  white-space: nowrap;
-  cursor: pointer;
+.pp-cell--hl span {
+  color: #fca5a5;
 }
-.pp-chip.on {
-  background: rgba(239, 68, 68, 0.16);
-  border-color: rgba(239, 68, 68, 0.45);
+
+/* Anneaux de pourcentage */
+.pp-rings {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 8px;
+  margin-top: 12px;
+}
+.pp-ring {
+  padding: 12px 4px 10px;
+  border-radius: 18px;
+  background: var(--pp-card);
+  border: 1px solid var(--pp-line);
+  text-align: center;
+}
+.pp-ringArc {
+  position: relative;
+  width: 72px;
+  height: 72px;
+  margin: 0 auto;
+}
+.pp-ringArc svg {
+  width: 100%;
+  height: 100%;
+}
+.pp-ringBg {
+  fill: none;
+  stroke: rgba(255, 255, 255, 0.07);
+  stroke-width: 6;
+}
+.pp-ringFg {
+  fill: none;
+  stroke: var(--tone);
+  stroke-width: 6;
+  stroke-linecap: round;
+}
+.pp-ringVal {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  font-size: 19px;
+  font-weight: 900;
   color: #fff;
 }
+.pp-ringVal small {
+  font-size: 11px;
+  color: var(--pp-muted);
+  margin-left: 1px;
+}
+.pp-ringVal {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.pp-ringLbl {
+  margin-top: 6px;
+  font-size: 12px;
+  font-weight: 800;
+  color: #fff;
+}
+.pp-ringSub {
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--pp-muted);
+}
+
+/* Blocs */
 .pp-sec {
-  margin-top: 14px;
-  background: #111116;
-  border: 1px solid rgba(255, 255, 255, 0.07);
-  border-radius: 18px;
+  margin-top: 12px;
   padding: 14px 16px 6px;
+  border-radius: 20px;
+  background: linear-gradient(180deg, color-mix(in srgb, var(--tone) 7%, var(--pp-card)), var(--pp-card) 70%);
+  border: 1px solid var(--pp-line);
 }
 .pp-h {
   display: flex;
-  justify-content: space-between;
   align-items: center;
-  margin: 0 0 10px;
+  gap: 8px;
+  margin: 0 0 8px;
   font-size: 12px;
-  font-weight: 800;
+  font-weight: 900;
   letter-spacing: 0.14em;
   text-transform: uppercase;
-  color: #ef4444;
+  color: #fff;
+}
+.pp-hDot {
+  width: 8px;
+  height: 8px;
+  border-radius: 3px;
+  background: linear-gradient(135deg, var(--tone), var(--tone2));
+  box-shadow: 0 0 10px color-mix(in srgb, var(--tone) 70%, transparent);
 }
 .pp-h small {
+  margin-left: auto;
   font-size: 11px;
-  font-weight: 600;
+  font-weight: 700;
   letter-spacing: 0;
   text-transform: none;
-  color: rgba(255, 255, 255, 0.4);
+  color: var(--tone);
 }
 .pp-bar {
-  padding: 8px 0 10px;
+  padding: 9px 0 11px;
   border-top: 1px solid rgba(255, 255, 255, 0.05);
 }
 .pp-h + .pp-bar,
@@ -182,59 +461,65 @@
 .pp-barTop {
   display: flex;
   justify-content: space-between;
-  align-items: baseline;
+  align-items: center;
+  gap: 10px;
   font-size: 14px;
   font-weight: 600;
-  color: rgba(255, 255, 255, 0.85);
+  color: rgba(255, 255, 255, 0.88);
 }
-.pp-barTop b {
-  font-size: 18px;
+.pp-barVal {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 8px;
+}
+.pp-barVal em {
+  font-style: normal;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--pp-muted);
+}
+.pp-barVal b {
+  font-size: 17px;
   font-weight: 900;
   color: #fff;
 }
-.pp-barTop small {
-  font-size: 12px;
-  color: rgba(255, 255, 255, 0.55);
+.pp-barVal small {
+  font-size: 11px;
+  color: var(--pp-muted);
   margin-left: 1px;
 }
 .pp-track {
-  height: 6px;
-  border-radius: 3px;
+  height: 7px;
+  margin-top: 8px;
+  border-radius: 99px;
   background: rgba(255, 255, 255, 0.07);
-  margin-top: 7px;
   overflow: hidden;
 }
 .pp-track i {
   display: block;
   height: 100%;
-  border-radius: 3px;
-  background: linear-gradient(90deg, #b91c1c, #ef4444);
-}
-.pp-barSub {
-  margin-top: 5px;
-  font-size: 11.5px;
-  font-weight: 500;
-  color: rgba(255, 255, 255, 0.4);
+  border-radius: 99px;
+  background: linear-gradient(90deg, var(--tone), var(--tone2));
 }
 .pp-row {
   display: flex;
   justify-content: space-between;
   gap: 10px;
-  padding: 10px 0;
+  padding: 11px 0;
   border-top: 1px solid rgba(255, 255, 255, 0.05);
   font-size: 14px;
   font-weight: 600;
-  color: rgba(255, 255, 255, 0.85);
+  color: rgba(255, 255, 255, 0.88);
 }
 .pp-row b {
   font-size: 15px;
-  font-weight: 800;
+  font-weight: 900;
   color: #fff;
 }
 .pp-row em {
   font-style: normal;
-  color: rgba(255, 255, 255, 0.4);
-  font-weight: 500;
+  color: var(--pp-muted);
+  font-weight: 600;
   font-size: 12px;
   margin-left: 6px;
 }
