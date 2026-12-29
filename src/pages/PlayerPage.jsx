@@ -5,7 +5,7 @@
 import { useEffect, useMemo, useState } from 'react'
 import { Link, useNavigate, useParams } from 'react-router-dom'
 import { usePlayer } from '../hooks/usePlayers'
-import { buildPlayerStats, POSITION_FR, nationalityFr } from '../utils/playerStats'
+import { buildPlayerStats, POSITION_FR, nationalityFr, sumComps } from '../utils/playerStats'
 import { idFromPlayerSlug, playerSlug, espnTeamSlug } from '../utils/teamSlug'
 import { translateTeam } from '../data/teamNames'
 import { usePlayerSeo } from '../utils/routeMeta'
@@ -61,14 +61,19 @@ export default function PlayerPage() {
 
   usePlayerSeo(p)
 
-  const comps = p?.comps ?? []
+  const realComps = p?.comps ?? []
+  // Pastille « Toutes » en premier quand le joueur a joué plusieurs compétitions.
+  const comps = useMemo(() => {
+    const list = p?.comps ?? []
+    return list.length > 1 ? [sumComps(list), ...list] : list
+  }, [p?.comps])
   // Par défaut : le championnat (stats détaillées), sinon la 1re compétition.
   const current = comps.find(c => c.slug === compSlug) ?? comps.find(c => c.slug === p?.league) ?? comps[0] ?? null
   const stats = useMemo(() => (current ? buildPlayerStats(current, p?.pos) : null), [current, p?.pos])
 
   const nat = nationalityFr(p?.nat, translateTeam)
   const club = p?.team?.name ? translateTeam(p.team.name) || p.team.name : null
-  const leagueName = comps.find(c => c.slug === p?.league)?.name
+  const leagueName = realComps.find(c => c.slug === p?.league)?.name
   const badges = [
     p?.leader?.goals && leagueName ? `Meilleur buteur de ${leagueName}` : null,
     p?.leader?.assists && leagueName ? `Meilleur passeur de ${leagueName}` : null,
@@ -166,10 +171,15 @@ export default function PlayerPage() {
             </section>
           ))}
 
-          {stats && !stats.detailed && (
+          {current?.all && (
+            <p className="teamSearchPage__hint">
+              Total de la saison, toutes compétitions confondues. Stats détaillées : choisis une compétition.
+            </p>
+          )}
+          {stats && !stats.detailed && !current?.all && (
             <p className="teamSearchPage__hint">Stats détaillées non publiées pour cette compétition.</p>
           )}
-          {!comps.length && <p className="teamSearchPage__hint">Aucun match joué cette saison.</p>}
+          {!realComps.length && <p className="teamSearchPage__hint">Aucun match joué cette saison.</p>}
           <p className="pp-source">Saison {p.season} · stats ESPN</p>
         </>
       )}
