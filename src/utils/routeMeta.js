@@ -39,8 +39,9 @@ const PAGES = {
     description: 'Pronostiquez les matchs avec vos amis et posez vos questions foot à l’assistant.',
   },
   '/equipe': {
-    title: `Fiche équipe — calendrier, résultats et classement | ${SITE}`,
-    description: 'Cherchez une équipe : tous ses matchs de la saison, ses résultats, sa forme et son classement.',
+    title: `Fiches équipes et joueurs — calendrier, résultats, stats | ${SITE}`,
+    description:
+      'Cherchez une équipe ou un joueur : matchs de la saison, résultats, classement, effectif et stats détaillées des joueurs.',
   },
   '/mentions-legales': { title: `Mentions légales | ${SITE}`, description: 'Mentions légales de StatFootix.' },
 }
