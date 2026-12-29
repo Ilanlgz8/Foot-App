@@ -9,7 +9,7 @@ export function searchPlayers(players, q, max = 25) {
   const seen = new Set()
   for (const p of players) {
     if (seen.has(p.id)) continue // même joueur listé deux fois par ESPN
-    const nn = normalizeTeamQuery(p.name)
+    const nn = p.nn ?? normalizeTeamQuery(p.name)
     const at = ` ${nn}`.indexOf(` ${nq}`)
     if (at < 0) continue
     seen.add(p.id)
