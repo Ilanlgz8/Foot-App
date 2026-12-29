@@ -1,5 +1,6 @@
 import { useState, useEffect, useRef, useLayoutEffect, useMemo, useCallback } from 'react'
-import { reconcileStandings, catchUpStandings, withServerResults } from '../utils/standingsLive'
+import { reconcileStandings, catchUpStandings, withServerResults, buildLiveTable } from '../utils/standingsLive'
+import { deductionFor } from '../utils/pointCorrections'
 import { useTodayMatches } from '../hooks/useTodayMatches'
 import { createPortal } from 'react-dom'
 import { useLocation } from 'react-router-dom'
@@ -309,13 +310,10 @@ function Classement() {
   const liveNow = (wcSched ?? []).filter(m => m?.status === 'IN_PLAY' || m?.status === 'PAUSED')
   // 09/11 : classement football-data.org en retard sur les matchs terminés → rattrapé
   // (voir catchUpStandings, standingsLive.js).
-  const standingsLive = reconcileStandings(
-    catchUpStandings(standings, formCompMatches, (team, ms) =>
-      resolveFdTeamId(team, ms, { loose: true, strict: true }),
-    ),
-    liveNow,
+  const caughtUp = catchUpStandings(standings, formCompMatches, (team, ms) =>
+    resolveFdTeamId(team, ms, { loose: true, strict: true }),
   )
-  const filteredStandings = standingsLive.filter(row => matchesTeamSearch(row.team))
+  const standingsLive = reconcileStandings(caughtUp, liveNow)
 
   const scorerBase = scorers
 
@@ -414,6 +412,27 @@ function Classement() {
         computeStandingsMovement(standingsLive, movementMatches, resolveMovementId),
         standingsLive.map(r => r.team?.id),
       )
+  // Classement EN DIRECT (28/12, demande utilisateur, version B) : pendant les matchs, tableau
+  // recalculé avec le score du moment, flèches depuis le coup d'envoi, lignes des équipes qui jouent
+  // teintées (voir buildLiveTable, standingsLive.js). Données incohérentes → classement officiel,
+  // sans flèches (jamais celles de la journée précédente, trompeuses en plein direct).
+  const liveTable =
+    !isMultiGroup && liveNow.length
+      ? buildLiveTable(caughtUp, liveNow, movementMatches, resolveMovementId, row => deductionFor(selectedComp, row))
+      : null
+  let liveTeamIds = liveTable?.liveIds ?? null
+  if (!liveTeamIds) {
+    const playing = new Set(liveNow.flatMap(m => [m.homeTeam?.id, m.awayTeam?.id]).filter(v => v != null))
+    liveTeamIds = new Set(
+      playing.size ? standingsLive.filter(r => playing.has(resolveMovementId(r.team))).map(r => r.team.id) : [],
+    )
+  }
+  const isLiveTable = !isMultiGroup && liveTeamIds.size > 0
+  const tableRows = liveTable?.rows ?? standingsLive
+  const filteredStandings = tableRows.filter(row => matchesTeamSearch(row.team))
+  const shownMovement = isLiveTable ? (liveTable?.movement ?? null) : movement
+  const liveMatchCount = liveNow.length
+
   const groupMovement = isMultiGroup
     ? Object.fromEntries(
         groups.map(g => [g.name, computeStandingsMovement(g.table, movementMatches, resolveMovementId)]),
@@ -681,14 +700,28 @@ function Classement() {
           // lui-même — même sortie visuelle, sans le remount inutile.
           MultiGroupView()
         ) : filteredStandings.length > 0 ? (
-          <StandingsTable
-            rows={filteredStandings}
-            formMap={formMap}
-            compMatches={formCompMatches}
-            qualificationRules={qualificationRules}
-            movement={movement}
-            isCountry={isCountryComp}
-          />
+          <>
+            {isLiveTable && (
+              <div className="classement__liveBanner">
+                <span className="classement__liveTag">
+                  <i aria-hidden="true" />
+                  EN DIRECT
+                </span>
+                <span className="classement__liveNote">
+                  Classement provisoire · {liveMatchCount} match{liveMatchCount > 1 ? 's' : ''} en cours
+                </span>
+              </div>
+            )}
+            <StandingsTable
+              rows={filteredStandings}
+              formMap={formMap}
+              compMatches={formCompMatches}
+              qualificationRules={qualificationRules}
+              movement={shownMovement}
+              isCountry={isCountryComp}
+              liveTeamIds={isLiveTable ? liveTeamIds : null}
+            />
+          </>
         ) : (
           <p className="classement__state">Aucune équipe ne correspond à « {search} ».</p>
         ))}
