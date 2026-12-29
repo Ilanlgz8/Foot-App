@@ -4,8 +4,8 @@ import './utils/storageGuard'
 import { applyCardOdds, migrateRemovedThemes } from './utils/theme'
 migrateRemovedThemes() // thème « Jaune » retiré (13/12)
 applyCardOdds() // réglage Profil « cotes sur les cartes », avant le 1er rendu (pas de flash)
-import { initReloadTrace, markReload, noteBootCache } from './utils/reloadTrace'
-initReloadTrace()
+import { clearOldBootLog, markReload } from './utils/reloadTrace'
+clearOldBootLog()
 import { createRoot } from 'react-dom/client'
 import './fonts.js'
 import './index.css'
@@ -421,11 +421,9 @@ setTimeout(() => showBootError(new Error("L'application n'a pas fini de démarre
 // depuis IndexedDB AVANT le premier rendu (lectures synchrones ensuite). Si IndexedDB ne répond pas en
 // 1,5 s, on démarre quand même, en localStorage comme avant, pour toute la session.
 let booted = false
-const bootT0 = performance.now()
-function boot(how = 'idb') {
+function boot() {
   if (booted) return
   booted = true
-  noteBootCache(how, Math.round(performance.now() - bootT0))
   freezeCacheStore()
   purgeExpiredCache()
   compactExistingCaches()
@@ -435,11 +433,8 @@ function boot(how = 'idb') {
 // ça se voit ») : quand les données fraîches remplacent la copie du téléphone, des blocs se
 // re-montaient et rejouaient leur fondu. Passé 1,5 s, plus aucun fondu (voir .sf-settled, accueil.css).
 setTimeout(() => document.documentElement.classList.add('sf-settled'), 1500)
-initCacheStore().then(
-  () => boot('idb'),
-  () => boot('erreur'),
-)
-setTimeout(() => boot('délai dépassé'), 1500)
+initCacheStore().then(boot, boot)
+setTimeout(boot, 1500)
 
 function renderApp() {
   try {
