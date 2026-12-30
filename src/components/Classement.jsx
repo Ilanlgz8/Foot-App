@@ -485,6 +485,7 @@ function Classement() {
                 })}
                 movement={groupMovement?.[group.name] ?? null}
                 isCountry={isCountryComp}
+                linkComp={selectedComp}
               />
             </div>
           ))}
@@ -727,6 +728,7 @@ function Classement() {
               movement={shownMovement}
               isCountry={isCountryComp}
               liveTeamIds={isLiveTable ? liveTeamIds : null}
+              linkComp={selectedComp}
             />
           </>
         ) : (

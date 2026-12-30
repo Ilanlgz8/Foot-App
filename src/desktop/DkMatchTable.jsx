@@ -5,6 +5,7 @@ import { useMatchStandingsData } from '../hooks/useMatchStandingsData'
 import { getStandingsRules } from '../data/standingsRules'
 import { findRow } from './standingsLookup'
 import { teamLabel } from './dkUtils'
+import TeamLink from '../components/TeamLink'
 import '../classement.css'
 
 export function DkMatchTable({ match, compId }) {
@@ -42,10 +43,10 @@ export function DkMatchTable({ match, compId }) {
                 <span className={z ? z.dotClassName : 'classement__zoneDot classement__zoneDot--spacer'} />
                 {r.position}
               </span>
-              <span className="dk-mt__team">
+              <TeamLink team={r.team} comp={compId} className="dk-mt__team">
                 {r.team?.crest && <img src={r.team.crest} alt="" />}
                 {teamLabel(r.team)}
-              </span>
+              </TeamLink>
               <span className="dk-mt__mj">{r.playedGames ?? ''}</span>
               <span className="dk-mt__pts">{r.points}</span>
             </div>

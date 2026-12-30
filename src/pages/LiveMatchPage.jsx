@@ -22,6 +22,7 @@ import {
 } from '../utils/matchUtils'
 import { withPageTheme, compForMatch } from '../data/competitions'
 import { translateTeam } from '../data/teamNames'
+import TeamLink from '../components/TeamLink'
 import { TEAM_SHORT } from '../data/teamShortNames'
 import { getMatchThemeVars } from '../data/teamPhotos'
 import { useTeamForm } from '../hooks/useTeamForm'
@@ -447,7 +448,9 @@ function MatchHeader({ match, espn, onBack, hForm, aForm, homeCrest, awayCrest }
             ) : (
               <div className="mp__hero__crestFb">{homeName?.[0] ?? ''}</div>
             )}
-            <span className="mp__hero__name">{homeName}</span>
+            <TeamLink team={match.homeTeam} comp={match.competition?.code}>
+              <span className="mp__hero__name">{homeName}</span>
+            </TeamLink>
             <FormDiamonds form={hForm} />
           </div>
 
@@ -514,7 +517,9 @@ function MatchHeader({ match, espn, onBack, hForm, aForm, homeCrest, awayCrest }
             ) : (
               <div className="mp__hero__crestFb">{awayName?.[0] ?? ''}</div>
             )}
-            <span className="mp__hero__name">{awayName}</span>
+            <TeamLink team={match.awayTeam} comp={match.competition?.code}>
+              <span className="mp__hero__name">{awayName}</span>
+            </TeamLink>
             <FormDiamonds form={aForm} />
           </div>
         </div>
