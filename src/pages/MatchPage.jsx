@@ -385,7 +385,7 @@ function MatchPageHero({ match, navigate, hForm, aForm, rawHomeId }) {
             ) : (
               <div className="mp__hero__crestFb">{homeName?.[0] ?? ''}</div>
             )}
-            <TeamLink team={match.homeTeam} comp={match.competition?.code}>
+            <TeamLink team={match.homeTeam} comp={match.isCup ? null : match.competition?.code}>
               <span className="mp__hero__name">{homeName}</span>
             </TeamLink>
             <FormDiamonds form={hForm} />
@@ -438,7 +438,7 @@ function MatchPageHero({ match, navigate, hForm, aForm, rawHomeId }) {
             ) : (
               <div className="mp__hero__crestFb">{awayName?.[0] ?? ''}</div>
             )}
-            <TeamLink team={match.awayTeam} comp={match.competition?.code}>
+            <TeamLink team={match.awayTeam} comp={match.isCup ? null : match.competition?.code}>
               <span className="mp__hero__name">{awayName}</span>
             </TeamLink>
             <FormDiamonds form={aForm} />

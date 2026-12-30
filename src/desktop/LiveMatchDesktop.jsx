@@ -212,7 +212,7 @@ function Hero({ match, espn, homeCrest, awayCrest, onBack, finished = false, upc
 
       <div className="dk-mh__row">
         <span className="dk-mh__team">
-          <TeamLink team={match.homeTeam} comp={match.competition?.code}>
+          <TeamLink team={match.homeTeam} comp={match.isCup ? null : match.competition?.code}>
             <DkTeam team={home} match={match} size="xxl" form={(odds?.hForm ?? []).slice(-5)} />
           </TeamLink>
         </span>
@@ -236,7 +236,7 @@ function Hero({ match, espn, homeCrest, awayCrest, onBack, finished = false, upc
           )}
         </span>
         <span className="dk-mh__team">
-          <TeamLink team={match.awayTeam} comp={match.competition?.code}>
+          <TeamLink team={match.awayTeam} comp={match.isCup ? null : match.competition?.code}>
             <DkTeam team={away} match={match} size="xxl" form={(odds?.aForm ?? []).slice(-5)} />
           </TeamLink>
         </span>
