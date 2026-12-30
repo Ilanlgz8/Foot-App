@@ -36,8 +36,9 @@ export const idFromPlayerSlug = slug => String(slug || '').match(/-(\d{2,10})$/)
 
 // ── Liens vers les fiches équipe (30/12) ─────────────────────────────────────────────────────────
 // Compétitions dont les équipes ont une fiche : celles que charge la page Fiches (useTeamSearch.js,
-// CLUB_FD_COMPS + CLUB_ESPN_COMPS + NATIONAL_COMP_CODES — vérifié par teamSlug.test.js). Hors de
-// cette liste (Ligue 2, coupes nationales…), pas de lien : la fiche pourrait ne pas exister.
+// CLUB_FD_COMPS + CLUB_ESPN_COMPS + NATIONAL_COMP_CODES — vérifié par TeamLink.test.js). Hors de
+// cette liste (Ligue 2, qualifications…) et pour les matchs de coupe nationale (`isCup`, code du
+// championnat mais adversaires parfois amateurs), pas de lien : la fiche pourrait ne pas exister.
 export const TEAM_PAGE_COMPS = new Set([
   'FL1',
   'PL',

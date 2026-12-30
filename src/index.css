@@ -977,3 +977,15 @@ img[data-team*='Juventus' i] {
 .dk-mh__team > .teamLink {
   display: block;
 }
+/* Le nom reste un bloc tronqué (…) comme avant le lien : sinon il déborde (en-tête de match, colonne
+   Équipe du classement). */
+.teamLink:has(> .classement__teamName),
+.teamLink:has(> .mp__hero__name) {
+  display: block;
+  min-width: 0;
+  max-width: 100%;
+}
+.teamLink > .classement__teamName,
+.teamLink > .mp__hero__name {
+  display: block;
+}
