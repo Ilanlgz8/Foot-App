@@ -185,6 +185,13 @@ function RecordBar({ wins, draws, losses }) {
 // (fréquent avant le coup d'envoi suivant, ou pour un vieux match jamais
 // republié), rien n'est affiché plutôt qu'un terrain vide trompeur — même
 // principe que partout ailleurs dans ce projet (readCacheStale/gaps connus).
+// Compo de la fiche équipe : les 11 titulaires tels qu'ils ont commencé le match, sans remplaçants.
+function startersOnly(lineup) {
+  // eslint-disable-next-line no-unused-vars
+  const starters = (lineup.starters ?? []).map(({ replacedBy, subOff, ...p }) => p)
+  return { ...lineup, starters, subs: [], changes: [] }
+}
+
 function TeamLineupSection({ row, hColor, teamCrest }) {
   const { match, isHome } = row
   const isFinished = match.status === 'FINISHED'
@@ -212,7 +219,9 @@ function TeamLineupSection({ row, hColor, teamCrest }) {
         Compo
         <span className="teamSearchPage__sectionCount">dernier match</span>
       </h3>
-      <LineupPitch home={{ ...teamLineup, crest: teamCrest }} hColor={hColor} singleTeam />
+      {/* Titulaires seulement (30/12, demande utilisateur) : ni banc, ni changements sur le terrain
+          (pastilles qui se retournent, minute de sortie). */}
+      <LineupPitch home={{ ...startersOnly(teamLineup), crest: teamCrest }} hColor={hColor} singleTeam />
     </section>
   )
 }
