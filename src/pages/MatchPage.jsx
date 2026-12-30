@@ -8,6 +8,7 @@ import { formKey } from '../hooks/useTeamForm'
 import { useState, useMemo } from 'react'
 import { useQuery, useQueryClient } from '@tanstack/react-query'
 import { translateTeam } from '../data/teamNames'
+import TeamLink from '../components/TeamLink'
 import { withPageTheme, compForMatch, COMPETITION_ESPN_SLUG, MAJOR_LEAGUE_FD_ID } from '../data/competitions'
 import { fetchEspnCompMatches, fetchEspnCupMatches } from '../utils/espnAdapter'
 import { useTeamForm } from '../hooks/useTeamForm'
@@ -384,7 +385,9 @@ function MatchPageHero({ match, navigate, hForm, aForm, rawHomeId }) {
             ) : (
               <div className="mp__hero__crestFb">{homeName?.[0] ?? ''}</div>
             )}
-            <span className="mp__hero__name">{homeName}</span>
+            <TeamLink team={match.homeTeam} comp={match.competition?.code}>
+              <span className="mp__hero__name">{homeName}</span>
+            </TeamLink>
             <FormDiamonds form={hForm} />
           </div>
 
@@ -435,7 +438,9 @@ function MatchPageHero({ match, navigate, hForm, aForm, rawHomeId }) {
             ) : (
               <div className="mp__hero__crestFb">{awayName?.[0] ?? ''}</div>
             )}
-            <span className="mp__hero__name">{awayName}</span>
+            <TeamLink team={match.awayTeam} comp={match.competition?.code}>
+              <span className="mp__hero__name">{awayName}</span>
+            </TeamLink>
             <FormDiamonds form={aForm} />
           </div>
         </div>

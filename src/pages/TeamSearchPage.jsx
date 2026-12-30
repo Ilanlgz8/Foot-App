@@ -295,6 +295,7 @@ function TeamStandingsOverview({ comps, standingsByComp, teamKey }) {
                     qualificationRules={getStandingsRules(c.code, { teamCount: rows.length })}
                     highlightTeams={teamRow ? [teamRow.team] : []}
                     showForm={false}
+                    linkComp={c.code}
                   />
                   <button type="button" className="teamSearchPage__standingsToggle" onClick={() => setOpenId(null)}>
                     <span>Réduire</span>
