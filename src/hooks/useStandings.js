@@ -213,7 +213,10 @@ export function useStandings(selectedComp, hasMatchToday = true, { live = false 
     // cette fonction, extraction du 28/10) — appelée ici à l'identique,
     // aucun changement de comportement.
     queryFn: () => fetchStandingsData(selectedComp),
-    initialData: readCacheStale(key) ?? undefined,
+    // Copie disque = réponse brute de la source (écrite avant la correction) : sanctions appliquées
+    // ici aussi (30/12, constat : OM à 27 au lieu de 26 sur la page de match tant que la copie
+    // disque n'avait pas été rafraîchie).
+    initialData: applyPointCorrections(selectedComp, readCacheStale(key)) ?? undefined,
     initialDataUpdatedAt: getCacheSavedAt(key),
     staleTime: hasMatchToday ? STALE_MS : NO_MATCH_STALE_MS,
     refetchInterval: live ? 5 * 60_000 : false,
