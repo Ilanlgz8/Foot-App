@@ -958,3 +958,34 @@ img[data-team*='Juventus' i] {
 .sf-card--red {
   background: #ef4444;
 }
+
+/* Noms d'équipes cliquables vers leur fiche (TeamLink, 30/12) : même rendu qu'avant, survol discret. */
+.teamLink {
+  color: inherit;
+  text-decoration: none;
+  -webkit-tap-highlight-color: transparent;
+}
+@media (hover: hover) {
+  .teamLink:hover .classement__teamName,
+  .teamLink:hover .mp__hero__name,
+  .teamLink.dk-mt__team:hover,
+  .teamLink:hover .dk-team__name {
+    text-decoration: underline;
+    text-underline-offset: 3px;
+  }
+}
+.dk-mh__team > .teamLink {
+  display: block;
+}
+/* Le nom reste un bloc tronqué (…) comme avant le lien : sinon il déborde (en-tête de match, colonne
+   Équipe du classement). */
+.teamLink:has(> .classement__teamName),
+.teamLink:has(> .mp__hero__name) {
+  display: block;
+  min-width: 0;
+  max-width: 100%;
+}
+.teamLink > .classement__teamName,
+.teamLink > .mp__hero__name {
+  display: block;
+}

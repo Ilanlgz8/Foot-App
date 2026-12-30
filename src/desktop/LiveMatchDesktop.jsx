@@ -15,6 +15,7 @@ import { ComposTab, H2HTabContent, LiveOddsBlock, LiveStatsTab, useLiveSubstitut
 import { useLiveScoreView } from './useLiveScoreView'
 import { DkTeam, ScoreText } from './DkMatch'
 import { compAccent, compName, kickoffHour, liveLabel, teamLabel } from './dkUtils'
+import TeamLink from '../components/TeamLink'
 import { baseMinute, buildTimeline } from './timeline'
 import { buildMatchFlow } from './matchFlow'
 import { DkMatchTable } from './DkMatchTable'
@@ -211,7 +212,9 @@ function Hero({ match, espn, homeCrest, awayCrest, onBack, finished = false, upc
 
       <div className="dk-mh__row">
         <span className="dk-mh__team">
-          <DkTeam team={home} match={match} size="xxl" form={(odds?.hForm ?? []).slice(-5)} />
+          <TeamLink team={match.homeTeam} comp={match.isCup ? null : match.competition?.code}>
+            <DkTeam team={home} match={match} size="xxl" form={(odds?.hForm ?? []).slice(-5)} />
+          </TeamLink>
         </span>
         <span className="dk-mh__center">
           {upcoming ? (
@@ -233,7 +236,9 @@ function Hero({ match, espn, homeCrest, awayCrest, onBack, finished = false, upc
           )}
         </span>
         <span className="dk-mh__team">
-          <DkTeam team={away} match={match} size="xxl" form={(odds?.aForm ?? []).slice(-5)} />
+          <TeamLink team={match.awayTeam} comp={match.isCup ? null : match.competition?.code}>
+            <DkTeam team={away} match={match} size="xxl" form={(odds?.aForm ?? []).slice(-5)} />
+          </TeamLink>
         </span>
         {!upcoming && (
           <>

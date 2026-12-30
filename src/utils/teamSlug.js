@@ -33,3 +33,26 @@ export function espnTeamSlug(team) {
 // ── Fiches joueurs (29/12) : /joueur/esteban-lepaul-323850 (nom lisible + id ESPN, unique) ───────
 export const playerSlug = (name, id) => `${slugifyTeamName(name) || 'joueur'}-${id}`
 export const idFromPlayerSlug = slug => String(slug || '').match(/-(\d{2,10})$/)?.[1] ?? null
+
+// ── Liens vers les fiches équipe (30/12) ─────────────────────────────────────────────────────────
+// Compétitions dont les équipes ont une fiche : celles que charge la page Fiches (useTeamSearch.js,
+// CLUB_FD_COMPS + CLUB_ESPN_COMPS + NATIONAL_COMP_CODES — vérifié par TeamLink.test.js). Hors de
+// cette liste (Ligue 2, qualifications…) et pour les matchs de coupe nationale (`isCup`, code du
+// championnat mais adversaires parfois amateurs), pas de lien : la fiche pourrait ne pas exister.
+export const TEAM_PAGE_COMPS = new Set([
+  'FL1',
+  'PL',
+  'PD',
+  'BL1',
+  'SA',
+  'CL',
+  'UEL',
+  'UECL',
+  'NL',
+  'WC',
+  'EC',
+  'ECQ',
+  'CAN',
+  'CANQ',
+  'COPA',
+])

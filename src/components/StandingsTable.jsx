@@ -5,6 +5,7 @@ import { getTeamColor, hexToRgbTriplet } from '../data/teamPhotos'
 import { resolveFdTeamId } from '../utils/matchUtils'
 import { buildFormMap } from '../hooks/useTeamForm'
 import { teamIdentityKey } from '../utils/teamSearch'
+import TeamLink from './TeamLink'
 // Le CSS (classement__*, y compris les tableaux de poules CdM) doit être chargé ici,
 // pas seulement dans Classement.jsx : sinon, tant que la page /classement n'a pas été
 // visitée au moins une fois (chunk lazy pas encore chargé), l'onglet Classement de
@@ -105,6 +106,7 @@ export function StandingsTable({
   onToggleFavorite = null,
   favLimitReached = false,
   compCode = null,
+  linkComp = null,
   highlightTeams = [],
   showForm = true,
   // Classement en direct (28/12) : ids des lignes dont l'équipe joue en ce moment (teinte rouge).
@@ -259,9 +261,11 @@ export function StandingsTable({
                           />
                         </div>
                       )}
-                      <span className="classement__teamName">
-                        {translateTeam(team.team.shortName || team.team.name)}
-                      </span>
+                      <TeamLink team={team.team} comp={linkComp ?? compCode}>
+                        <span className="classement__teamName">
+                          {translateTeam(team.team.shortName || team.team.name)}
+                        </span>
+                      </TeamLink>
                     </div>
                   </div>
                 </td>

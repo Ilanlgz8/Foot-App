@@ -1768,6 +1768,7 @@ export function ClassementTab({ match, compId }) {
               qualificationRules={getStandingsRules(compId, { teamCount: g.table.length, groupName: g.name })}
               isCountry={compId === 'WC'}
               highlightTeams={highlightTeams}
+              linkComp={compId}
             />
           </div>
         ))}
@@ -1789,6 +1790,7 @@ export function ClassementTab({ match, compId }) {
         qualificationRules={getStandingsRules(compId, { teamCount: standings.length })}
         isCountry={compId === 'WC'}
         highlightTeams={highlightTeams}
+        linkComp={compId}
       />
     </div>
   )

@@ -29,8 +29,8 @@ import { COMPETITION_ESPN_SLUG } from '../data/competitions'
 import { fetchStandingsData } from './useStandings'
 import { fetchScorersData } from './useScorers'
 
-const CLUB_FD_COMPS = ['FL1', 'PL', 'PD', 'BL1', 'SA', 'CL']
-const CLUB_ESPN_COMPS = ['UEL', 'UECL']
+export const CLUB_FD_COMPS = ['FL1', 'PL', 'PD', 'BL1', 'SA', 'CL']
+export const CLUB_ESPN_COMPS = ['UEL', 'UECL']
 // 05/11 (demande utilisateur : « j'ai recherché la France et j'ai pas pu voir ») : les sélections
 // nationales sont ajoutées — mêmes compétitions et même source (ESPN, fenêtre « sparse » 400 j en
 // arrière / 60 j en avant, voir espnAdapter.js) que celles déjà gérées ailleurs dans l'app. Pas de
